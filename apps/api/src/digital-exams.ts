@@ -18,6 +18,8 @@ import {safeFilename,uploadFilename} from './file-names';
 import {validateSupportedUpload} from './upload-security';
 import {readRoster,rosterRow,examAvailability,validateMarks,digitalSnapshot,expired} from './digital-exam-core';
 import {opticalQuestionsSchema,layout7108} from './optical-core';
+import {temporaryStudentPassword,studentLoginEmail} from './student-credentials';
+import {indexResultCodes} from './public-result-codes';
 export const digitalExamRouter=express.Router();
 const wrap=(fn:(q:AuthenticatedRequest,r:express.Response)=>Promise<unknown>):express.RequestHandler=>async(q,r,n)=>{try{r.setHeader('Cache-Control','private, no-store');r.setHeader('X-Content-Type-Options','nosniff');await fn(q as AuthenticatedRequest,r);}catch(e){if(e instanceof z.ZodError){r.status(400).json({error:e.issues.map(v=>`${v.path.join('.')}: ${v.message}`).join('; ')});return;}if(e instanceof Prisma.PrismaClientKnownRequestError&&['P2002','P2034'].includes(e.code)){r.status(409).json({error:'Kayıt başka bir işlemde değişti. Listeyi yenileyin; mevcut hesapların şifreleri korunur.'});return;}n(e);}};
 const scope=(q:AuthenticatedRequest):Prisma.SchoolWhereInput=>q.user!.role==='SUPER_ADMIN'?{}:q.user!.role==='SCHOOL_ADMIN'?{id:q.user!.schoolId??'__none__'}:{dealerId:q.user!.dealerId??'__none__'};
@@ -45,16 +47,20 @@ admin.post('/students/import',new RequestLimiter(15,600_000).middleware(),wrap(a
  const data=z.object({schoolId:z.string(),confirm:z.literal(true),rows:z.array(rosterRow).min(1).max(1000)}).parse(q.body);if(new Set(data.rows.map(v=>v.studentNo)).size!==data.rows.length)throw new SecurityError(400,'Yinelenen öğrenci numarası.');
  // Passwords exist only in this one response; never persist or log plaintext.
  await school(q,data.schoolId);
- const credentials=await Promise.all(data.rows.map(async()=>{const password=crypto.randomBytes(15).toString('base64url')+'a7!';return{password,passwordHash:await bcrypt.hash(password,12)};}));
+ const existing=await prisma.studentEnrollment.findMany({where:{schoolId:data.schoolId,studentNo:{in:data.rows.map(v=>v.studentNo)}},select:{studentNo:true}}),accountsBefore=await rosterAccounts(prisma,data.schoolId,data.rows.map(v=>v.studentNo));
+ const credentials=new Map<string,{password:string;passwordHash:string}>();
+ // Yield between hashes and avoid rehashing existing accounts on a repeated import.
+ for(const row of data.rows){if(existing.some(v=>v.studentNo===row.studentNo)||accountsBefore.some(v=>v.studentNo===row.studentNo))continue;const password=temporaryStudentPassword();credentials.set(row.studentNo,{password,passwordHash:await bcrypt.hash(password,12)});}
  const output=await prisma.$transaction(async tx=>{await school(q,data.schoolId,tx);await tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtext(${`student-roster:${data.schoolId}`}))`;const out=[],existingAccounts=await rosterAccounts(tx,data.schoolId,data.rows.map(row=>row.studentNo));
  for(const [i,row] of data.rows.entries()){
   const enrollment=await tx.studentEnrollment.findUnique({where:{schoolId_studentNo:{schoolId:data.schoolId,studentNo:row.studentNo}},select:selectStudent});if(enrollment){out.push({studentNo:row.studentNo,status:'existing',id:enrollment.id});continue;}
   const accounts=existingAccounts.filter(e=>e.studentNo===row.studentNo);
   if(accounts.length>1||accounts[0]&&(`${accounts[0].firstName} ${accounts[0].lastName}`).toLocaleUpperCase('tr-TR')!==`${row.firstName} ${row.lastName}`.toLocaleUpperCase('tr-TR')){out.push({studentNo:row.studentNo,status:'error',error:'Mevcut hesap kimliği belirsiz; kurum kayıtlarını kontrol edin.'});continue;}
-  const email=`student-${crypto.randomBytes(16).toString('hex')}@accounts.kurumsalsinav.invalid`;
-  const account=accounts[0]??await tx.user.create({data:{email,firstName:row.firstName,lastName:row.lastName,role:'STUDENT',readerStudentNo:row.studentNo,schoolId:data.schoolId,readerManagerId:q.user!.id,passwordHash:credentials[i].passwordHash,mustChangePassword:true}});
+  let email=studentLoginEmail();while(await tx.user.findUnique({where:{email},select:{id:true}}))email=studentLoginEmail();
+  const credential=credentials.get(row.studentNo);if(!accounts[0]&&!credential)throw new SecurityError(409,'Hesap listesi değişti; önizlemeyi yenileyin.');
+  const account=accounts[0]??await tx.user.create({data:{email,firstName:row.firstName,lastName:row.lastName,role:'STUDENT',readerStudentNo:row.studentNo,schoolId:data.schoolId,readerManagerId:q.user!.id,passwordHash:credential!.passwordHash,mustChangePassword:true}});
   const entry=await tx.studentEnrollment.create({data:{schoolId:data.schoolId,userId:account.id,studentNo:row.studentNo,grade:row.grade,branch:row.branch}});
-  out.push({studentNo:row.studentNo,status:accounts[0]?'existing':'new',id:entry.id,...(!accounts[0]?{email,password:credentials[i].password}:{})});
+  out.push({studentNo:row.studentNo,status:accounts[0]?'existing':'new',id:entry.id,...(!accounts[0]?{email,password:credential!.password}:{})});
  }
  await tx.auditLog.create({data:{actorUserId:q.user!.id,actorName:'E-Sınav yöneticisi',action:'STUDENT_ROSTER_IMPORT',targetId:data.schoolId,summary:`${out.filter(v=>v.status==='new').length} yeni öğrenci; mevcut şifreler korundu.`}});return out;},{timeout:60_000});r.status(201).json(output);
 }));
@@ -82,6 +88,7 @@ async function finish(db:Prisma.TransactionClient,attempt:any){
  const snapshot=digitalSnapshot(attempt.exam,attempt.enrollment,attempt.answers,attempt.booklets);
  const template=await db.opticalTemplate.upsert({where:{name:'E-Sınav · dijital optik'},create:{name:'E-Sınav · dijital optik',originalFmt:'',layout:json(layout7108),active:false},update:{}});
  const result=await db.opticalResult.create({data:{schoolId:attempt.exam.schoolId,keyId:attempt.exam.keyId,templateId:template.id,createdById:attempt.exam.creatorId,filename:'e-sinav',snapshot:json(snapshot),studentPublished:false,studentAccess:{create:{userId:attempt.enrollment.userId,studentNo:attempt.enrollment.studentNo,studentName:snapshot.data.students[0].name}}}});
+ await indexResultCodes(db,attempt.exam.schoolId,attempt.exam.keyId,snapshot.data.students);
  return db.digitalAttempt.update({where:{id:attempt.id},data:{submittedAt:new Date(),resultId:result.id,version:{increment:1}}});
 }
 const attemptInclude={exam:true,enrollment:{include:{user:true,school:true}}} as const;

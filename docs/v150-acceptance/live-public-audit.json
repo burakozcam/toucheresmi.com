@@ -1,0 +1,224 @@
+{
+  "at": "2026-11-27T22:13:51.341Z",
+  "scope": "Public production read-only, prior to deployment; Googlebot HTML is not a Google index inspection.",
+  "home": [
+    {
+      "status": 200,
+      "ttfbMs": 1020.5515620000001
+    },
+    {
+      "status": 200,
+      "ttfbMs": 725.7297079999998
+    },
+    {
+      "status": 200,
+      "ttfbMs": 866.9710949999999
+    },
+    {
+      "status": 200,
+      "ttfbMs": 457.89323600000034
+    },
+    {
+      "status": 200,
+      "ttfbMs": 466.86066600000004
+    }
+  ],
+  "robots": {
+    "status": 200,
+    "text": "User-Agent: *\nAllow: /\nDisallow: /panel\nDisallow: /register\nDisallow: /hesap-kur\nDisallow: /sonuclarim\nDisallow: /fmt-paylasim\nDisallow: /dosya-paylasim\nDisallow: /login\n\nSitemap: https://kurumsalsinav.com/sitemap.xml\n"
+  },
+  "sitemap": {
+    "status": 200,
+    "answerUrls": 17
+  },
+  "entries": [
+    {
+      "url": "https://kurumsalsinav.com/cevap-anahtarlari/8-sinif-alan-algoritma-yayinlari-8-sinif-1-deneme-sinavi-exam480bfc192de7e17deb247c8ae3daa667",
+      "status": 200,
+      "ttfbMs": 1455.2333180000005,
+      "title": "ALAN 8. Sınıf Algoritma Yayınları 8.Sınıf 1.Deneme Sınavı Cevap Anahtarı",
+      "description": "ALAN 8. sınıf Algoritma Yayınları 8.Sınıf 1.Deneme Sınavı cevap anahtarı ve mevcut kazanım dosyalarını görüntüleyip indirin.",
+      "canonical": "https://kurumsalsinav.com/cevap-anahtarlari/8-sinif-alan-algoritma-yayinlari-8-sinif-1-deneme-sinavi-exam480bfc192de7e17deb247c8ae3daa667",
+      "h1": "8. Sınıf ALAN Algoritma Yayınları 8.Sınıf 1.Deneme Sınavı",
+      "noindex": false,
+      "normalListLink": true
+    },
+    {
+      "url": "https://kurumsalsinav.com/cevap-anahtarlari/8-sinif-ankara-ankara-yayinlari-8-sinif-1-deneme-sinavi-exam7dba58aa1945c81164c9499f4ab3f321",
+      "status": 200,
+      "ttfbMs": 1463.74402,
+      "title": "ANKARA 8. Sınıf Ankara Yayınları 8.Sınıf 1.Deneme Sınavı Cevap Anahtarı",
+      "description": "ANKARA 8. sınıf Ankara Yayınları 8.Sınıf 1.Deneme Sınavı cevap anahtarı ve mevcut kazanım dosyalarını görüntüleyip indirin.",
+      "canonical": "https://kurumsalsinav.com/cevap-anahtarlari/8-sinif-ankara-ankara-yayinlari-8-sinif-1-deneme-sinavi-exam7dba58aa1945c81164c9499f4ab3f321",
+      "h1": "8. Sınıf ANKARA Ankara Yayınları 8.Sınıf 1.Deneme Sınavı",
+      "noindex": false,
+      "normalListLink": true
+    },
+    {
+      "url": "https://kurumsalsinav.com/cevap-anahtarlari/8-sinif-ozdebir-ozdebir-yayinlari-8-sinif-turkiye-geneli-deneme-sinavi-cmwdywvfz0003g9popmrtc9ev",
+      "status": 200,
+      "ttfbMs": 2620.15247,
+      "title": "ÖZDEBİR 8. Sınıf Özdebir Yayınları 8.Sınıf Türkiye Geneli Deneme Sınavı Cevap Anahtarı",
+      "description": "ÖZDEBİR 8. sınıf Özdebir Yayınları 8.Sınıf Türkiye Geneli Deneme Sınavı cevap anahtarı ve mevcut kazanım dosyalarını görüntüleyip indirin.",
+      "canonical": "https://kurumsalsinav.com/cevap-anahtarlari/8-sinif-ozdebir-ozdebir-yayinlari-8-sinif-turkiye-geneli-deneme-sinavi-cmwdywvfz0003g9popmrtc9ev",
+      "h1": "8. Sınıf ÖZDEBİR Özdebir Yayınları 8.Sınıf Türkiye Geneli Deneme Sınavı",
+      "noindex": false,
+      "normalListLink": true
+    },
+    {
+      "url": "https://kurumsalsinav.com/cevap-anahtarlari/8-sinif-ulti-ulti-yayinlari-8-sinif-1-deneme-exam9ad7a5d9c276c8c979a0854867511e83",
+      "status": 200,
+      "ttfbMs": 2648.5977359999997,
+      "title": "ULTİ 8. Sınıf Ulti Yayınları 8.Sınıf 1.Deneme Cevap Anahtarı",
+      "description": "ULTİ 8. sınıf Ulti Yayınları 8.Sınıf 1.Deneme cevap anahtarı ve mevcut kazanım dosyalarını görüntüleyip indirin.",
+      "canonical": "https://kurumsalsinav.com/cevap-anahtarlari/8-sinif-ulti-ulti-yayinlari-8-sinif-1-deneme-exam9ad7a5d9c276c8c979a0854867511e83",
+      "h1": "8. Sınıf ULTİ Ulti Yayınları 8.Sınıf 1.Deneme",
+      "noindex": false,
+      "normalListLink": true
+    },
+    {
+      "url": "https://kurumsalsinav.com/cevap-anahtarlari/8-sinif-fenomen-fenomen-surec-izleme-1-8-sinif-c95ef94f40704a00b30fed339a114f59",
+      "status": 200,
+      "ttfbMs": 1024.5507029999999,
+      "title": "FENOMEN 8. Sınıf Fenomen Süreç İzleme - 1-8.Sınıf Cevap Anahtarı",
+      "description": "FENOMEN 8. sınıf Fenomen Süreç İzleme - 1-8.Sınıf cevap anahtarı ve mevcut kazanım dosyalarını görüntüleyip indirin.",
+      "canonical": "https://kurumsalsinav.com/cevap-anahtarlari/8-sinif-fenomen-fenomen-surec-izleme-1-8-sinif-c95ef94f40704a00b30fed339a114f59",
+      "h1": "8. Sınıf FENOMEN Fenomen Süreç İzleme - 1-8.Sınıf",
+      "noindex": false,
+      "normalListLink": true
+    },
+    {
+      "url": "https://kurumsalsinav.com/cevap-anahtarlari/7-sinif-fenomen-fenomen-surec-izleme-1-7-sinif-1f113b8294b944859a636d971108249b",
+      "status": 200,
+      "ttfbMs": 1190.1428260000002,
+      "title": "FENOMEN 7. Sınıf Fenomen Süreç İzleme - 1-7.Sınıf Cevap Anahtarı",
+      "description": "FENOMEN 7. sınıf Fenomen Süreç İzleme - 1-7.Sınıf cevap anahtarı ve mevcut kazanım dosyalarını görüntüleyip indirin.",
+      "canonical": "https://kurumsalsinav.com/cevap-anahtarlari/7-sinif-fenomen-fenomen-surec-izleme-1-7-sinif-1f113b8294b944859a636d971108249b",
+      "h1": "7. Sınıf FENOMEN Fenomen Süreç İzleme - 1-7.Sınıf",
+      "noindex": false,
+      "normalListLink": true
+    },
+    {
+      "url": "https://kurumsalsinav.com/cevap-anahtarlari/8-sinif-mozaik-mozaik-8-sinif-1-deneme-c17086d645b146e2a1ab318c7197249e",
+      "status": 200,
+      "ttfbMs": 1390.5340910000004,
+      "title": "MOZAİK 8. Sınıf Mozaik 8.Sınıf 1.Deneme Cevap Anahtarı",
+      "description": "MOZAİK 8. sınıf Mozaik 8.Sınıf 1.Deneme cevap anahtarı ve mevcut kazanım dosyalarını görüntüleyip indirin.",
+      "canonical": "https://kurumsalsinav.com/cevap-anahtarlari/8-sinif-mozaik-mozaik-8-sinif-1-deneme-c17086d645b146e2a1ab318c7197249e",
+      "h1": "8. Sınıf MOZAİK Mozaik 8.Sınıf 1.Deneme",
+      "noindex": false,
+      "normalListLink": true
+    },
+    {
+      "url": "https://kurumsalsinav.com/cevap-anahtarlari/8-sinif-nartest-nartest-yayinlari-1-kurumsal-deneme-sinavi-ec075e5224194245b236a67291ca8a01",
+      "status": 200,
+      "ttfbMs": 1406.5153,
+      "title": "Nartest 8. Sınıf Nartest Yayınları 1.Kurumsal Deneme Sınavı Cevap Anahtarı",
+      "description": "Nartest 8. sınıf Nartest Yayınları 1.Kurumsal Deneme Sınavı cevap anahtarı ve mevcut kazanım dosyalarını görüntüleyip indirin.",
+      "canonical": "https://kurumsalsinav.com/cevap-anahtarlari/8-sinif-nartest-nartest-yayinlari-1-kurumsal-deneme-sinavi-ec075e5224194245b236a67291ca8a01",
+      "h1": "8. Sınıf Nartest Nartest Yayınları 1.Kurumsal Deneme Sınavı",
+      "noindex": false,
+      "normalListLink": true
+    },
+    {
+      "url": "https://kurumsalsinav.com/cevap-anahtarlari/6-sinif-fenomen-fenomen-surec-izleme-1-6-sinif-2462590029be4dbbbf82e04d2428f523",
+      "status": 200,
+      "ttfbMs": 914.6627759999992,
+      "title": "FENOMEN 6. Sınıf Fenomen Süreç İzleme - 1-6.Sınıf Cevap Anahtarı",
+      "description": "FENOMEN 6. sınıf Fenomen Süreç İzleme - 1-6.Sınıf cevap anahtarı ve mevcut kazanım dosyalarını görüntüleyip indirin.",
+      "canonical": "https://kurumsalsinav.com/cevap-anahtarlari/6-sinif-fenomen-fenomen-surec-izleme-1-6-sinif-2462590029be4dbbbf82e04d2428f523",
+      "h1": "6. Sınıf FENOMEN Fenomen Süreç İzleme - 1-6.Sınıf",
+      "noindex": false,
+      "normalListLink": true
+    },
+    {
+      "url": "https://kurumsalsinav.com/cevap-anahtarlari/8-sinif-hiz-hiz-yayinlari-8-sinif-gelisim-ve-degerlendirme-sinavi-1-ca3fcafaf2b94ccc9e7b5e9538278a7e",
+      "status": 200,
+      "ttfbMs": 984.4236069999988,
+      "title": "HIZ 8. Sınıf Hız Yayınları 8.Sınıf Gelişim Ve Değerlendirme Sınavı - 1 Cevap Anahtarı",
+      "description": "HIZ 8. sınıf Hız Yayınları 8.Sınıf Gelişim Ve Değerlendirme Sınavı - 1 cevap anahtarı ve mevcut kazanım dosyalarını görüntüleyip indirin.",
+      "canonical": "https://kurumsalsinav.com/cevap-anahtarlari/8-sinif-hiz-hiz-yayinlari-8-sinif-gelisim-ve-degerlendirme-sinavi-1-ca3fcafaf2b94ccc9e7b5e9538278a7e",
+      "h1": "8. Sınıf HIZ Hız Yayınları 8.Sınıf Gelişim Ve Değerlendirme Sınavı - 1",
+      "noindex": false,
+      "normalListLink": true
+    },
+    {
+      "url": "https://kurumsalsinav.com/cevap-anahtarlari/7-sinif-hiz-hiz-yayinlari-7-sinif-gelisim-ve-degerlendirme-sinavi-1-b9a0b2b14ba24013a666666ddc2ae163",
+      "status": 200,
+      "ttfbMs": 1015.2324979999994,
+      "title": "HIZ 7. Sınıf Hız Yayınları 7.Sınıf Gelişim Ve Değerlendirme Sınavı - 1 Cevap Anahtarı",
+      "description": "HIZ 7. sınıf Hız Yayınları 7.Sınıf Gelişim Ve Değerlendirme Sınavı - 1 cevap anahtarı ve mevcut kazanım dosyalarını görüntüleyip indirin.",
+      "canonical": "https://kurumsalsinav.com/cevap-anahtarlari/7-sinif-hiz-hiz-yayinlari-7-sinif-gelisim-ve-degerlendirme-sinavi-1-b9a0b2b14ba24013a666666ddc2ae163",
+      "h1": "7. Sınıf HIZ Hız Yayınları 7.Sınıf Gelişim Ve Değerlendirme Sınavı - 1",
+      "noindex": false,
+      "normalListLink": true
+    },
+    {
+      "url": "https://kurumsalsinav.com/cevap-anahtarlari/8-sinif-hiz-hiz-yayinlari-8-sinif-1-deneme-683858d8403847d9bcfe1993617f18a6",
+      "status": 200,
+      "ttfbMs": 1140.528671,
+      "title": "HIZ 8. Sınıf Hız Yayınları 8.Sınıf 1.Deneme Cevap Anahtarı",
+      "description": "HIZ 8. sınıf Hız Yayınları 8.Sınıf 1.Deneme cevap anahtarı ve mevcut kazanım dosyalarını görüntüleyip indirin.",
+      "canonical": "https://kurumsalsinav.com/cevap-anahtarlari/8-sinif-hiz-hiz-yayinlari-8-sinif-1-deneme-683858d8403847d9bcfe1993617f18a6",
+      "h1": "8. Sınıf HIZ Hız Yayınları 8.Sınıf 1.Deneme",
+      "noindex": false,
+      "normalListLink": true
+    },
+    {
+      "url": "https://kurumsalsinav.com/cevap-anahtarlari/5-sinif-hiz-hiz-yayinlari-5-sinif-gelisim-ve-degerlendirme-sinavi-1-824ee0eb012a4ab3a2ffbae784178041",
+      "status": 200,
+      "ttfbMs": 858.826876000001,
+      "title": "HIZ 5. Sınıf Hız Yayınları 5.Sınıf Gelişim Ve Değerlendirme Sınavı - 1 Cevap Anahtarı",
+      "description": "HIZ 5. sınıf Hız Yayınları 5.Sınıf Gelişim Ve Değerlendirme Sınavı - 1 cevap anahtarı ve mevcut kazanım dosyalarını görüntüleyip indirin.",
+      "canonical": "https://kurumsalsinav.com/cevap-anahtarlari/5-sinif-hiz-hiz-yayinlari-5-sinif-gelisim-ve-degerlendirme-sinavi-1-824ee0eb012a4ab3a2ffbae784178041",
+      "h1": "5. Sınıf HIZ Hız Yayınları 5.Sınıf Gelişim Ve Değerlendirme Sınavı - 1",
+      "noindex": false,
+      "normalListLink": true
+    },
+    {
+      "url": "https://kurumsalsinav.com/cevap-anahtarlari/6-sinif-hiz-hiz-yayinlari-6-sinif-gelisim-ve-degerlendirme-sinavi-1-f7e92ed530e54457a912a47b1314b3c7",
+      "status": 200,
+      "ttfbMs": 862.4473129999988,
+      "title": "HIZ 6. Sınıf Hız Yayınları 6.Sınıf Gelişim Ve Değerlendirme Sınavı - 1 Cevap Anahtarı",
+      "description": "HIZ 6. sınıf Hız Yayınları 6.Sınıf Gelişim Ve Değerlendirme Sınavı - 1 cevap anahtarı ve mevcut kazanım dosyalarını görüntüleyip indirin.",
+      "canonical": "https://kurumsalsinav.com/cevap-anahtarlari/6-sinif-hiz-hiz-yayinlari-6-sinif-gelisim-ve-degerlendirme-sinavi-1-f7e92ed530e54457a912a47b1314b3c7",
+      "h1": "6. Sınıf HIZ Hız Yayınları 6.Sınıf Gelişim Ve Değerlendirme Sınavı - 1",
+      "noindex": false,
+      "normalListLink": true
+    },
+    {
+      "url": "https://kurumsalsinav.com/cevap-anahtarlari/5-sinif-fenomen-fenomen-surec-izleme-1-5-sinif-c5cae2659a494a45817bdd7cd4418faa",
+      "status": 200,
+      "ttfbMs": 899.7216790000002,
+      "title": "FENOMEN 5. Sınıf Fenomen Süreç İzleme - 1 5.Sınıf Cevap Anahtarı",
+      "description": "FENOMEN 5. sınıf Fenomen Süreç İzleme - 1 5.Sınıf cevap anahtarı ve mevcut kazanım dosyalarını görüntüleyip indirin.",
+      "canonical": "https://kurumsalsinav.com/cevap-anahtarlari/5-sinif-fenomen-fenomen-surec-izleme-1-5-sinif-c5cae2659a494a45817bdd7cd4418faa",
+      "h1": "5. Sınıf FENOMEN Fenomen Süreç İzleme - 1 5.Sınıf",
+      "noindex": false,
+      "normalListLink": true
+    },
+    {
+      "url": "https://kurumsalsinav.com/cevap-anahtarlari/7-sinif-fenomen-fenomen-surec-izleme-1-6-sinif-surec-izleme-1-2026-1-246f8eb8360e4e87835a3f43ec63fe9e",
+      "status": 200,
+      "ttfbMs": 1154.5502209999995,
+      "title": "FENOMEN 7. Sınıf Fenomen Süreç İzleme - 1-6.Sınıf Süreç İzleme-1- 2026_ (1) Cevap Anahtarı",
+      "description": "FENOMEN 7. sınıf Fenomen Süreç İzleme - 1-6.Sınıf Süreç İzleme-1- 2026_ (1) cevap anahtarı ve mevcut kazanım dosyalarını görüntüleyip indirin.",
+      "canonical": "https://kurumsalsinav.com/cevap-anahtarlari/7-sinif-fenomen-fenomen-surec-izleme-1-6-sinif-surec-izleme-1-2026-1-246f8eb8360e4e87835a3f43ec63fe9e",
+      "h1": "7. Sınıf FENOMEN Fenomen Süreç İzleme - 1-6.Sınıf Süreç İzleme-1- 2026_ (1)",
+      "noindex": false,
+      "normalListLink": true
+    },
+    {
+      "url": "https://kurumsalsinav.com/cevap-anahtarlari/8-sinif-karekok-karekok-dakika-yayinlari-8-sinif-lgs-1-deneme-sinavi-sinav-kodu-082701-cmw64uyg10007g9aa1ymvcgc4",
+      "status": 200,
+      "ttfbMs": 862.7279569999992,
+      "title": "KAREKÖK 8. Sınıf Karekök Dakika Yayınları 8.Sınıf Lgs 1.Deneme Sınavı Sınav Kodu 082701 Cevap Anahtarı",
+      "description": "KAREKÖK 8. sınıf Karekök Dakika Yayınları 8.Sınıf Lgs 1.Deneme Sınavı Sınav Kodu 082701 cevap anahtarı ve mevcut kazanım dosyalarını görüntüleyip indirin.",
+      "canonical": "https://kurumsalsinav.com/cevap-anahtarlari/8-sinif-karekok-karekok-dakika-yayinlari-8-sinif-lgs-1-deneme-sinavi-sinav-kodu-082701-cmw64uyg10007g9aa1ymvcgc4",
+      "h1": "8. Sınıf KAREKÖK Karekök Dakika Yayınları 8.Sınıf Lgs 1.Deneme Sınavı Sınav Kodu 082701",
+      "noindex": false,
+      "normalListLink": true
+    }
+  ],
+  "searchConsole": "No connected Search Console access; top five by 28-day clicks, impressions, CTR, index status and Google-selected canonical could not be verified."
+}

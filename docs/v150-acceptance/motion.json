@@ -1,0 +1,25 @@
+{
+  "scope": "Chromium touch viewport, 4x CPU slowdown; excludes physical device testing.",
+  "metrics": [
+    {
+      "width": 320,
+      "cpuSlowdown": 4,
+      "p95Ms": 16.799999999999955,
+      "maxMs": 66.70000000000005,
+      "over50Ms": 1,
+      "frames": 119,
+      "overflow": false,
+      "touch": true
+    },
+    {
+      "width": 390,
+      "cpuSlowdown": 4,
+      "p95Ms": 16.799999999999955,
+      "maxMs": 66.59999999999991,
+      "over50Ms": 1,
+      "frames": 119,
+      "overflow": false,
+      "touch": true
+    }
+  ]
+}

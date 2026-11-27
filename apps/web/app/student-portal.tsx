@@ -40,7 +40,7 @@ export default function StudentPortal(){
    const trimmed=code.trim();
    if(!/^(?:[A-Za-z0-9_-]{16}|[A-Za-z0-9_-]{24})$/.test(trimmed))throw Error('16 veya 24 karakterli geçerli öğrenci erişim kodunuzu girin.');
    if(trimmed.length===16){try{const r=await fetch(`${API_URL}/api/public-results/resolve`,{method:'POST',cache:'no-store',headers:{'Content-Type':'application/json'},body:JSON.stringify({accessCode:trimmed,humanToken:await getHumanToken('results',humanToken)})});const data=await r.json();if(!r.ok)throw Error(data.error??'Sonuç sorgulanamadı.');setPublicResults(data.results);}finally{setHumanToken('');setAttempt(n=>n+1);}return;}
-   const data=await(await request('/login',{code:trimmed},'')).json();await request('/reports',undefined,data.token);sessionStorage.setItem(PORTAL_SESSION,data.token);location.assign('/sonuclarim');
+   const data=await(await request('/login',{code:trimmed},'')).json();sessionStorage.setItem(PORTAL_SESSION,data.token);location.assign('/sonuclarim');
   });}}>
   {method==='code'?<label>Öğrenciye özel erişim kodu<input required type="password" autoComplete="off" maxLength={80} disabled={busy} autoCapitalize="none" spellCheck={false} value={code} onChange={e=>{setCode(e.target.value);setPublicResults([]);}}/></label>:<>
    <label>İl<select aria-label="İl" required disabled={busy} value={city} onChange={e=>{setCity(e.target.value);setDistrict('');setSchoolId('');setSchools([]);setPublicResults([]);}}><option value="">İl seçin</option>{locations.map(v=><option key={v.id} value={v.name}>{v.name}</option>)}</select></label>

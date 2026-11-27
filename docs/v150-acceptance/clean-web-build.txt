@@ -1,0 +1,76 @@
+> @optik/web@1.5.0 prebuild
+> node scripts/prepare-ocr.cjs
+
+
+> @optik/web@1.5.0 build
+> node scripts/run-next.cjs build
+
+   ▲ Next.js 15.5.29
+   - Experiments (use with caution):
+     · cpus: 1
+     ⨯ webpackBuildWorker
+
+   Creating an optimized production build ...
+<w> [webpack.cache.PackFileCacheStrategy] Skipped not serializable cache item 'Compilation/modules|/tmp/ks-v150-clean-ph332oj0/node_modules/next/dist/build/webpack/loaders/css-loader/src/index.js??ruleSet[1].rules[14].oneOf[10].use[2]!/tmp/ks-v150-clean-ph332oj0/node_modules/next/dist/build/webpack/loaders/postcss-loader/src/index.js??ruleSet[1].rules[14].oneOf[10].use[3]!/tmp/ks-v150-clean-ph332oj0/apps/web/app/styles.css': No serializer registered for Warning
+<w> while serializing webpack/lib/cache/PackFileCacheStrategy.PackContentItems -> webpack/lib/NormalModule -> Array { 1 items } -> webpack/lib/ModuleWarning -> Warning
+ ⚠ Compiled with warnings in 8.8s
+
+./app/styles.css.webpack[javascript/auto]!=!../../node_modules/next/dist/build/webpack/loaders/css-loader/src/index.js??ruleSet[1].rules[14].oneOf[10].use[2]!../../node_modules/next/dist/build/webpack/loaders/postcss-loader/src/index.js??ruleSet[1].rules[14].oneOf[10].use[3]!./app/styles.css
+Warning
+
+(850:75) autoprefixer: start value has mixed support, consider using flex-start instead
+
+Import trace for requested module:
+./app/styles.css.webpack[javascript/auto]!=!../../node_modules/next/dist/build/webpack/loaders/css-loader/src/index.js??ruleSet[1].rules[14].oneOf[10].use[2]!../../node_modules/next/dist/build/webpack/loaders/postcss-loader/src/index.js??ruleSet[1].rules[14].oneOf[10].use[3]!./app/styles.css
+./app/styles.css
+
+   Linting and checking validity of types ...
+   Collecting page data ...
+   Generating static pages (0/19) ...
+   Generating static pages (4/19)
+   Generating static pages (9/19)
+   Generating static pages (14/19)
+ ✓ Generating static pages (19/19)
+   Finalizing page optimization ...
+   Collecting build traces ...
+
+Route (app)                                       Size  First Load JS
+┌ ƒ /                                          17.2 kB         124 kB
+├ ○ /_not-found                                  167 B         104 kB
+├ ƒ /blog                                       2.4 kB         109 kB
+├ ƒ /blog/[id]                                   345 B         107 kB
+├ ○ /calisma-plani                             10.9 kB         118 kB
+├ ƒ /cevap-anahtarlari                         2.89 kB         118 kB
+├ ƒ /cevap-anahtarlari/[slug]                  5.35 kB         112 kB
+├ ƒ /cevap-anahtarlari/[slug]/opengraph-image    167 B         104 kB
+├ ○ /contact                                   1.02 kB         116 kB
+├ ƒ /dosya-paylasim/[id]                       1.26 kB         105 kB
+├ ƒ /fmt-paylasim/[id]                         1.92 kB         106 kB
+├ ○ /gecici-giris                              1.54 kB         109 kB
+├ ○ /gecici-giris/opengraph-image                167 B         104 kB
+├ ○ /hesap-kur                                 5.51 kB         113 kB
+├ ○ /login                                     11.1 kB         118 kB
+├ ƒ /magaza                                      169 B         107 kB
+├ ƒ /magaza/marka/[slug]                         169 B         107 kB
+├ ƒ /magaza/urun/[id]                            163 B         107 kB
+├ ○ /opengraph-image                             167 B         104 kB
+├ ○ /panel                                     33.8 kB         144 kB
+├ ○ /pdf-duzenleyici                           5.46 kB         113 kB
+├ ƒ /pdf-paylasim/[id]                         1.15 kB         105 kB
+├ ○ /release-candidate                           169 B         107 kB
+├ ○ /robots.txt                                  167 B         104 kB
+├ ○ /sinav-degerlendir                         25.2 kB         139 kB
+├ ○ /sinav-takvimi                              5.6 kB         113 kB
+├ ƒ /sinav-takvimi/[id]                          345 B         107 kB
+├ ƒ /sitemap.xml                                 167 B         104 kB
+├ ○ /sonuclar                                  3.07 kB         122 kB
+├ ○ /sonuclarim                                5.21 kB         133 kB
+└ ○ /verilerinizin-guvenligi                     345 B         107 kB
++ First Load JS shared by all                   104 kB
+  ├ chunks/18-68d7739dcfa59da4.js              46.6 kB
+  ├ chunks/87c73c54-24122e7b92478d00.js        54.2 kB
+  └ other shared chunks (total)                2.87 kB
+
+
+○  (Static)   prerendered as static content
+ƒ  (Dynamic)  server-rendered on demand

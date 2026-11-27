@@ -784,6 +784,7 @@ model ScoreProfile {
   name String
   publisher String
   grade Int
+  examType String @default("")
   base Float
   weights Json
   multipleMark String @default("wrong")

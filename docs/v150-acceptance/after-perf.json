@@ -1,0 +1,120 @@
+{
+  "label": "after",
+  "engine": "158.0.8127.36",
+  "home": [
+    {
+      "usableMs": 468.580135,
+      "ttfbMs": 22,
+      "domMs": 316.39999999990687
+    },
+    {
+      "usableMs": 390.9297980000001,
+      "ttfbMs": 20.300000000279397,
+      "domMs": 243.60000000009313
+    },
+    {
+      "usableMs": 378.8361889999999,
+      "ttfbMs": 18.09999999962747,
+      "domMs": 253.59999999962747
+    }
+  ],
+  "login": [
+    {
+      "role": "DEALER",
+      "busyLabel": "Giriş yapılıyor…",
+      "totalMs": 823.6195080000002,
+      "loginMs": 272.683,
+      "redirectGapMs": 6.863088999999945,
+      "accountMs": 7.982
+    },
+    {
+      "role": "DEALER",
+      "busyLabel": "Giriş yapılıyor…",
+      "totalMs": 830.3735189999998,
+      "loginMs": 273.68,
+      "redirectGapMs": 9.815667000000303,
+      "accountMs": 8.796
+    },
+    {
+      "role": "DEALER",
+      "busyLabel": "Giriş yapılıyor…",
+      "totalMs": 828.1555600000002,
+      "loginMs": 274.839,
+      "redirectGapMs": 9.573072000000138,
+      "accountMs": 4.756
+    },
+    {
+      "role": "SUPER_ADMIN",
+      "busyLabel": "Giriş yapılıyor…",
+      "totalMs": 823.683693,
+      "loginMs": 276.088,
+      "redirectGapMs": 9.94118299999991,
+      "accountMs": 6.033
+    },
+    {
+      "role": "SUPER_ADMIN",
+      "busyLabel": "Giriş yapılıyor…",
+      "totalMs": 830.6884470000005,
+      "loginMs": 275.141,
+      "redirectGapMs": 9.815466999999444,
+      "accountMs": 7.663
+    },
+    {
+      "role": "SUPER_ADMIN",
+      "busyLabel": "Giriş yapılıyor…",
+      "totalMs": 828.4594250000009,
+      "loginMs": 271.799,
+      "redirectGapMs": 10.032664999998815,
+      "accountMs": 5.222
+    }
+  ],
+  "menu": [
+    {
+      "role": "DEALER",
+      "section": "e-students",
+      "ms": 61.517827000000125
+    },
+    {
+      "role": "DEALER",
+      "section": "account",
+      "ms": 49.725594999999885
+    },
+    {
+      "role": "DEALER",
+      "section": "e-students",
+      "ms": 39.25518599999987
+    },
+    {
+      "role": "SUPER_ADMIN",
+      "section": "e-students",
+      "ms": 61.386569999999665
+    },
+    {
+      "role": "SUPER_ADMIN",
+      "section": "account",
+      "ms": 52.786026000000675
+    },
+    {
+      "role": "SUPER_ADMIN",
+      "section": "e-students",
+      "ms": 37.49447700000019
+    }
+  ],
+  "results": {
+    "number": [
+      54.936909000000014,
+      24.083231999999043,
+      25.056830999999875
+    ],
+    "code16": [
+      16.787570999998934,
+      16.279575999998997,
+      15.231947000000218
+    ],
+    "code24": [
+      6.001900000001115,
+      6.0127899999988585,
+      4.956335000000763
+    ]
+  }
+}

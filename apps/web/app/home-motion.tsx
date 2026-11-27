@@ -22,5 +22,23 @@ export function PublisherRibbon({ publishers }: { publishers: { id: string; name
   </section>;
 }
 
-// Promotional headings stay still; motion belongs to the demonstrated workflows.
-export function HomeEffects(){return null;}
+// Entrance motion changes transforms only: content is readable before hydration.
+export function HomeEffects(){
+ useEffect(()=>{
+  const motion=matchMedia('(prefers-reduced-motion: reduce)');
+  let observer:IntersectionObserver|undefined;
+  const nodes=Array.from(document.querySelectorAll<HTMLElement>('.next-generation > section, .next-generation .demo-scene'));
+  const sync=()=>{
+   observer?.disconnect();nodes.forEach(node=>node.removeAttribute('data-entering'));
+   if(motion.matches)return;
+   observer=new IntersectionObserver(entries=>entries.forEach(entry=>{
+    const node=entry.target as HTMLElement;
+    if(entry.isIntersecting){node.dataset.entering='true';observer?.unobserve(node);}
+   }),{threshold:.08});
+   nodes.forEach(node=>observer?.observe(node));
+  };
+  sync();motion.addEventListener('change',sync);
+  return()=>{observer?.disconnect();motion.removeEventListener('change',sync);nodes.forEach(node=>node.removeAttribute('data-entering'));};
+ },[]);
+ return null;
+}

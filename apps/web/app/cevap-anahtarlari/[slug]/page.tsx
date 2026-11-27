@@ -5,7 +5,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound, permanentRedirect } from "next/navigation";
 import { API_URL } from "../../../lib/api";
-import { answerKeyPath } from "../../../lib/answer-key";
+import { answerKeyPath,answerKeyTitle } from "../../../lib/answer-key";
 import { SITE_NAME, SITE_URL } from "../../../config/site";
 import ThemeToggle from "../../theme-toggle";
 import ExamCover from "../../exam-cover";
@@ -14,6 +14,7 @@ import { cache } from "react";
 
 type AnswerKeyDetails = {
   coverImage?:string|null;examDate?:string|null;
+  booklets?:string[];
   id: string;
   grade: number;
   examName: string;
@@ -30,7 +31,7 @@ const getAnswerKey = cache(async (id: string): Promise<AnswerKeyDetails | null> 
 });
 
 function descriptionFor(item: AnswerKeyDetails) {
-  return `${item.publisher.name} ${item.grade}. sınıf ${item.examName} cevap anahtarı ve mevcut kazanım dosyalarını görüntüleyip indirin.`;
+  return `${item.publisher.name} ${item.grade}. sınıf ${item.examName} cevap anahtarını${item.booklets?.length?` (${item.booklets.join(', ')} kitapçıkları)`:''} ve mevcut kazanım dosyalarını görüntüleyip indirin.`;
 }
 
 export async function generateMetadata({
@@ -43,11 +44,11 @@ export async function generateMetadata({
   if (separator < 1) return { robots: { index: false, follow: false } };
   const item = await getAnswerKey(slug.slice(separator + 1));
   if (!item) return { title: "Cevap Anahtarı Bulunamadı", robots: { index: false, follow: false } };
-  const title = `${item.publisher.name} ${item.grade}. Sınıf ${item.examName} Cevap Anahtarı`;
+  const title = answerKeyTitle(item);
   const description = descriptionFor(item);
   const canonical = answerKeyPath(item);
   return {
-    title,
+    title:{absolute:`${title} | KurumsalSınav`},
     description,
     alternates: { canonical },
     openGraph: {
@@ -86,7 +87,7 @@ export default async function AnswerKeyDetailPage({
   const structuredData = {
     "@context": "https://schema.org",
     "@type": "LearningResource",
-    name: `${item.publisher.name} ${item.grade}. Sınıf ${item.examName} Cevap Anahtarı`,
+    name: answerKeyTitle(item),
     description: descriptionFor(item),
     inLanguage: "tr",
     datePublished: item.publishedAt,
@@ -112,8 +113,8 @@ export default async function AnswerKeyDetailPage({
       </header>
       <article className="answer-detail">
         <p className="hero-tag">YAYIMLANMIŞ CEVAP ANAHTARI</p>
-        {item.coverImage&&<img className="detail-cover" src={item.coverImage} alt={`${item.examName} kapağı`} width="225" height="300"/>}<h1>{item.grade}. Sınıf {item.publisher.name} {item.examName}</h1>
-        <p className="answer-detail-meta">Yayın tarihi: {new Intl.DateTimeFormat("tr-TR", { dateStyle: "long" }).format(new Date(item.publishedAt))}</p>
+        {item.coverImage&&<img className="detail-cover" src={item.coverImage} alt={`${item.examName} kapağı`} width="225" height="300"/>}<h1>{answerKeyTitle(item)}</h1>
+        <dl className="answer-exam-facts"><div><dt>Yayınevi</dt><dd>{item.publisher.name}</dd></div><div><dt>Sınıf</dt><dd>{item.grade}. Sınıf</dd></div><div><dt>Sınav</dt><dd>{item.examName}</dd></div>{!!item.booklets?.length&&<div><dt>Kitapçık</dt><dd>{item.booklets.join(' / ')}</dd></div>}{item.examDate&&<div><dt>Sınav tarihi</dt><dd>{new Date(item.examDate).toLocaleDateString('tr-TR',{timeZone:'Europe/Istanbul'})}</dd></div>}</dl><p className="answer-detail-meta">Yayın tarihi: {new Intl.DateTimeFormat("tr-TR", { dateStyle: "long" }).format(new Date(item.publishedAt))}</p>
         <p className="answer-detail-description">{descriptionFor(item)}</p>
         <AnswerPdfOptions id={item.id} name={item.examName}/><div className="download-actions">
           {answerFile && <a className="button button-navy" href={`${API_URL}/api/answer-key-files/${answerFile.id}`} target="_blank" rel="noreferrer">Cevap Anahtarını İndir</a>}

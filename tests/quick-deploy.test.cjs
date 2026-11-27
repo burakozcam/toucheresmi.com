@@ -21,21 +21,24 @@ function fixture(t) {
   const home = fs.mkdtempSync(path.join(os.tmpdir(), 'ks-quick-test-'));
   t.after(() => fs.rmSync(home, { recursive: true, force: true }));
   const c = { source: path.join(home, 'github-deploy') };
+  const lock={packages:{}};
   put(path.join(c.source, 'package.json'), '{"version":"1.4.3"}');
   for (const name of ['web', 'api']) {
     const root = path.join(home, name), modules = path.join(home, 'nodevenv', name, '22/lib/node_modules');
     c[name] = { root, node: process.execPath };
     const source = path.join(c.source, 'apps', name);
     const deps = name === 'web' ? ['next', 'react', 'react-dom'] : ['express', '@prisma/client'];
-    put(path.join(source, 'package.json'), JSON.stringify({ version: '1.4.3', dependencies: Object.fromEntries(deps.map(n => [n, '*'])) }));
+    put(path.join(source, 'package.json'), JSON.stringify({ version: '1.4.3', dependencies: Object.fromEntries(deps.map(n => [n, n==='next'?'15.5.29':'*'])) }));
     put(path.join(root, 'package.json'), JSON.stringify({ version: '1.4.2', scripts: { start: 'node custom.cjs' }, dependencies: { keep: 'unchanged' } }));
-    for (const dep of [...deps, 'typescript', '@types/node', '@types/react', '@types/react-dom']) put(path.join(modules, dep, 'package.json'), JSON.stringify({ name: dep, version: '0.0.0' }));
+    for (const dep of [...deps, 'typescript', '@types/node', '@types/react', '@types/react-dom']) {const version=dep==='next'?'15.5.29':'0.0.0';put(path.join(modules, dep, 'package.json'), JSON.stringify({ name: dep, version }));lock.packages['node_modules/'+dep]={version};}
     put(path.join(modules, 'typescript/bin/tsc'), '/* synthetic compiler */');
     if (name === 'web') {
       put(path.join(modules, 'next/dist/bin/next'), '/* synthetic next */');
+      put(path.join(modules,'@next/env/package.json'),JSON.stringify({version:'15.5.29'}));
+      put(path.join(modules,`@next/swc-linux-${process.arch}-gnu/package.json`),JSON.stringify({version:'15.5.29'}));
       put(path.join(modules, `@next/swc-linux-${process.arch}-gnu/index.js`), 'module.exports = {};');
     }
-    else put(path.join(modules, '.prisma/client/default.js'), '/* synthetic generated client */');
+    else {put(path.join(modules, '.prisma/client/default.js'), '/* synthetic generated client */');const schema='model ScoreProfile { id String @id }';put(path.join(source,'prisma/schema.prisma'),schema);put(path.join(modules,'.prisma/client/schema.prisma'),schema);put(path.join(source,'prisma/migrations/20261128010000_v150_profile_type/migration.sql'),'ALTER TABLE sample ADD COLUMN test TEXT;');}
     fs.symlinkSync(name === 'web' ? path.relative(root, modules) : modules, path.join(root, 'node_modules'));
     put(path.join(root, '.env'), name === 'web' ? 'NEXT_PUBLIC_API_URL=https://api.example.test\n' : 'DATABASE_URL=must-not-reach-build\n');
     put(path.join(root, '.htaccess'), 'PassengerStartupFile scripts/custom.cjs\n# original rules\n');
@@ -46,6 +49,7 @@ function fixture(t) {
     put(path.join(root, 'uploads/user.pdf'), 'user PDF');
     put(path.join(root, 'private/key'), 'private key');
   }
+  put(path.join(c.source,'package-lock.json'),JSON.stringify(lock));
   fs.symlinkSync(c.web.root, path.join(home, 'public_html'));
   put(path.join(c.source, 'apps/web/config/site.ts'), 'import manifest from "../../../package.json";\n');
   put(path.join(c.source, 'apps/web/next.config.ts'), 'export default {experimental:process.env.KS_LOW_RESOURCE_BUILD ? {cpus:1}: {}};');
@@ -65,7 +69,7 @@ function fixture(t) {
     calls.push({ label, node, args, cwd, env });
     A.equal(node, process.execPath); A.equal(env.KS_LOW_RESOURCE_BUILD, '1');
     A.equal(env.NODE_OPTIONS, '--max-old-space-size=768'); A.equal(env.UV_THREADPOOL_SIZE, '1');
-    A.equal(env.DATABASE_URL, undefined); A.equal(env.JWT_SECRET, undefined);
+    A.equal(env.DATABASE_URL,label==='Migration ve Prisma Client salt okunur kontrolü'?'must-not-reach-build':undefined); A.equal(env.JWT_SECRET, undefined);
     A(!args.some(a => /^(?:install|generate|migrate|db:generate)$/.test(a)));
     if (label === 'API TypeScript derlemesi') put(path.join(cwd, 'dist/src/server.js'), 'new-api');
     if (label === 'API statik dosyaları') {
@@ -112,7 +116,7 @@ test('success transfers both apps, PDF/OCR assets and hover code after all build
     A.equal(read(path.join(f.c.web.root, '.next/BUILD_ID')), 'old-web');
     f.execute(...args);
   });
-  A.equal(f.calls.length, 4);
+  A.equal(f.calls.length, 6);
   A.equal(read(path.join(f.c.api.root, 'dist/src/server.js')), 'new-api');
   A.equal(read(path.join(f.c.web.root, '.next/BUILD_ID')), 'new-web');
   for (const file of d.PDF_FILES) A.equal(read(path.join(f.c.web.root, 'public', file)), 'new PDF asset');
@@ -172,7 +176,7 @@ test('shared source .env public fallback works without passing DB secrets', t =>
   put(path.join(f.c.source, '.env'), 'NEXT_PUBLIC_API_URL=https://api.example.test\nDATABASE_URL=not-for-build\n');
   d.deploy(f.c, f.execute);
   A.equal(f.calls[0].env.NEXT_PUBLIC_API_URL, 'https://api.example.test');
-  A.equal(f.calls[0].env.DATABASE_URL, undefined);
+  A.equal(f.calls.find(c=>c.label==='API TypeScript derlemesi').env.DATABASE_URL, undefined);
 });
 test('missing SWC fails without allowing Next to download into live dependencies', t => {
   const f = fixture(t);
@@ -189,7 +193,7 @@ test('destination symlink collision is found before any live write', t => {
 });
 test('custom storage directory is protected even if source contains a matching file', t => {
   const f = fixture(t);
-  put(path.join(f.c.api.root, '.env'), 'STORAGE_DIR=assets/customer-data\n');
+  put(path.join(f.c.api.root, '.env'), 'STORAGE_DIR=assets/customer-data\nDATABASE_URL=must-not-reach-build\n');
   put(path.join(f.c.api.root, 'assets/customer-data/a.txt'), 'private content');
   put(path.join(f.c.source, 'apps/api/assets/customer-data/a.txt'), 'must not overwrite');
   d.deploy(f.c, f.execute);
@@ -265,4 +269,21 @@ test('a symlink route cache is refused before artifact transfer', t => {
   const before = f.before();
   A.throws(() => d.deploy(f.c, f.execute), /hedefi symlink/);
   A.deepEqual(f.before(), before);
+});
+
+test('Next mismatch stops before every build, artifact transfer and restart',t=>{
+ const f=fixture(t);put(path.join(f.c.web.root,'node_modules/next/package.json'),JSON.stringify({version:'15.5.28'}));const before=f.before();
+ A.throws(()=>d.deploy(f.c,f.execute),/next kurulu=15.5.28, lock=15.5.29/);A.deepEqual(f.before(),before);A.equal(f.calls.length,0);
+});
+test('stale generated client stops publication without changing live code',t=>{
+ const f=fixture(t);put(path.join(f.c.api.root,'node_modules/.prisma/client/schema.prisma'),'old schema');const before=f.before();
+ A.throws(()=>d.deploy(f.c,f.execute),/Prisma Client kaynak şemayla eşleşmiyor/);A.deepEqual(f.before(),before);A.equal(f.calls.length,0);
+});
+test('failed migration verification blocks builds and every live write',t=>{
+ const f=fixture(t),before=f.before();
+ A.throws(()=>d.deploy(f.c,(label,...args)=>{if(label==='Migration ve Prisma Client salt okunur kontrolü')throw Error('Migration uygulanmamış');f.execute(label,...args);}),/Migration uygulanmamış/);A.deepEqual(f.before(),before);
+});
+test('migration verification is repeated after builds before any live write',t=>{
+ const f=fixture(t),before=f.before();let checks=0;
+ A.throws(()=>d.deploy(f.c,(label,...args)=>{if(label==='Migration ve Prisma Client salt okunur kontrolü'&&++checks===2)throw Error('Migration kontrolü değişti');f.execute(label,...args);}),/Migration kontrolü değişti/);A.equal(checks,2);A.deepEqual(f.before(),before);
 });

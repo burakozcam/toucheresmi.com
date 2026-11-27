@@ -7,9 +7,9 @@ import "./panel-navigation.css";
 import "./v146.css";
 import AnalyticsConsent from "./analytics-consent";
 import VisitorTracker from "./visitor-tracker";
-import SplashScreen from "./splash-screen";
 
 import './v149.css';
+import './v150.css';
 
 export const metadata: Metadata = {
   verification: {google:process.env.NEXT_PUBLIC_GOOGLE_SITE_VERIFICATION||undefined},
@@ -42,7 +42,7 @@ export default function RootLayout({ children }: Readonly<{ children: ReactNode 
   return (
     <html lang="tr" data-theme="light" suppressHydrationWarning>
       <head><script dangerouslySetInnerHTML={{__html: "try{document.documentElement.dataset.theme=localStorage.getItem('kurumsal-theme')==='dark'?'dark':'light'}catch(e){}"}}/></head>
-      <body><AnalyticsConsent/><VisitorTracker/><SplashScreen />{children}</body>
+      <body><AnalyticsConsent/><VisitorTracker/>{children}</body>
     </html>
   );
 }

@@ -38,7 +38,7 @@
     },
     {
       "file": "panel/bulk-answer-keys.tsx",
-      "controls": 22
+      "controls": 23
     },
     {
       "file": "panel/bulk-exams.tsx",
@@ -58,7 +58,7 @@
     },
     {
       "file": "panel/coefficient-profiles.tsx",
-      "controls": 7
+      "controls": 10
     },
     {
       "file": "panel/contact-inbox.tsx",
@@ -94,7 +94,7 @@
     },
     {
       "file": "panel/e-exam-management.tsx",
-      "controls": 24
+      "controls": 28
     },
     {
       "file": "panel/exam-analytics.tsx",
@@ -401,7 +401,7 @@
       "controls": 1
     }
   ],
-  "total": 877,
+  "total": 885,
   "needsLabelReview": [
     "pdf-duzenleyici-editor-1"
   ]

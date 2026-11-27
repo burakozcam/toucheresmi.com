@@ -1,0 +1,25 @@
+.bulk-progress{position:sticky;top:8px;z-index:5;display:grid;gap:6px;padding:14px;border:1px solid var(--line);border-radius:10px;background:var(--surface);color:var(--ink);margin:12px 0;box-shadow:0 4px 18px #10213a14}
+.bulk-progress span{overflow-wrap:anywhere;font-size:13px}.bulk-progress progress{width:100%;accent-color:var(--blue)}
+.student-credentials{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:12px}
+.student-credentials article{border:1px solid var(--line);padding:14px;border-radius:10px;min-width:0}
+.student-credentials dl,.answer-exam-facts{display:grid;gap:10px;margin:0}.student-credentials dt,.answer-exam-facts dt{color:var(--muted);font-size:12px}.student-credentials dd,.answer-exam-facts dd{margin:4px 0 0;overflow-wrap:anywhere}
+.answer-exam-facts{grid-template-columns:repeat(auto-fit,minmax(140px,1fr));margin:20px 0}
+.next-generation{--motion-success:#168357;--motion-danger:#c83e49}
+[data-theme=dark] .next-generation{--motion-success:#60dab0;--motion-danger:#ff8d98}
+.next-generation .demo-answers .correct b{color:var(--motion-success)}.next-generation .demo-answers .wrong b{color:var(--motion-danger)}
+.next-generation :is(.demo-paper,.discovery-stage,.blog-card,.showcase-book){transition:transform .35s cubic-bezier(.2,.8,.2,1),border-color .35s;}
+@keyframes home-section-enter{from{transform:translateY(18px)}to{transform:translateY(0)}}
+@keyframes home-icon-enter{from{transform:scale(.85) rotate(-8deg)}to{transform:scale(1) rotate(0)}}
+@media(prefers-reduced-motion:no-preference){
+ .next-generation [data-entering=true] :is(.scene-player,.discovery-stage,.book-showcase,.blog-grid,.architecture-map){animation:home-section-enter .65s cubic-bezier(.2,.8,.2,1)}
+ .next-generation [data-entering=true] .scene-window-top>.ui-icon{animation:home-icon-enter .5s ease-out}
+}
+@media(hover:hover) and (pointer:fine) and (prefers-reduced-motion:no-preference){
+ .next-generation :is(.demo-paper,.discovery-stage,.blog-card):hover{transform:translateY(-5px);border-color:var(--blue)}
+ .next-generation .showcase-book:hover{transform:translateY(-7px)}
+ .next-generation :is(a,button):hover>.ui-icon{transform:translateX(3px)}
+ .next-generation :is(a,button)>.ui-icon{transition:transform .25s ease}
+}
+@media(prefers-reduced-motion:reduce){
+ .next-generation *,.next-generation *::before,.next-generation *::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}
+}

@@ -1,0 +1,19 @@
+{
+  "engine": "158.0.8127.36",
+  "production": true,
+  "widths": [
+    390
+  ],
+  "checks": [
+    "entry-number-390",
+    "entry-code16-390",
+    "entry-code24-390"
+  ],
+  "failures": [],
+  "screenshots": [
+    "number-result-390.png",
+    "exam-code-result-390.png",
+    "personal-result-390.png"
+  ],
+  "metrics": {}
+}

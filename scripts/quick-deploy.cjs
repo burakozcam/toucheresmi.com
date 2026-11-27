@@ -1,5 +1,6 @@
 'use strict';
 // Explicit server-side command only. No install, generate, migration, backup or rollback.
+// Exact locked dependencies and completed migrations/client generation are required.
 const fs = require('node:fs');
 const path = require('node:path');
 const os = require('node:os');
@@ -80,7 +81,7 @@ function stageSource(c, stage, settings) {
     const modules = path.join(c[name].root, 'node_modules');
     need(exists(modules)?.isSymbolicLink() && fs.statSync(modules).isDirectory(), `${name}: mevcut node_modules bağlantısı eksik veya kırık: ${modules}`);
     fs.symlinkSync(fs.realpathSync(modules), path.join(app, 'node_modules'));
-    // Presence only: no lock/version comparison or dependency writes.
+    // Reuse installed packages; a separate gate compares them with the lockfile.
     const manifest = json(path.join(app, 'package.json'));
     for (const dep of [...Object.keys(manifest.dependencies || {}), 'typescript', '@types/node', ...(name === 'web' ? ['@types/react', '@types/react-dom'] : [])]) {
       need(exists(path.join(modules, dep, 'package.json')), `${name}: bağımlılık eksik: ${dep}. Canlıya paket kurulmadı.`);
@@ -128,6 +129,36 @@ function stageSource(c, stage, settings) {
     NEXT_DISABLE_SWC_WASM: '1',
   };
   return env;
+}
+
+function lockedDependencies(c) {
+  const lock=json(path.join(c.source,'package-lock.json'));
+  for(const name of ['web','api']) {
+    const manifest=json(path.join(c.source,'apps',name,'package.json'));
+    for(const dep of Object.keys(manifest.dependencies||{})) {
+      const expected=lock.packages?.[`apps/${name}/node_modules/${dep}`]||lock.packages?.[`node_modules/${dep}`];
+      need(expected?.version,`${name}: ${dep} lock kaydı eksik.`);
+      const actual=json(path.join(c[name].root,'node_modules',dep,'package.json')).version;
+      need(actual===expected.version,`${name}: ${dep} kurulu=${actual}, lock=${expected.version}. Canlı paketler değiştirilmedi; yayın durduruldu.`);
+    }
+  }
+  const next=json(path.join(c.web.root,'node_modules/next/package.json')).version;
+  const manifest=json(path.join(c.source,'apps/web/package.json'));
+  need(manifest.dependencies.next===next,`Next manifest=${manifest.dependencies.next}, kurulu=${next}; tam sürüm eşleşmesi gerekli.`);
+  const resolve=createRequire(path.join(c.web.root,'node_modules/next/package.json'));
+  for(const dep of ['@next/env',`@next/swc-linux-${process.arch}-gnu`]) {
+    const actual=json(resolve.resolve(dep+'/package.json')).version;
+    need(actual===next,`${dep}=${actual}, Next=${next}; aynı sürüm gerekli.`);
+  }
+  console.log(`Kilitli runtime bağımlılıkları doğrulandı; Next ${next}.`);
+}
+
+function databaseReady(c,stage,settings,env,execute) {
+  require('./quick-deploy-db-check.cjs').generatedClient(c.api.root,path.join(stage,'apps/api/prisma/schema.prisma'));
+  need(!process.env.DATABASE_URL||!settings.api.env.DATABASE_URL||process.env.DATABASE_URL===settings.api.env.DATABASE_URL,'İşlem ortamı ile API .env DATABASE_URL farklı; doğru canlı ortam doğrulanmalı. Değerler yazdırılmadı.');
+  const databaseUrl=settings.api.env.DATABASE_URL||process.env.DATABASE_URL;
+  need(databaseUrl,'API DATABASE_URL eksik; migration durumu doğrulanmadan yayın yapılamaz.');
+  execute('Migration ve Prisma Client salt okunur kontrolü',c.api.node,[path.join(c.source,'scripts/quick-deploy-db-check.cjs'),'--api-root',c.api.root,'--schema',path.join(stage,'apps/api/prisma/schema.prisma')],c.api.root,{...env,DATABASE_URL:databaseUrl});
 }
 
 function build(c, stage, env, execute) {
@@ -255,9 +286,13 @@ function deploy(c = SERVER, execute = run) {
     stage = fs.mkdtempSync(path.join(os.tmpdir(), 'ks-quick-deploy-'));
     fs.chmodSync(stage, 0o700);
     const env = stageSource(c, stage, settings);
+    lockedDependencies(c);
+    databaseReady(c,stage,settings,env,execute);
     build(c, stage, env, execute);
     artifacts(stage);
     const plan = transferPlan(c, stage, settings);
+    // Recheck immediately before the first live artifact/cache/restart write.
+    databaseReady(c,stage,settings,env,execute);
     console.log('\nİki derleme başarılı. Web/API dosyaları aktarılıyor.');
     updating = true;
     quarantineRouteCache(c, settings);
@@ -272,7 +307,7 @@ function deploy(c = SERVER, execute = run) {
   }
 }
 
-module.exports = { SERVER, PDF_FILES, deploy, run, stageSource, build, artifacts, liveSettings, transferPlan, transfer, quarantineRouteCache, restart };
+module.exports = { SERVER, PDF_FILES, deploy, run, stageSource, build, artifacts, liveSettings, lockedDependencies, databaseReady, transferPlan, transfer, quarantineRouteCache, restart };
 if (require.main === module) {
   try {
     need(path.resolve(__dirname, '..') === SERVER.source, `Bu komut yalnız ${SERVER.source} deposunda çalıştırılmalı.`);

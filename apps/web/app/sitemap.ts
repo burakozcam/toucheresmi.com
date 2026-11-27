@@ -3,8 +3,7 @@ import { API_URL } from "../lib/api";
 import { answerKeyPath } from "../lib/answer-key";
 import { SITE_URL } from "../config/site";
 
-type SitemapAnswerKey = { id: string; publisher: { name: string }; examName: string; grade: number; publishedAt: string };
-type SitemapResponse = { items: SitemapAnswerKey[]; totalPages: number };
+type SitemapAnswerKey = { id: string; publisher: { name: string }; examName: string; grade: number; publishedAt: string; updatedAt:string };
 
 export const dynamic = "force-dynamic";
 
@@ -21,19 +20,13 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     { url: `${SITE_URL}/contact`, changeFrequency: "monthly", priority: 0.5 },
   ];
   try {
-  const firstResponse = await fetch(`${API_URL}/api/answer-keys?limit=50&page=1`, { cache: "no-store", signal: AbortSignal.timeout(8000) });
+  const firstResponse = await fetch(`${API_URL}/api/answer-key-index`, { cache: "no-store", signal: AbortSignal.timeout(8000) });
   if (!firstResponse.ok) throw new Error(`Cevap anahtarı site haritası yüklenemedi (${firstResponse.status}).`);
-  const firstPage = await firstResponse.json() as SitemapResponse;
-  const pages = [firstPage];
-  for (let page = 2; page <= firstPage.totalPages; page += 1) {
-    const response = await fetch(`${API_URL}/api/answer-keys?limit=50&page=${page}`, { cache: "no-store", signal: AbortSignal.timeout(8000) });
-    if (!response.ok) throw new Error(`Cevap anahtarı site haritası yüklenemedi (${response.status}, sayfa ${page}).`);
-    pages.push(await response.json() as SitemapResponse);
-  }
-  const entries = pages.flatMap((page) => page.items).map((item) => {
+  const items = await firstResponse.json() as SitemapAnswerKey[];
+  const entries = items.map((item) => {
     return {
       url: `${SITE_URL}${answerKeyPath(item)}`,
-      lastModified: new Date(item.publishedAt),
+      lastModified: new Date(item.updatedAt),
       changeFrequency: "monthly" as const,
       priority: 0.7,
     };

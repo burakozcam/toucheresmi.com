@@ -1,0 +1,46 @@
+{
+  "date": "2026-11-28",
+  "baseCommit": "5091086d4a4d29f30706abae284e38e0205ddfb4",
+  "source": "Tracked base plus scoped v1.5.0 changes; unrelated working changes excluded.",
+  "installation": {
+    "command": "npm ci --ignore-scripts --include=dev --no-audit --no-fund",
+    "clean": true,
+    "lockfileUnchanged": true,
+    "lockfileSha256": "d5c89901cd74ae56a1975218cf572a726c911ba5f31079d3f28878c200a70dbe"
+  },
+  "versions": {
+    "node": "22.23.5",
+    "next": "15.5.29",
+    "nextEnv": "15.5.29",
+    "swc": "15.5.29",
+    "react": "19.3.1",
+    "reactDom": "19.3.1",
+    "prisma": "6.19.3",
+    "prismaClient": "6.19.3"
+  },
+  "clientGeneration": true,
+  "apiProductionBuild": true,
+  "webProductionBuild": true,
+  "webApiOrigin": "https://api.kurumsalsinav.com",
+  "lowResourceBuild": true,
+  "regressionTests": {
+    "passed": 335,
+    "failed": 0
+  },
+  "deploymentTests": {
+    "passed": 40,
+    "failed": 0
+  },
+  "staticAssetsWithBuild": "passed",
+  "databaseGate": {
+    "scope": "Disposable localhost PostgreSQL",
+    "proof": {
+      "migrations": 30,
+      "schemaHash": "09aabe15efa3e7b6b72406f94a14cb42ce510e681561ac7745d59ce9fda915be",
+      "profileTypeColumn": true
+    },
+    "pendingMigrationRejected": true,
+    "checksumMismatchRejected": true
+  },
+  "productionDeployment": "Pending operator terminal steps; no production migration, generate or activation executed."
+}

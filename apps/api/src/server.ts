@@ -1666,6 +1666,10 @@ app.post(
   },
 );
 
+// One lightweight snapshot avoids pagination gaps while the public index changes.
+app.get('/api/answer-key-index',async(_request,response,next)=>{
+ try{response.json(await prisma.publishedAnswerKey.findMany({where:{published:true},select:{id:true,examName:true,grade:true,publishedAt:true,updatedAt:true,publisher:{select:{name:true}}},orderBy:[{publishedAt:'desc'},{id:'desc'}]}));}catch(error){next(error);}
+});
 app.get("/api/answer-keys", async (request, response, next) => {
   try {
     const publisherId = typeof request.query.publisherId === "string" ? request.query.publisherId : undefined;
@@ -1710,7 +1714,7 @@ app.get("/api/answer-keys", async (request, response, next) => {
             select: { id: true, category: true, originalFileName: true, mimeType: true, size: true, createdAt: true,generated:true },
           },
         },
-        orderBy: { publishedAt: "desc" },
+        orderBy: [{ publishedAt: "desc" },{id:'desc'}],
         skip: (page - 1) * limit,
         take: limit,
       }),
@@ -1730,6 +1734,7 @@ app.get("/api/answer-keys/:id", async (request, response, next) => {
       where: { id: answerKeyId, published: true },
       include: {
         publisher: { select: { id: true, name: true } },
+        opticalKey: {select:{questions:true}},
         files: {
           orderBy: { createdAt: "desc" },
           select: { id: true, category: true, originalFileName: true, mimeType: true, size: true, createdAt: true,generated:true },
@@ -1740,7 +1745,8 @@ app.get("/api/answer-keys/:id", async (request, response, next) => {
       response.status(404).json({ error: "Yayımlanmış cevap anahtarı bulunamadı." });
       return;
     }
-    response.json(item);
+    const {opticalKey,...details}=item;const questions=Array.isArray(opticalKey?.questions)?opticalKey.questions:[];
+    response.json({...details,booklets:[...new Set(questions.flatMap((q:any)=>Object.keys(q.positions??{})))].sort()});
   } catch (error) {
     next(error);
   }
@@ -1916,7 +1922,7 @@ const saveAnswerKey: express.RequestHandler[] = [
       const showInEvaluation=parsed.data.showInEvaluation??current.showInEvaluation, penalty=parsed.data.penalty??current.opticalKey?.penalty??3;
       try { evaluation=reviewed??prepareEvaluation(effectiveFiles,showInEvaluation,current.opticalKey?.questions,uploadedFiles.length>0,parsed.data.evaluationFormat); }
       catch(error){response.status(400).json({error:error instanceof Error?error.message:"Değerlendirme anahtarı okunamadı."});return;}
-      if(evaluation&&!current.opticalKey&&!parsed.data.skipDefaultProfile)evaluation=await configuredNewExamProfile(evaluation,pdfPublisherName??"",parsed.data.grade);
+      if(evaluation&&!current.opticalKey&&!parsed.data.skipDefaultProfile)evaluation=await configuredNewExamProfile(evaluation,pdfPublisherName??"",parsed.data.grade,parsed.data.examName);
       const replacementFiles = uploadedFiles.map((file) => {
         const extension = path.extname(file.originalname).toLowerCase().replace(".", "");
         const targetDirectory = path.join(storageRoot, "answer-keys", answerKeyId);
@@ -2009,7 +2015,7 @@ const saveAnswerKey: express.RequestHandler[] = [
   },
 ];
 app.get("/api/admin/answer-key-imports/:id",requireAuth,requireRole(Role.SUPER_ADMIN),async(request:AuthenticatedRequest,response,next)=>{try{const row=await prisma.answerKeyImportReceipt.findFirst({where:{id:String(request.params.id),actorId:request.user!.id}});response.json({saved:!!row,publicationId:row?.publicationId});}catch(e){next(e);}});
-app.post("/api/admin/answer-key-defaults",requireAuth,requireRole(Role.SUPER_ADMIN),async(request:AuthenticatedRequest,response,next)=>{try{const data=z.object({publisher:z.string(),grade:z.number().int().min(1).max(12),questions:z.array(opticalQuestionSchema).min(1).max(300)}).parse(request.body);const {missingExamProfile}=await import('./scoring-profile');response.json({questions:opticalQuestionsSchema.parse(await missingExamProfile(data.questions,data.publisher,data.grade))});}catch(e){if(e instanceof Error)response.status(400).json({error:e.message});else next(e);}});
+app.post("/api/admin/answer-key-defaults",requireAuth,requireRole(Role.SUPER_ADMIN),async(request:AuthenticatedRequest,response,next)=>{try{const data=z.object({publisher:z.string(),grade:z.number().int().min(1).max(12),examName:z.string().max(180).default(''),questions:z.array(opticalQuestionSchema).min(1).max(300)}).parse(request.body);const {missingExamProfile}=await import('./scoring-profile');response.json({questions:opticalQuestionsSchema.parse(await missingExamProfile(data.questions,data.publisher,data.grade,data.examName))});}catch(e){if(e instanceof Error)response.status(400).json({error:e.message});else next(e);}});
 app.post("/api/admin/answer-keys",...saveAnswerKey);
 app.patch("/api/admin/answer-keys/:id",...saveAnswerKey);
 

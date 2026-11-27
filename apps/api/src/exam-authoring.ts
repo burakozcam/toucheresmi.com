@@ -26,7 +26,7 @@ examAuthoringRouter.post('/api/admin/bulk-exams',async(request:AuthenticatedRequ
   const files:string[]=[];let committed=false;
   try{
    const input=examInput.parse(raw),publisher=await prisma.publisher.findFirst({where:{id:input.publisherId,active:true}});if(!publisher)throw Error('Etkin yayınevi seçin.');
-   const coverImage=input.coverImage?await optimizedCover(input.coverImage):null,questions=await configuredNewExamProfile(input.questions,publisher.name,input.grade);
+   const coverImage=input.coverImage?await optimizedCover(input.coverImage):null,questions=await configuredNewExamProfile(input.questions,publisher.name,input.grade,input.examName);
    const result=await prisma.$transaction(async tx=>{
     await tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtext(${input.publisherId+':'+input.grade}))`;
     if(await tx.publishedAnswerKey.findFirst({where:{publisherId:input.publisherId,grade:input.grade,examName:{equals:input.examName,mode:'insensitive'}}}))throw Error('Bu yayınevi ve sınıfta aynı adlı sınav zaten var.');

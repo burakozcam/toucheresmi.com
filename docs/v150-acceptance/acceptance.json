@@ -1,0 +1,24 @@
+{
+  "checks": [
+    "63 real files: processing state, controls restored, closed editors make zero profile requests, single warning per row",
+    "General LGS fallback: 63 defaults in one profile request, both bulk flags and per-row exceptions persist",
+    "All 62 public answer URLs render; SSR title/description/H1/facts/booklets/canonical and normal list links, sitemap, wrong-slug redirect and evaluation-only exclusion",
+    "Publish/unpublish/re-publish/removal updates list, detail and sitemap immediately, with no-store headers",
+    "robots permits published answer keys and declares the canonical sitemap",
+    "Admin and dealer create/select an institution inline and import students with three separate first-login labels, short email and 9-character password",
+    "320/390/1440 light/dark: visible content, no horizontal overflow, CLS < 0.1, entrance motion and dynamic reduced-motion compliance"
+  ],
+  "metrics": {
+    "preview63Ms": 5376.746724,
+    "profiles63Ms": 6443.7516,
+    "save63Ms": 8415.443620000002,
+    "cls-320-light": 0.00318948515625,
+    "cls-320-dark": 0.0028138619140625,
+    "cls-390-light": 0.004662020673076923,
+    "cls-390-dark": 0.005246222115384616,
+    "cls-1440-light": 0.0018935729453004439,
+    "cls-1440-dark": 0.0015811508291739005
+  },
+  "engine": "158.0.8127.36",
+  "searchConsole": "No connected Search Console access; 28-day metrics and indexing inspection unavailable."
+}

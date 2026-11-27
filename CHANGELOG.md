@@ -1,3 +1,13 @@
+# v1.5.0 · 2026-11-28 · yerel doğrulama
+
+- Ana sayfa açılış katmanı ve girişteki sabit bekleme kaldırıldı; numarayla sonuç sorgusunda önce eşleşen sınavlar seçilir.
+- 63 dosyalık toplu ekleme, iki yayını birlikte açma, satır istisnaları, tek profil isteği, ilerleme ve tahmini süre doğrulandı.
+- Sınıf/sınav türüne uygun genel katsayı profili desteği ve tekrarsız uyarılar eklendi.
+- E-Sınavda aynı ekrandan kurum oluşturma, kısa giriş e-postası ve 9 karakterli rastgele geçici şifre; mevcut hesapların korunması.
+- Dijital sonuç kodu otomatik indekslenir. SEO URL’leri korunur; sınava özel HTML/kitapçıklar ve tek sorguyla güncel site haritası sağlanır.
+- Tema uyumlu kart/bölüm hareketleri, mobil kaydırma ve azaltılmış hareket kabulü tamamlandı.
+- 335 test geçti. Önce/sonra süreleri, gerçek tarayıcı kabulü, canlı salt okunur SEO ve Search Console erişim sınırı: [v1.5.0 raporu](docs/v150-release-report.md). Canlı dağıtım yapılmadı.
+
 # v1.4.9 · 2026-11-27 · yerel geliştirme
 
 - Öğrenci numarası paylaşımı kurum adıyla açık/kapalı gösterilir; kapalı kurumdan kod/hesap girişine geçilir. 16 ve 24 karakterli kodların ayrı yetkileri korunur. Canlı giriş arızası bu yerel çalışmayla çözülmüş sayılmadı.

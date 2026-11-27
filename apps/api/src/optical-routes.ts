@@ -514,15 +514,15 @@ for(const mode of ["preview","save"]){opticalRouter.post(`/results/:id/re-evalua
 
 opticalRouter.get("/score-profiles",admin,wrap(async(_req,res)=>{
  const saved=await prisma.scoreProfile.findMany({orderBy:{updatedAt:"desc"}});
- res.json([builtinScoreProfile,...saved]);
+ res.json([...saved,builtinScoreProfile]);
 }));
 opticalRouter.post("/score-profiles",admin,wrap(async(req,res)=>{
- const input=z.object({id:z.string().min(1).max(100).optional(),name:z.string().trim().min(2).max(120),multipleMark:z.enum(["wrong","blank"]).default("wrong"),base:z.number().finite().min(0).max(500),weights:z.record(z.string(),z.number().finite().positive().max(100))}).parse(req.body);
- const expected=Object.keys(builtinScoreProfile.weights).sort().join(),weights=Object.fromEntries(Object.entries(input.weights).map(([k,v])=>[lessonIdentity(k),v]));
- if(Object.keys(weights).sort().join()!==expected){res.status(400).json({error:"Altı LGS dersinin katsayılarını tanımlayın."});return;}
+ const input=z.object({id:z.string().min(1).max(100).optional(),name:z.string().trim().min(2).max(120),publisher:z.string().trim().max(120).default("OZDEBIR"),grade:z.number().int().min(1).max(12).default(8),examType:z.enum(["","LGS","TYT","AYT","YDT","KPSS","MUFREDAT"]).default(""),multipleMark:z.enum(["wrong","blank"]).default("wrong"),base:z.number().finite().min(0).max(500),weights:z.record(z.string(),z.number().finite().positive().max(100))}).parse(req.body);
+ const weights=Object.fromEntries(Object.entries(input.weights).map(([k,v])=>[lessonIdentity(k),v]));
+ if(!Object.keys(weights).length){res.status(400).json({error:"En az bir ders katsayısı tanımlayın."});return;}
  const result=await prisma.$transaction(async tx=>{
-  await tx.scoreProfile.updateMany({where:{publisher:"OZDEBIR",grade:8,active:true},data:{active:false}});
-  const data={name:input.name,base:input.base,multipleMark:input.multipleMark,weights,publisher:"OZDEBIR",grade:8,active:true};
+  await tx.scoreProfile.updateMany({where:{publisher:input.publisher,grade:input.grade,examType:input.examType,active:true},data:{active:false}});
+  const data={name:input.name,base:input.base,multipleMark:input.multipleMark,weights,publisher:input.publisher,grade:input.grade,examType:input.examType,active:true};
   return input.id&&input.id!==builtinScoreProfile.id?tx.scoreProfile.update({where:{id:input.id},data}):tx.scoreProfile.create({data});
  });res.status(201).json(result);
 }));

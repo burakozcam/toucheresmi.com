@@ -1,0 +1,1 @@
+ALTER TABLE "ScoreProfile" ADD COLUMN "examType" TEXT NOT NULL DEFAULT '';

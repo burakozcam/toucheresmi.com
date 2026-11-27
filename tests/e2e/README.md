@@ -315,3 +315,33 @@ Excel öğrenci/ilk şifre/grup/atama/optik/teslim/yayın/karne/analiz/asistan, 
 Eksik görsel kabul tamamlandı: `docs/v149-browser-acceptance.md`. Gerçek API ve 320/390/1440 px için `node tests/e2e/v149-browser.cjs` kullanılır. Önce atılabilir v149 PostgreSQL veritabanı açık olmalı ve Web `NEXT_PUBLIC_API_URL=http://localhost:4079` ile üretim modunda derlenmelidir. Betik kendi API/Web süreçlerini kapatır; her giriş genişliği arasında API’yi yeniden başlatarak gerçek istek sınırını korur.
 
 Kurulu araçlar `PLAYWRIGHT_MODULE=/path/to/playwright` ve `CHROMIUM_PATH=/path/to/chrome` ile seçilebilir. Yalnız etkilenen gruplar `UI_ONLY=panel,layout` ile çalıştırılabilir. Test fixture’ı özel `/tmp/ks-v149-browser-fixture.json` dosyasındadır; rapora veya kaynak depoya eklemeyin. Kod alanları görüntülerde maskelenir; trace/HAR alınmaz.
+# v1.5.0 kabulü
+
+Bu betikler mevcut `v149-env.cjs` korumasını kullanır: yalnız
+`127.0.0.1:55479/ks_v149_acceptance` adlı atılabilir PostgreSQL kabul edilir.
+Başka veritabanında çalıştırılmaz. Yeni, boş örnekte bütün migration’ları ve
+Prisma Client üretimini tamamlayın; Web’i `NEXT_PUBLIC_API_URL=http://localhost:4079`
+ile üretim modunda derleyin.
+
+API için `node --import tsx tests/e2e/v149-serve.cjs`, Web için
+`NEXT_PUBLIC_API_URL=http://localhost:4079 node node_modules/next/dist/bin/next start apps/web --hostname 127.0.0.1 --port 3179`
+ayrı terminallerde çalışmalıdır. Sonra sırayla:
+
+```sh
+node --import tsx tests/e2e/v149-ui-seed.cjs
+node --import tsx tests/e2e/v150-seed.cjs
+node tests/e2e/v150-perf.cjs after
+node --import tsx tests/e2e/v150-acceptance.cjs
+UI_ONLY=entry UI_WIDTHS=390 node tests/e2e/v149-ui.cjs
+node tests/e2e/v150-motion.cjs
+```
+
+`v150-perf.cjs before` yalnız değişiklik öncesi üretim derlemesiyle kullanılır.
+İki koşuda aynı fixture/veritabanını koruyun; performans betiğini diğer testlerle
+eşzamanlı çalıştırmayın. IP/öğrenci deneme sınırlarını aşan tekrarlar için yalnız
+sahip olduğunuz yerel API’yi yeniden başlatın.
+
+Fixture hesapları ve erişim kodları yalnız özel `/tmp` dosyalarında tutulur.
+`test-results/v150` altında sır içermeyen ölçüm ve görseller vardır.
+`v150-live.cjs` ayrıca canlı sitenin yalnız herkese açık sayfalarını okur;
+yayınlama/yayından kaldırma deneyi yalnız yerel kabul betiğindedir.
