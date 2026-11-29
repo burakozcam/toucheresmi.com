@@ -1,7 +1,8 @@
 "use client";
-import {useEffect,useRef,useState} from "react";
+import {useState} from "react";
 import UiIcon from "./ui-icon";
 
+import handwriting from "./open-ended-solution.png";
 import SecurityLock from './security-lock';
 import {useHomeScene,SceneProgress} from './use-home-scene';
 const answers=['A','B','D','D','E','C','C','D','A','B','A','E'];
@@ -34,8 +35,7 @@ export function BatchScene(){
 // Scripted local handwriting illustration; no OCR or grading service is called.
 export function OpenEndedScene(){
  const {root,step,controls}=useHomeScene(6500,100,true),[imageFailed,setImageFailed]=useState(false);
- const image=useRef<HTMLImageElement>(null);
- useEffect(()=>{if(image.current?.complete&&!image.current.naturalWidth)setImageFailed(true);},[]);
+
  const scanned=Math.min(1,Math.max(0,(step-2)/52)),scanning=step>2&&scanned<1;
  const rubric=[
   {label:'Denklemleri taraf tarafa topla',expression:'4x = 20',points:3},
@@ -52,7 +52,7 @@ export function OpenEndedScene(){
     <div className="open-demo-question"><small>SORU · MATEMATİK</small><h3>2x + y = 8, 2x − y = 12 ise x ve y’yi bul.</h3></div>
     <div className="open-demo-sheet"><div className="open-demo-source-heading"><small>ÖĞRENCİNİN EL YAZISI CEVABI</small><span data-scanning={scanning}><i/>{scanned===1?'Tarama tamamlandı':scanning?'Taranıyor…':'Taramaya hazır'}</span></div>
      <div className="open-demo-photo" data-scanned={scanned===1}>
-      {!imageFailed?<img ref={image} src="/open-ended-solution-v148.webp" width="960" height="640" alt="Örnek öğrenci çözümü: 4x = 20; x = 5; y = 8 − 2 · 5 = −2." loading="lazy" decoding="async" onError={()=>setImageFailed(true)}/>:<div className="open-demo-fallback" role="img" aria-label="El yazısı görselinin yerel metin yedeği"><span>4x = 20</span><span>x = 5</span><span>y = 8 − 2 · 5 = −2</span></div>}
+      {!imageFailed?<img src={handwriting.src} width={handwriting.width} height={handwriting.height} alt="Örnek öğrenci çözümü: 4x = 20; x = 5; y = 8 − 2 · 5 = −2." loading="lazy" decoding="async" onError={()=>setImageFailed(true)}/>:<p role="status">El yazısı görseli yüklenemedi.</p>}
       <div className="open-demo-read-overlay" aria-hidden="true">{rubric.map((r,i)=><span key={r.expression} data-visible={scanned>=[.3,.57,.84][i]}/>)}</div>
       {scanning&&<i className="open-demo-scan" aria-hidden="true" style={{top:`${scanned*100}%`}}><span/></i>}
      </div><div className="open-demo-source-caption"><span>Temsili el yazısı</span><span>{rubric.filter((_,i)=>scanned>=[.3,.57,.84][i]).length} / 3 satır</span></div>

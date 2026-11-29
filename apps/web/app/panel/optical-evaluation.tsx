@@ -17,9 +17,9 @@ import LocationFields from "../location-fields";
 import SchoolLocationSelect from "./school-location-select";
 const archiveFailure=(e:unknown)=>e instanceof OpticalRequestError&&e.status===404?"TXT arşivi API’de bulunamadı. API ve Web güncellemesini birlikte tamamlayın.":(e as Error).message;
 type ArchivedTxt={id:string;name:string;size:number;createdAt:string;evaluatedAt:string|null;resultId:string|null;uploadedBy:string};
-export default function OpticalEvaluation({token,onSaved,canCreateSchool=false}:{token:string;screen?:"upload"|"results";onSaved?:(id:string,schoolId:string,keyId:string)=>void;canCreateSchool?:boolean}){
+export default function OpticalEvaluation({token,onSaved,initialKeyId="",canCreateSchool=false}:{token:string;initialKeyId?:string;screen?:"upload"|"results";onSaved?:(id:string,schoolId:string,keyId:string)=>void;canCreateSchool?:boolean}){
  const catalog=useOpticalCatalog(token);
- const [schoolId,setSchoolId]=useState(""),[templateId,setTemplateId]=useState(""),[keyId,setKeyId]=useState(""),[mergeSessions,setMergeSessions]=useState("true");
+ const [schoolId,setSchoolId]=useState(""),[templateId,setTemplateId]=useState(""),[keyId,setKeyId]=useState(initialKeyId),[mergeSessions,setMergeSessions]=useState("true");
  const [localFiles,setLocalFiles]=useState<File[]>([]),[archive,setArchive]=useState<ArchivedTxt[]>([]),[selectedIds,setSelectedIds]=useState<string[]>([]),[archiveLoading,setArchiveLoading]=useState(true),[uploading,setUploading]=useState(false),[evaluating,setEvaluating]=useState(false);
  const [error,setError]=useState(""),[archiveError,setArchiveError]=useState(""),[notice,setNotice]=useState(""),[snapshot,setSnapshot]=useState<OpticalSnapshot|null>(null);
  const [showSchoolForm,setShowSchoolForm]=useState(false),[schoolName,setSchoolName]=useState(""),[schoolCity,setSchoolCity]=useState(""),[schoolDistrict,setSchoolDistrict]=useState("");

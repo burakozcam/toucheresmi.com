@@ -43,7 +43,7 @@ type MemberRow = {
   lastLoginAt?: string | null;
 };
 
-export default function RegistrationRequests({ token }: { token: string }) {
+export default function RegistrationRequests({ token,pendingOnly=false }: { token: string;pendingOnly?:boolean }) {
   const [activityUser,setActivityUser]=useState<User|null>(null);
   const [humanToken,setHumanToken]=useState("");const [attempt,setAttempt]=useState(0);
   const [registrations, setRegistrations] = useState<Registration[]>([]);
@@ -199,7 +199,7 @@ export default function RegistrationRequests({ token }: { token: string }) {
       kind: "user",
       status: user.active ? "APPROVED" : "INACTIVE",
     })),
-  ].sort((first, second) => new Date(second.createdAt).getTime() - new Date(first.createdAt).getTime());
+  ].filter(row=>!pendingOnly||row.status==="PENDING").sort((first, second) => new Date(second.createdAt).getTime() - new Date(first.createdAt).getTime());
   const pendingCount = registrations.filter((registration) => registration.status === "PENDING").length;
   const statusLabels = { PENDING: "Onay bekliyor", APPROVED: "Onaylandı", REJECTED: "Reddedildi", INACTIVE: "Erişimi kapalı" };
 

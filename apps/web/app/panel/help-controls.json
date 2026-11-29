@@ -116,6 +116,139 @@
     "max": "",
     "review": false
   },
+  "panel-admin-dashboard-1": {
+    "id": "panel-admin-dashboard-1",
+    "file": "apps/web/app/panel/admin-dashboard.tsx",
+    "tag": "button",
+    "type": "button",
+    "label": "Kayıt işlemi",
+    "options": [],
+    "accept": "",
+    "required": false,
+    "min": "",
+    "max": "",
+    "review": false
+  },
+  "panel-admin-dashboard-2": {
+    "id": "panel-admin-dashboard-2",
+    "file": "apps/web/app/panel/admin-dashboard.tsx",
+    "tag": "button",
+    "type": "button",
+    "label": "Kayıt işlemi",
+    "options": [],
+    "accept": "",
+    "required": false,
+    "min": "",
+    "max": "",
+    "review": false
+  },
+  "panel-admin-dashboard-3": {
+    "id": "panel-admin-dashboard-3",
+    "file": "apps/web/app/panel/admin-dashboard.tsx",
+    "tag": "select",
+    "type": "select",
+    "label": "Seçim alanı",
+    "options": [
+      "Bugün",
+      "Son 7 gün"
+    ],
+    "accept": "",
+    "required": false,
+    "min": "",
+    "max": "",
+    "review": false
+  },
+  "panel-admin-dashboard-4": {
+    "id": "panel-admin-dashboard-4",
+    "file": "apps/web/app/panel/admin-dashboard.tsx",
+    "tag": "button",
+    "type": "button",
+    "label": "Web · API Derleme API sağlığı · Kontrol ediliyor…",
+    "options": [],
+    "accept": "",
+    "required": false,
+    "min": "",
+    "max": "",
+    "review": false
+  },
+  "panel-admin-notes-1": {
+    "id": "panel-admin-notes-1",
+    "file": "apps/web/app/panel/admin-notes.tsx",
+    "tag": "input",
+    "type": "input",
+    "label": "Başlık",
+    "options": [],
+    "accept": "",
+    "required": true,
+    "min": "",
+    "max": "",
+    "review": false
+  },
+  "panel-admin-notes-2": {
+    "id": "panel-admin-notes-2",
+    "file": "apps/web/app/panel/admin-notes.tsx",
+    "tag": "textarea",
+    "type": "textarea",
+    "label": "Not metni",
+    "options": [],
+    "accept": "",
+    "required": true,
+    "min": "",
+    "max": "",
+    "review": false
+  },
+  "panel-admin-notes-3": {
+    "id": "panel-admin-notes-3",
+    "file": "apps/web/app/panel/admin-notes.tsx",
+    "tag": "button",
+    "type": "button",
+    "label": "Kaydet",
+    "options": [],
+    "accept": "",
+    "required": false,
+    "min": "",
+    "max": "",
+    "review": false
+  },
+  "panel-admin-notes-4": {
+    "id": "panel-admin-notes-4",
+    "file": "apps/web/app/panel/admin-notes.tsx",
+    "tag": "button",
+    "type": "button",
+    "label": "Vazgeç",
+    "options": [],
+    "accept": "",
+    "required": false,
+    "min": "",
+    "max": "",
+    "review": false
+  },
+  "panel-admin-notes-5": {
+    "id": "panel-admin-notes-5",
+    "file": "apps/web/app/panel/admin-notes.tsx",
+    "tag": "button",
+    "type": "button",
+    "label": "Düzenle",
+    "options": [],
+    "accept": "",
+    "required": false,
+    "min": "",
+    "max": "",
+    "review": false
+  },
+  "panel-admin-notes-6": {
+    "id": "panel-admin-notes-6",
+    "file": "apps/web/app/panel/admin-notes.tsx",
+    "tag": "button",
+    "type": "button",
+    "label": "Sil",
+    "options": [],
+    "accept": "",
+    "required": false,
+    "min": "",
+    "max": "",
+    "review": false
+  },
   "panel-announcements-1": {
     "id": "panel-announcements-1",
     "file": "apps/web/app/panel/announcements.tsx",
@@ -1039,6 +1172,19 @@
     "max": "",
     "review": false
   },
+  "panel-answer-key-management-16x": {
+    "id": "panel-answer-key-management-16x",
+    "file": "apps/web/app/panel/answer-key-management.tsx",
+    "tag": "input",
+    "type": "checkbox",
+    "label": "Yayın bekleyen cevap anahtarları",
+    "options": [],
+    "accept": "",
+    "required": false,
+    "min": "",
+    "max": "",
+    "review": false
+  },
   "panel-answer-key-management-14x": {
     "id": "panel-answer-key-management-14x",
     "file": "apps/web/app/panel/answer-key-management.tsx",
@@ -1128,6 +1274,19 @@
     "tag": "summary",
     "type": "summary",
     "label": "Teknik ayrıntılar",
+    "options": [],
+    "accept": "",
+    "required": false,
+    "min": "",
+    "max": "",
+    "review": false
+  },
+  "panel-answer-key-management-24xx": {
+    "id": "panel-answer-key-management-24xx",
+    "file": "apps/web/app/panel/answer-key-management.tsx",
+    "tag": "button",
+    "type": "button",
+    "label": "Ölçme Değerlendirme Sisteminde Aç",
     "options": [],
     "accept": "",
     "required": false,
@@ -1760,7 +1919,7 @@
     "file": "apps/web/app/panel/bulk-answer-keys.tsx",
     "tag": "input",
     "type": "file",
-    "label": "Cevap anahtarı dosyalarını seç",
+    "label": "Yayınevi ve sınav listeleri yükleniyor… / Cevap anahtarı dosyalarını seç",
     "options": [],
     "accept": ".pdf,.xlsx,.xls,.csv,.tsv,.png,.jpg,.jpeg,.webp",
     "required": false,
@@ -1867,6 +2026,19 @@
     "max": "",
     "review": false
   },
+  "panel-bulk-answer-keys-13x": {
+    "id": "panel-bulk-answer-keys-13x",
+    "file": "apps/web/app/panel/bulk-answer-keys.tsx",
+    "tag": "input",
+    "type": "checkbox",
+    "label": "Katsayısız toplu onaya dahil et",
+    "options": [],
+    "accept": "",
+    "required": false,
+    "min": "",
+    "max": "",
+    "review": false
+  },
   "panel-bulk-answer-keys-12": {
     "id": "panel-bulk-answer-keys-12",
     "file": "apps/web/app/panel/bulk-answer-keys.tsx",
@@ -1888,6 +2060,19 @@
     "label": "Ayrı kazanım dosyası (isteğe bağlı)",
     "options": [],
     "accept": ".xlsx,.xls,.csv,.tsv,.pdf",
+    "required": false,
+    "min": "",
+    "max": "",
+    "review": false
+  },
+  "panel-bulk-answer-keys-16x": {
+    "id": "panel-bulk-answer-keys-16x",
+    "file": "apps/web/app/panel/bulk-answer-keys.tsx",
+    "tag": "input",
+    "type": "file",
+    "label": "Hatalı dosyayı değiştir",
+    "options": [],
+    "accept": ".xlsx,.xls,.csv,.tsv,.pdf,.png,.jpg,.jpeg,.webp",
     "required": false,
     "min": "",
     "max": "",
@@ -1945,12 +2130,12 @@
     "max": "",
     "review": false
   },
-  "panel-bulk-answer-keys-17": {
-    "id": "panel-bulk-answer-keys-17",
+  "panel-bulk-answer-keys-20x": {
+    "id": "panel-bulk-answer-keys-20x",
     "file": "apps/web/app/panel/bulk-answer-keys.tsx",
-    "tag": "input",
-    "type": "checkbox",
-    "label": "Eksik katsayılara varsayılanı uygula",
+    "tag": "button",
+    "type": "button",
+    "label": "Seçili dosya için katsayısız devam et",
     "options": [],
     "accept": "",
     "required": false,
@@ -1958,12 +2143,12 @@
     "max": "",
     "review": false
   },
-  "panel-bulk-answer-keys-18": {
-    "id": "panel-bulk-answer-keys-18",
+  "panel-bulk-answer-keys-21x": {
+    "id": "panel-bulk-answer-keys-21x",
     "file": "apps/web/app/panel/bulk-answer-keys.tsx",
     "tag": "button",
     "type": "button",
-    "label": "Eksik katsayıları yeniden kontrol et",
+    "label": "Katsayı profillerini yeniden yükle",
     "options": [],
     "accept": "",
     "required": false,
@@ -2531,7 +2716,7 @@
     "file": "apps/web/app/panel/cover-editor.tsx",
     "tag": "summary",
     "type": "summary",
-    "label": "Sınav kapağı · Görsel var",
+    "label": "Kapak Görseli · Görsel var",
     "options": [],
     "accept": "",
     "required": false,
@@ -2596,7 +2781,7 @@
     "file": "apps/web/app/panel/cover-editor.tsx",
     "tag": "ActionButton",
     "type": "button",
-    "label": "Kırpmayı uygula ve kapağı kaydet",
+    "label": "Kapağı uygula",
     "options": [],
     "accept": "",
     "required": false,
@@ -3166,6 +3351,35 @@
     "max": "",
     "review": false
   },
+  "panel-e-exam-management-1x": {
+    "id": "panel-e-exam-management-1x",
+    "file": "apps/web/app/panel/e-exam-management.tsx",
+    "tag": "select",
+    "type": "select",
+    "label": "Seçim alanı",
+    "options": [
+      "Sınav seçin",
+      " ·  . sınıf · "
+    ],
+    "accept": "",
+    "required": false,
+    "min": "",
+    "max": "",
+    "review": false
+  },
+  "panel-e-exam-management-2xx": {
+    "id": "panel-e-exam-management-2xx",
+    "file": "apps/web/app/panel/e-exam-management.tsx",
+    "tag": "button",
+    "type": "button",
+    "label": "Ölçme Değerlendirme Sisteminde Aç",
+    "options": [],
+    "accept": "",
+    "required": false,
+    "min": "",
+    "max": "",
+    "review": false
+  },
   "panel-e-exam-management-1": {
     "id": "panel-e-exam-management-1",
     "file": "apps/web/app/panel/e-exam-management.tsx",
@@ -3401,6 +3615,19 @@
     ],
     "accept": "",
     "required": true,
+    "min": "",
+    "max": "",
+    "review": false
+  },
+  "panel-e-exam-management-21x": {
+    "id": "panel-e-exam-management-21x",
+    "file": "apps/web/app/panel/e-exam-management.tsx",
+    "tag": "button",
+    "type": "button",
+    "label": "Ölçme Değerlendirme Sisteminde Aç",
+    "options": [],
+    "accept": "",
+    "required": false,
     "min": "",
     "max": "",
     "review": false
@@ -4934,7 +5161,7 @@
     "label": "Seçim alanı",
     "options": [
       "Seçim gerekli",
-      " ·  · TXT "
+      "Satır  ·   · Optik koordinat:  · Önerilen TXT konumu:  – "
     ],
     "accept": "",
     "required": false,
@@ -10815,7 +11042,8 @@
     "type": "select",
     "label": "Talep durum filtresi",
     "options": [
-      "Tümü"
+      "Tümü",
+      "Açık talepler"
     ],
     "accept": "",
     "required": false,
@@ -11620,15 +11848,15 @@
   "pdf-duzenleyici-editor-1": {
     "id": "pdf-duzenleyici-editor-1",
     "file": "apps/web/app/pdf-duzenleyici/editor.tsx",
-    "tag": "ActionButton",
-    "type": "ActionButton",
-    "label": "✎",
+    "tag": "button",
+    "type": "button",
+    "label": "← Tüm Araçlar",
     "options": [],
     "accept": "",
     "required": false,
     "min": "",
     "max": "",
-    "review": true
+    "review": false
   },
   "pdf-duzenleyici-editor-2": {
     "id": "pdf-duzenleyici-editor-2",
@@ -11897,6 +12125,45 @@
     "tag": "select",
     "type": "select",
     "label": "Seçim alanı",
+    "options": [],
+    "accept": "",
+    "required": false,
+    "min": "",
+    "max": "",
+    "review": false
+  },
+  "answer-pdf-options-1x": {
+    "id": "answer-pdf-options-1x",
+    "file": "apps/web/app/answer-pdf-options.tsx",
+    "tag": "button",
+    "type": "button",
+    "label": "Kayıt işlemi",
+    "options": [],
+    "accept": "",
+    "required": false,
+    "min": "",
+    "max": "",
+    "review": false
+  },
+  "answer-pdf-options-2x": {
+    "id": "answer-pdf-options-2x",
+    "file": "apps/web/app/answer-pdf-options.tsx",
+    "tag": "button",
+    "type": "button",
+    "label": "kitapçığı PDF indir",
+    "options": [],
+    "accept": "",
+    "required": false,
+    "min": "",
+    "max": "",
+    "review": false
+  },
+  "answer-pdf-options-3x": {
+    "id": "answer-pdf-options-3x",
+    "file": "apps/web/app/answer-pdf-options.tsx",
+    "tag": "button",
+    "type": "button",
+    "label": "Tüm kitapçıkları tek PDF indir",
     "options": [],
     "accept": "",
     "required": false,

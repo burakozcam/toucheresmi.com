@@ -2,10 +2,7 @@ import ConsentPreferences from "./consent-preferences";
 import ReleaseMark from "./release-mark";
 import Link from "next/link";
 
-const commitPrefix = process.env.NEXT_PUBLIC_BUILD_COMMIT ?? "";
-const buildId = /^[0-9a-f]{32}$/i.test(commitPrefix)
-  ? commitPrefix.toUpperCase().match(/.{8}/g)?.join("-")
-  : undefined;
+import {buildId} from "../config/site";
 
 export default function SiteFooter({home=false}:{home?:boolean}) {
   return (

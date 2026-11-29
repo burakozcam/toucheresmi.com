@@ -11,6 +11,7 @@ import VisitorTracker from "./visitor-tracker";
 import './v149.css';
 import './v150.css';
 import './v152.css';
+import './v153.css';
 
 export const metadata: Metadata = {
   verification: {google:process.env.NEXT_PUBLIC_GOOGLE_SITE_VERIFICATION||undefined},

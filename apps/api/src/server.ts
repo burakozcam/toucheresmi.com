@@ -1,4 +1,5 @@
 import {opticalQuestionSchema,opticalQuestionsSchema} from './optical-core';
+import { adminWorkspace } from "./admin-workspace";
 import { panelNotificationsRouter } from "./panel-notifications";
 import { temporaryRouter } from "./temporary-access";
 import { supportRouter } from "./support";
@@ -257,6 +258,7 @@ const publisherDecisionSchema = z.object({
 const answerKeyUploadBodySchema = z.object({
   coverImage:z.string().max(1_000_000).optional(),
   importId:z.string().uuid().optional(),
+  confirmOverwrite:z.preprocess(v=>v===true||v==="true",z.boolean()).optional(),
   skipDefaultProfile:z.preprocess(v=>v===true||v==="true",z.boolean()).default(false),
   confirmPublication:z.preprocess(v=>v===true||v==="true"||v==="on",z.boolean()),
   confirmImport:z.preprocess(v=>v===true||v==="true"||v==="on",z.boolean()),
@@ -1898,7 +1900,7 @@ const saveAnswerKey: express.RequestHandler[] = [
     };
     if ((!automatic && !answerKeyId) || !parsed.success) {
       removeTemporaryUploads();
-      response.status(400).json({ error: "Cevap anahtarı bilgileri geçersiz." });
+      response.status(400).json({ error: parsed.success ? "Sınav kaydını yeniden seçin." : "Kayıt alanlarını kontrol edin: " + parsed.error.issues.map(issue=>issue.path.join(".")+" ("+issue.message+")").join(", ") });
       return;
     }
 
@@ -1915,7 +1917,8 @@ const saveAnswerKey: express.RequestHandler[] = [
         response.status(404).json({ error: "Cevap anahtarı bulunamadı." });
         return;
       }
-      if(automatic && existing && (existing.opticalKey || existing.files.length)){
+      if(!automatic&&parsed.data.importId&&!parsed.data.confirmOverwrite){response.status(400).json({error:"Mevcut sınavın güncellenmesini onaylayın."});return;}
+      if(automatic && existing && (parsed.data.importId || existing.opticalKey || existing.files.length)){
         response.status(409).json({error:"Bu sınavda cevap anahtarı veya dosya zaten var. Mevcut sınavı seçerek güncelleyin.",publicationId:existing.id});return;
       }
       const publisher=automatic?await prisma.publisher.findFirst({where:{id:parsed.data.publisherId,active:true}}):existing?.publisher;
@@ -2091,6 +2094,7 @@ app.use(testCenterRouter);
 app.use(contentRouter);
 app.use(announcementRouter);
 app.use(supportRouter);
+app.use("/api/admin/workspace",adminWorkspace);
 app.use(panelNotificationsRouter);
 app.use(temporaryRouter);
 app.use(exportRouter);

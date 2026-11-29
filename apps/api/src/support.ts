@@ -29,9 +29,9 @@ async function accessible(q:AuthenticatedRequest,id:string) {
   if(!row)throw new SecurityError(404,'Destek talebi bulunamadı.'); return row;
 }
 supportRouter.get('/api/support',wrap(async(q,r)=>{
-  const input=z.object({category:z.enum(['',...SUPPORT_CATEGORIES]).default(''),status:z.enum(['',...statuses]).default(''),page:z.coerce.number().int().min(1).max(100000).default(1),inbox:z.enum(['true','false']).default('false')}).parse(q.query);
+  const input=z.object({category:z.enum(['',...SUPPORT_CATEGORIES]).default(''),status:z.enum(['','OPEN',...statuses]).default(''),page:z.coerce.number().int().min(1).max(100000).default(1),inbox:z.enum(['true','false']).default('false')}).parse(q.query);
   if(input.inbox==='true'&&q.user!.role!=='SUPER_ADMIN')throw new SecurityError(403,'Yönetici yetkisi gerekir.');
-  const where={...(input.inbox==='true'?{}:{userId:q.user!.id}),...(input.category?{category:input.category}:{}),...(input.status?{status:input.status}:{})};
+  const where={...(input.inbox==='true'?{}:{userId:q.user!.id}),...(input.category?{category:input.category}:{}),...(input.status==='OPEN'?{status:{not:'RESOLVED' as const}}:input.status?{status:input.status}:{})};
   const [rows,total]=await Promise.all([prisma.supportTicket.findMany({where,select:{id:true,number:true,subject:true,category:true,status:true,version:true,ownerReadVersion:true,adminReadVersion:true,createdAt:true,updatedAt:true,user:{select:ownerSelect}},orderBy:{updatedAt:'desc'},take:25,skip:(input.page-1)*25}),prisma.supportTicket.count({where})]);
   r.json({rows,total});
 }));

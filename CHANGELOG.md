@@ -1,3 +1,11 @@
+# v1.5.3 · 2026-11-29 · yerel teslim
+
+- Toplu dosyada otomatik uygun katsayı profili, seçili dosyalara katsayısız devam onayı ve açıklayıcı durum sayaçları eklendi. 63 gerçek Excel kaydı, bozuk dosya, yanıt kesilmesi ve yeniden deneme doğrulandı.
+- Sınavlar’dan değerlendirmeye geçiş panel içinde doğru sınavı seçiyor.
+- Süper Admin’e kalıcı özel Notlar ve mevcut verileri kullanan açılış dashboard’u eklendi.
+- Demo renkleri, kaynak el yazısı PNG’si, PDF araç yazıları ve kaynaklı özlü sözler tamamlandı.
+- AdminNote migration’ı iki yerel şemada uygulandı. API/Web üretim derlemeleri ve 339 test geçti. Ayrıntılar [v1.5.3 teslim raporunda](docs/v153-release-report.md).
+
 # v1.5.0 · 2026-11-28 · yerel doğrulama
 
 - Ana sayfa açılış katmanı ve girişteki sabit bekleme kaldırıldı; numarayla sonuç sorgusunda önce eşleşen sınavlar seçilir.

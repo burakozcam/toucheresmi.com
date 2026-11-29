@@ -13,7 +13,9 @@ export function examTypeFor(name:string,grade:number,questions:Question[]){
 /** A general profile must explicitly identify a compatible exam type. */
 export function selectExamProfile(profiles:ScoringProfile[],publisher:string,grade:number,questions:Question[],examName=''){
  const type=examTypeFor(examName,grade,questions),key=publisherKey(publisher);
- const eligible=profiles.filter(p=>p.active!==false&&p.grade===grade&&(!p.examType||p.examType===type)&&questions.every(q=>q.weight!==null||questions.some(v=>lessonIdentity(v.lesson)===lessonIdentity(q.lesson)&&v.weight!==null)||p.weights[lessonIdentity(q.lesson)]>0));
+ const known=new Set(questions.filter(q=>q.weight!==null).map(q=>lessonIdentity(q.lesson)));
+ const missing=[...new Set(questions.filter(q=>q.weight===null).map(q=>lessonIdentity(q.lesson)))].filter(l=>!known.has(l));
+ const eligible=profiles.filter(p=>p.active!==false&&p.grade===grade&&(!p.examType||p.examType===type)&&missing.every(l=>p.weights[l]>0));
  return eligible.find(p=>publisherKey(p.publisher)===key&&key!=='')??eligible.find(p=>{
   const identity=publisherKey(p.publisher),general=['','GENEL','GENERAL','TUM YAYINEVLERI',type].includes(identity);
   const declared=p.examType||(['LGS','TYT','AYT','YDT','KPSS','MUFREDAT'].find(t=>new RegExp(`\\b${t}\\b`).test(locationKey(p.name+' '+p.publisher)))??'');
@@ -22,8 +24,10 @@ export function selectExamProfile(profiles:ScoringProfile[],publisher:string,gra
 }
 export function fillMissingProfile<T extends Question>(questions:T[],selected:ScoringProfile):T[]{
  const base=questions.find(q=>q.scoreBase!==undefined)?.scoreBase??selected.base;
+ const supplied=new Map<string,number>();
+ for(const q of questions){const lesson=lessonIdentity(q.lesson);if(q.weight!==null&&!supplied.has(lesson))supplied.set(lesson,q.weight);}
  return questions.map(q=>{
-  const own=questions.find(v=>lessonIdentity(v.lesson)===lessonIdentity(q.lesson)&&v.weight!==null)?.weight;
+  const own=supplied.get(lessonIdentity(q.lesson));
   const weight=q.weight??own??selected.weights[lessonIdentity(q.lesson)];
   if(!(weight>0))throw Error(`${q.lesson}: uygun katsayı yok; seçim gerekli.`);
   return {...q,weight,scoreBase:q.scoreBase??base,multipleMark:q.multipleMark??(selected.multipleMark==='blank'?'blank':'wrong')};

@@ -35,3 +35,7 @@
 .pdf-review-list{max-height:min(42vh,calc(var(--tool-host-height,100vh)*.42))}
 :root[data-theme] .pdf-review .pdf-review-accept{color:#fff;background:#9b4918;border-color:#9b4918}
 :root[data-theme] .pdf-review .pdf-review-accept:hover:not(:disabled){background:#803b12}
+
+:root[data-theme] :is(button,label,.pdf-tool-tab){font-weight:650}
+:root[data-theme] .pdf-tool-tab strong{font-weight:800}
+:root[data-theme] .pdf-tool-tab :is(small,p){font-weight:400}

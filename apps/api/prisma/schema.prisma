@@ -53,6 +53,7 @@ enum AnswerKeyFileCategory {
 }
 
 model User {
+  adminNotes AdminNote[]
   enrollment StudentEnrollment?
   temporaryAccess TemporaryAccess?
   supportTickets SupportTicket[]
@@ -1189,4 +1190,14 @@ model AnswerKeyImportReceipt {
   publicationId String
   createdAt DateTime @default(now())
   @@index([actorId,createdAt])
+}
+
+model AdminNote {
+  id String @id @default(cuid())
+  ownerId String
+  owner User @relation(fields: [ownerId], references: [id], onDelete: Cascade)
+  title String
+  body String @db.Text
+  updatedAt DateTime @updatedAt
+  @@index([ownerId, updatedAt])
 }

@@ -9,6 +9,14 @@
       "controls": 1
     },
     {
+      "file": "panel/admin-dashboard.tsx",
+      "controls": 4
+    },
+    {
+      "file": "panel/admin-notes.tsx",
+      "controls": 6
+    },
+    {
       "file": "panel/announcements.tsx",
       "controls": 43
     },
@@ -22,7 +30,7 @@
     },
     {
       "file": "panel/answer-key-management.tsx",
-      "controls": 44
+      "controls": 46
     },
     {
       "file": "panel/audit-log-management.tsx",
@@ -38,7 +46,7 @@
     },
     {
       "file": "panel/bulk-answer-keys.tsx",
-      "controls": 23
+      "controls": 25
     },
     {
       "file": "panel/bulk-exams.tsx",
@@ -94,7 +102,7 @@
     },
     {
       "file": "panel/e-exam-management.tsx",
-      "controls": 28
+      "controls": 31
     },
     {
       "file": "panel/exam-analytics.tsx",
@@ -386,7 +394,7 @@
     },
     {
       "file": "answer-pdf-options.tsx",
-      "controls": 4
+      "controls": 7
     },
     {
       "file": "sinav-takvimi/schedule-calendar.tsx",
@@ -405,8 +413,6 @@
       "controls": 1
     }
   ],
-  "total": 905,
-  "needsLabelReview": [
-    "pdf-duzenleyici-editor-1"
-  ]
+  "total": 925,
+  "needsLabelReview": []
 }
