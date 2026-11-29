@@ -23,3 +23,17 @@
 @media(prefers-reduced-motion:reduce){
  .next-generation *,.next-generation *::before,.next-generation *::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}
 }
+
+.password-input-wrap:has(.login-mask){position:relative}
+.password-input-wrap:has(.login-mask) input{color:transparent!important;-webkit-text-fill-color:transparent;caret-color:transparent}
+.login-mask{position:absolute;inset:0;display:flex;align-items:center;justify-content:space-between;padding:0 1rem;pointer-events:none}
+.login-mask span{letter-spacing:.18em}
+@media(prefers-reduced-motion:reduce){.login-mask span{font-size:0}.login-mask span::after{content:"••••••••";font-size:1rem}}
+.fmt-author{display:grid;gap:1rem}
+.fmt-author fieldset,.fmt-entry,.fmt-source{border:1px solid var(--border,#b3c2cd);border-radius:.8rem;padding:1rem;min-width:0}
+.fmt-author legend{font-weight:700;padding:0 .4rem}
+.fmt-author label,.fmt-author details,.fmt-author summary{display:block}
+.fmt-author input:not([type=checkbox]),.fmt-author select{width:100%;margin:.25rem 0 .5rem;padding:.5rem;border:1px solid #8496a6;border-radius:.4rem;background:var(--surface,Canvas);color:inherit}
+.fmt-card-grid,.fmt-position{display:grid;gap:.75rem;grid-template-columns:repeat(auto-fit,minmax(min(100%,11rem),1fr))}
+.fmt-entry{border-top:3px solid #278b86;display:grid;align-content:start;gap:.45rem}
+.fmt-author summary{cursor:pointer;font-size:.87rem}.fmt-review{background:#fff0bb;color:#634300;padding:.5rem;border-radius:.4rem}

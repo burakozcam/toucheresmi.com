@@ -13,7 +13,22 @@ export const txtArchiveRouter=express.Router();
 const ownerSelect={role:true,firstName:true,lastName:true,dealer:{select:{name:true}}} as const;
 const wrap=(fn:(req:AuthenticatedRequest,res:express.Response)=>Promise<void>):express.RequestHandler=>async(req,res,next)=>{try{await fn(req as AuthenticatedRequest,res);}catch(error){if(error instanceof Prisma.PrismaClientKnownRequestError&&["P2021","P2022"].includes(error.code)){res.status(503).json({error:"TXT arşivi veritabanı güncellemesi eksik: 20261111010000_optical_txt_archive migration’ını uygulayın."});return;}next(error);}};
 const upload=multer({storage:multer.memoryStorage(),limits:{files:10,fileSize:2*1024*1024,fields:0}});
-txtArchiveRouter.get("/txt-files",wrap(async(req,res)=>{const rows=await prisma.opticalTxtFile.findMany({where:{deletedAt:null,...archiveScope(req.user!)},orderBy:[{createdAt:"desc"},{id:"desc"}],select:{id:true,name:true,size:true,createdAt:true,evaluatedAt:true,resultId:true,createdBy:{select:ownerSelect}}});res.json(rows.map(archiveDto));}));
+txtArchiveRouter.get("/txt-files",wrap(async(req,res)=>{
+ const paged=req.query.page==="1", after=req.query.before, id=req.query.beforeId;
+ let boundary:Prisma.OpticalTxtFileWhereInput={};
+ if(after!==undefined||id!==undefined){
+   if(!paged||typeof after!=="string"||!Number.isFinite(Date.parse(after))||typeof id!=="string"||!id.length||id.length>100){res.status(400).json({error:"TXT sayfa konumu geçersiz."});return;}
+   const createdAt=new Date(after);
+   boundary={OR:[{createdAt:{lt:createdAt}},{createdAt,id:{lt:id}}]};
+ }
+ const rows=await prisma.opticalTxtFile.findMany({
+   where:{deletedAt:null,...archiveScope(req.user!),...boundary},orderBy:[{createdAt:"desc"},{id:"desc"}],
+   ...(paged?{take:11}:{}),select:{id:true,name:true,size:true,createdAt:true,evaluatedAt:true,resultId:true,createdBy:{select:ownerSelect}}
+ });
+ if(!paged){res.json(rows.map(archiveDto));return;}
+ const items=rows.slice(0,10).map(archiveDto);
+ res.json({items,next:rows.length>10?{before:rows[9].createdAt,beforeId:rows[9].id}:null});
+}));
 txtArchiveRouter.post("/txt-files",new RequestLimiter(30,10*60_000).middleware(),upload.array("files",10),wrap(async(req,res)=>{
  const files=(req.files??[]) as Express.Multer.File[];if(!files.length||files.some(f=>!f.buffer.length||!/\.txt$/i.test(f.originalname))){res.status(400).json({error:"1–10 adet, boş olmayan TXT dosyası seçin. Her dosya en fazla 2 MB olabilir."});return;}
  for(const file of files)inspectTxt(decodeOptical(file.buffer));

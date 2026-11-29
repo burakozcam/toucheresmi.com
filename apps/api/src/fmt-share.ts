@@ -32,7 +32,7 @@ const bundleInput=z.object({duration:z.enum(Object.keys(shareDurations) as [keyo
 fmtShareRouter.post("/api/optical/fmt-shares",requireAuth,manager,limit,wrap(async(q,r)=>{
  const input=bundleInput.parse(q.body),ids=[...new Set(input.templateIds)],codes=[...new Set(input.exampleCodes)];
  if(!ids.length&&!codes.length){r.status(400).json({error:"En az bir FMT seçin."});return;}
- const templates=ids.length?await prisma.opticalTemplate.findMany({where:{id:{in:ids},active:true}}):[];
+ const templates=ids.length?await prisma.opticalTemplate.findMany({where:{id:{in:ids},active:true,ownerDealerId:null}}):[];
  if(templates.length!==ids.length||templates.some(t=>!hasFmt(t))){r.status(400).json({error:"Seçilen özgün FMT dosyalarından biri kullanılamıyor."});return;}
  const fileRefs:FileRef[]=[...codes.map(id=>({id:`example:${id}`,name:findLibraryFmt(id)!.name,example:true})),...templates.map(t=>({id:t.id,name:t.name}))];
  const token=crypto.randomBytes(32).toString("base64url"),share=await prisma.fmtShare.create({data:{templateId:null,fileRefs,name:fileRefs.map(f=>f.name).join(" + "),createdById:q.user!.id,tokenHash:shareHash(token),tokenEncrypted:encryptShareToken(token),...shareWindow(input,start=>shareExpiry(input.duration,start))}});
@@ -46,15 +46,15 @@ async function shareFiles(share:{fileRefs:unknown;template?:{id:string;name:stri
  const refs=share.fileRefs as FileRef[],files:Array<{id:string;name:string;bytes:Buffer;downloadName?:string}>=[];
  for(const ref of refs){
   if(ref.example){const code=ref.id.startsWith("example:")?ref.id.slice(8):"",entry=findLibraryFmt(code);if(!entry)return [];files.push({id:ref.id,name:entry.name,downloadName:entry.downloadName,bytes:libraryFmtBytes(code)});continue;}
-  const t=await prisma.opticalTemplate.findFirst({where:{id:ref.id,active:true}});
+  const t=await prisma.opticalTemplate.findFirst({where:{id:ref.id,active:true,ownerDealerId:null}});
   if(!t||!hasFmt(t))return [];
-  files.push({id:t.id,name:t.name,bytes:fmtBytes(t.originalFmt,t.originalBase64)});
+  files.push({id:t.id,name:t.name,...((t.validation as any)?.kind==='bldm'?{downloadName:t.name+'.bldm'}:{}),bytes:fmtBytes(t.originalFmt,t.originalBase64)});
  }
  return files;
 }
 fmtShareRouter.post("/api/optical/templates/:id/shares",requireAuth,manager,limit,wrap(async(q,r)=>{
  const input=z.object({duration:z.enum(Object.keys(shareDurations) as [keyof typeof shareDurations,...Array<keyof typeof shareDurations>])}).merge(shareWindowInput).parse(q.body);
- const template=await prisma.opticalTemplate.findFirst({where:{id:String(q.params.id),active:true}});
+ const template=await prisma.opticalTemplate.findFirst({where:{id:String(q.params.id),active:true,ownerDealerId:null}});
  if(!template||!hasFmt(template)){r.status(404).json({error:"Paylaşılabilir özgün ve etkin FMT bulunamadı."});return;}
  const token=crypto.randomBytes(32).toString("base64url"),share=await prisma.fmtShare.create({data:{templateId:template.id,name:template.name,createdById:q.user!.id,tokenHash:shareHash(token),tokenEncrypted:encryptShareToken(token),...shareWindow(input,start=>shareExpiry(input.duration,start))}});
  const url=`${env.WEB_ORIGIN}/fmt-paylasim/${share.id}#${token}`;r.status(201).json({id:share.id,url,startsAt:share.startsAt,expiresAt:share.expiresAt});

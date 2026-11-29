@@ -4,6 +4,7 @@ import { inspectFmtCoordinates } from "./fmt-verification";
 const norm=(s:string)=>s.toLocaleUpperCase("tr-TR").normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/[^A-Z0-9]/g,"");
 const fields:Record<string,string>={OGRENCINO:"id",OGRENCINUMARASI:"id",NUMARA:"id",ADI:"name",AD:"name",ADISOYADI:"name",ADSOYAD:"name",SOYAD:"surname",SOYADI:"surname",SINIF:"grade",SUBE:"branch",KITAPCIK:"booklet",KITAPCIKTURU:"booklet",TC:"identity",TCTEL:"identity",TCNO:"identity",TCKIMLIKNO:"identity",KURUMKODU:"schoolCode",OKULKODU:"schoolCode",CINSIYET:"gender",OTURUM:"session",SINAVNUMARASI:"examNumber"};
 const courses:Record<string,string>={TURKCE:"TÜRKÇE",SOSYAL:"SOSYAL",SOSYALBILGILER:"SOSYAL",TARIH:"SOSYAL",INKILAPTARIHI:"SOSYAL",DINKULTURU:"DİN",DIN:"DİN",INGILIZCE:"İNGİLİZCE",MATEMATIK:"MATEMATİK",FEN:"FEN",FENBILIMLERI:"FEN"};
+export const fmtFieldKey=(label:string)=>fields[norm(label)];
 export function analyzeFmt(text:string){
  const lines=text.replace(/^\uFEFF/,"").split(/\r\n|\r|\n/).filter(l=>l.trim()),header=lines.shift()?.split("=")??[];
  if(header.length<6||!header.slice(0,3).every(v=>/^\d+$/.test(v)))throw new Error("FMT yapısı desteklenen koordinat sözdiziminde değil. Özgün FMT dosyasını kontrol edin; dosya adına göre alan üretilmedi.");
@@ -12,7 +13,7 @@ export function analyzeFmt(text:string){
  for(const [i,line]of lines.entries()){
   const p=line.split("="),[r1,r2,c1,c2]=p.slice(0,4).map(Number),name=p[8]?.trim(),mode=p[5];
   if(p.length<10||!name||![r1,r2,c1,c2].every(Number.isInteger)||r1<1||c1<1||r2<r1||c2<c1||!["D","Y"].includes(mode))throw new Error(`FMT satır ${i+2}: koordinatlar, alan adı veya yön okunamadı.`);
-  const key=fields[norm(name)],isCourse=mode==="Y"&&r2-r1+1>1&&/^[ABCDE* .-]+$/.test(p[6]),literal=/^KOD[- ]?\d+$/i.test(name)&&p[6].length===1;
+  const key=fmtFieldKey(name),isCourse=mode==="Y"&&r2-r1+1>1&&/^[ABCDE* .-]+$/.test(p[6]),literal=/^KOD[- ]?\d+$/i.test(name)&&p[6].length===1;
   const length=literal?1:isCourse?r2-r1+1:mode==="D"?c2-c1+1:1;
   let target="ignore",status="Kontrol gerekli";
   if(literal){layout.literals!.push({start:offset,text:p[6]});target="literal";status="Eşleşti";}

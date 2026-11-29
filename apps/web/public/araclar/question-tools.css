@@ -1,0 +1,18 @@
+.pdf-extra-actions,.cut-fields{display:flex;align-items:center;gap:.6rem;flex-wrap:wrap;margin:.9rem 0}
+.pdf-extra-actions button,.cut-fields button,.merge-remove{border:1px solid #69809b;color:inherit;background:transparent;border-radius:.5rem;padding:.5rem .75rem;cursor:pointer}
+.pdf-extra-actions button:disabled{opacity:.45}
+.merge-thumbnails{display:grid;grid-template-columns:repeat(auto-fill,minmax(112px,1fr));gap:.6rem;max-height:420px;overflow:auto}
+.merge-thumbnails figure{margin:0;min-height:160px;border:1px solid #72829b;border-radius:.5rem;overflow:hidden}
+.merge-thumbnails figcaption,.cut-box span{background:#233957;color:white;font:600 .8rem/1.4 system-ui;padding:.25rem .45rem;overflow-wrap:anywhere}
+.merge-thumbnails canvas{max-width:100%;display:block;margin:auto}
+.cut-stage{position:relative;width:fit-content;max-width:100%;touch-action:pan-y}
+.cut-stage canvas{width:auto;max-width:100%;max-height:84vh;display:block}
+.cut-stage[data-draw=true],.cut-box{touch-action:none}
+.cut-stage[data-draw=true]{cursor:crosshair}
+.cut-box{position:absolute;display:block;background:transparent;border:2px dashed #336bbb;cursor:move;text-align:left}
+.cut-box[aria-pressed=true]{border:3px solid #d47715}
+.cut-box span{position:absolute;left:0;top:0;pointer-events:none}
+.cut-box i{position:absolute;right:0;bottom:0;width:18px;height:18px;background:#e08822;border:2px solid white;cursor:nwse-resize}
+.cut-fields p{font-size:.9rem;flex-basis:100%}
+:root[data-theme] button.cut-box{background:transparent;border-color:#336bbb}
+:root[data-theme] button.cut-box[aria-pressed=true]{border-color:#c06a0f}

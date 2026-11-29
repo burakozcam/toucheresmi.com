@@ -76,7 +76,7 @@ test("v123: sınav önerisi sunucuya yüklemeden yerel TXT ile de alınır",asyn
  prisma.opticalTemplate.findFirst=(async()=>({id:"fmt",name:"FMT",layout:layout7108,active:true})) as any;
  prisma.publishedAnswerKey.findMany=(async()=>[{id:"pub",examName:"Deneme",grade:8,publisher:{name:"Örnek Yayınları"},opticalKey:{id:"key",questions}}]) as any;
  try{const handle=(opticalRouter as any).stack.find((l:any)=>l.route?.path==="/suggest-exams").route.stack.at(-1).handle;let value:any;
- await handle({body:{templateId:"fmt"},user:{id:"owner",role:"DEALER"},file:{originalname:"yerel.txt",buffer:Buffer.from(line.slice(0,131))}},{json(v:any){value=v;},status(){return this;}},(e:any)=>{if(e)throw e;});
+ await handle({body:{templateId:"fmt"},user:{id:"owner",role:"DEALER",dealerId:"dealer-1"},file:{originalname:"yerel.txt",buffer:Buffer.from(line.slice(0,131))}},{json(v:any){value=v;},status(){return this;}},(e:any)=>{if(e)throw e;});
  assert.equal(value.items[0].id,"key");assert.equal(value.items[0].matchPercent,100);
  }finally{[prisma.opticalTemplate.findFirst,prisma.publishedAnswerKey.findMany]=original as any;}
 });

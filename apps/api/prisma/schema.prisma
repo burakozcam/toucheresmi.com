@@ -125,6 +125,7 @@ model RegistrationRequest {
 }
 
 model Dealer {
+  opticalTemplates OpticalTemplate[]
   canCreateSchool Boolean @default(true)
   canEditSchool Boolean @default(true)
   canEvaluate Boolean @default(true)
@@ -185,6 +186,9 @@ model School {
 }
 
 model OpticalTemplate {
+  ownerDealerId String?
+  ownerDealer Dealer? @relation(fields:[ownerDealerId],references:[id],onDelete:Restrict)
+  @@index([ownerDealerId,active])
   grade Int?
   publisherId String?
   sourceFormat String?

@@ -137,6 +137,10 @@
       "controls": 0
     },
     {
+      "file": "panel/fmt-authoring.tsx",
+      "controls": 18
+    },
+    {
       "file": "panel/fmt-bulk-upload.tsx",
       "controls": 22
     },
@@ -174,7 +178,7 @@
     },
     {
       "file": "panel/fmt-workspace.tsx",
-      "controls": 2
+      "controls": 3
     },
     {
       "file": "panel/layout.tsx",
@@ -210,7 +214,7 @@
     },
     {
       "file": "panel/optical-evaluation.tsx",
-      "controls": 18
+      "controls": 19
     },
     {
       "file": "panel/optical-key-editor.tsx",
@@ -401,7 +405,7 @@
       "controls": 1
     }
   ],
-  "total": 885,
+  "total": 905,
   "needsLabelReview": [
     "pdf-duzenleyici-editor-1"
   ]

@@ -98,7 +98,7 @@ test("v119 inference/converter API accepts system layouts and keeps archived fil
  prisma.opticalTemplate.findFirst=(async()=>null) as any;prisma.opticalTemplate.findMany=(async()=>[]) as any;
  prisma.opticalTxtFile.findMany=(async({where}:any)=>{assert.equal(where.createdById,"dealer-user");return[];}) as any;
  const invoke=async(path:string,body:any,file?:any)=>{let status=200,value:any;const handler=(opticalRouter as any).stack.find((l:any)=>l.route?.path===path).route.stack.at(-1).handle;
- await handler({body,file,user:{id:"dealer-user",role:"DEALER"}},{setHeader(){},status(n:number){status=n;return this;},json(v:any){value=v;}},(e:any)=>{if(e)throw e;});return {status,value};};
+ await handler({body,file,user:{id:"dealer-user",role:"DEALER",dealerId:"dealer-1"}},{setHeader(){},status(n:number){status=n;return this;},json(v:any){value=v;}},(e:any)=>{if(e)throw e;});return {status,value};};
  try{const file={originalname:"misleading-8050.txt",buffer:Buffer.from(txt)};
  const inference=await invoke("/infer-fmt",{},file);assert.equal(inference.value[0].confidence,"strong");assert.equal(inference.value[0].candidates[0].id,"system-fmt-7108");
  const conversion=await invoke("/convert/preview",{sourceId:"system-fmt-7108",targetId:"system-fmt-8050"},file);assert.equal(conversion.status,200);assert.equal(conversion.value.errorCount,0);assert.equal(conversion.value.sourceLines,4);

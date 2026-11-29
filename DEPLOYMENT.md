@@ -1,6 +1,8 @@
 # KurumsalSınav dağıtım prosedürü
 
-**v1.4.6 için güncel manuel Veridyen akışı:** [zorunlu migration, gerçek API Prisma Client üretimi, manuel dağıtım ve doğrulama](docs/v146-manual-deployment.md).
+**v1.4.8 yayın eki:** [kurum paylaşım migration’ı ve kabul/yayın notları](docs/v148-release-report.md).
+
+**Mevcut manuel Veridyen akışı:** [zorunlu migration, gerçek API Prisma Client üretimi, manuel dağıtım ve doğrulama](docs/v146-manual-deployment.md).
 
 **v1.4.5 temel akışı:** [yayın sırası, geri alınabilir route cache, canlı HTTP doğrulaması ve dört aşamalı NPROC ölçümü](docs/v145-manual-deployment.md). Aşağıdaki tarihsel prosedürler bu akışın yerine kullanılmamalıdır.
 
