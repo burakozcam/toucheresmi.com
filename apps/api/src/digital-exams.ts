@@ -1,3 +1,4 @@
+import {attachResultPortals} from './automatic-portals';
 import jwt from 'jsonwebtoken';
 import {authorizedPortal} from './student-portal';
 import express from 'express';
@@ -88,6 +89,7 @@ async function finish(db:Prisma.TransactionClient,attempt:any){
  const snapshot=digitalSnapshot(attempt.exam,attempt.enrollment,attempt.answers,attempt.booklets);
  const template=await db.opticalTemplate.upsert({where:{name:'E-Sınav · dijital optik'},create:{name:'E-Sınav · dijital optik',originalFmt:'',layout:json(layout7108),active:false},update:{}});
  const result=await db.opticalResult.create({data:{schoolId:attempt.exam.schoolId,keyId:attempt.exam.keyId,templateId:template.id,createdById:attempt.exam.creatorId,filename:'e-sinav',snapshot:json(snapshot),studentPublished:false,studentAccess:{create:{userId:attempt.enrollment.userId,studentNo:attempt.enrollment.studentNo,studentName:snapshot.data.students[0].name}}}});
+ await attachResultPortals(db,result,snapshot);
  await indexResultCodes(db,attempt.exam.schoolId,attempt.exam.keyId,snapshot.data.students);
  return db.digitalAttempt.update({where:{id:attempt.id},data:{submittedAt:new Date(),resultId:result.id,version:{increment:1}}});
 }

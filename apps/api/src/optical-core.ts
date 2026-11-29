@@ -39,7 +39,7 @@ export const opticalQuestionSchema = z.object({
   optionCount:z.union([z.literal(3),z.literal(4),z.literal(5)]).optional(),
   multipleMark:z.enum(["wrong","blank"]).optional(),
   scoreBase:z.number().finite().min(0).max(500).optional(),
-  weight: z.number().positive().max(100).nullable().default(null), positions: z.record(z.string().regex(/^[A-D]$/), z.number().int().min(1).max(300)),
+  weight: z.number().positive().max(500).nullable().default(null), positions: z.record(z.string().regex(/^[A-D]$/), z.number().int().min(1).max(300)),
   outcomeCode: z.string().max(80).optional(), outcomeName: z.string().max(1000).optional(),
 });
 export const opticalQuestionsSchema = z.array(opticalQuestionSchema).min(1).max(300).superRefine((qs, ctx) => {
@@ -226,7 +226,9 @@ export function opticalSummary(data: OpticalData, penalty: number) {
       return {lesson,correct,wrong,blank,cancelled,net:missing?null:net,weighted:missing||weight===null?null:net*weight,...(missing?{missing:true}:{})};
     });
     const maximum=data.questions.reduce((s,q)=>s+(q.answer==="X"?0:q.weight??0),0), weighted=lessons.reduce((s,l)=>s+(l.weighted??0),0);
-    return {id:student.id,lessons,net:lessons.reduce((s,l)=>s+(l.net??0),0),score:student.missingLessons?.length?null:data.questions.some(q=>q.answer!=="X"&&q.weight===null)?null:data.questions[0]?.scoreBase!==undefined?data.questions[0].scoreBase+weighted:maximum?Math.max(0,Math.min(500,weighted/maximum*500)):null};
+    const rawScore=student.missingLessons?.length?null:data.questions.some(q=>q.answer!=="X"&&q.weight===null)?null:data.questions[0]?.scoreBase!==undefined?data.questions[0].scoreBase+weighted:maximum?Math.max(0,Math.min(500,weighted/maximum*500)):null;
+    const score=rawScore!==null&&Math.abs(rawScore-500)<1e-9?500:rawScore;
+    return {id:student.id,lessons,net:lessons.reduce((s,l)=>s+(l.net??0),0),score};
   });
 }
 

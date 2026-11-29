@@ -1,4 +1,5 @@
 "use client";
+import StudentResultPanel from "./student-result-panel";
 import StudentExams from './student-exams';
 import dynamic from 'next/dynamic';
 const StudentWorkspace=dynamic(()=>import('./student-workspace'));
@@ -30,6 +31,7 @@ export default function StudentPortal(){
  },[city,district,schoolRetry]);
  async function run(fn:()=>Promise<void>){setBusy(true);setError('');try{await fn();}catch(e){setError((e as Error).message);}finally{setBusy(false);}}
  function choose(next:Method){setMethod(next);setError('');setPublicResults([]);setCode('');}
+ if(token)return <StudentResultPanel token={token} onLogout={()=>{sessionStorage.removeItem(PORTAL_SESSION);setToken("");setReports([]);}}/>;
  if(loading)return <p role="status">Öğrenci oturumu yükleniyor…</p>;
  return <section className="management-panel student-entry">{error&&<p className="notice error" role="alert">{error}</p>}{!token?<>
   <p>Yayımlanmış sonuçlarınıza, karnelerinize ve Öğrenci Asistanı’na ulaşmak için giriş yönteminizi seçin.</p>

@@ -26,16 +26,18 @@ export async function lookupStudentResults(input:z.infer<typeof lookup>,accessCo
  const school=await prisma.school.findFirst({where:{id:input.schoolId,active:true},select:{id:true}});if(!school)return[];
  // Match in PostgreSQL before transferring/hydrating large snapshot JSON. Still
  // load the complete matched exam so identity ambiguity and ranking rules hold.
- const rows=numberOnly?await prisma.$queryRaw<Array<{keyId:string}>>(Prisma.sql`
-  SELECT DISTINCT r."keyId" FROM "OpticalResult" r
+ const rows=numberOnly?await prisma.$queryRaw<Array<{keyId:string;id:string}>>(Prisma.sql`
+  SELECT DISTINCT r."keyId",r.id FROM "OpticalResult" r
   WHERE r."schoolId"=${input.schoolId} AND r."studentPublished"=true
     AND r.snapshot->>'deletedAt' IS NULL
+    AND ((r."academicYear" IS NOT NULL AND NOT EXISTS(SELECT 1 FROM "SchoolResultYear" y WHERE y."schoolId"=r."schoolId" AND y."academicYear"=r."academicYear" AND y."closedAt" IS NOT NULL))
+      OR (r."academicYear" IS NULL AND NOT EXISTS(SELECT 1 FROM "SchoolResultYear" y WHERE y."schoolId"=r."schoolId")))
     AND NOT EXISTS(SELECT 1 FROM "OpticalResult" n WHERE n."supersedesId"=r.id)
     AND EXISTS(SELECT 1 FROM jsonb_array_elements(CASE WHEN jsonb_typeof(r.snapshot->'data'->'students')='array' THEN r.snapshot->'data'->'students' ELSE '[]'::jsonb END) s
       WHERE regexp_replace(btrim(COALESCE(s->>'studentNo',s->>'id')), '^0+(?=[0-9])', '')=${studentNumberKey(input.identifier)})
  `):await prisma.opticalResult.findMany({where:{schoolId:input.schoolId,nextRevision:null,studentPublished:true},select:{keyId:true,snapshot:true}});
  const keys=[...new Set(rows.filter(row=>!('snapshot' in row)||!isDeleted(row.snapshot)).map(row=>row.keyId))].filter(id=>!input.keyId||input.keyId===id);const results:any[]=[];
- for(const key of keys){const view=await examView(input.schoolId,key,true);if(!view)continue;const students=view.data.students.filter(s=>(numberOnly|| (input.grade?resultGrade(s.branch)===input.grade:s.branch===input.branch))&&(studentNumberKey(s.studentNo??s.id)===studentNumberKey(input.identifier)||(!numberOnly&&s.identityHash===identityHash(input.identifier)))&&(!accessCode||matchesReportAccessCode(accessCode,input.schoolId,key,s)));
+ for(const key of keys){const allowedIds=numberOnly?new Set((rows as Array<{id:string}>).map(row=>row.id)):undefined;const view=await examView(input.schoolId,key,true,undefined,allowedIds);if(!view)continue;const students=view.data.students.filter(s=>(numberOnly|| (input.grade?resultGrade(s.branch)===input.grade:s.branch===input.branch))&&(studentNumberKey(s.studentNo??s.id)===studentNumberKey(input.identifier)||(!numberOnly&&s.identityHash===identityHash(input.identifier)))&&(!accessCode||matchesReportAccessCode(accessCode,input.schoolId,key,s)));
  // A school number may identify different children in different sections. Never
  // reveal all matches or let a caller disambiguate by guessing studentId.
  const unique=new Set(students.map(s=>s.identityHash??`${s.studentNo??s.id}:${s.name}:${s.branch}`));

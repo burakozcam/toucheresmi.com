@@ -1,3 +1,4 @@
+import {attachResultPortals} from "./automatic-portals";
 import {withResultSnapshots,writeResultSnapshot} from './result-snapshot-storage';
 import {dealerPermission,activity} from "./dealer-policy";
 import { SecurityError } from "./security-errors";
@@ -32,7 +33,7 @@ for(const mode of ['edit-preview','edit'])resultEditRouter.post(`/result-exams/:
   const current=await load(q,tx);if(version(current.rows)!==input.version)throw Error('Sonuç eşzamanlı değişti. Yeniden yükleyin.');
   let main:any;for(const [index,row]of current.rows.entries()){
    const old=row.snapshot as any;const next=index===0?snapshot:{...old,data:{...old.data,students:[],lineCount:0,warnings:[],diagnostics:{rejectedLines:[],duplicateRecords:0,missingVerbal:0,missingNumeric:0}},summary:[]};
-   const created=await tx.opticalResult.create({data:{schoolId:state.schoolId,keyId:state.keyId,templateId:row.templateId,createdById:q.user!.id,filename:row.filename,seriesId:row.seriesId,revision:row.revision+1,supersedesId:row.id,studentPublished:false,snapshot:{}},select:{id:true}});await writeResultSnapshot(tx,created.id,JSON.stringify({...next,editMetadata:{actorId:q.user!.id,actorAdminId:q.user!.actorAdminId??null,at:new Date().toISOString(),sourceResultIds:current.rows.map((v:any)=>v.id)}}));if(index===0)main=created;
+   const created=await tx.opticalResult.create({data:{academicYear:row.academicYear,schoolId:state.schoolId,keyId:state.keyId,templateId:row.templateId,createdById:q.user!.id,filename:row.filename,seriesId:row.seriesId,revision:row.revision+1,supersedesId:row.id,studentPublished:false,snapshot:{}},select:{id:true}});await writeResultSnapshot(tx,created.id,JSON.stringify({...next,editMetadata:{actorId:q.user!.id,actorAdminId:q.user!.actorAdminId??null,at:new Date().toISOString(),sourceResultIds:current.rows.map((v:any)=>v.id)}}));await attachResultPortals(tx,{...created,schoolId:state.schoolId,academicYear:row.academicYear},next);if(index===0)main=created;
   }
   const grants=await tx.studentResultAccess.findMany({where:{resultId:{in:current.rows.map((row:any)=>row.id)}}});
   const nextGrants=grants.map(g=>{

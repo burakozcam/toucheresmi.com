@@ -1,4 +1,5 @@
 "use client";
+import StudentCodeManagement from "./student-code-management";
 import ActionButton from "./action-button";
 
 import { useEffect, useMemo, useState } from "react";
@@ -32,6 +33,7 @@ type SchoolForm = { name: string; city: string; district: string; code: string; 
 const emptyForm: SchoolForm = { name: "", city: "", district: "", code: "", dealerId: "" };
 
 export default function SchoolManagement({ token, role }: { token: string; role: "SUPER_ADMIN" | "DEALER" }) {
+  const [accessSchool,setAccessSchool]=useState("");
   const [schools, setSchools] = useState<School[]>([]);
   const [dealers, setDealers] = useState<Dealer[]>([]);
   const [duplicateAttempts, setDuplicateAttempts] = useState<DuplicateAttempt[]>([]);
@@ -162,6 +164,7 @@ export default function SchoolManagement({ token, role }: { token: string; role:
     }
   }
 
+  if(accessSchool)return <section><button data-help-id="panel-school-management-1x" className="button button-quiet" onClick={()=>setAccessSchool("")}>Kurumlara dön</button><StudentCodeManagement token={token} initialSchoolId={accessSchool}/></section>;
   return (
     <section className="management-panel school-management">
       <header className="panel-header">
@@ -215,7 +218,7 @@ export default function SchoolManagement({ token, role }: { token: string; role:
                 ) : (
                   <>
                     <div className="school-item-main">
-                      <strong>{school.name}</strong>
+                      <strong>{school.name}</strong><button data-help-id="panel-school-management-12x" className="button button-quiet" onClick={()=>setAccessSchool(school.id)}>Sonuç erişimi ve yılı kapat</button>
                       <span>{[school.district, school.city].filter(Boolean).join(" / ") || "Konum belirtilmemiş"}</span>
                       <small>{school.code ? `Kod: ${school.code} · ` : ""}{school.active ? "Aktif" : "Pasif"}</small>
                       {role === "SUPER_ADMIN" && <small>Ekleyen: {school.createdBy ? `${school.createdBy.firstName} ${school.createdBy.lastName}` : school.dealer?.name ?? "Bilinmiyor"}{school.dealer ? ` · ${school.dealer.name}` : ""}</small>}

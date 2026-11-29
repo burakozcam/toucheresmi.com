@@ -24,11 +24,11 @@ import { reportPdf,reportExcelRows,selectedStudents,type ReportOptions } from ".
 export const resultRouter=express.Router();
 const scope=(req:AuthenticatedRequest)=>schoolScope(req.user!);
 const wrap=(fn:(req:AuthenticatedRequest,res:express.Response)=>Promise<void>):express.RequestHandler=>async(req,res,next)=>{try{await fn(req as AuthenticatedRequest,res);}catch(e){if(e instanceof SecurityError){next(e);return;}if(e instanceof z.ZodError){res.status(400).json({error:e.issues[0]?.message});return;}if(e instanceof Error&&!((e as any).code)){res.status(400).json({error:e.message});return;}next(e);}};
-export async function examView(schoolId:string,keyId:string,publishedOnly=false,onStage?:(stage:string,ms:number)=>void){
+export async function examView(schoolId:string,keyId:string,publishedOnly=false,onStage?:(stage:string,ms:number)=>void,allowedResultIds?:Set<string>){
  let measuredAt=performance.now();const mark=(stage:string)=>{const now=performance.now();onStage?.(stage,now-measuredAt);measuredAt=now;};
  const all=await withResultSnapshots(prisma,await prisma.opticalResult.findMany({where:{keyId,nextRevision:null},omit:{snapshot:true},orderBy:{createdAt:"asc"}}));
  mark("resultsAndSnapshots");
- const own=all.filter(r=>r.schoolId===schoolId&&!isDeleted(r.snapshot)&&(!publishedOnly||r.studentPublished));
+ const own=all.filter(r=>(!allowedResultIds||allowedResultIds.has(r.id))&&r.schoolId===schoolId&&!isDeleted(r.snapshot)&&(!publishedOnly||r.studentPublished));
  const view=aggregateResults(own);if(!view)return null;
  mark("studentPreparation");
  const grouped=new Map<string,typeof all>();

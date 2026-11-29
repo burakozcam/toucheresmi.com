@@ -153,6 +153,8 @@ model Dealer {
 }
 
 model School {
+  activeAcademicYear String?
+  resultYears SchoolResultYear[]
   enrollments StudentEnrollment[]
   studentGroups StudentGroup[]
   digitalExams DigitalExam[]
@@ -221,6 +223,7 @@ model OpticalKey {
 }
 
 model OpticalResult {
+  academicYear String?
   digitalAttempt DigitalAttempt?
   portalGrants StudentPortalGrant[]
   txtUses OpticalTxtUse[]
@@ -961,7 +964,11 @@ model StudentPortal {
   schoolId String
   academicYear String
   studentNo String
-  codeHash String @unique
+  codeHash String? @unique
+  identityKey String?
+  identityHash String?
+  studentName String?
+  disabledAt DateTime?
   version Int @default(1)
   school School @relation(fields:[schoolId], references:[id], onDelete:Restrict)
   grants StudentPortalGrant[]
@@ -1090,7 +1097,11 @@ model TemporaryAccess {
   userId String @unique
   note String
   scopes String[]
-  codeHash String @unique
+  codeHash String? @unique
+  identityKey String?
+  identityHash String?
+  studentName String?
+  disabledAt DateTime?
   linkHash String? @unique
   linkUsedAt DateTime?
   expiresAt DateTime
@@ -1200,4 +1211,24 @@ model AdminNote {
   body String @db.Text
   updatedAt DateTime @updatedAt
   @@index([ownerId, updatedAt])
+}
+
+model SchoolResultYear {
+  id String @id @default(cuid())
+  schoolId String
+  academicYear String
+  closedAt DateTime?
+  games String[] @default(["bird","snake","blocks"])
+  school School @relation(fields:[schoolId],references:[id],onDelete:Restrict)
+  @@unique([schoolId,academicYear])
+}
+model PortalMatchIssue {
+  id String @id @default(cuid())
+  schoolId String
+  academicYear String
+  resultId String
+  studentNo String
+  message String
+  @@unique([resultId,studentNo])
+  @@index([schoolId,academicYear])
 }

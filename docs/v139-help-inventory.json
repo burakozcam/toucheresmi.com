@@ -46,7 +46,7 @@
     },
     {
       "file": "panel/bulk-answer-keys.tsx",
-      "controls": 25
+      "controls": 30
     },
     {
       "file": "panel/bulk-exams.tsx",
@@ -226,7 +226,7 @@
     },
     {
       "file": "panel/optical-key-editor.tsx",
-      "controls": 20
+      "controls": 19
     },
     {
       "file": "panel/optical-layout-editor.tsx",
@@ -310,11 +310,11 @@
     },
     {
       "file": "panel/school-management.tsx",
-      "controls": 13
+      "controls": 15
     },
     {
       "file": "panel/scoring-settings.tsx",
-      "controls": 3
+      "controls": 4
     },
     {
       "file": "panel/search-history.tsx",
@@ -342,7 +342,7 @@
     },
     {
       "file": "panel/student-code-management.tsx",
-      "controls": 13
+      "controls": 18
     },
     {
       "file": "panel/support-workspace.tsx",
@@ -413,6 +413,6 @@
       "controls": 1
     }
   ],
-  "total": 925,
+  "total": 937,
   "needsLabelReview": []
 }

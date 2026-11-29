@@ -1,3 +1,11 @@
+# v1.5.4 · 2026-11-30 · yerel teslim
+
+- Gerçek sonuç kaydında kurum ve akademik yıl kapsamında öğrenci portalı ve sonuç bağlantıları otomatik hazırlanır. Kodlar yalnız eksikler için üretilir. Yenileme, erişim kapatma ve yılı kapatma ayrı işlemlerdir.
+- Öğrenci portalına sol menü, mobil menü, ana ekranda asistan, sonuçlar, karneler ve izinli oyunların sonradan yüklenmesi eklendi.
+- Görünür LGS referans profili, 500 puana göre katsayı hesabı, üzerine yazma önizlemesi ve toplu eksik katsayı düğmesi eklendi.
+- Alt iki demo renkli çerçeve ve tema uyumlu vurgularla tamamlandı.
+- Yerel kabul, migration ve yayın adımları [v1.5.4 teslim raporunda](docs/v154-release-report.md).
+
 # v1.5.3 · 2026-11-29 · yerel teslim
 
 - Toplu dosyada otomatik uygun katsayı profili, seçili dosyalara katsayısız devam onayı ve açıklayıcı durum sayaçları eklendi. 63 gerçek Excel kaydı, bozuk dosya, yanıt kesilmesi ve yeniden deneme doğrulandı.

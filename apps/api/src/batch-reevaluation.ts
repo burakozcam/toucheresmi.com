@@ -10,6 +10,7 @@ import {withResultSnapshots,writeResultSnapshot} from './result-snapshot-storage
 import {isDeleted,snapshotFingerprint} from './result-data';
 import {keyFingerprint,reviewSnapshot,type Snapshot} from './optical-review';
 import {cpuJob} from './cpu-jobs';
+import {attachResultPortals} from './automatic-portals';
 import {carryReaderGrants} from './reader-grants';
 import {evaluationPublicationWhere,evaluationQuestions} from './optical-catalog';
 import {exportDigest} from './export-core';
@@ -43,7 +44,7 @@ for(const preview of [true,false])batchReevaluationRouter.post(`/re-evaluate-bat
  const saved=await prisma.$transaction(async tx=>{
   await dealerPermission(q.user!,'canReevaluate',tx,true);const current=await load(tx,q,body.scope);if(current.digest!==state.digest)throw new SecurityError(409,'Sonuç veya anahtar değişti; kapsamı yeniden önizleyin.');
   const ids:string[]=[];
-  for(const {old,next}of prepared){const created=await tx.opticalResult.create({data:{schoolId:old.schoolId,keyId:old.keyId,templateId:old.templateId,createdById:q.user!.id,filename:old.filename,seriesId:old.seriesId,revision:old.revision+1,supersedesId:old.id,uploadChecksum:old.uploadChecksum,snapshot:{}}});await writeResultSnapshot(tx,created.id,JSON.stringify(next));await carryReaderGrants(tx,old,created.id,next.data);const fileIds=[...new Set([...old.txtUses.map(t=>t.fileId),...old.txtFiles.map(t=>t.id)])];if(fileIds.length)await tx.opticalTxtUse.createMany({data:fileIds.map(fileId=>({fileId,resultId:created.id})),skipDuplicates:true});await tx.opticalResult.update({where:{id:old.id},data:{studentPublished:false}});ids.push(created.id);}
+  for(const {old,next}of prepared){const created=await tx.opticalResult.create({data:{academicYear:old.academicYear,schoolId:old.schoolId,keyId:old.keyId,templateId:old.templateId,createdById:q.user!.id,filename:old.filename,seriesId:old.seriesId,revision:old.revision+1,supersedesId:old.id,uploadChecksum:old.uploadChecksum,snapshot:{}}});await writeResultSnapshot(tx,created.id,JSON.stringify(next));await carryReaderGrants(tx,old,created.id,next.data);await attachResultPortals(tx,created,next);const fileIds=[...new Set([...old.txtUses.map(t=>t.fileId),...old.txtFiles.map(t=>t.id)])];if(fileIds.length)await tx.opticalTxtUse.createMany({data:fileIds.map(fileId=>({fileId,resultId:created.id})),skipDuplicates:true});await tx.opticalResult.update({where:{id:old.id},data:{studentPublished:false}});ids.push(created.id);}
   await activity(tx,q.user!,'REEVALUATE',{keyId:state.key.id,studentCount:prepared.reduce((n,row)=>n+row.next.data.students.length,0)});return ids;
  },{isolationLevel:Prisma.TransactionIsolationLevel.Serializable,timeout:60000});
  r.json({successCount:saved.length,failedCount:0,alreadyCurrent:state.rows.length-state.pending.length,resultIds:saved,note:'Kapsamdaki yeni revizyonlar tek transaction ile kaydedildi. Öğrenci yayını ayrıca kontrol edilip açılmalıdır. PDF’ler talep edildiğinde üretilir.'});
