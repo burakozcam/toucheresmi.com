@@ -24,7 +24,8 @@ import { dealerRouter } from "./dealer-routes";
 import { issueSession } from "./auth-sessions";
 import { dealerPermission, schoolScope as tenantSchoolScope, activity } from "./dealer-policy";
 import { SecurityError } from "./security-errors";
-import {examAuthoringRouter} from "./exam-authoring";
+import sharp from "sharp";
+import {examAuthoringRouter,optimizedCover} from "./exam-authoring";
 import {encryptShareToken} from "./share-security";
 import {hashPassword,verifyPassword,newPasswordSchema} from "./passwords";
 import {configuredNewExamProfile} from "./scoring-profile";
@@ -254,6 +255,7 @@ const publisherDecisionSchema = z.object({
 });
 
 const answerKeyUploadBodySchema = z.object({
+  coverImage:z.string().max(1_000_000).optional(),
   importId:z.string().uuid().optional(),
   skipDefaultProfile:z.preprocess(v=>v===true||v==="true",z.boolean()).default(false),
   confirmPublication:z.preprocess(v=>v===true||v==="true"||v==="on",z.boolean()),
@@ -1670,6 +1672,25 @@ app.post(
 app.get('/api/answer-key-index',async(_request,response,next)=>{
  try{response.json(await prisma.publishedAnswerKey.findMany({where:{published:true},select:{id:true,examName:true,grade:true,publishedAt:true,updatedAt:true,publisher:{select:{name:true}}},orderBy:[{publishedAt:'desc'},{id:'desc'}]}));}catch(error){next(error);}
 });
+function questionSummary(value: Prisma.JsonValue | undefined) {
+  const questions=Array.isArray(value)?value:[];
+  const lessons=new Set<string>(), books=new Set<string>();
+  for(const question of questions){
+    if(!question || typeof question!=="object" || Array.isArray(question))continue;
+    if(typeof question.lesson==="string" && question.lesson.trim())lessons.add(question.lesson.trim());
+    if(question.positions && typeof question.positions==="object")Object.keys(question.positions).forEach(book=>books.add(book));
+  }
+  return {questionCount:questions.length,lessonCount:lessons.size,booklets:[...books].sort()};
+}
+app.get("/api/answer-keys/:id/thumbnail",async(request,response,next)=>{
+  try{
+    const item=await prisma.publishedAnswerKey.findFirst({where:{id:request.params.id,published:true},select:{coverImage:true}});
+    if(!item?.coverImage){response.sendStatus(404);return;}
+    const bytes=Buffer.from(item.coverImage.split(",")[1],"base64");
+    const thumbnail=await sharp(bytes).resize(144,180,{fit:"inside",withoutEnlargement:true}).webp({quality:74}).toBuffer();
+    response.set("Cache-Control","no-store").type("image/webp").send(thumbnail);
+  }catch(error){next(error);}
+});
 app.get("/api/answer-keys", async (request, response, next) => {
   try {
     const publisherId = typeof request.query.publisherId === "string" ? request.query.publisherId : undefined;
@@ -1708,6 +1729,7 @@ app.get("/api/answer-keys", async (request, response, next) => {
       prisma.publishedAnswerKey.findMany({
         where,
         include: {
+          opticalKey: { select: { questions: true } },
           publisher: { select: { id: true, name: true } },
           files: {
             orderBy: { createdAt: "desc" },
@@ -1721,7 +1743,11 @@ app.get("/api/answer-keys", async (request, response, next) => {
       prisma.publishedAnswerKey.count({ where }),
     ]);
 
-    response.json({ items, total, page, totalPages: Math.ceil(total / limit) || 1 });
+    const summaries=items.map(({opticalKey,coverImage,...item})=>({
+      ...item,...questionSummary(opticalKey?.questions),
+      coverImage:coverImage ? `/api/answer-keys/${item.id}/thumbnail` : null,
+    }));
+    response.json({ items:summaries, total, page, totalPages: Math.ceil(total / limit) || 1 });
   } catch (error) {
     next(error);
   }
@@ -1745,8 +1771,8 @@ app.get("/api/answer-keys/:id", async (request, response, next) => {
       response.status(404).json({ error: "Yayımlanmış cevap anahtarı bulunamadı." });
       return;
     }
-    const {opticalKey,...details}=item;const questions=Array.isArray(opticalKey?.questions)?opticalKey.questions:[];
-    response.json({...details,booklets:[...new Set(questions.flatMap((q:any)=>Object.keys(q.positions??{})))].sort()});
+    const {opticalKey,...details}=item;
+    response.json({...details,...questionSummary(opticalKey?.questions)});
   } catch (error) {
     next(error);
   }
@@ -1894,6 +1920,11 @@ const saveAnswerKey: express.RequestHandler[] = [
       }
       const publisher=automatic?await prisma.publisher.findFirst({where:{id:parsed.data.publisherId,active:true}}):existing?.publisher;
       if(automatic&&!publisher){response.status(400).json({error:"Etkin yayınevi seçin."});return;}
+      let coverImage:string|null|undefined;
+      if(parsed.data.coverImage!==undefined){
+        try{coverImage=await optimizedCover(parsed.data.coverImage || null);}
+        catch{response.status(400).json({error:"Kapak görseli okunamadı. PNG, JPEG veya WebP seçin."});return;}
+      }
       const isNew=!existing;
       answerKeyId=existing?.id??("exam"+crypto.randomBytes(16).toString("hex"));
       const current=existing??{id:answerKeyId,publisherId:publisher!.id,publisher,grade:parsed.data.grade,examName:parsed.data.examName,files:[],opticalKey:null,published:false,showInEvaluation:false};
@@ -1974,6 +2005,7 @@ const saveAnswerKey: express.RequestHandler[] = [
           const data = {
               publisherId: parsed.data.publisherId,
               grade: parsed.data.grade,
+              ...(coverImage!==undefined?{coverImage}:{}),
               examName: parsed.data.examName.trim(),
               published: parsed.data.published??current.published,
               showInEvaluation,

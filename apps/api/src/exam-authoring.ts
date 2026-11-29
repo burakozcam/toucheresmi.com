@@ -14,7 +14,7 @@ import {configuredNewExamProfile} from "./scoring-profile";
 export async function optimizedCover(image:string|null){
  if(image===null)return null;const match=image.match(/^data:image\/(jpeg|png|webp);base64,([A-Za-z0-9+/]+={0,2})$/);if(!match||image.length>1_000_000)throw Error('Kapak PNG, JPEG veya WebP ve en fazla 750 KB olmalıdır.');
  const bytes=Buffer.from(match[2],'base64'),pipeline=sharp(bytes,{limitInputPixels:20_000_000,failOn:'error'}),meta=await pipeline.metadata();if(!['jpeg','png','webp'].includes(meta.format??'')||meta.pages&&meta.pages>1)throw Error('Yalnız tek kareli PNG, JPEG veya WebP desteklenir.');
- const buffer=await pipeline.rotate().resize(450,600,{fit:'cover'}).webp({quality:78}).toBuffer();return `data:image/webp;base64,${buffer.toString('base64')}`;
+ const buffer=await pipeline.rotate().resize(450,600,{fit:'inside',withoutEnlargement:true}).webp({quality:78}).toBuffer();return `data:image/webp;base64,${buffer.toString('base64')}`;
 }
 const examInput=z.object({clientId:z.string().max(100),publisherId:z.string().min(1),examName:z.string().trim().min(2).max(180),grade:z.number().int().min(1).max(12),examDate:z.string().regex(/^\d{4}-\d{2}-\d{2}$/).refine(v=>!Number.isNaN(Date.parse(v))&&new Date(v).toISOString().slice(0,10)===v,'Geçerli sınav tarihi girin.'),published:z.boolean().default(false),showInEvaluation:z.boolean().default(true),penalty:z.number().int().min(0).max(10).default(3),questions:opticalQuestionsSchema,coverImage:z.string().max(1_000_000).nullable().optional()});
 export const examAuthoringRouter=express.Router();examAuthoringRouter.use('/api/admin',requireAuth,requireRole(Role.SUPER_ADMIN));

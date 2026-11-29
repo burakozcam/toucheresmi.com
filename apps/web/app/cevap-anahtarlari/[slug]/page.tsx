@@ -1,5 +1,6 @@
 import UiIcon from "../../ui-icon";
 import PublisherLogo from "../../publisher-logo";
+import CatalogReturn from "../catalog-return";
 import AnswerPdfOptions from "../../answer-pdf-options";
 import type { Metadata } from "next";
 import Link from "next/link";
@@ -107,16 +108,17 @@ export default async function AnswerKeyDetailPage({
           <span>kurumsal<span className="brand-light">sinav.com</span></span>
         </Link>
         <nav className="header-actions" aria-label="Ana menü">
-          <Link className="header-link" href="/cevap-anahtarlari">Tüm cevap anahtarları</Link>
+          <CatalogReturn/>
           <ThemeToggle/><Link className="button button-navy" href="/login">Giriş Yap</Link>
         </nav>
       </header>
       <article className="answer-detail">
         <p className="hero-tag">YAYIMLANMIŞ CEVAP ANAHTARI</p>
         {item.coverImage&&<img className="detail-cover" src={item.coverImage} alt={`${item.examName} kapağı`} width="225" height="300"/>}<h1>{answerKeyTitle(item)}</h1>
+        <AnswerPdfOptions key={item.id} id={item.id} name={item.examName} booklets={item.booklets}/>
         <dl className="answer-exam-facts"><div><dt>Yayınevi</dt><dd>{item.publisher.name}</dd></div><div><dt>Sınıf</dt><dd>{item.grade}. Sınıf</dd></div><div><dt>Sınav</dt><dd>{item.examName}</dd></div>{!!item.booklets?.length&&<div><dt>Kitapçık</dt><dd>{item.booklets.join(' / ')}</dd></div>}{item.examDate&&<div><dt>Sınav tarihi</dt><dd>{new Date(item.examDate).toLocaleDateString('tr-TR',{timeZone:'Europe/Istanbul'})}</dd></div>}</dl><p className="answer-detail-meta">Yayın tarihi: {new Intl.DateTimeFormat("tr-TR", { dateStyle: "long" }).format(new Date(item.publishedAt))}</p>
         <p className="answer-detail-description">{descriptionFor(item)}</p>
-        <AnswerPdfOptions id={item.id} name={item.examName}/><div className="download-actions">
+        <div className="download-actions">
           {answerFile && <a className="button button-navy" href={`${API_URL}/api/answer-key-files/${answerFile.id}`} target="_blank" rel="noreferrer">Cevap Anahtarını İndir</a>}
           {learningFile && <a className="button button-quiet" href={`${API_URL}/api/answer-key-files/${learningFile.id}`} target="_blank" rel="noreferrer">Kazanım Dosyasını İndir</a>}
         </div>

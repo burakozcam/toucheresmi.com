@@ -161,14 +161,22 @@ function databaseReady(c,stage,settings,env,execute) {
   execute('Migration ve Prisma Client salt okunur kontrolü',c.api.node,[path.join(c.source,'scripts/quick-deploy-db-check.cjs'),'--api-root',c.api.root,'--schema',path.join(stage,'apps/api/prisma/schema.prisma')],c.api.root,{...env,DATABASE_URL:databaseUrl});
 }
 
-function build(c, stage, env, execute) {
+function sourceCommitPrefix(source) {
+  const result = spawnSync('git', ['--git-dir', path.join(source, '.git'), 'rev-parse', '--verify', 'HEAD^{commit}'], { cwd: source, encoding: 'utf8' });
+  const hash = result.stdout?.trim();
+  return result.status === 0 && /^(?:[0-9a-f]{40}|[0-9a-f]{64})$/i.test(hash) ? hash.slice(0, 32) : '';
+}
+
+function build(c, stage, env, execute, commitPrefix) {
   const web = path.join(stage, 'apps/web'), api = path.join(stage, 'apps/api');
   const resolve = (app, file) => createRequire(path.join(app, 'package.json')).resolve(file);
   execute('API TypeScript derlemesi', c.api.node, [resolve(api, 'typescript/bin/tsc'), '-p', 'tsconfig.json'], api, env);
   execute('API statik dosyaları', c.api.node, ['scripts/copy-assets.cjs'], api, env);
   execute('Web OCR/PDF dosyaları', c.web.node, ['scripts/prepare-ocr.cjs'], web, env);
   // Direct Next invocation, without npm install/prebuild/generate hooks.
-  execute('Web Next.js derlemesi', c.web.node, [resolve(web, 'next/dist/bin/next'), 'build'], web, env);
+  execute('Web Next.js derlemesi', c.web.node, [resolve(web, 'next/dist/bin/next'), 'build'], web, {
+    ...env, NEXT_PUBLIC_BUILD_COMMIT: commitPrefix || '',
+  });
 }
 
 function artifacts(stage) {
@@ -283,12 +291,13 @@ function deploy(c = SERVER, execute = run) {
   catch (e) { throw Error(`Yayın kilidi alınamadı: ${lock} (${e.code}). Başka bir yayın veya yarım kalmış işlem olabilir.`); }
   try {
     const settings = { web: liveSettings(c.web), api: liveSettings(c.api) };
+    const commitPrefix = sourceCommitPrefix(c.source);
     stage = fs.mkdtempSync(path.join(os.tmpdir(), 'ks-quick-deploy-'));
     fs.chmodSync(stage, 0o700);
     const env = stageSource(c, stage, settings);
     lockedDependencies(c);
     databaseReady(c,stage,settings,env,execute);
-    build(c, stage, env, execute);
+    build(c, stage, env, execute, commitPrefix);
     artifacts(stage);
     const plan = transferPlan(c, stage, settings);
     // Recheck immediately before the first live artifact/cache/restart write.
@@ -307,7 +316,7 @@ function deploy(c = SERVER, execute = run) {
   }
 }
 
-module.exports = { SERVER, PDF_FILES, deploy, run, stageSource, build, artifacts, liveSettings, lockedDependencies, databaseReady, transferPlan, transfer, quarantineRouteCache, restart };
+module.exports = { SERVER, PDF_FILES, deploy, run, sourceCommitPrefix, stageSource, build, artifacts, liveSettings, lockedDependencies, databaseReady, transferPlan, transfer, quarantineRouteCache, restart };
 if (require.main === module) {
   try {
     need(path.resolve(__dirname, '..') === SERVER.source, `Bu komut yalnız ${SERVER.source} deposunda çalıştırılmalı.`);

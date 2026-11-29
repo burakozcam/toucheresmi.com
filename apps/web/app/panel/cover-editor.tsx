@@ -1,11 +1,84 @@
 "use client";
-import ActionButton from "./action-button";
 import {useEffect,useRef,useState} from "react";
+import ActionButton from "./action-button";
 import {adminRequest} from "../../lib/admin-request";
-export default function CoverEditor({token,id,initial,onImage}:{token?:string;id?:string;initial?:string|null;onImage?:(image:string|null)=>void}){
- const [source,setSource]=useState(''),[image,setImage]=useState(initial??''),[zoom,setZoom]=useState(1),[x,setX]=useState(50),[y,setY]=useState(50),[error,setError]=useState(''),[busy,setBusy]=useState(false);const preview=useRef<HTMLCanvasElement>(null);
- useEffect(()=>{setImage(initial??'');},[initial]);
- useEffect(()=>{if(!source)return;let alive=true;const img=new Image();img.src=source;img.onload=()=>{if(!alive||!preview.current)return;const c=preview.current;c.width=450;c.height=600;const scale=Math.max(450/img.width,600/img.height)*zoom,w=450/scale,h=600/scale,sx=(img.width-w)*x/100,sy=(img.height-h)*y/100;c.getContext('2d')!.drawImage(img,sx,sy,w,h,0,0,450,600);};return()=>{alive=false;};},[source,zoom,x,y]);
- async function save(value:string|null){setBusy(true);setError('');try{let saved=value;if(id&&token){const result=await adminRequest(token,`/answer-keys/${id}/cover`,'PATCH',{image:value});saved=result.coverImage??null;}setImage(saved??'');onImage?.(saved);setSource('');}catch(e){setError((e as Error).message);}finally{setBusy(false);}}
- return <details className="cover-editor"><summary data-help-id="panel-cover-editor-1">Sınav kapağı {image?'· Görsel var':''}</summary><p>Yalnız ziyaretçi kataloğunda kullanılır. PNG/JPEG/WebP seçin; kapak 3:4 oranında kırpılır.</p>{image&&!source&&<img className="cover-thumbnail" src={image} alt="Sınav kapağı"/>}<label>Kapak görseli<input data-help-id="panel-cover-editor-2" type="file" accept="image/png,image/jpeg,image/webp" disabled={busy} onChange={async e=>{const f=e.target.files?.[0];if(!f)return;if(!['image/png','image/jpeg','image/webp'].includes(f.type)||f.size>10*1024*1024){setError('En fazla 10 MB PNG/JPEG/WebP seçin.');return;}const reader=new FileReader();reader.onload=()=>{setSource(String(reader.result));setZoom(1);setX(50);setY(50);};reader.readAsDataURL(f);}}/></label>{source&&<><canvas ref={preview} className="cover-crop-preview" aria-label="Kırpılmış kapak önizlemesi"/><label>Yakınlaştır<input data-help-id="panel-cover-editor-3" type="range" min="1" max="3" step=".05" value={zoom} onChange={e=>setZoom(Number(e.target.value))}/></label><label>Yatay konum<input data-help-id="panel-cover-editor-4" type="range" min="0" max="100" value={x} onChange={e=>setX(Number(e.target.value))}/></label><label>Dikey konum<input data-help-id="panel-cover-editor-5" type="range" min="0" max="100" value={y} onChange={e=>setY(Number(e.target.value))}/></label><ActionButton data-help-id="panel-cover-editor-6" intent="evaluate" loading={busy} className="button button-navy" type="button" disabled={busy} onClick={()=>void save(preview.current!.toDataURL('image/webp',.8))}>Kırpmayı uygula ve kapağı kaydet</ActionButton><ActionButton data-help-id="panel-cover-editor-7" intent="manage" className="button button-quiet" type="button" onClick={()=>setSource('')}>Vazgeç</ActionButton></>}{image&&<ActionButton data-help-id="panel-cover-editor-8" intent="neutral" loading={busy} className="button button-quiet" type="button" disabled={busy} onClick={()=>void save(null)}>Kapağı kaldır</ActionButton>}{error&&<p role="alert">{error}</p>}</details>;
+
+type Props = {token?:string; id?:string; initial?:string|null; onImage?:(image:string|null)=>void; disabled?:boolean};
+
+export default function CoverEditor({token,id,initial,onImage,disabled=false}:Props){
+  const [source,setSource]=useState<File|null>(null);
+  const [image,setImage]=useState(initial??"");
+  const [crop,setCrop]=useState({zoom:1,x:50,y:50});
+  const [error,setError]=useState("");
+  const [busy,setBusy]=useState(false);
+  const [ready,setReady]=useState(false);
+  const preview=useRef<HTMLCanvasElement>(null);
+  const fileInput=useRef<HTMLInputElement>(null);
+
+  useEffect(()=>setImage(initial??""),[initial]);
+  useEffect(()=>{
+    fileInput.current?.setCustomValidity(source&&!id?"Önizlemeyi kontrol edip kapağı uygulayın.":"");
+  },[source,id]);
+  useEffect(()=>{
+    setReady(false);
+    if(!source)return;
+    const url=URL.createObjectURL(source);
+    const img=new Image();
+    img.onload=()=>{
+      const canvas=preview.current;
+      if(!canvas)return;
+      const scale=Math.min(450/img.width,600/img.height,1);
+      canvas.width=Math.max(1,Math.round(img.width*scale));
+      canvas.height=Math.max(1,Math.round(img.height*scale));
+      const width=img.width/crop.zoom, height=img.height/crop.zoom;
+      const left=(img.width-width)*crop.x/100, top=(img.height-height)*crop.y/100;
+      canvas.getContext("2d")!.drawImage(img,left,top,width,height,0,0,canvas.width,canvas.height);
+      setReady(true);
+    };
+    img.onerror=()=>{setError("Görsel okunamadı.");setSource(null);};
+    img.src=url;
+    return ()=>{img.onload=null;img.onerror=null;URL.revokeObjectURL(url);};
+  },[source,crop]);
+
+  function select(file?:File){
+    if(!file)return;
+    if(!["image/png","image/jpeg","image/webp"].includes(file.type)||file.size>10*1024*1024){
+      setError("En fazla 10 MB PNG/JPEG/WebP seçin.");
+      return;
+    }
+    setError("");
+    setReady(false);
+    setCrop({zoom:1,x:50,y:50});
+    setSource(file);
+  }
+  async function save(value:string|null){
+    setBusy(true);
+    setError("");
+    try{
+      const saved=id&&token
+        ? (await adminRequest(token,`/answer-keys/${id}/cover`,"PATCH",{image:value})).coverImage??null
+        : value;
+      setImage(saved??"");
+      onImage?.(saved);
+      setSource(null);
+    }catch(e){setError((e as Error).message);}
+    finally{setBusy(false);}
+  }
+  const locked=disabled||busy;
+  return <details className="cover-editor">
+    <summary data-help-id="panel-cover-editor-1">Kapak Görseli {image?"· Görsel var":""}</summary>
+    <p>Yayımlanan sınavın listesinde ve detayında görünür. PNG, JPEG veya WebP seçin.</p>
+    {image&&!source&&<img className="cover-thumbnail" src={image} alt="Sınav kapağı"/>}
+    <label>Kapak görseli<input data-help-id="panel-cover-editor-2" ref={fileInput} type="file" accept="image/png,image/jpeg,image/webp" disabled={locked} onChange={e=>{select(e.target.files?.[0]);e.target.value="";}}/></label>
+    {source&&<>
+      <canvas ref={preview} className="cover-crop-preview" aria-label="Kapak önizlemesi"/>
+      <label>Yakınlaştır<input data-help-id="panel-cover-editor-3" type="range" min="1" max="3" step=".05" disabled={locked} value={crop.zoom} onChange={e=>setCrop({...crop,zoom:Number(e.target.value)})}/></label>
+      <label>Yatay konum<input data-help-id="panel-cover-editor-4" type="range" min="0" max="100" disabled={locked} value={crop.x} onChange={e=>setCrop({...crop,x:Number(e.target.value)})}/></label>
+      <label>Dikey konum<input data-help-id="panel-cover-editor-5" type="range" min="0" max="100" disabled={locked} value={crop.y} onChange={e=>setCrop({...crop,y:Number(e.target.value)})}/></label>
+      <ActionButton data-help-id="panel-cover-editor-6" intent="save" loading={busy} className="button button-navy" type="button" disabled={locked||!ready} onClick={()=>void save(preview.current!.toDataURL("image/webp",.8))}>Kapağı uygula</ActionButton>
+      <ActionButton data-help-id="panel-cover-editor-7" intent="manage" className="button button-quiet" type="button" disabled={locked} onClick={()=>setSource(null)}>Vazgeç</ActionButton>
+    </>}
+    {image&&<ActionButton data-help-id="panel-cover-editor-8" intent="neutral" loading={busy} className="button button-quiet" type="button" disabled={locked} onClick={()=>void save(null)}>Kapağı kaldır</ActionButton>}
+    {error&&<p role="alert">{error}</p>}
+  </details>;
 }

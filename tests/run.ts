@@ -93,3 +93,4 @@ import "./v149.test";
 import "./v150.test";
 
 import "./v151.test";
+import "./v152-fmt.test";

@@ -55,6 +55,7 @@ export default function AnswerKeyManagement({ token, readOnly = false, initialPu
   const [editing, setEditing] = useState<AnswerKeyRecord | null>(null);
   const [notice, setNotice] = useState("");
   const [error, setError] = useState("");
+  const [draftCover,setDraftCover]=useState<string|null|undefined>(undefined);
   const [form, setForm] = useState({ publisherId: "", grade: "8", examName: "", published: false, showInEvaluation: false, penalty: 3, publishedAt: new Intl.DateTimeFormat("sv-SE",{timeZone:"Europe/Istanbul"}).format(new Date()) });
 
   useOperationGuard(submitting||bulkBusy||bulkWorking);
@@ -145,6 +146,7 @@ export default function AnswerKeyManagement({ token, readOnly = false, initialPu
     }
     const formElement = event.currentTarget;
     const formData = new FormData(formElement);
+    if(draftCover!==undefined)formData.set("coverImage",draftCover??"");
     formData.set("published", String(form.published));
     formData.set("showInEvaluation", String(form.showInEvaluation));
     formData.set("penalty", String(form.penalty));
@@ -172,7 +174,7 @@ export default function AnswerKeyManagement({ token, readOnly = false, initialPu
       }
 
       setNotice(result.message ?? "Cevap anahtarı kaydedildi.");
-      formElement.reset();setView("list");setManualReview(null);setTargetPublicationId("");setUploadReset(value=>value+1);
+      formElement.reset();setDraftCover(undefined);setView("list");setManualReview(null);setTargetPublicationId("");setUploadReset(value=>value+1);
       setForm({ publisherId: publishers.find((publisher) => publisher.active)?.id ?? "", grade: "8", examName: "", published: false, showInEvaluation: false, penalty: 3, publishedAt: new Intl.DateTimeFormat("sv-SE",{timeZone:"Europe/Istanbul"}).format(new Date()) });
       await loadData();
     } catch {
@@ -215,7 +217,7 @@ export default function AnswerKeyManagement({ token, readOnly = false, initialPu
       {!readOnly && bulkMode && <BulkAnswerKeys records={records} token={token} publishers={publishers} onComplete={() => void loadData()} onBusyChange={setBulkBusy} />}
       {!readOnly && view==="new" && !bulkMode && (
         <form className="answer-key-form" onSubmit={handleSubmit}>
-          <label>Mevcut sınava ekle (isteğe bağlı)<select data-help-id="panel-answer-key-management-5" aria-label="Cevap anahtarının sınav kaydı" value={targetPublicationId} disabled={submitting} onChange={e=>{const id=e.target.value;setTargetPublicationId(id);const item=records.find(r=>r.id===id);if(item)setForm({publisherId:item.publisherId,grade:String(item.grade),examName:item.examName,published:item.published,showInEvaluation:item.showInEvaluation,penalty:item.opticalKey?.penalty??3,publishedAt:item.publishedAt.slice(0,10)});}}><option value="">Yeni sınav kaydı oluştur</option>{groupedRecords.map(group=><optgroup key={group.publisher.id} label={group.publisher.name}>{[...group.records].sort((a,b)=>a.grade-b.grade||a.examName.localeCompare(b.examName,"tr")).map(item=><option key={item.id} value={item.id}>{item.grade}. Sınıf · {item.examName}</option>)}</optgroup>)}</select></label>
+          <label>Mevcut sınava ekle (isteğe bağlı)<select data-help-id="panel-answer-key-management-5" aria-label="Cevap anahtarının sınav kaydı" value={targetPublicationId} disabled={submitting} onChange={e=>{const id=e.target.value;setDraftCover(undefined);setTargetPublicationId(id);const item=records.find(r=>r.id===id);if(item)setForm({publisherId:item.publisherId,grade:String(item.grade),examName:item.examName,published:item.published,showInEvaluation:item.showInEvaluation,penalty:item.opticalKey?.penalty??3,publishedAt:item.publishedAt.slice(0,10)});}}><option value="">Yeni sınav kaydı oluştur</option>{groupedRecords.map(group=><optgroup key={group.publisher.id} label={group.publisher.name}>{[...group.records].sort((a,b)=>a.grade-b.grade||a.examName.localeCompare(b.examName,"tr")).map(item=><option key={item.id} value={item.id}>{item.grade}. Sınıf · {item.examName}</option>)}</optgroup>)}</select></label>
           {!targetPublicationId&&<p className="field-help">Önceden sınav eklemeniz gerekmez. Yayınevi, sınıf ve sınav adını girin; kaydettiğinizde sınav ve anahtar birlikte oluşturulur. Aynı adlı boş sınav kaydı varsa korunarak kullanılır.</p>}
           {targetPublicationId&&<p className="notice">Mevcut sınav güncellenecek; yeni mükerrer sınav oluşturulmayacak. Önceki sonuç kopyaları korunur.</p>}
           <div className="two-column-fields">
@@ -237,6 +239,7 @@ export default function AnswerKeyManagement({ token, readOnly = false, initialPu
             <input data-help-id="panel-answer-key-management-8" name="examName" value={form.examName} onChange={(event) => setForm((current) => ({ ...current, examName: event.target.value }))} placeholder="Türkiye Geneli Deneme 1" required />
           </label>
 
+          <CoverEditor disabled={submitting} key={targetPublicationId} initial={draftCover===undefined?records.find(row=>row.id===targetPublicationId)?.coverImage:draftCover} onImage={setDraftCover}/>
           <label>Yayın tarihi<input data-help-id="panel-answer-key-management-9" type="date" name="publishedAt" value={form.publishedAt} onChange={(event) => setForm((current) => ({ ...current, publishedAt: event.target.value }))} required /></label>
 
           <label className="checkbox-row">
@@ -286,7 +289,8 @@ export default function AnswerKeyManagement({ token, readOnly = false, initialPu
                   <p>{item.publisher.name}</p>
                   <small>{new Intl.DateTimeFormat("tr-TR", { dateStyle: "medium" }).format(new Date(item.publishedAt))}</small>
                   {!readOnly&&<div className="answer-inline-publication"><label className="checkbox-row"><input data-help-id="panel-answer-key-management-18" type="checkbox" checked={item.published} disabled={submitting||bulkWorking} onChange={e=>void setPublication(item,e.target.checked,item.showInEvaluation)}/>Cevap Anahtarları sayfasında göster</label><label className="checkbox-row"><input data-help-id="panel-answer-key-management-24x" type="checkbox" checked={item.showInEvaluation} disabled={submitting||bulkWorking} onChange={e=>void setPublication(item,item.published,e.target.checked)}/>Ölçme değerlendirme sisteminde göster</label></div>}
-                  <details className="answer-record-details"><summary data-help-id="panel-answer-key-management-22x">Dosyalar, yayınevi ve yönetim işlemleri</summary>{!readOnly&&<CoverEditor token={token} id={item.id} initial={item.coverImage} onImage={image=>setRecords(current=>current.map(row=>row.id===item.id?{...row,coverImage:image}:row))}/>}
+                  {!readOnly&&<CoverEditor disabled={submitting||bulkWorking} token={token} id={item.id} initial={item.coverImage} onImage={image=>setRecords(current=>current.map(row=>row.id===item.id?{...row,coverImage:image}:row))}/>}
+                  <details className="answer-record-details"><summary data-help-id="panel-answer-key-management-22x">Dosyalar, yayınevi ve yönetim işlemleri</summary>
                   {!readOnly&&<PublisherTransfer token={token} record={item} publishers={publishers} onSaved={()=>{setEditing(null);void loadData();}}/>}
                   {!readOnly && editing?.id === item.id && (
                     <form className="answer-key-edit-form" onChange={()=>setEditConfirmed(false)} onSubmit={(event) => {

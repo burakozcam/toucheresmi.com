@@ -24,6 +24,18 @@ export function PublisherRibbon({ publishers }: { publishers: { id: string; name
 
 // Entrance motion changes transforms only: content is readable before hydration.
 export function HomeEffects(){
+ const [loggedOut,setLoggedOut]=useState(false);
+ useEffect(()=>{
+  if(sessionStorage.getItem('ks-logout-complete')){
+   sessionStorage.removeItem('ks-logout-complete');
+   setLoggedOut(true);
+  }
+ },[]);
+ useEffect(()=>{
+  if(!loggedOut)return;
+  const timer=window.setTimeout(()=>setLoggedOut(false),8000);
+  return ()=>window.clearTimeout(timer);
+ },[loggedOut]);
  useEffect(()=>{
   const motion=matchMedia('(prefers-reduced-motion: reduce)');
   let observer:IntersectionObserver|undefined;
@@ -40,5 +52,5 @@ export function HomeEffects(){
   sync();motion.addEventListener('change',sync);
   return()=>{observer?.disconnect();motion.removeEventListener('change',sync);nodes.forEach(node=>node.removeAttribute('data-entering'));};
  },[]);
- return null;
+ return loggedOut ? <p role="status" className="session-confirmation">Güvenli çıkış yapıldı.</p> : null;
 }

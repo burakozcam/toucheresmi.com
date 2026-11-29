@@ -144,6 +144,14 @@ securityRouter.post("/api/security/impersonation/end",requireAuth,wrap(async(q,r
  });r.json({message:"Bayi geçişi sonlandırıldı."});
 }));
 securityRouter.post("/api/security/logout", requireAuth, wrap(async (q, r) => {
-  await prisma.authSession.updateMany({ where: { OR: [{ id: q.user!.sessionId, userId: q.user!.id }, { parentSessionId: q.user!.sessionId, actorAdminId: q.user!.id }] }, data: { revokedAt: new Date() } });
-  await prisma.auditLog.create({ data: { actorUserId: q.user!.actorAdminId ?? q.user!.id, actorName: q.user!.actorAdminId ?? q.user!.id, action: q.user!.actorAdminId ? "IMPERSONATION_END" : "LOGOUT", targetType: "AuthSession", targetId: q.user!.sessionId } }); r.json({ message: "Oturum sonlandırıldı." });
+  await prisma.$transaction([
+    prisma.authSession.updateMany({
+      where: { OR: [{ id: q.user!.sessionId, userId: q.user!.id }, { parentSessionId: q.user!.sessionId, actorAdminId: q.user!.id }] },
+      data: { revokedAt: new Date() },
+    }),
+    prisma.auditLog.create({
+      data: { actorUserId: q.user!.actorAdminId ?? q.user!.id, actorName: q.user!.actorAdminId ?? q.user!.id, action: q.user!.actorAdminId ? "IMPERSONATION_END" : "LOGOUT", targetType: "AuthSession", targetId: q.user!.sessionId },
+    }),
+  ]);
+  r.json({ message: "Oturum sonlandırıldı." });
 }));

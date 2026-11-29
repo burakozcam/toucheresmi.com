@@ -101,6 +101,25 @@ test('server constants keep the supplied source, live roots and absolute node pa
     A.equal(d.SERVER[name].node, `/home/kurums22/nodevenv/${name}/22/bin/node`);
   }
 });
+test('Web build uses the source HEAD prefix even when staging has no Git metadata', t => {
+  const source = path.resolve(__dirname, '..');
+  const head = spawnSync('git', ['rev-parse', '--verify', 'HEAD'], {cwd:source, encoding:'utf8'});
+  if (head.status !== 0) return t.skip('Source checkout has no Git HEAD');
+  const f = fixture(t);
+  const stage = fs.mkdtempSync(path.join(f.home, 'stage-'));
+  const settings = {web:d.liveSettings(f.c.web), api:d.liveSettings(f.c.api)};
+  const env = d.stageSource(f.c, stage, settings);
+  env.NEXT_PUBLIC_BUILD_COMMIT = 'stale-setting';
+  for (const repo of [source, stage]) {
+    const prefix = d.sourceCommitPrefix(repo);
+    d.build(f.c, stage, env, (label, node, args, cwd, childEnv) => {
+      if (label === 'Web Next.js derlemesi') {
+        A.equal(cwd, path.join(stage, 'apps/web'));
+        A.equal(childEnv.NEXT_PUBLIC_BUILD_COMMIT, repo === source ? head.stdout.trim().slice(0,32) : '');
+      }
+    }, prefix);
+  }
+});
 for (const failing of ['API TypeScript derlemesi', 'API statik dosyaları', 'Web OCR/PDF dosyaları', 'Web Next.js derlemesi']) {
   test(`${failing} failure leaves both live trees unchanged`, t => {
     const f = fixture(t), before = f.before();
