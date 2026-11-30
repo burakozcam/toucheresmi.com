@@ -46,7 +46,7 @@
     },
     {
       "file": "panel/bulk-answer-keys.tsx",
-      "controls": 31
+      "controls": 36
     },
     {
       "file": "panel/bulk-exams.tsx",
@@ -413,6 +413,6 @@
       "controls": 1
     }
   ],
-  "total": 943,
+  "total": 948,
   "needsLabelReview": []
 }

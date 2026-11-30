@@ -1,0 +1,62 @@
+/* One frame geometry for every home demo. The tint belongs to the card, not its copy. */
+.next-generation :is(.demo-scene,.institution-section,.feature-discovery,.home-study-plan){
+ --scene-accent:var(--feature-color,#225ead);
+ --scene-tint:color-mix(in srgb,var(--scene-accent) 14%,var(--surface));
+ --scene-line:color-mix(in srgb,var(--scene-accent) 65%,var(--line));
+ --scene-ink:color-mix(in srgb,var(--scene-accent) 35%,var(--ink));
+ box-sizing:border-box;width:100%;max-width:1480px;background:transparent;border:0;border-radius:0;
+ padding:40px 30px;margin:40px auto;gap:clamp(32px,5vw,80px);
+}
+.next-generation .demo-inference{--scene-accent:#225ead}
+.next-generation .demo-open-ended{--scene-accent:#7041a5}
+.next-generation .demo-batch{--scene-accent:#0d7178}
+.next-generation .demo-report{--scene-accent:#247344}
+.next-generation .demo-academic{--scene-accent:#a14d17}
+.next-generation .demo-security{--scene-accent:#5747a5}
+.next-generation .home-study-plan{--scene-accent:#a13d76;grid-template-columns:minmax(0,.85fr) minmax(0,1.35fr)}
+.next-generation .demo-student-assistant{--scene-accent:#1d7652}
+.next-generation .demo-scene .scene-player,.next-generation .home-demo-frame{
+ box-sizing:border-box;width:100%;min-width:0;max-width:none;padding:clamp(12px,1.5vw,22px);
+ border-radius:28px;background:var(--scene-tint);align-self:center;
+}
+.next-generation :is(.demo-paper,.system-architecture,.discovery-stage,.home-study-demo){
+ box-sizing:border-box;width:100%;max-width:none;border:3px solid var(--scene-accent);
+ border-radius:18px;box-shadow:0 12px 35px #10213a12;background:var(--surface);overflow:hidden;transform:none;
+}
+.next-generation :is(.scene-window-top,.discovery-toolbar,.architecture-heading,.home-study-demo-head){
+ background:var(--scene-accent);color:white;border-bottom:1px solid var(--scene-accent);min-height:52px;box-sizing:border-box;
+}
+.next-generation :is(.scene-window-top small,.architecture-heading small,.home-study-demo-head span){color:white}
+.next-generation .home-study-demo-head{margin:-22px -22px 20px;padding:16px 22px}
+.next-generation .scene-progress i{background:var(--scene-accent)}
+.next-generation :is(.scene-brand,.scene-pipeline li[data-active=true]>span){background:var(--scene-accent);color:white}
+.next-generation :is(.insight-demo-tabs button[aria-pressed=true],.insight-evidence-flow>div[data-active=true],.architecture-module[data-active=true],.discovery-stage .highlight){background:var(--scene-tint);border-color:var(--scene-accent);color:var(--ink)}
+.next-generation :is(.insight-option-bars i,.discovery-evaluate){background:var(--scene-accent)}
+.next-generation :is(.discovery-clock,.discovery-drag-file,.discovery-help-icon){color:var(--scene-ink);border-color:var(--scene-accent)}
+.next-generation :is(.discovery-stage,.system-architecture,.demo-paper) .ui-icon{color:var(--scene-ink)}
+.next-generation :is(.scene-window-top,.discovery-toolbar,.architecture-heading,.discovery-evaluate,.scene-pipeline li[data-active=true]>span,.scene-report-choices>span[data-active=true]) .ui-icon{color:inherit}
+/* Correct / wrong and security status colors retain their meaning. */
+.next-generation .demo-answers .correct b .ui-icon{color:var(--motion-success)}
+.next-generation .demo-answers .wrong b .ui-icon{color:var(--motion-danger)}
+.next-generation .scene-growth-chart path[stroke="var(--blue)"]{stroke:var(--scene-accent)}
+.next-generation .scene-growth-chart circle{fill:var(--scene-accent)}
+.next-generation .inference-flow-map :is(.inference-flow-line,.inference-flow-packet){stroke:var(--scene-accent)}
+.next-generation .inference-flow-map [data-active=true] circle{fill:var(--scene-tint);stroke:var(--scene-accent)}
+.bulk-advanced{border-top:1px solid var(--line);padding-top:16px}.bulk-advanced summary,.bulk-blockers summary{cursor:pointer;font-weight:750}
+.bulk-advanced-controls{display:grid;gap:14px;padding-top:16px}.bulk-advanced-controls>button{justify-self:start}
+.bulk-answer-table th[scope=row]{vertical-align:top;font-size:18px;color:var(--ink);padding-top:20px}
+.bulk-save-summary{border:2px solid var(--blue);margin-top:20px}.bulk-save-summary>.checkbox-row{padding:18px;background:var(--blue-soft);border-radius:12px;font-weight:700}
+.bulk-blockers{padding:14px;border:1px solid var(--line);border-radius:12px}.bulk-blockers li{margin:12px 0;overflow-wrap:anywhere}
+@media(max-width:900px){
+ .next-generation :is(.demo-scene,.institution-section,.feature-discovery[data-feature],.home-study-plan){grid-template-columns:minmax(0,1fr);padding:28px 18px;gap:28px;margin:30px auto}
+ .next-generation .demo-scene .scene-player,.next-generation .home-demo-frame{max-width:760px;justify-self:center;order:2;margin:0 auto}
+ .next-generation .feature-discovery-reverse>div:first-child{order:0}
+}
+@media(prefers-reduced-motion:reduce){.next-generation .home-study-demo *{animation:none!important}}
+
+.next-generation .demo-scene .scene-player .demo-paper{border-color:var(--scene-accent)}
+.next-generation .feature-discovery[data-feature]{background:transparent;border:0;border-radius:0}
+.next-generation .scene-growth-chart circle{stroke:var(--scene-accent)}
+.next-generation .architecture-map>svg .architecture-flow{stroke:var(--scene-accent)}
+.next-generation :is(.architecture-core,.architecture-module>i){background:var(--scene-accent)}
+.bulk-save-summary>.studio-actions{position:static}

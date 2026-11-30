@@ -1,3 +1,10 @@
+# v1.5.7 · 2026-11-30 · yerel teslim
+
+- Toplu dosyalarda yükleme sırasını koruyan # sütunu, gerçek eksik katsayı sayısı ve iki ayrı işlem: uygun dosyalara LGS referans katsayıları; kalan eksiklere dosya başına 500 puan tamamlama.
+- Mevcut katsayılar korunur. Profil seçimi, otomatik 500, manuel hesap ve katsayısız devam Gelişmiş Ayarlar altında; katsayı tamamlandı / kayda hazır ayrımı ve satır numaralı kayıt engelleri görünür.
+- Ana sayfadaki 12 demoda ortak çerçeve, renkli üst çubuk ve yalnız kartı saran hafif fon; açık/koyu tema ve mobil düzen korundu.
+- Yerel kabul kanıtları ve değişen dosyalar [v1.5.7 teslim raporunda](docs/v157-release-report.md).
+
 # v1.5.6 · 2026-11-30 · yerel teslim
 
 - Ana sayfada Türkçe sıralı yayınevi logoları: masaüstünde 6×2, tablette 4×3, telefonda 2×4; aynı yerde tümünü/daha az göster ve doğrudan yayınevi bağlantıları.
