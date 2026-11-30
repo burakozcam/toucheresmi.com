@@ -27,7 +27,7 @@ export async function lookupStudentResults(input:z.infer<typeof lookup>,accessCo
  // Match in PostgreSQL before transferring/hydrating large snapshot JSON. Still
  // load the complete matched exam so identity ambiguity and ranking rules hold.
  const rows=numberOnly?await prisma.$queryRaw<Array<{keyId:string;id:string;academicYear:string|null}>>(Prisma.sql`
-  SELECT DISTINCT r."keyId",r.id,r."academicYear" FROM "OpticalResult" r
+  SELECT DISTINCT r."keyId",r.id,r."academicYear",r."createdAt" FROM "OpticalResult" r
   WHERE r."schoolId"=${input.schoolId} AND r."studentPublished"=true
     AND r.snapshot->>'deletedAt' IS NULL
     AND ((r."academicYear" IS NOT NULL AND NOT EXISTS(SELECT 1 FROM "SchoolResultYear" y WHERE y."schoolId"=r."schoolId" AND y."academicYear"=r."academicYear" AND y."closedAt" IS NOT NULL))
@@ -50,7 +50,7 @@ export async function lookupStudentResults(input:z.infer<typeof lookup>,accessCo
    const students=view.data.students.filter(s=>(numberOnly||(input.grade?resultGrade(s.branch)===input.grade:s.branch===input.branch))&&(studentNumberKey(s.studentNo??s.id)===studentNumberKey(input.identifier)||(!numberOnly&&s.identityHash===identityHash(input.identifier)))&&(!accessCode||matchesReportAccessCode(accessCode,input.schoolId,key,s)));
    const person=(s:any)=>s.identityHash??`${studentNumberKey(s.studentNo??s.id)}:${s.name.trim().toLocaleUpperCase('tr-TR')}`;
    if(new Set(students.map(person)).size>1)throw new z.ZodError([{code:"custom",path:["identifier"],message:"Öğrenci numarası birden fazla kayıtla eşleşiyor. Kurumunuzdan eşleştirmeyi kontrol etmesini isteyin."}]);
-   for(const student of students.filter(s=>!input.studentId||s.id===input.studentId))ownResults.push({view,student,academicYear});
+   for(const student of students.filter(s=>!input.studentId||s.id===input.studentId))ownResults.push({view,student,academicYear,createdAt:numberOnly?yearRows.filter(row=>row.keyId===key).map(row=>(row as any).createdAt).sort((a,b)=>+new Date(b)-+new Date(a))[0]??null:null});
   }
   const matchedPeople=new Set(ownResults.map(({student})=>student.identityHash??`${studentNumberKey(student.studentNo??student.id)}:${student.name.trim().toLocaleUpperCase('tr-TR')}`));
   if(matchedPeople.size>1)throw new z.ZodError([{code:"custom",path:["identifier"],message:"Öğrenci numarası birden fazla kayıtla eşleşiyor. Kurumunuzdan eşleştirmeyi kontrol etmesini isteyin."}]);

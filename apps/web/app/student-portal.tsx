@@ -1,27 +1,28 @@
 "use client";
-import StudentResultPanel from "./student-result-panel";
-import StudentExams from './student-exams';
-import dynamic from 'next/dynamic';
-const StudentWorkspace=dynamic(()=>import('./student-workspace'));
+import StudentResultPanel,{type PublicEntry} from './student-result-panel';
+import StudentEntryVisual from './student-entry-visual';
+import SessionGate from './panel/session-gate';
 import HumanVerification from './human-verification';
 import {getHumanToken} from '../lib/human-token';
-import {useEffect,useState} from 'react';
+import {useEffect,useRef,useState} from 'react';
 import {API_URL} from '../lib/api';
 import StudentLogin from './student-login';
-import ReportTypeButtons from './report-type-buttons';
+import UiIcon from './ui-icon';
 export const PORTAL_SESSION='kurumsal-student-portal-token';
 type Method='code'|'number'|'account';
 export default function StudentPortal(){
- const [tab,setTab]=useState<'exams'|'results'|'analysis'|'files'>('results');
- const [publicResults,setPublicResults]=useState<any[]>([]),[humanToken,setHumanToken]=useState(''),[attempt,setAttempt]=useState(0),[method,setMethod]=useState<Method>('number'),[locations,setLocations]=useState<any[]>([]),[city,setCity]=useState(''),[district,setDistrict]=useState(''),[schools,setSchools]=useState<any[]>([]),[schoolId,setSchoolId]=useState(''),[studentNo,setNo]=useState(''),[code,setCode]=useState(''),[token,setToken]=useState(''),[reports,setReports]=useState<any[]>([]),[error,setError]=useState(''),[busy,setBusy]=useState(false),[loading,setLoading]=useState(true),[schoolState,setSchoolState]=useState('idle'),[schoolRetry,setSchoolRetry]=useState(0),[templateId,setTemplateId]=useState('detailed-card'),[showSiteAddress,setShowSiteAddress]=useState(true);
- async function request(path:string,body?:unknown,session=token){
+ const [entry,setEntry]=useState<PublicEntry|null>(null),[token,setToken]=useState(''),[transition,setTransition]=useState(false);
+ const [humanToken,setHumanToken]=useState(''),[attempt,setAttempt]=useState(0),[method,setMethod]=useState<Method>('number'),[locations,setLocations]=useState<any[]>([]),[city,setCity]=useState(''),[district,setDistrict]=useState(''),[schools,setSchools]=useState<any[]>([]),[schoolId,setSchoolId]=useState(''),[studentNo,setNo]=useState(''),[code,setCode]=useState(''),[error,setError]=useState(''),[busy,setBusy]=useState(false),[loading,setLoading]=useState(true),[schoolState,setSchoolState]=useState('idle'),[schoolRetry,setSchoolRetry]=useState(0);
+ const lock=useRef(false);
+ async function request(path:string,body?:unknown,session?:string){
   const r=await fetch(`${API_URL}/api/student-portal${path}`,{method:body?'POST':'GET',cache:'no-store',headers:{...(session?{Authorization:`Bearer ${session}`}:{ }),...(body?{'Content-Type':'application/json'}:{})},...(body?{body:JSON.stringify(body)}:{})});
-  if(!r.ok){const e=await r.json();if(r.status===401&&session){sessionStorage.removeItem(PORTAL_SESSION);setToken('');setReports([]);}throw Error(e.error??'İstek tamamlanamadı. Yeniden deneyin.');}return r;
+  const d=await r.json();if(!r.ok)throw Error(d.error??'İstek tamamlanamadı. Yeniden deneyin.');return d;
  }
  useEffect(()=>{
   if(location.hash==='#ogrenci-girisi')setMethod('account');
   const saved=sessionStorage.getItem(PORTAL_SESSION);if(!saved){setLoading(false);return;}
-  void request('/reports',undefined,saved).then(r=>r.json()).then(rows=>{setToken(saved);setReports(rows);}).catch(e=>setError(e.message)).finally(()=>setLoading(false));
+  setTransition(true);
+  void Promise.all([request('/session',undefined,saved),request('/reports',undefined,saved)]).then(()=>setToken(saved)).catch(e=>{sessionStorage.removeItem(PORTAL_SESSION);setError(e.message);}).finally(()=>{setLoading(false);setTransition(false);});
  },[]);
  useEffect(()=>{if(method!=='number')return;const controller=new AbortController();void fetch(`${API_URL}/api/student-portal/locations`,{signal:controller.signal}).then(async r=>{if(!r.ok)throw Error('İller yüklenemedi. Yeniden deneyin.');return r.json();}).then(setLocations).catch(e=>{if(!controller.signal.aborted)setError(e.message);});return()=>controller.abort();},[method,schoolRetry]);
  useEffect(()=>{
@@ -29,44 +30,44 @@ export default function StudentPortal(){
   const controller=new AbortController();setSchoolState('loading');
   void fetch(`${API_URL}/api/student-portal/schools?${new URLSearchParams({city,district})}`,{signal:controller.signal,cache:'no-store'}).then(async r=>{const data=await r.json();if(!r.ok)throw Error(data.error??'Kurumlar yüklenemedi.');if(!controller.signal.aborted){setSchools(data);setSchoolState(data.length?'ready':'empty');}}).catch(()=>{if(!controller.signal.aborted)setSchoolState('error');});return()=>controller.abort();
  },[city,district,schoolRetry]);
- async function run(fn:()=>Promise<void>){setBusy(true);setError('');try{await fn();}catch(e){setError((e as Error).message);}finally{setBusy(false);}}
- function choose(next:Method){setMethod(next);setError('');setPublicResults([]);setCode('');}
- if(token)return <StudentResultPanel token={token} onLogout={()=>{sessionStorage.removeItem(PORTAL_SESSION);setToken("");setReports([]);}}/>;
- if(loading)return <p role="status">Öğrenci oturumu yükleniyor…</p>;
- return <section className="management-panel student-entry">{error&&<p className="notice error" role="alert">{error}</p>}{!token?<>
-  <p>Yayımlanmış sonuçlarınıza, karnelerinize ve Öğrenci Asistanı’na ulaşmak için giriş yönteminizi seçin.</p>
-  <div className="studio-actions" role="group" aria-label="Öğrenci giriş yöntemi">{([['code','Öğrenciye Özel Erişim Kodu'],['number','Öğrenci Numarasıyla Sorgula'],['account','Hesabımla giriş']] as const).map(([id,label])=><button key={id} type="button" className={`button ${method===id?'button-navy':'button-quiet'}`} aria-pressed={method===id} disabled={busy} onClick={()=>choose(id)}>{label}</button>)}</div>
-  {method==='account'?<StudentLogin/>:<form className="optical-form" onSubmit={e=>{e.preventDefault();void run(async()=>{
-   setPublicResults([]);
-   if(method==='number'){const data=await(await request('/lookup-number',{city,district,schoolId,studentNo},'')).json();setPublicResults(data.results);return;}
-   const trimmed=code.trim();
-   if(!/^(?:[A-Za-z0-9_-]{16}|[A-Za-z0-9_-]{24})$/.test(trimmed))throw Error('16 veya 24 karakterli geçerli öğrenci erişim kodunuzu girin.');
-   if(trimmed.length===16){try{const r=await fetch(`${API_URL}/api/public-results/resolve`,{method:'POST',cache:'no-store',headers:{'Content-Type':'application/json'},body:JSON.stringify({accessCode:trimmed,humanToken:await getHumanToken('results',humanToken)})});const data=await r.json();if(!r.ok)throw Error(data.error??'Sonuç sorgulanamadı.');setPublicResults(data.results);}finally{setHumanToken('');setAttempt(n=>n+1);}return;}
-   const data=await(await request('/login',{code:trimmed},'')).json();sessionStorage.setItem(PORTAL_SESSION,data.token);location.assign('/sonuclarim');
-  });}}>
-  {method==='code'?<label>Öğrenciye özel erişim kodu<input required type="password" autoComplete="off" maxLength={80} disabled={busy} autoCapitalize="none" spellCheck={false} value={code} onChange={e=>{setCode(e.target.value);setPublicResults([]);}}/></label>:<>
-   <label>İl<select aria-label="İl" required disabled={busy} value={city} onChange={e=>{setCity(e.target.value);setDistrict('');setSchoolId('');setSchools([]);setPublicResults([]);}}><option value="">İl seçin</option>{locations.map(v=><option key={v.id} value={v.name}>{v.name}</option>)}</select></label>
-   <label>İlçe<select aria-label="İlçe" required disabled={busy||!city} value={district} onChange={e=>{setDistrict(e.target.value);setSchoolId('');setSchools([]);setPublicResults([]);}}><option value="">İlçe seçin</option>{locations.find(v=>v.name===city)?.districts.map((v:any)=><option key={v.id} value={v.name}>{v.name}</option>)}</select></label>
-   <label>Kurum<select aria-label="Kurum" required disabled={busy||schoolState!=='ready'} value={schoolId} onChange={e=>{setSchoolId(e.target.value);setPublicResults([]);}}><option value="">Kurum seçin</option>{schools.map(s=><option key={s.id} value={s.id}>{s.name}</option>)}</select></label>
-   {schoolState==='loading'&&<p role="status">Kurumlar yükleniyor…</p>}{schoolState==='empty'&&<p role="status">Bu ilçede kayıtlı etkin kurum bulunamadı.</p>}{schoolState==='error'&&<p role="alert">Kurum listesi alınamadı. <button type="button" className="button button-quiet" onClick={()=>setSchoolRetry(n=>n+1)}>Yeniden dene</button></p>}
-   {!locations.length&&<button type="button" className="button button-quiet" onClick={()=>setSchoolRetry(n=>n+1)}>İlleri yeniden yükle</button>}
-   {schoolId&&schools.find(s=>s.id===schoolId)?.publicNumberLookup===false&&<aside className="notice"><p>Bu kurum öğrenci numarasıyla sonuç paylaşımını açmamış.</p><div className="studio-actions"><button type="button" className="button button-navy" onClick={()=>choose('code')}>Kişisel kodumla giriş</button><button type="button" className="button button-quiet" onClick={()=>choose('account')}>Hesabımla giriş</button></div></aside>}
-   <label>Öğrenci numarası<input required autoComplete="off" maxLength={100} disabled={busy} value={studentNo} onChange={e=>{setNo(e.target.value);setPublicResults([]);}}/></label>
-  </>}
-  {method==='code'&&code.trim().length===16&&<HumanVerification key={attempt} action="results" onToken={setHumanToken}/>}
-  <button className="button button-navy" disabled={busy||(method==='number'&&!schoolId)}>{busy?'Kontrol ediliyor…':method==='code'?'Kodla sonuçları göster':'Sonuçları Göster'}</button>
-  </form>}
-  {publicResults.length>0&&<section aria-label="Yayımlanmış sonuçlar"><h2>Yayımlanmış sonuçların</h2><p>Bu görünüm sonuç özetidir. Kişisel karne, sınav geçmişi ve Öğrenci Asistanı için kişisel kodunuz veya hesabınızla giriş yapın.</p>{publicResults.map(v=><article className="public-result-item" key={(v.academicYear??"")+v.keyId+v.student.id}><h3>{v.examName}</h3>{v.academicYear&&<small>{v.academicYear}</small>}<p>{v.schoolName} · {v.student.name} · {v.student.branch}</p><p>Net: {v.summary?.net??'—'} · Puan: {v.summary?.score??'Katsayı tanımlanmamış'}</p>{method!=='number'&&<div className="table-scroll"><table className="result-table"><thead><tr><th>Ders</th><th>Doğru</th><th>Yanlış</th><th>Boş</th><th>Net</th></tr></thead><tbody>{v.summary?.lessons.map((l:any,i:number)=><tr key={i}><td>{l.lesson??l.name}</td><td>{l.correct}</td><td>{l.wrong}</td><td>{l.blank}</td><td>{l.net}</td></tr>)}</tbody></table></div>}</article>)}</section>}
-
- </>:<>
-  <div className="studio-actions"><h2>Öğrenci Karnelerim</h2><button className="button button-quiet" onClick={()=>{sessionStorage.removeItem(PORTAL_SESSION);setToken('');setReports([]);location.assign('/sonuclar');}}>Öğrenci oturumunu kapat</button></div>
-  <nav className="studio-actions" aria-label="Öğrenci paneli">{([['exams','Sınavlarım'],['results','Sonuçlarım'],['analysis','Analizim'],['files','Dosyalarım']] as const).map(([id,label])=><button type="button" className={`button ${tab===id?'button-navy':'button-quiet'}`} aria-pressed={tab===id} key={id} onClick={()=>setTab(id)}>{label}</button>)}</nav>
-  {tab==='exams'&&<StudentExams token={token} mode="exams" onResults={()=>{setTab('results');void request('/reports').then(r=>r.json()).then(setReports);}}/>}{tab==='files'&&<StudentExams token={token} mode="files" onResults={()=>setTab('results')}/>}
-  <div hidden={tab==='exams'||tab==='files'}><StudentWorkspace showAnalysisInitially={tab==='analysis'} key={token} token={token} portal onReport={id=>{setTab('results');requestAnimationFrame(()=>document.getElementById('student-report-'+id)?.scrollIntoView({block:'start'}));}} onResults={()=>{setTab('results');document.getElementById('student-portal-reports')?.scrollIntoView({block:'start'});}}/></div><div hidden={tab!=='results'}>{tab==='results'&&<StudentExams token={token} mode="pending" onResults={()=>setTab('results')}/>}
-  <div id="student-portal-reports"/>{!reports.length&&<p>Henüz erişime açılmış karne yok. Kurumunuz sonuçları yayımladığında burada görünecek.</p>}
-  {reports.map(v=><article id={'student-report-'+v.grantId} className="public-result-item" key={v.grantId}><h3>{v.examName}</h3><p>{v.report.data.students[0].name} · {v.academicYear}</p><p>Net: {v.report.summary[0].net} · Puan: {v.report.summary[0].score??'Katsayı tanımlanmamış'}</p><details><summary>Ders ve kazanım analizini göster</summary><div className="table-scroll"><table className="result-table"><thead><tr><th>Ders</th><th>Doğru</th><th>Yanlış</th><th>Boş</th><th>Net</th></tr></thead><tbody>{v.report.summary[0].lessons.map((l:any,i:number)=><tr key={i}><td>{l.lesson??l.name}</td><td>{l.correct}</td><td>{l.wrong}</td><td>{l.blank}</td><td>{l.net}</td></tr>)}</tbody></table></div><p>Kazanım ayrıntıları PDF karnede yer alır.</p></details>
-  <details><summary>Karne tasarımı ve yazdırma</summary><ReportTypeButtons value={templateId} onChange={setTemplateId}/><label className="checkbox-row"><input type="checkbox" checked={showSiteAddress} onChange={e=>setShowSiteAddress(e.target.checked)}/>Karne altında kurumsalsinav.com yazısını göster</label></details>
-  {method==='code'&&code.trim().length===16&&<HumanVerification key={attempt} action="results" onToken={setHumanToken}/>}
-  <button className="button button-navy" disabled={busy} onClick={()=>void run(async()=>{const r=await request('/pdf',{grantId:v.grantId,templateId,showSiteAddress}),url=URL.createObjectURL(await r.blob()),a=document.createElement('a');a.href=url;a.download='ogrenci-karnesi.pdf';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);})}>Karnemi PDF indir</button></article>)}</div>
- </>}</section>;
+ async function submit(){
+  if(lock.current)return;lock.current=true;setBusy(true);setError('');
+  try{
+   if(method==='number'){
+    const data=await request('/lookup-number',{city,district,schoolId,studentNo});
+    setTransition(true);setEntry({results:data.results,announcements:data.announcements??[],scope:{schoolId,studentNo,city,district}});
+   }else{
+    const trimmed=code.trim();if(!/^(?:[A-Za-z0-9_-]{16}|[A-Za-z0-9_-]{24})$/.test(trimmed))throw Error('16 veya 24 karakterli geçerli öğrenci erişim kodunu gir.');
+    if(trimmed.length===16){
+     const r=await fetch(`${API_URL}/api/public-results/resolve`,{method:'POST',cache:'no-store',headers:{'Content-Type':'application/json'},body:JSON.stringify({accessCode:trimmed,humanToken:await getHumanToken('results',humanToken)})}),data=await r.json();if(!r.ok)throw Error(data.error??'Sonuç sorgulanamadı.');
+     setTransition(true);setEntry({results:data.results,announcements:[],legacy:true,scope:{schoolId:data.school.id,studentNo:data.results[0]?.student.studentNo??data.results[0]?.student.id,city:'',district:''}});
+    }else{
+     const data=await request('/login',{code:trimmed});setTransition(true);
+     await Promise.all([request('/session',undefined,data.token),request('/reports',undefined,data.token)]);
+     sessionStorage.setItem(PORTAL_SESSION,data.token);setToken(data.token);
+    }
+   }
+   setCode('');
+  }catch(e){setTransition(false);setError((e as Error).message);}
+  finally{lock.current=false;setBusy(false);setHumanToken('');setAttempt(n=>n+1);}
+ }
+ function logout(){sessionStorage.removeItem(PORTAL_SESSION);setToken('');setEntry(null);setTransition(false);}
+ // The panel owns readiness: its menu stays hidden until its initial data are ready.
+ if(token||entry)return <StudentResultPanel token={token} publicEntry={entry??undefined} entering={transition} onReady={()=>setTransition(false)} onLogout={logout}/>;
+ if(transition||loading)return <div className="student-entry-transition"><SessionGate message="Öğrenci paneline geçiliyor…"/></div>;
+ return <section className="student-entry-v158"><StudentEntryVisual/><div className="student-entry-card"><span className="student-entry-eyebrow">KURUMSALSINAV ÖĞRENCİ</span><h2>Merhaba, hoş geldin!</h2><p>Sonuçlarına ulaşmak için bir yöntem seç.</p><div className="student-entry-methods" role="group" aria-label="Öğrenci giriş yöntemi">{([['number','Öğrenci Numaramla','student'],['code','Erişim Kodumla','key']] as const).map(([id,label,icon])=><button key={id} type="button" aria-pressed={method===id} disabled={busy} onClick={()=>{setMethod(id);setError('');setCode('');}}><UiIcon name={icon}/>{label}</button>)}</div>
+ {error&&<p className="notice error" role="alert">{error}</p>}
+ {method==='account'?<StudentLogin/>:<form className="student-entry-form" onSubmit={e=>{e.preventDefault();void submit();}}>
+ {method==='code'?<label>Öğrenciye özel erişim kodu<input aria-label="Öğrenciye özel erişim kodu" required type="password" autoComplete="off" maxLength={24} disabled={busy} autoCapitalize="none" spellCheck={false} value={code} onChange={e=>setCode(e.target.value)}/><small>Kurumunun verdiği kişisel kod veya sınav erişim kodu.</small></label>:<>
+ <div className="student-location-fields"><label>İl<select aria-label="İl" required disabled={busy} value={city} onChange={e=>{setCity(e.target.value);setDistrict('');}}><option value="">İl seç</option>{locations.map(v=><option key={v.id} value={v.name}>{v.name}</option>)}</select></label>
+ <label>İlçe<select aria-label="İlçe" required disabled={busy||!city} value={district} onChange={e=>setDistrict(e.target.value)}><option value="">İlçe seç</option>{locations.find(v=>v.name===city)?.districts.map((v:any)=><option key={v.id} value={v.name}>{v.name}</option>)}</select></label></div>
+ <label>Kurum<select aria-label="Kurum" required disabled={busy||schoolState!=='ready'} value={schoolId} onChange={e=>setSchoolId(e.target.value)}><option value="">Kurum seç</option>{schools.map(s=><option key={s.id} value={s.id}>{s.name}</option>)}</select></label>
+ {schoolState==='loading'&&<p role="status">Kurumlar yükleniyor…</p>}{schoolState==='empty'&&<p role="status">Bu ilçede kayıtlı etkin kurum bulunamadı.</p>}{schoolState==='error'&&<p role="alert">Kurum listesi alınamadı. <button type="button" className="text-link" onClick={()=>setSchoolRetry(n=>n+1)}>Yeniden dene</button></p>}
+ {!locations.length&&<button type="button" className="text-link" onClick={()=>setSchoolRetry(n=>n+1)}>İlleri yeniden yükle</button>}
+ {schoolId&&schools.find(s=>s.id===schoolId)?.publicNumberLookup===false&&<p className="notice">Bu kurum numarayla sonuç paylaşımını açmamış. Erişim Kodumla veya hesabınla giriş yapabilirsin.</p>}
+ <label>Öğrenci numarası<input required autoComplete="off" inputMode="numeric" maxLength={100} disabled={busy} value={studentNo} onChange={e=>setNo(e.target.value)} placeholder="Kurumundaki öğrenci numaran"/></label>
+ </>}
+ {method==='code'&&code.trim().length===16&&<HumanVerification key={attempt} action="results" onToken={setHumanToken}/>}
+ <button className="button button-navy student-entry-submit" disabled={busy||(method==='number'&&!schoolId)}>{busy?'Kontrol ediliyor…':'Sonuçlarıma Git'} <UiIcon name="arrow-right"/></button></form>}
+ <button className="text-link student-account-link" disabled={busy} onClick={()=>{setMethod(method==='account'?'number':'account');setError('');}}>{method==='account'?'Numaramla veya kodumla devam et':'Mevcut öğrenci / veli hesabımla giriş yap'}</button><p className="student-entry-privacy"><UiIcon name="key"/> Numarayla sorgulamak için hesap oluşturman gerekmez.</p></div></section>;
 }

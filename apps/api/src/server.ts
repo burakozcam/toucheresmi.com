@@ -1,3 +1,4 @@
+import {examVisibilityRouter} from './exam-visibility';
 import {publisherPagesRouter} from "./publisher-pages";
 import {questionSummary} from "./answer-key-summary";
 import {opticalQuestionSchema,opticalQuestionsSchema} from './optical-core';
@@ -2045,6 +2046,7 @@ const saveAnswerKey: express.RequestHandler[] = [
 ];
 app.get("/api/admin/answer-key-imports/:id",requireAuth,requireRole(Role.SUPER_ADMIN),async(request:AuthenticatedRequest,response,next)=>{try{const row=await prisma.answerKeyImportReceipt.findFirst({where:{id:String(request.params.id),actorId:request.user!.id}});response.json({saved:!!row,publicationId:row?.publicationId});}catch(e){next(e);}});
 app.post("/api/admin/answer-key-defaults",requireAuth,requireRole(Role.SUPER_ADMIN),async(request:AuthenticatedRequest,response,next)=>{try{const data=z.object({publisher:z.string(),grade:z.number().int().min(1).max(12),examName:z.string().max(180).default(''),questions:z.array(opticalQuestionSchema).min(1).max(300)}).parse(request.body);const {missingExamProfile}=await import('./scoring-profile');response.json({questions:opticalQuestionsSchema.parse(await missingExamProfile(data.questions,data.publisher,data.grade,data.examName))});}catch(e){if(e instanceof Error)response.status(400).json({error:e.message});else next(e);}});
+app.use(examVisibilityRouter);
 app.post("/api/admin/answer-keys",...saveAnswerKey);
 app.patch("/api/admin/answer-keys/:id",...saveAnswerKey);
 

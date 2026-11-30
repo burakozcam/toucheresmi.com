@@ -1,6 +1,6 @@
 import manifest from "../../../package.json";
 export const SITE_VERSION = `v${manifest.version}`;
-export const SITE_RELEASE_MONTH = "2026-11";
+export const SITE_RELEASE_MONTH = "2026-12";
 export const SITE_URL = "https://kurumsalsinav.com";
 export const SITE_NAME = "Kurumsal Sınav";
 export const LGS_EXAM_DATE = "2027-06-13";

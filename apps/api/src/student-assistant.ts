@@ -9,7 +9,8 @@ export const intentPhrases={
  farewell:['gorusuruz','hosca kal','iyi geceler'],
  wellbeing:['nasilsin','naber','ne haber'],
  totals:['kac dogru yanlis ve bosum var','tum derslerin netini goster'],
- latest:['en son neye girdim','bir onceki denemem hangisiydi','son sinavim','en son deneme','sonucum ne','son sinavim hangisi','hangi sinava girdim','en yeni sonuc','son denemem hangisi'],
+ improved:['en cok gelisen ders','en cok hangi derste gelistim','en cok ilerledigim ders'],
+ latest:['son sinavimi goster','son sinavim kac geldi','en son denemede ne yaptim','son sonucumu goster','en son neye girdim','bir onceki denemem hangisiydi','son sinavim','en son deneme','sonucum ne','son sinavim hangisi','hangi sinava girdim','en yeni sonuc','son denemem hangisi'],
  score:['son notum ne','son sinav notum ne','son denemede kac puan yaptim','kac aldim','puanim kac','kac puan','notum ne','sinav puani','puanimi soyle','son sinavdan kac aldim'],
  highest:['en yuksek notum kac','en yuksek puan','puan rekorum','en iyi puanim','rekorum kac','en basarili sinavim','tavan puanim','maksimum puan'],
  lowest:['en az hangi sinavda puan aldim','en dusuk puan','en kotu puanim','minimum puan','taban puanim','en zayif sinavim','dusuk notum','en az kac aldim'],
@@ -20,7 +21,7 @@ export const intentPhrases={
  compare:['karsilastir','ikisi arasinda','oncekiyle fark','ne kadar degisti','iki sinavi kiyasla','son iki sinav','ikisini kiyasla'],
  bestLesson:['en basarili ders','en iyi dersim','hangi derste iyiyim','guclu dersim','en yuksek ders','ders basarim','iyi oldugum ders'],
  decline:['hangi derste geriledim','dususten bahset','net dususu','gerileme var mi','kotu gidiyor mu','hangi ders dustu','dusuk performans'],
- outcomes:['kazanimlar','hangi kazanim','konularda zorlaniyorum','konu eksigim','tekrar alanlari','hangi konuda zor','ogrenme acigim'],
+ outcomes:['konu eksiklerimi goster','tekrar eden konu eksiklerim','kazanimlar','hangi kazanim','konularda zorlaniyorum','konu eksigim','tekrar alanlari','hangi konuda zor','ogrenme acigim'],
  analysis:['analizim','gelisimim','gelisim grafigi','erken uyari','nasil gidiyorum','calisma onerisi','performans analizi'],
  results:['sonuclarim nerede','sinav sonuclarimi goster','tum sonuclar','karnelerim nerede','sinav listem','sonuclarimi ac','denemelerim'],
  report:['son karnemi ac','gecen sinavin karnesini indir','karnemi goster','karneyi ac','karnemi indir','pdf indir','o sinavin karnesi','karne baglantisi','raporumu goster'],
@@ -50,8 +51,8 @@ export function recognize(message:string,lessons:string[],context:AssistantConte
  if(/bana.*pdf|dosyalar/.test(text))intent='files';
  if(/teslim.*mi|sonucum aciklandi/.test(text))intent='status';
  if(/atanmis|sinavim kaldi|kac dakika|suresiz/.test(text))intent='assignment';
- if(/bugun ne calis|nereden basla|unutuyor|nerede ilerle|nasil gidiyor\b/.test(text))intent='study';
- const previous=/gecen|onceki/.test(text),follow=!!lesson||previous||/^(peki|o sinav|ikisi)/.test(text);
+ if(/bugun ne calis|nereden basla|hangi konudan basla|unutuyor|nerede ilerle|nasil gidiyor\b/.test(text))intent='study';
+ const previous=!['compare','improved'].includes(intent??'')&&/gecen|onceki/.test(text),follow=!!lesson||previous||/^(peki|o sinav|ikisi)/.test(text);
  return{explicitLesson:!!lesson,intent:intent??(follow?context.intent??'net':undefined),lesson:lesson??(follow||intent&&['net','wrong','blank','correct','score','report','compare'].includes(intent)?context.lesson:undefined),previous};
 }
 export function assistantReply(message:string,insights:Insights,context:AssistantContext={},announcements:{id:string;title:string;summary:string}[]=[],activity:{exams?:any[];files?:any[]}={}){
@@ -87,11 +88,18 @@ export function assistantReply(message:string,insights:Insights,context:Assistan
  else if(intent==='analysis'||intent==='outcomes'||intent==='decline'){text=intent==='outcomes'?outcomeSource.length?outcomeSource.filter(o=>!parsed.lesson||o.lesson===parsed.lesson).sort((a,b)=>b.wrong-a.wrong).slice(0,2).map(o=>`${o.lesson} / ${o.name}: ${o.evidence}, ${o.wrong} yanlış, ${o.blank} boş`).join('\n')||'Yeterli kanıtla belirlenmiş tekrar alanı yok.':'Kazanım bilgisi bulunmuyor.':insights.warnings.join('\n')||`${insights.evidence.examCount} sınavdaki ${insights.evidence.questionCount} soruyu Analizim alanında inceleyebilirsin.`;actions.push({kind:'analysis',label:'Analizimi aç'});}
  else if(intent==='totals'){text=exam.name;const rows= /tum ders/.test(raw)?exam.lessons:parsed.lesson?exam.lessons.filter(l=>l.lesson===parsed.lesson):[exam];for(const row of rows)table.push({label:'lesson' in row?row.lesson:'Toplam',value:`${f(row.correct)} doğru · ${f(row.wrong)} yanlış · ${f(row.blank)} boş · ${row.net===null?'—':f(row.net)} net`});}
  else if(intent==='compare'){const pair=insights.exams.slice(0,2);if(pair.length<2)text='Karşılaştırma için iki yayımlanmış sınav gerekir.';else if(pair[0].scale!==pair[1].scale)text=insights.comparisonNote;else{const values=pair.map(e=>parsed.lesson?e.lessons.find(l=>l.lesson===parsed.lesson):e);if(values.some(v=>!v||'missing'in v&&v.missing||v.net===null))text='Karşılaştırılabilir ders verisi eksik.';else{text='Aynı ölçme içeriği ve kuralları olan son iki sonuç; çalışma koşulları da sonucu etkileyebilir.';for(const [i,e]of pair.entries())table.push({label:e.name,value:`${f(values[i]!.net!)} net`});table.push({label:'Fark (yeni − önceki)',value:f(values[0]!.net!-values[1]!.net!)+' net'});}}}
+ else if(intent==='improved'){
+  const [latest,previous]=insights.exams;
+  if(!previous)text='En çok gelişen dersi bulmak için iki yayımlanmış sınav gerekir.';
+  else if(latest.scale!==previous.scale)text=insights.comparisonNote;
+  else {const deltas=latest.lessons.filter(l=>!l.missing&&l.net!==null&&(!parsed.lesson||l.lesson===parsed.lesson)).flatMap(l=>{const p=previous.lessons.find(p=>p.lesson===l.lesson&&!p.missing&&p.net!==null);return p?[{lesson:l.lesson,delta:l.net!-p.net!}]:[];}).sort((a,b)=>b.delta-a.delta);text=deltas[0]?.delta>0?`${deltas[0].lesson}: aynı içerik ve kurallardaki son iki sonuçta en yüksek net artışı ${f(deltas[0].delta)} net. Çalışma koşulları da sonucu etkileyebilir.`:'Karşılaştırılabilir derslerde pozitif net artışı bulunmuyor.';}
+ }
  else if(intent==='highest'||intent==='lowest'){const comparable=insights.exams.filter(e=>e.scale===exam!.scale&&e.score!==null).sort((a,b)=>intent==='highest'?b.score!-a.score!:a.score!-b.score!);if(!comparable.length)text='Bu ölçekte hesaplanmış puan yok.';else{exam=comparable[0];text=`Son beş uygun sonuç içinde aynı içerik ve kurallardaki ${intent==='highest'?'en yüksek':'en düşük'} puanın ${f(exam.score!)} (${exam.name}). Farklı ölçekler bu sıralamaya alınmadı.`;}}
  else if(intent==='report'){text=`${exam.name} karneni güvenli bağlantıyla açabilirsin.`;actions.push({kind:'report',id:exam.id,label:'Bu sınavın karnesini aç'});}
- else if(intent==='latest')text=`Son yayımlanmış sonuç kaydın: ${exam.name}. Kayıt tarihi: ${new Date(exam.date).toLocaleDateString('tr-TR',{timeZone:'Europe/Istanbul'})}.`;
+ else if(intent==='latest'){text=`Son yayımlanmış sonuç kaydın: ${exam.name}. ${f(exam.net)} net · ${exam.score===null?'Puan hesaplanmadı':f(exam.score)+' puan'}. Kayıt tarihi: ${new Date(exam.date).toLocaleDateString('tr-TR',{timeZone:'Europe/Istanbul'})}.`;actions.push({kind:'report',id:exam.id,label:'Karnemi aç'});}
  else if(intent==='bestLesson'){const ranked=exam.lessons.filter(l=>!l.missing&&l.net!==null&&l.correct+l.wrong+l.blank>=5).sort((a,b)=>b.net!/(b.correct+b.wrong+b.blank)-a.net!/(a.correct+a.wrong+a.blank));text=ranked.length?`${exam.name}: soru sayısına göre net oranı en yüksek dersin ${ranked[0].lesson}. Bu yalnız bu sınavın betimsel sonucudur.`:'Ders karşılaştırması için yeterli soru yok.';}
- else {const row=parsed.lesson?exam.lessons.find(l=>l.lesson===parsed.lesson):exam;if(!row||'missing'in row&&row.missing)text='Bu derste değerlendirilebilir oturum bulunmuyor.';else{const key=intent==='net'?'net':intent==='score'?'score':intent==='correct'?'correct':intent==='wrong'?'wrong':'blank';const value=key==='score'?parsed.lesson?null:exam.score:(row as any)[key];text=`${exam.name}${parsed.lesson?' · '+parsed.lesson:''}: ${value===null?'Bu ölçü hesaplanmadı.':f(value)+' '+({net:'net',score:'puan',correct:'doğru',wrong:'yanlış',blank:'boş'}[key])}`;}}
+ else {const row=parsed.lesson?exam.lessons.find(l=>l.lesson===parsed.lesson):exam;if(!row||'missing'in row&&row.missing)text='Bu derste değerlendirilebilir oturum bulunmuyor.';else{const key=intent==='net'?'net':intent==='score'?'score':intent==='correct'?'correct':intent==='wrong'?'wrong':'blank';const value=key==='score'?parsed.lesson?'weighted'in row?row.weighted:null:exam.score:(row as any)[key];text=`${exam.name}${parsed.lesson?' · '+parsed.lesson:''}: ${value===null?'Bu ölçü hesaplanmadı.':f(value)+' '+({net:'net',score:parsed.lesson?'katsayılı puan katkısı (başlangıç puanı hariç)':'puan',correct:'doğru',wrong:'yanlış',blank:'boş'}[key])}`;}}
  if(!intent&&!topic.length&&!suggestions.length){text='Şunu mu demek istedin?';suggestions.push('Son notum ne?','Bugün ne çalışayım?','Sana ne sorabilirim?');}
+ if(!suggestions.length&&exam){if(intent==='outcomes'||intent==='study')suggestions.push('Hangi konudan başlamalıyım?','Peki matematikte?');else if(intent==='compare'||intent==='improved')suggestions.push('Peki matematikte?','En çok gelişen ders hangisi?');else suggestions.push('Konu eksiklerimi göster','Önceki sınavla karşılaştır');}
  return{text,table,actions,suggestions,context:{...next,examId:exam?.id},scope:'Yalnız hesabına bağlı yayımlanmış son beş uygun sınav.'};
 }

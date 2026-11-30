@@ -12685,5 +12685,18 @@
     "min": "",
     "max": "",
     "review": false
+  },
+  "panel-answer-key-evaluation-bulk": {
+    "id": "panel-answer-key-evaluation-bulk",
+    "file": "apps/web/app/panel/answer-key-management.tsx",
+    "tag": "ActionButton",
+    "type": "ActionButton",
+    "label": "Ölçme Değerlendirme’de Göster",
+    "options": [],
+    "accept": "",
+    "required": false,
+    "min": "",
+    "max": "",
+    "review": false
   }
 }

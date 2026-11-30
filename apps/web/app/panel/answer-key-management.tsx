@@ -45,6 +45,7 @@ export default function AnswerKeyManagement({ token, initialMode="",onEvaluate, 
   const [view,setView]=useState<"list"|"new">(["new","bulk"].includes(initialMode)?"new":"list"),[entryMethod,setEntryMethod]=useState("file"),[manualReview,setManualReview]=useState<ManualReview|null>(null),[editingQuestions,setEditingQuestions]=useState<string|null>(null);
   const [targetPublicationId,setTargetPublicationId]=useState(initialPublicationId);
   const [selectedIds,setSelectedIds]=useState<string[]>([]),[bulkWorking,setBulkWorking]=useState(false);
+  const [bulkFailures,setBulkFailures]=useState<{name:string;error:string;requestId?:string}[]>([]);
   const [answerFileKey,setAnswerFileKey]=useState("");
   const [uploadReset,setUploadReset]=useState(0);
   const [bulkBusy, setBulkBusy] = useState(false);
@@ -208,6 +209,7 @@ export default function AnswerKeyManagement({ token, initialMode="",onEvaluate, 
 
   return (
     <section className="management-panel answer-key-panel">
+      {!!bulkFailures.length&&<section aria-label="Güncellenemeyen sınavlar" className="notice error"><h3>Güncellenemeyen kayıtlar</h3><ul>{bulkFailures.map((f,i)=><li key={i}><strong>{f.name}</strong>: {f.error}{f.requestId&&<small> Destek takip kodu: {f.requestId}</small>}</li>)}</ul></section>}
       {view==="new"&&!bulkMode&&<header className="panel-header"><div><h2>Cevap anahtarı ekle</h2><p>Sınav bilgilerini girip anahtarı yükleyin; sınav kaydı otomatik oluşturulur.</p></div></header>}
 
       {notice && <p className="notice success" role="status">{notice}</p>}
@@ -263,7 +265,7 @@ export default function AnswerKeyManagement({ token, initialMode="",onEvaluate, 
       )}
 
       <div className="public-list-panel" hidden={!readOnly&&view!=="list"}>
-        <div className="studio-actions">{!readOnly&&<label className="checkbox-row"><input data-help-id="panel-answer-key-management-16x" type="checkbox" checked={unpublished} onChange={e=>setUnpublished(e.target.checked)}/>Yayın bekleyen cevap anahtarları</label>}<label>Sınıf<select data-help-id="panel-answer-key-management-14x" value={gradeFilter} onChange={e=>setGradeFilter(e.target.value)}><option value="">Tüm sınıflar</option>{[...new Set(records.map(r=>r.grade))].sort((a,b)=>a-b).map(g=><option key={g} value={g}>{g}. Sınıf</option>)}</select></label><label>Yayınevi<select data-help-id="panel-answer-key-management-15x" value={publisherFilter} onChange={e=>setPublisherFilter(e.target.value)}><option value="">Tüm yayınevleri</option>{publishers.map(p=><option key={p.id} value={p.id}>{p.name}</option>)}</select></label><span>{filteredRecords.length} / {records.length} kayıt</span></div>{!readOnly&&<div className="answer-bulk-controls"><label className="checkbox-row"><input data-help-id="panel-answer-key-management-14" type="checkbox" checked={filteredRecords.length>0&&filteredRecords.every(r=>selectedIds.includes(r.id))} onChange={e=>setSelectedIds(e.target.checked?filteredRecords.map(r=>r.id):[])}/>Görünen kayıtları seç</label><span>{selectedIds.length} kayıt seçili</span><ActionButton data-help-id="panel-answer-key-management-15" intent="save" className="button button-quiet" disabled={!selectedIds.length||bulkWorking} onClick={()=>void applyBulk(true,undefined)}>Cevap Anahtarları sayfasında yayımla</ActionButton></div>}
+        <div className="studio-actions">{!readOnly&&<label className="checkbox-row"><input data-help-id="panel-answer-key-management-16x" type="checkbox" checked={unpublished} onChange={e=>setUnpublished(e.target.checked)}/>Yayın bekleyen cevap anahtarları</label>}<label>Sınıf<select data-help-id="panel-answer-key-management-14x" value={gradeFilter} onChange={e=>setGradeFilter(e.target.value)}><option value="">Tüm sınıflar</option>{[...new Set(records.map(r=>r.grade))].sort((a,b)=>a-b).map(g=><option key={g} value={g}>{g}. Sınıf</option>)}</select></label><label>Yayınevi<select data-help-id="panel-answer-key-management-15x" value={publisherFilter} onChange={e=>setPublisherFilter(e.target.value)}><option value="">Tüm yayınevleri</option>{publishers.map(p=><option key={p.id} value={p.id}>{p.name}</option>)}</select></label><span>{filteredRecords.length} / {records.length} kayıt</span></div>{!readOnly&&<div className="answer-bulk-controls"><label className="checkbox-row"><input data-help-id="panel-answer-key-management-14" type="checkbox" checked={filteredRecords.length>0&&filteredRecords.every(r=>selectedIds.includes(r.id))} onChange={e=>setSelectedIds(e.target.checked?filteredRecords.map(r=>r.id):[])} disabled={bulkWorking}/>Tümünü Seç (görünen kayıtlar)</label><span>{selectedIds.length} kayıt seçili</span><ActionButton data-help-id="panel-answer-key-management-15" intent="save" className="button button-quiet" disabled={!selectedIds.length||bulkWorking} onClick={()=>void applyBulk(true,undefined)}>Cevap Anahtarları sayfasında yayımla</ActionButton><ActionButton data-help-id="panel-answer-key-evaluation-bulk" intent="save" className="button button-navy" disabled={!selectedIds.length||bulkWorking} onClick={()=>void applyBulk(undefined,true)}>Ölçme Değerlendirme’de Göster</ActionButton></div>}
         <div className="list-header-row">
           <h3>{readOnly ? "Yayımlanan cevap anahtarları" : "Cevap anahtarı kayıtları"}</h3>
           <label className="answer-search prominent-answer-search">
@@ -374,22 +376,30 @@ export default function AnswerKeyManagement({ token, initialMode="",onEvaluate, 
     return setPublication(item,published,item.showInEvaluation);
   }
 
-  async function setPublication(item:AnswerKeyRecord,published:boolean,showInEvaluation:boolean){
-    const formData = new FormData();
-    formData.set("publisherId", item.publisherId);
-    formData.set("grade", String(item.grade));
-    formData.set("examName", item.examName);
-    formData.set("published", String(published));formData.set("confirmPublication","true");
-    formData.set("showInEvaluation", String(showInEvaluation));
-    formData.set("penalty", String(item.opticalKey?.penalty??3));
-    formData.set("publishedAt", item.publishedAt.slice(0, 10));
-    await saveRecord(item.id, formData);
+  async function updateVisibility(id:string,flags:{published?:boolean;showInEvaluation?:boolean}){
+    const response=await fetch(`${API_URL}/api/admin/answer-keys/${encodeURIComponent(id)}/visibility`,{method:"PATCH",headers:{Authorization:`Bearer ${token}`,"Content-Type":"application/json"},body:JSON.stringify({...flags,confirm:true})});
+    const body=await response.json();
+    if(!response.ok)throw Object.assign(new Error(body.error??"Görünürlük kaydedilemedi."),{requestId:body.requestId});
+    return body;
   }
-
+  async function setPublication(item:AnswerKeyRecord,published:boolean,showInEvaluation:boolean){
+    setSubmitting(true);setError("");setNotice("");
+    try{await updateVisibility(item.id,{...(published!==item.published?{published}:{}),...(showInEvaluation!==item.showInEvaluation?{showInEvaluation}:{})});await loadData();setNotice("Görünürlük kaydedildi.");}
+    catch(e){setError((e as Error).message+((e as any).requestId?` Destek takip kodu: ${(e as any).requestId}`:""));}finally{setSubmitting(false);}
+  }
   async function applyBulk(published:boolean|undefined,showInEvaluation:boolean|undefined){
-    setBulkWorking(true);setError("");setNotice("");const failed:string[]=[];
-    for(const id of selectedIds){const item=records.find(r=>r.id===id);if(!item)continue;try{const formData=new FormData();formData.set("publisherId",item.publisherId);formData.set("grade",String(item.grade));formData.set("examName",item.examName);formData.set("published",String(published??item.published));formData.set("showInEvaluation",String(showInEvaluation??item.showInEvaluation));formData.set("penalty",String(item.opticalKey?.penalty??3));formData.set("publishedAt",item.publishedAt.slice(0,10));formData.set("confirmPublication","true");const response=await fetch(`${API_URL}/api/admin/answer-keys/${encodeURIComponent(id)}`,{method:"PATCH",headers:{Authorization:`Bearer ${token}`},body:formData});if(!response.ok){const body=await response.json();failed.push(`${item.examName}: ${body.error??"güncellenemedi"}`);}}catch{failed.push(`${item.examName}: sunucuya ulaşılamadı`);}}
-    setBulkWorking(false);await loadData();setSelectedIds([]);if(failed.length){setError(`Güncellenemeyen ${failed.length} kayıt: ${failed.join(" · ")}`);setNotice("Başarılı kayıtlar kaydedildi.");}else setNotice("Seçilen kayıtlar güncellendi.");
+    if(bulkWorking)return;
+    setBulkWorking(true);setError("");setNotice("");setBulkFailures([]);
+    const failed:{name:string;error:string;requestId?:string}[]=[];let updated=0,unchanged=0;
+    try{
+      for(const id of [...selectedIds]){
+        const item=records.find(r=>r.id===id);
+        try{const result=await updateVisibility(id,{...(published!==undefined?{published}:{}),...(showInEvaluation!==undefined?{showInEvaluation}:{})});if(result.status==="unchanged")unchanged++;else updated++;}
+        catch(e){failed.push({name:item?.examName??"Sınav kaydı",error:e instanceof TypeError?"Sunucuya ulaşılamadı. Kayıt durumunu kontrol edip yeniden deneyin.":(e as Error).message,requestId:(e as any).requestId});}
+      }
+      await loadData();setSelectedIds([]);setBulkFailures(failed);
+      setNotice(`${updated} güncellendi · ${unchanged} zaten ${showInEvaluation!==undefined?"görünür":"yayımlanmış"} · ${failed.length} güncellenemedi.`);
+    }finally{setBulkWorking(false);}
   }
 
   async function downloadFile(file: AnswerKeyFile, item: AnswerKeyRecord) {

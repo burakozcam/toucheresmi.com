@@ -8,7 +8,7 @@ import {assistantReply} from './student-assistant';
 import {z} from 'zod';
 import type {Snapshot} from './optical-review';
 
-export const assistantInput=z.object({message:z.string().trim().min(1).max(500),context:z.object({intent:z.enum(['latest','score','highest','lowest','net','wrong','blank','correct','compare','bestLesson','decline','outcomes','analysis','results','report','announcements','help','greeting','assignment','status','files','study','thanks','farewell','wellbeing','totals']).optional(),examId:z.string().max(100).optional(),lesson:z.string().max(80).optional()}).strict().optional()}).strict();
+export const assistantInput=z.object({message:z.string().trim().min(1).max(500),context:z.object({intent:z.enum(['improved','latest','score','highest','lowest','net','wrong','blank','correct','compare','bestLesson','decline','outcomes','analysis','results','report','announcements','help','greeting','assignment','status','files','study','thanks','farewell','wellbeing','totals']).optional(),examId:z.string().max(100).optional(),lesson:z.string().max(80).optional()}).strict().optional()}).strict();
 export async function accountInsights(userId:string){
  // Select lightweight grants first. Snapshot JSON is loaded only for candidate exam groups.
  const access=await prisma.studentResultAccess.findMany({where:{userId,result:{studentPublished:true,nextRevision:null,school:{active:true}}},select:{id:true,studentNo:true,result:{select:{id:true,keyId:true,createdAt:true}}},orderBy:[{result:{createdAt:'desc'}},{id:'asc'}],take:100});

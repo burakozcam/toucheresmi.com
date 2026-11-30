@@ -30,7 +30,7 @@
     },
     {
       "file": "panel/answer-key-management.tsx",
-      "controls": 46
+      "controls": 47
     },
     {
       "file": "panel/audit-log-management.tsx",
@@ -413,6 +413,6 @@
       "controls": 1
     }
   ],
-  "total": 948,
+  "total": 949,
   "needsLabelReview": []
 }

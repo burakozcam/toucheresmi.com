@@ -1,3 +1,5 @@
+import {studentExam} from './student-insights';
+import {currentAcademicYear} from '../lib/academic-year';
 import {SecurityError} from './security-errors';
 import {digitalStudentInfo} from './digital-exams';
 import {studentWelcome} from './student-welcome';
@@ -109,8 +111,8 @@ readerRouter.patch("/reader-accounts/:id",manager,wrap(async(req,res)=>{
   if(!changed.count){res.status(404).json({error:"Hesap bulunamadı veya yetkiniz yok."});return;}res.json({message:"Hesap erişimi kapatıldı. Önceki oturum ve davetler geçersizdir."});
 }));
 readerRouter.get("/my-results",reader,wrap(async(req,res)=>{
-  const access=await prisma.studentResultAccess.findMany({where:{userId:req.user!.id,result:{studentPublished:true,nextRevision:null,school:{active:true}}},select:{id:true,studentNo:true,studentName:true,result:{select:{id:true,createdAt:true,snapshot:true}}},orderBy:{result:{createdAt:"desc"}},take:100});
-  res.json(access.filter(a=>!(a.result.snapshot as any)?.deletedAt).map(a=>({id:a.id,studentNo:a.studentNo,studentName:a.studentName,resultId:a.result.id,createdAt:a.result.createdAt,examName:(a.result.snapshot as unknown as StoredResult).keyName,schoolName:(a.result.snapshot as unknown as StoredResult).schoolName})));
+  const access=await prisma.studentResultAccess.findMany({where:{userId:req.user!.id,result:{studentPublished:true,nextRevision:null,school:{active:true}}},select:{id:true,studentNo:true,studentName:true,result:{select:{id:true,createdAt:true,snapshot:true,academicYear:true,key:{select:{publication:{select:{examDate:true}}}}}}},orderBy:{result:{createdAt:"desc"}},take:100});
+  res.json(access.filter(a=>!(a.result.snapshot as any)?.deletedAt).map(a=>({id:a.id,studentNo:a.studentNo,studentName:a.studentName,resultId:a.result.id,createdAt:a.result.createdAt,examName:(a.result.snapshot as unknown as StoredResult).keyName,schoolName:(a.result.snapshot as unknown as StoredResult).schoolName,academicYear:a.result.academicYear,examDate:a.result.key.publication?.examDate??null,summary:(a.result.snapshot as unknown as StoredResult).summary.find(s=>s.id===a.studentNo)})));
 }));
 async function ownExam(req:AuthenticatedRequest){
  const access=await prisma.studentResultAccess.findFirst({where:{id:id(req),userId:req.user!.id,result:{studentPublished:true,nextRevision:null,school:{active:true}}},select:{studentNo:true,result:{select:{schoolId:true,keyId:true,createdAt:true,snapshot:true}}}});
@@ -122,7 +124,7 @@ async function ownExam(req:AuthenticatedRequest){
 }
 readerRouter.get("/my-results/:id",reader,wrap(async(req,res)=>{
  const found=await ownExam(req);if(!found){res.status(404).json({error:"Sonuç bulunamadı, yayımlanmamış veya hesabınıza bağlı değil."});return;}
- res.json({createdAt:found.createdAt,...privateResult(found.view,found.person.id),rankings:{[found.person.id]:found.view.rankings[found.person.id]}});
+ res.json({createdAt:found.createdAt,...privateResult(found.view,found.person.id),outcomes:studentExam(found.view,found.person.id,id(req),found.createdAt).outcomes,rankings:{[found.person.id]:found.view.rankings[found.person.id]}});
 }));
 
 readerRouter.get("/my-results/:id/pdf",reader,wrap(async(req,res)=>{
@@ -136,6 +138,13 @@ readerRouter.get("/my-results/:id/pdf",reader,wrap(async(req,res)=>{
 
 const insightsGuard=heavyWorkGuard(2,1,true);
 const studentOnly:express.RequestHandler=(q:AuthenticatedRequest,r,n)=>{if(q.user!.role!==Role.STUDENT){r.status(403).json({error:"Asistan yalnız öğrenci hesabına açıktır."});return;}n();};
+readerRouter.get('/student-games',studentOnly,wrap(async(q,r)=>{
+ const school=q.user!.schoolId?await prisma.school.findFirst({where:{id:q.user!.schoolId,active:true},select:{id:true,activeAcademicYear:true}}):null;
+ if(!school)throw new SecurityError(403,'Etkin kurum erişimi gerekli.');
+ const settings=await prisma.schoolResultYear.findUnique({where:{schoolId_academicYear:{schoolId:school.id,academicYear:school.activeAcademicYear??currentAcademicYear()}}});
+ if(settings?.closedAt)throw new SecurityError(403,'Bu akademik yılın erişimi kapalı.');
+ r.json({games:settings?.games??['bird','snake','blocks']});
+}));
 readerRouter.get('/student-insights',studentOnly,insightsGuard,wrap(async(q,r)=>{r.json(await accountInsights(q.user!.id));}));
 readerRouter.get('/student-welcome',studentOnly,wrap(async(q,r)=>{
  const [welcome,announcements]=await Promise.all([studentWelcome('account',q.user!.id),studentAnnouncements(q.user!.schoolId,q.user!.id)]);

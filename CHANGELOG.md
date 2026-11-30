@@ -1,3 +1,12 @@
+# v1.5.8 · 2026-12-01 · yerel teslim
+
+- Sınav listesinde bağımsız toplu “Ölçme Değerlendirme’de Göster” işlemi; güncel sınav bilgilerini koruyan dar kapsamlı kayıt, satır bazında hata ve destek kodu, güncellenen/zaten görünür/başarısız sayıları.
+- Renkli öğrenci girişi, iki ayrı numara/kod formu ve veriye bağlı Matrix geçişi. Numarayla sorgu kişisel oturum üretmeden ortak panelin Ana Sayfa’sına açılır.
+- Aynı panelde kurum/öğrenci/yıl doğrulamalı kişisel kodla devam, bekleyen soruya ve karne bölümüne dönüş; öğrenci hesabı ve veli girişi korunur.
+- Renkli karne özetleri, ders kartları, net grafikleri, açılabilir kazanımlar ve mevcut PDF indirme. Puanı hesaplanmayan sınavlar açıkça belirtilir.
+- Görünür Öğrenci Asistanı, yazılan karşılama, hızlı sorular, Türkçe ifade çeşitleri ve bağlamlı takip; yanıtlar mevcut yetkili sonuçlardan üretilir. Ana sayfa tanıtım demosu ayrıdır.
+- Testler, görseller ve doğrulama sınırları [v1.5.8 teslim raporunda](docs/v158-release-report.md). Yeni migration ve canlı yayın işlemi yoktur.
+
 # v1.5.7 · 2026-11-30 · yerel teslim
 
 - Toplu dosyalarda yükleme sırasını koruyan # sütunu, gerçek eksik katsayı sayısı ve iki ayrı işlem: uygun dosyalara LGS referans katsayıları; kalan eksiklere dosya başına 500 puan tamamlama.

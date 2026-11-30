@@ -1,3 +1,4 @@
+import {assertPortalScope} from './portal-scope';
 import {currentAcademicYear} from "../lib/academic-year";
 import {readResultSnapshot} from "./result-snapshot-validation";
 import {portalCode,portalHash,legacyStudentKey,matchesPortalStudent,attachResultPortals} from "./automatic-portals";
@@ -157,12 +158,13 @@ publicPortal.get("/schools",wrap(async(q,r)=>{const data=z.object({city:z.string
 const attempts=new RequestLimiter(8,15*60_000,10000,"portal-student");
 // The capability itself identifies the student/year/school. Older scoped clients remain valid.
 publicPortal.post("/login",wrap(async(q,r)=>{
- const data=z.object({code:z.string().trim().regex(/^[A-Za-z0-9_-]{24}$/, "Geçerli kişisel öğrenci kodunuzu girin."),schoolId:z.string().min(1).max(100).optional(),academicYear:year.optional(),studentNo:z.string().trim().min(1).max(100).optional()}).parse(q.body);
+ const data=z.object({code:z.string().trim().regex(/^[A-Za-z0-9_-]{24}$/, "Geçerli kişisel öğrenci kodunuzu girin."),schoolId:z.string().min(1).max(100).optional(),academicYear:year.optional(),studentNo:z.string().trim().min(1).max(100).optional()}).refine(v=>!!v.schoolId===!!v.studentNo,"Kurum ve öğrenci numarasını birlikte gönderin.").parse(q.body);
  const hash=portalHash(data.code),limit=await attempts.checkShared(hash);
  if(!limit.allowed){r.setHeader("Retry-After",limit.retryAfter);throw new SecurityError(429,"Çok sık deneme yapıldı. Daha sonra tekrar deneyin.");}
- const matches=await prisma.studentPortal.findMany({where:{codeHash:hash,school:{active:true},...(data.schoolId?{schoolId:data.schoolId}:{}),...(data.academicYear?{academicYear:data.academicYear}:{}),...(data.studentNo?{studentNo:data.studentNo}:{})},take:2});
+ const matches=await prisma.studentPortal.findMany({where:{codeHash:hash,school:{active:true},},take:2});
  if(matches.length!==1)throw new SecurityError(404,"Kişisel kod geçersiz, yenilenmiş veya iptal edilmiş. Kurumunuzdan güncel kodunuzu isteyin.");
  const portal=matches[0];
+ if(data.schoolId&&data.studentNo)assertPortalScope(portal,{schoolId:data.schoolId,studentNo:data.studentNo,academicYear:data.academicYear});
  await checkPortalAccess(portal);
  const token=jwt.sign({purpose:"STUDENT_PORTAL",version:portal.version},env.JWT_SECRET,{subject:portal.id,expiresIn:"20m",algorithm:"HS256"});r.json({token});
 }));
@@ -176,14 +178,15 @@ publicPortal.post("/lookup-number",wrap(async(q,r)=>{
  if(!limit.allowed){r.setHeader("Retry-After",limit.retryAfter);throw new SecurityError(429,"Çok sık deneme yapıldı. Daha sonra tekrar deneyin.");}
  const found=await lookupStudentResults({schoolId:data.schoolId,identifier:data.studentNo},undefined,true);
  if(!found.length)throw new SecurityError(404,"Bu kurumda öğrenci numaranızla eşleşen yayımlanmış sonuç bulunamadı.");
- r.json({results:found.map(value=>{const summary=publicResultSummary(value);return {academicYear:summary.academicYear,keyId:summary.keyId,examName:summary.examName,schoolName:summary.schoolName,student:summary.student,summary:{net:summary.summary?.net,score:summary.summary?.score}};})});
+ const dates=await prisma.publishedAnswerKey.findMany({where:{opticalKey:{id:{in:found.map(value=>value.view.keyId)}}},select:{examDate:true,opticalKey:{select:{id:true}}}});
+ r.json({announcements:await studentAnnouncements(data.schoolId),results:found.sort((a,b)=>+new Date(b.createdAt)-+new Date(a.createdAt)).map(value=>{const summary=publicResultSummary(value);return {academicYear:summary.academicYear,keyId:summary.keyId,examName:summary.examName,schoolName:summary.schoolName,date:value.createdAt??null,examDate:dates.find(d=>d.opticalKey?.id===value.view.keyId)?.examDate??null,student:summary.student,summary:{net:summary.summary?.net,score:summary.summary?.score}};})});
 }));
 async function checkPortalAccess(portal:{schoolId:string;academicYear:string;disabledAt:Date|null}){
  const [school,settings]=await Promise.all([
   prisma.school.findUnique({where:{id:portal.schoolId},select:{publicNumberLookup:true}}),
   prisma.schoolResultYear.findUnique({where:{schoolId_academicYear:{schoolId:portal.schoolId,academicYear:portal.academicYear}}})
  ]);
- if(portal.disabledAt||settings?.closedAt||school?.publicNumberLookup)throw new SecurityError(401,"Öğrenci erişimi kapalı.");
+ if(portal.disabledAt||settings?.closedAt||!school)throw new SecurityError(401,"Öğrenci erişimi kapalı.");
 }
 export async function authorizedPortal(q:AuthenticatedRequest,withResults=true){let claims:any;try{claims=jwt.verify(q.header("authorization")?.replace(/^Bearer /,"")??"",env.JWT_SECRET,{algorithms:["HS256"]});}catch{throw new SecurityError(401,"Öğrenci oturumu sona erdi.");}if(claims.purpose!=="STUDENT_PORTAL"||typeof claims.sub!=="string")throw new SecurityError(401,"Öğrenci oturumu geçersiz.");const portal=await prisma.studentPortal.findFirst({where:{id:claims.sub,version:claims.version,disabledAt:null,school:{active:true}},include:{grants:withResults?{include:{result:true}}:false}});if(!portal)throw new SecurityError(401,"Kod yenilendi veya erişim kapatıldı.");await checkPortalAccess(portal);return portal;}
 export async function portalResults(portal:any){const output:any[]=[];const grants=[...portal.grants];
@@ -193,8 +196,8 @@ export async function portalResults(portal:any){const output:any[]=[];const gran
  let result=grant.result;for(let i=0;i<100;i++){const next=await prisma.opticalResult.findUnique({where:{supersedesId:result.id}});if(!next)break;result=next;if(i===99)throw new SecurityError(409,"Sonuç sürüm zinciri kontrol gerektiriyor.");}
  result={...result,snapshot:readResultSnapshot(result.snapshot)};
  if(result.schoolId!==portal.schoolId||result.academicYear&&result.academicYear!==portal.academicYear||!result.studentPublished||isDeleted(result.snapshot)||output.some(row=>row.resultId===result.id))continue;const snapshot=result.snapshot as any;const students=snapshot.data.students.filter((s:any)=>matchesPortalStudent(s,grant.identityKey));if(students.length!==1||portal.identityHash&&students[0].identityHash&&portal.identityHash!==students[0].identityHash)continue;
- const student=students[0],own=privateResult(snapshot,student.id);own.data.students[0].name=maskStudent(student.name);own.summary=own.summary.map((s:any)=>({id:s.id,score:s.score,net:s.net,lessons:s.lessons}));output.push({resultId:result.id,grantId:grant.id,academicYear:portal.academicYear,examName:snapshot.keyName,createdAt:result.createdAt,report:own,snapshot,student,reportSchoolId:result.schoolId,reportKeyId:result.keyId});
- }return output;}
+ const student=students[0],own=privateResult(snapshot,student.id);own.data.students[0].name=maskStudent(student.name);own.summary=own.summary.map((s:any)=>({id:s.id,score:s.score,net:s.net,lessons:s.lessons}));output.push({resultId:result.id,keyId:result.keyId,grantId:grant.id,academicYear:portal.academicYear,examName:snapshot.keyName,createdAt:result.createdAt,report:{...own,outcomes:studentExam(snapshot,student.id,grant.id,result.createdAt).outcomes},snapshot,student,reportSchoolId:result.schoolId,reportKeyId:result.keyId});
+ }const dates=await prisma.publishedAnswerKey.findMany({where:{opticalKey:{id:{in:output.map(row=>row.reportKeyId)}}},select:{examDate:true,opticalKey:{select:{id:true}}}});return output.map(row=>({...row,examDate:dates.find(d=>d.opticalKey?.id===row.reportKeyId)?.examDate??null}));}
 publicPortal.get("/session",wrap(async(q,r)=>{
  const portal=await authorizedPortal(q,false);
  const [school,settings]=await Promise.all([prisma.school.findUniqueOrThrow({where:{id:portal.schoolId},select:{name:true}}),prisma.schoolResultYear.findUnique({where:{schoolId_academicYear:{schoolId:portal.schoolId,academicYear:portal.academicYear}}})]);
