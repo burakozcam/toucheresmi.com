@@ -31,8 +31,9 @@ export async function examView(schoolId:string,keyId:string,publishedOnly=false,
  const own=all.filter(r=>(!allowedResultIds||allowedResultIds.has(r.id))&&r.schoolId===schoolId&&!isDeleted(r.snapshot)&&(!publishedOnly||r.studentPublished));
  const view=aggregateResults(own);if(!view)return null;
  mark("studentPreparation");
+ const cohortYears=new Set(own.map(row=>row.academicYear));
  const grouped=new Map<string,typeof all>();
- for(const row of all){if(isDeleted(row.snapshot)||snapshotFingerprint(row.snapshot as any)!==view.keyFingerprint)continue;const rows=grouped.get(row.schoolId)??[];rows.push(row);grouped.set(row.schoolId,rows);}
+ for(const row of all){if(!cohortYears.has(row.academicYear)||isDeleted(row.snapshot)||snapshotFingerprint(row.snapshot as any)!==view.keyFingerprint)continue;const rows=grouped.get(row.schoolId)??[];rows.push(row);grouped.set(row.schoolId,rows);}
  const cohorts=[...grouped.values()].map(rows=>aggregateResults(rows)).filter(Boolean) as NonNullable<ReturnType<typeof aggregateResults>>[];
  const locations=await prisma.school.findMany({where:{id:{in:cohorts.map(c=>c.schoolId)}},select:{id:true,city:true,district:true}});
  mark("cohortsAndLocations");

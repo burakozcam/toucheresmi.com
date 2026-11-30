@@ -22,6 +22,17 @@ export async function optimizePublisherLogo(bytes:Buffer){
 }
 export const publisherLogoRouter=express.Router();
 const directory=path.resolve(env.STORAGE_DIR,"publisher-logos");
+/** A DB row alone must not create a homepage card with no usable image. */
+export async function hasPublisherLogoFile(storedName:string){
+ if(path.basename(storedName)!==storedName)return false;
+ let file:Awaited<ReturnType<typeof fs.open>>|undefined;
+ try{
+  file=await fs.open(path.join(directory,storedName),'r');const stat=await file.stat();
+  if(!stat.isFile()||stat.size<=8||stat.size>512*1024)return false;
+  const header=Buffer.alloc(8);const {bytesRead}=await file.read(header,0,8,0);
+  return bytesRead===8&&header.equals(Buffer.from([137,80,78,71,13,10,26,10]));
+ }catch{return false;}finally{await file?.close().catch(()=>{});}
+}
 const upload=multer({storage:multer.memoryStorage(),limits:{fileSize:5*1024*1024,files:1,fields:1,fieldSize:64}});
 const wrap=(fn:(q:AuthenticatedRequest,r:express.Response)=>Promise<void>):express.RequestHandler=>async(q,r,n)=>{try{r.setHeader("Cache-Control","private, no-store");await fn(q as AuthenticatedRequest,r);}catch(e){if(e instanceof Prisma.PrismaClientKnownRequestError&&["P2034","P2002"].includes(e.code)){r.status(409).json({error:"Logo eşzamanlı olarak değişti. Listeyi yenileyip yeniden deneyin."});return;}n(e);}};
 const admin=express.Router();admin.use(requireAuth,requireRole(Role.SUPER_ADMIN));

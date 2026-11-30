@@ -26,30 +26,41 @@ export async function lookupStudentResults(input:z.infer<typeof lookup>,accessCo
  const school=await prisma.school.findFirst({where:{id:input.schoolId,active:true},select:{id:true}});if(!school)return[];
  // Match in PostgreSQL before transferring/hydrating large snapshot JSON. Still
  // load the complete matched exam so identity ambiguity and ranking rules hold.
- const rows=numberOnly?await prisma.$queryRaw<Array<{keyId:string;id:string}>>(Prisma.sql`
-  SELECT DISTINCT r."keyId",r.id FROM "OpticalResult" r
+ const rows=numberOnly?await prisma.$queryRaw<Array<{keyId:string;id:string;academicYear:string|null}>>(Prisma.sql`
+  SELECT DISTINCT r."keyId",r.id,r."academicYear" FROM "OpticalResult" r
   WHERE r."schoolId"=${input.schoolId} AND r."studentPublished"=true
     AND r.snapshot->>'deletedAt' IS NULL
     AND ((r."academicYear" IS NOT NULL AND NOT EXISTS(SELECT 1 FROM "SchoolResultYear" y WHERE y."schoolId"=r."schoolId" AND y."academicYear"=r."academicYear" AND y."closedAt" IS NOT NULL))
       OR (r."academicYear" IS NULL AND NOT EXISTS(SELECT 1 FROM "SchoolResultYear" y WHERE y."schoolId"=r."schoolId")))
+    AND NOT EXISTS(SELECT 1 FROM "PortalMatchIssue" i WHERE i."resultId"=r.id AND i."studentNo"=${studentNumberKey(input.identifier)})
+    AND NOT EXISTS(SELECT 1 FROM "StudentPortal" p WHERE p."schoolId"=r."schoolId" AND p."academicYear"=r."academicYear" AND regexp_replace(p."studentNo", '^0+(?=[0-9])', '')=${studentNumberKey(input.identifier)} AND p."disabledAt" IS NOT NULL)
     AND NOT EXISTS(SELECT 1 FROM "OpticalResult" n WHERE n."supersedesId"=r.id)
     AND EXISTS(SELECT 1 FROM jsonb_array_elements(CASE WHEN jsonb_typeof(r.snapshot->'data'->'students')='array' THEN r.snapshot->'data'->'students' ELSE '[]'::jsonb END) s
       WHERE regexp_replace(btrim(COALESCE(s->>'studentNo',s->>'id')), '^0+(?=[0-9])', '')=${studentNumberKey(input.identifier)})
  `):await prisma.opticalResult.findMany({where:{schoolId:input.schoolId,nextRevision:null,studentPublished:true},select:{keyId:true,snapshot:true}});
- const keys=[...new Set(rows.filter(row=>!('snapshot' in row)||!isDeleted(row.snapshot)).map(row=>row.keyId))].filter(id=>!input.keyId||input.keyId===id);const results:any[]=[];
- for(const key of keys){const allowedIds=numberOnly?new Set((rows as Array<{id:string}>).map(row=>row.id)):undefined;const view=await examView(input.schoolId,key,true,undefined,allowedIds);if(!view)continue;const students=view.data.students.filter(s=>(numberOnly|| (input.grade?resultGrade(s.branch)===input.grade:s.branch===input.branch))&&(studentNumberKey(s.studentNo??s.id)===studentNumberKey(input.identifier)||(!numberOnly&&s.identityHash===identityHash(input.identifier)))&&(!accessCode||matchesReportAccessCode(accessCode,input.schoolId,key,s)));
- // A school number may identify different children in different sections. Never
- // reveal all matches or let a caller disambiguate by guessing studentId.
- const unique=new Set(students.map(s=>s.identityHash??`${s.studentNo??s.id}:${s.name}:${s.branch}`));
- if(unique.size>1)throw new z.ZodError([{code:"custom",path:["identifier"],message:"Öğrenci numarası birden fazla kayıtla eşleşiyor. TC veya öğrenci hesabıyla giriş yapın."}]);
- for(const student of students.filter(s=>!input.studentId||s.id===input.studentId))results.push({view,student});}
+ const results:any[]=[];
+ const years=numberOnly?[...new Set((rows as Array<{academicYear:string|null}>).map(row=>row.academicYear))]:[undefined];
+ for(const academicYear of years){
+  const yearRows=numberOnly?(rows as Array<{keyId:string;id:string;academicYear:string|null}>).filter(row=>row.academicYear===academicYear):rows;
+  const keys=[...new Set(yearRows.filter(row=>!('snapshot' in row)||!isDeleted(row.snapshot)).map(row=>row.keyId))].filter(id=>!input.keyId||input.keyId===id);
+  const ownResults:any[]=[];
+  for(const key of keys){
+   const allowedIds=numberOnly?new Set((yearRows as Array<{id:string}>).filter(row=>(row as any).keyId===key).map(row=>row.id)):undefined;
+   const view=await examView(input.schoolId,key,true,undefined,allowedIds);if(!view)continue;
+   const students=view.data.students.filter(s=>(numberOnly||(input.grade?resultGrade(s.branch)===input.grade:s.branch===input.branch))&&(studentNumberKey(s.studentNo??s.id)===studentNumberKey(input.identifier)||(!numberOnly&&s.identityHash===identityHash(input.identifier)))&&(!accessCode||matchesReportAccessCode(accessCode,input.schoolId,key,s)));
+   const person=(s:any)=>s.identityHash??`${studentNumberKey(s.studentNo??s.id)}:${s.name.trim().toLocaleUpperCase('tr-TR')}`;
+   if(new Set(students.map(person)).size>1)throw new z.ZodError([{code:"custom",path:["identifier"],message:"Öğrenci numarası birden fazla kayıtla eşleşiyor. Kurumunuzdan eşleştirmeyi kontrol etmesini isteyin."}]);
+   for(const student of students.filter(s=>!input.studentId||s.id===input.studentId))ownResults.push({view,student,academicYear});
+  }
+  const matchedPeople=new Set(ownResults.map(({student})=>student.identityHash??`${studentNumberKey(student.studentNo??student.id)}:${student.name.trim().toLocaleUpperCase('tr-TR')}`));
+  if(matchedPeople.size>1)throw new z.ZodError([{code:"custom",path:["identifier"],message:"Öğrenci numarası birden fazla kayıtla eşleşiyor. Kurumunuzdan eşleştirmeyi kontrol etmesini isteyin."}]);
+  results.push(...ownResults);
+ }
 
- const matchedPeople=new Set(results.map(({student})=>student.identityHash??`${student.studentNo??student.id}:${student.name}:${student.branch}`));
- if(matchedPeople.size>1)throw new z.ZodError([{code:"custom",path:["identifier"],message:"Öğrenci numarası birden fazla kayıtla eşleşiyor. TC veya öğrenci hesabıyla giriş yapın."}]);
  return results;
 }
 // Only the public result summary leaves these handlers; never return a snapshot or identity fields.
-export function publicResultSummary({view,student}:any){return ({keyId:view.keyId,examName:view.keyName,schoolName:view.schoolName,student:{id:student.id,name:student.name,studentNo:student.studentNo,branch:student.branch},summary:view.summary.find((r:any)=>r.id===student.id),ranking:view.rankings[student.id]});}
+export function publicResultSummary({view,student,academicYear}:any){return ({academicYear,keyId:view.keyId,examName:view.keyName,schoolName:view.schoolName,student:{id:student.id,name:student.name,studentNo:student.studentNo,branch:student.branch},summary:view.summary.find((r:any)=>r.id===student.id),ranking:view.rankings[student.id]});}
 export async function resolveExamCode(accessCode:string){
  const index=await prisma.publicResultCode.findUnique({where:{codeHash:publicCodeHash(accessCode)}});
  const school=index?await prisma.school.findFirst({where:{id:index.schoolId,active:true},select:{id:true,name:true}}):null;

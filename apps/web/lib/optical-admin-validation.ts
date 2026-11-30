@@ -29,7 +29,6 @@ export function questionProblems(questions:OpticalQuestion[],requireOutcomes=fal
   const allBooks=Object.keys(questions[0].positions).sort();
   for(const lesson of [...new Set(questions.map(q=>q.lesson))]){
     const qs=questions.filter(q=>q.lesson===lesson),count=qs.length,books=Object.keys(qs[0].positions).sort();
-    if(new Set(qs.map(q=>q.weight)).size!==1)errors.push(`${lesson}: tüm soruların katsayısı aynı olmalı.`);
     if(books.join()!==allBooks.join()||!books.includes("A")||books.some(b=>! /^[A-D]$/.test(b))||qs.some(q=>Object.keys(q.positions).sort().join()!==books.join()))errors.push(`${lesson}: tüm sorularda aynı A/B/C/D kitapçıkları tanımlı olmalı.`);
     for(const b of books){const positions=qs.map(q=>q.positions[b]);if(new Set(positions).size!==count||positions.some(p=>!Number.isInteger(p)||p<1||p>count))errors.push(`${lesson} / ${b}: 1–${count} soru numaraları eksiksiz ve tekrarsız olmalı.`);}
   }

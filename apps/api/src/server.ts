@@ -1,3 +1,5 @@
+import {publisherPagesRouter} from "./publisher-pages";
+import {questionSummary} from "./answer-key-summary";
 import {opticalQuestionSchema,opticalQuestionsSchema} from './optical-core';
 import { adminWorkspace } from "./admin-workspace";
 import { panelNotificationsRouter } from "./panel-notifications";
@@ -100,6 +102,8 @@ app.use((request,response,next)=>{
  response.json=((value:unknown)=>json(presentPublisherNames(value,/^\/api\/(?:admin\/)?(?:publishers|publisher-logos)(?:\/|$)/.test(request.path)))) as typeof response.json;
  next();
 });
+
+app.use(publisherPagesRouter);
 
 const recentContactSubmissions = new Map<string, number>();
 app.use("/api/auth/setup", new RequestLimiter(10, 10 * 60_000).middleware());
@@ -1674,16 +1678,6 @@ app.post(
 app.get('/api/answer-key-index',async(_request,response,next)=>{
  try{response.json(await prisma.publishedAnswerKey.findMany({where:{published:true},select:{id:true,examName:true,grade:true,publishedAt:true,updatedAt:true,publisher:{select:{name:true}}},orderBy:[{publishedAt:'desc'},{id:'desc'}]}));}catch(error){next(error);}
 });
-function questionSummary(value: Prisma.JsonValue | undefined) {
-  const questions=Array.isArray(value)?value:[];
-  const lessons=new Set<string>(), books=new Set<string>();
-  for(const question of questions){
-    if(!question || typeof question!=="object" || Array.isArray(question))continue;
-    if(typeof question.lesson==="string" && question.lesson.trim())lessons.add(question.lesson.trim());
-    if(question.positions && typeof question.positions==="object")Object.keys(question.positions).forEach(book=>books.add(book));
-  }
-  return {questionCount:questions.length,lessonCount:lessons.size,booklets:[...books].sort()};
-}
 app.get("/api/answer-keys/:id/thumbnail",async(request,response,next)=>{
   try{
     const item=await prisma.publishedAnswerKey.findFirst({where:{id:request.params.id,published:true},select:{coverImage:true}});

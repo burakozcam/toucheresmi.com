@@ -1,3 +1,19 @@
+# v1.5.6 · 2026-11-30 · yerel teslim
+
+- Ana sayfada Türkçe sıralı yayınevi logoları: masaüstünde 6×2, tablette 4×3, telefonda 2×4; aynı yerde tümünü/daha az göster ve doğrudan yayınevi bağlantıları.
+- Logo kartlarında gerçek dosya kontrolü ve görsel yükleme hatasında otomatik dışlama; her yayınevi sayfasında yayınevi adına özel başlıklı iletişim formu ve sayfa içi konu seçimi.
+- Kalıcı yayınevi URL’leri, yayınevine özel SEO ve sitemap, gerçek yayımlanmış cevap anahtarları, iki hazır iletişim konusu ve temsili Türkiye geneli değerlendirme demosu eklendi.
+- Ad veya logo değişiminde URL korunur. Yeni slug migration’ı eski kayıtlarla yalnız yerel şemada doğrulandı. Yayımlanmamış v1.5.5 çalışmaları korundu.
+- Kabul, değişen dosyalar ve yayın öncesi adımlar [v1.5.6 teslim raporunda](docs/v156-release-report.md).
+
+# v1.5.5 · 2026-11-30 · yerel teslim
+
+- Yeni kurumda yıl ayarı gerektirmeden TXT kaydından otomatik portal ve yayımlanmış numara özeti; kodlu kurum ve kapatılmış yıl tercihlerinin korunması.
+- Karışık toplu yüklemede tek eksik katsayı işlemiyle uygun LGS profili ve isteğe bağlı 500 puan tamamlama; mevcut katsayı ve başlangıç puanlarının korunması.
+- Sekiz dashboard kartında İstanbul dönem/toplam gösterimi ve gerçek bekleme geçişleri; üç sütunlu Sonuç Alma, şube kapsamlı PDF/Excel.
+- Beş alt demoda ortak renkli, dönüşümlü düzen ve panel oturum ekranında azaltılmış harekete duyarlı Matrix satırı.
+- Yerel kabul, migration ve sınırlar [v1.5.5 teslim raporunda](docs/v155-release-report.md).
+
 # v1.5.4 · 2026-11-30 · yerel teslim
 
 - Gerçek sonuç kaydında kurum ve akademik yıl kapsamında öğrenci portalı ve sonuç bağlantıları otomatik hazırlanır. Kodlar yalnız eksikler için üretilir. Yenileme, erişim kapatma ve yılı kapatma ayrı işlemlerdir.

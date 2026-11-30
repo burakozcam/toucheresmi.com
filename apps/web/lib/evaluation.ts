@@ -88,7 +88,8 @@ export function scaledScore(questions: Question[], student: Candidate, penalty: 
   if(questions.some(q=>q.answer!=="X"&&(Object.hasOwn(weights,q.lesson)?weights[q.lesson]:q.weight)===null))return null;
   const maximum = questions.reduce((total, q) => total + (q.answer === "X" ? 0 : ((Object.hasOwn(weights,q.lesson)?weights[q.lesson]:q.weight)??0)), 0);
   const total = evaluate(questions, student, penalty, weights).reduce((n, r) => n + (r.weighted??0), 0);
-  return questions[0]?.scoreBase!==undefined?questions[0].scoreBase+total:maximum > 0 ? Math.min(scale, Math.max(0, total / maximum * scale)) : null;
+  const score=questions[0]?.scoreBase!==undefined?questions[0].scoreBase+total:maximum > 0 ? Math.min(scale, Math.max(0, total / maximum * scale)) : null;
+  return score!==null&&Math.abs(score-500)<1e-9?500:score;
 }
 export function buildCohortContext(data: EvaluationData, penalty: number, weights: Record<string, number|null>, scale: 100 | 500): CohortContext {
   const groups: CohortContext = new Map();
@@ -123,13 +124,18 @@ export function evaluate(questions: Question[], student: Candidate, penalty: num
   questions.forEach((q, i) => {
     let result = results.get(q.lesson);
     if (!result) { result = { lesson: q.lesson, correct: 0, wrong: 0, blank: 0, cancelled: 0, net: 0, weighted: 0 }; results.set(q.lesson, result); }
-    if(student.missingLessons?.includes(q.lesson))result.missing=true;else result[questionState(q, student.answers[i])] += 1;
+    if(student.missingLessons?.includes(q.lesson))result.missing=true;else {
+      const state=questionState(q,student.answers[i]);result[state]+=1;
+      if(state!=="cancelled"){
+        const weight=Object.hasOwn(overrides,q.lesson)?overrides[q.lesson]:q.weight;
+        if(weight===null)result.weighted=null;
+        else if(result.weighted!==null)result.weighted+=(state==='correct'?1:state==='wrong'&&penalty>0?-1/penalty:0)*weight;
+      }
+    }
   });
   for (const result of results.values()) {
     if(result.missing){result.net=null;result.weighted=null;continue;}
     result.net = result.correct - (penalty > 0 ? result.wrong / penalty : 0);
-    const weight=Object.hasOwn(overrides,result.lesson)?overrides[result.lesson]:questions.find((q) => q.lesson === result.lesson)!.weight;
-    result.weighted = weight===null?null:result.net * weight;
   }
   return [...results.values()];
 }

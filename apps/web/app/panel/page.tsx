@@ -1,4 +1,5 @@
 "use client";
+import {currentAcademicYear} from "../../../api/lib/academic-year";
 import SessionGate from './session-gate';
 import {ROLE_LABELS,notificationCounts} from '../../lib/access-labels';
 const SupportWorkspace=dynamic(()=>import('./support-workspace'));
@@ -363,7 +364,7 @@ export default function PanelPage() {
             <p>{section === "exam" ? "Sınav dosyanızı seçin, değerlendirme ve raporlama sürecini başlatın." : activePage.description}</p>
             <ActionButton data-help-id="panel-page-19" intent="manage" id="main-action" className="button button-navy" onClick={() => window.alert("Bu özellik sonraki geliştirme adımında aktif edilecek.")}><span><UiIcon name="add"/></span> {activePage.action}</ActionButton>
           </section>}
-          <footer className="dashboard-footnote"><div className="panel-footer-brand"><Link data-help-id="panel-page-33" className="brand" href="/" aria-label="Kurumsal Sınav ana sayfa"><span className="brand-mark">K</span><span>kurumsal<span className="brand-light">sinav.com</span></span></Link><TurkishFlag/></div><div className="panel-footer-release"><ReleaseMark academicYear="2026 - 2027"/></div></footer>
+          <footer className="dashboard-footnote"><div className="panel-footer-brand"><Link data-help-id="panel-page-33" className="brand" href="/" aria-label="Kurumsal Sınav ana sayfa"><span className="brand-mark">K</span><span>kurumsal<span className="brand-light">sinav.com</span></span></Link><TurkishFlag/></div><div className="panel-footer-release"><ReleaseMark academicYear={currentAcademicYear()}/></div></footer>
         </div>
       </section>
     </main>

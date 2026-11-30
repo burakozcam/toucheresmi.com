@@ -53,10 +53,10 @@ test("7108: eksik oturum boş ders uyarısı üretir, H boş dahil doğru, X ipt
   assert.ok(missing.warnings.some(w=>w.includes("00001")&&w.includes("MATEMATİK")));
   const multi=parse(replace(1,54,"*"));assert.equal(opticalSummary(multi,3)[0].lessons[0].wrong,2);
 });
-test("FMT ve cevap anahtarında çakışma, eksik/yinelenen kitapçık ve tutarsız katsayı reddedilir",()=>{
+test("FMT ve cevap anahtarında çakışma, eksik/yinelenen kitapçık ve geçersiz katsayı reddedilir",()=>{
   const layout=structuredClone(layout7108);layout.lessons[0].start=51;assert.equal(opticalLayoutSchema.safeParse(layout).success,false);
   const qs=questions();qs[0].positions.B=qs[1].positions.B;assert.equal(opticalQuestionsSchema.safeParse(qs).success,false);
-  const other=questions();other[0].weight=1;assert.equal(opticalQuestionsSchema.safeParse(other).success,false);
+  const other=questions();other[0].weight=-1;assert.equal(opticalQuestionsSchema.safeParse(other).success,false);
   const incomplete=questions();delete incomplete[0].positions.B;assert.equal(opticalQuestionsSchema.safeParse(incomplete).success,false);
 });
 test("Türkçe Windows ve UTF-8 çözülür; yanlış zorlanmış UTF-8 reddedilir",()=>{

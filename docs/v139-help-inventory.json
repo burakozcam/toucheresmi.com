@@ -46,7 +46,7 @@
     },
     {
       "file": "panel/bulk-answer-keys.tsx",
-      "controls": 30
+      "controls": 31
     },
     {
       "file": "panel/bulk-exams.tsx",
@@ -122,7 +122,7 @@
     },
     {
       "file": "panel/exam-results.tsx",
-      "controls": 28
+      "controls": 34
     },
     {
       "file": "panel/exam-template-picker.tsx",
@@ -342,7 +342,7 @@
     },
     {
       "file": "panel/student-code-management.tsx",
-      "controls": 18
+      "controls": 17
     },
     {
       "file": "panel/support-workspace.tsx",
@@ -413,6 +413,6 @@
       "controls": 1
     }
   ],
-  "total": 937,
+  "total": 943,
   "needsLabelReview": []
 }

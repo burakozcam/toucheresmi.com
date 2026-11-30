@@ -1,3 +1,4 @@
+import {istanbulPeriod} from "../lib/academic-year";
 import express from "express";
 import { z } from "zod";
 import { prisma } from "./db";
@@ -34,35 +35,50 @@ adminWorkspace.get("/exams",async (_req,res)=>{
 });
 
 adminWorkspace.get("/summary",async (req:AuthenticatedRequest,res)=>{
-  const now=new Date(), days=req.query.period==="week"?7:1;
-  const localDate=new Intl.DateTimeFormat("sv-SE",{timeZone:"Europe/Istanbul"}).format(now);
-  const since=new Date(Date.parse(localDate+"T00:00:00+03:00")-(days-1)*86400000);
-  const period={gte:since,lte:now};
+  const now=new Date(),period=istanbulPeriod(String(req.query.period),now),since=period.gte;
   const hasKey={OR:[{opticalKey:{isNot:null}},{files:{some:{category:"ANSWER_KEY" as const}}}]};
   const publicKey={...hasKey,published:true};
   const actor={select:{firstName:true,lastName:true,dealer:{select:{name:true}}}};
-  const [support,members,unpublished,failures,exams,publications,txt,students,publication,receipt,evaluation,note]=await Promise.all([
+  const [support,members,unpublished,failures,exams,publications,txt,students,publication,receipt,evaluation,note,supportPeriod,membersPeriod,unpublishedPeriod,failuresTotal,examsTotal,publicationsTotal,txtTotal,unpublishedUnknown]=await Promise.all([
     prisma.supportTicket.count({where:{status:{not:"RESOLVED"}}}),
     prisma.registrationRequest.count({where:{status:"PENDING"}}),
     prisma.publishedAnswerKey.count({where:{...hasKey,published:false}}),
-    prisma.systemEvent.count({where:{OR:[{kind:"FILE_OR_EXAM_ERROR"},{status:{gte:500}}],createdAt:{gte:new Date(+now-86400000)}}}),
+    prisma.systemEvent.count({where:{OR:[{kind:"FILE_OR_EXAM_ERROR"},{status:{gte:500}}],createdAt:period}}),
     prisma.publishedAnswerKey.count({where:{createdAt:period}}),
     prisma.publishedAnswerKey.count({where:{...publicKey,publishedAt:period}}),
     prisma.opticalTxtFile.count({where:{createdAt:period}}),
-    prisma.$queryRaw<{count:number}[]>`SELECT COALESCE(SUM(CASE WHEN jsonb_typeof(snapshot->'data'->'students')='array' THEN jsonb_array_length(snapshot->'data'->'students') ELSE 0 END),0)::int AS count FROM "OpticalResult" WHERE "createdAt" BETWEEN ${since} AND ${now} AND snapshot->>'deletedAt' IS NULL AND NOT EXISTS (SELECT 1 FROM "OpticalResult" newer WHERE newer."supersedesId"="OpticalResult".id)`,
+    prisma.$queryRaw<{count:number;total:number}[]>`SELECT
+      COALESCE(SUM(n) FILTER (WHERE "createdAt" BETWEEN ${since} AND ${now}),0)::int AS count,
+      COALESCE(SUM(n),0)::int AS total FROM (
+       SELECT r."createdAt",CASE WHEN jsonb_typeof(doc->'data'->'students')='array' THEN jsonb_array_length(doc->'data'->'students') ELSE 0 END AS n
+       FROM "OpticalResult" r CROSS JOIN LATERAL (SELECT CASE WHEN jsonb_typeof(r.snapshot)='string' AND pg_input_is_valid(r.snapshot #>> '{}','jsonb') THEN (r.snapshot #>> '{}')::jsonb ELSE r.snapshot END AS doc) d
+       WHERE doc->>'deletedAt' IS NULL AND NOT EXISTS(SELECT 1 FROM "OpticalResult" n WHERE n."supersedesId"=r.id)
+      ) counts`,
     prisma.publishedAnswerKey.findFirst({where:{...publicKey,publishedAt:{lte:now}},orderBy:{publishedAt:"desc"},select:{examName:true,publishedAt:true}}),
     prisma.answerKeyImportReceipt.findFirst({orderBy:{createdAt:"desc"},select:{publicationId:true,actorId:true,createdAt:true}}),
     prisma.$queryRaw<{title:string;time:Date;actor:string}[]>`SELECT COALESCE(p."examName", k.name) AS title,r."createdAt" AS time,COALESCE(d.name,concat_ws(' ',u."firstName",u."lastName")) AS actor
       FROM "OpticalResult" r JOIN "OpticalKey" k ON k.id=r."keyId" LEFT JOIN "PublishedAnswerKey" p ON p.id=k."publicationId"
       JOIN "User" u ON u.id=r."createdById" LEFT JOIN "Dealer" d ON d.id=u."dealerId"
       WHERE r.snapshot->>'deletedAt' IS NULL ORDER BY r."createdAt" DESC LIMIT 1`,
-    prisma.adminNote.findFirst({where:{ownerId:req.user!.id},orderBy:{updatedAt:"desc"},select:{title:true}})
+    prisma.adminNote.findFirst({where:{ownerId:req.user!.id},orderBy:{updatedAt:"desc"},select:{title:true}}),
+    prisma.supportTicket.count({where:{status:{not:"RESOLVED"},pendingSince:period}}),
+    prisma.registrationRequest.count({where:{status:"PENDING",pendingSince:period}}),
+    prisma.publishedAnswerKey.count({where:{...hasKey,published:false,pendingSince:period}}),
+    prisma.systemEvent.count({where:{OR:[{kind:"FILE_OR_EXAM_ERROR"},{status:{gte:500}}]}}),
+    prisma.publishedAnswerKey.count(),
+    prisma.publishedAnswerKey.count({where:publicKey}),
+    prisma.opticalTxtFile.count(),
+    prisma.publishedAnswerKey.count({where:{...hasKey,published:false,pendingSince:null}})
   ]);
   const [importExam,importActor]=receipt?await Promise.all([
     prisma.publishedAnswerKey.findUnique({where:{id:receipt.publicationId},select:{examName:true}}),
     prisma.user.findUnique({where:{id:receipt.actorId},...actor})
   ]):[null,null];
-  res.json({pending:{support,members,unpublished,failures},counts:{exams,publications,students:students[0].count,txt},
+  res.json({metrics:{
+    support:{period:supportPeriod,total:support},members:{period:membersPeriod,total:members},unpublished:{period:unpublishedUnknown?null:unpublishedPeriod,total:unpublished},
+    failures:{period:failures,total:failuresTotal},exams:{period:exams,total:examsTotal},publications:{period:publications,total:publicationsTotal},
+    students:{period:students[0].count,total:students[0].total},txt:{period:txt,total:txtTotal}
+  },pending:{support,members,unpublished,failures},counts:{exams,publications,students:students[0].count,txt},
     recent:{publication:publication&&{title:publication.examName,time:publication.publishedAt},
       bulk:receipt&&{title:importExam?.examName??"Sınav kaydı",time:receipt.createdAt,actor:importActor?.dealer?.name??(importActor&&[importActor.firstName,importActor.lastName].join(" "))},
       evaluation:evaluation[0]??null},

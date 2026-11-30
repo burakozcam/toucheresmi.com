@@ -1,0 +1,54 @@
+/* Shared widths and alternating composition for the five lower home demos. */
+.next-generation :is(.institution-section,.feature-discovery,.demo-student-assistant){--feature-color:#166f73;max-width:1480px;width:100%;box-sizing:border-box;display:grid;grid-template-columns:minmax(0,.85fr) minmax(0,1.35fr);align-items:center;gap:clamp(32px,5vw,80px);padding:48px 30px;margin:40px auto;background:transparent}
+.next-generation .feature-discovery[data-feature=announcements]{--feature-color:#ac4e16;grid-template-columns:minmax(0,1.35fr) minmax(0,.85fr);background:color-mix(in srgb,var(--feature-color) 6%,var(--canvas));border-radius:28px}
+.next-generation .feature-discovery[data-feature=help]{--feature-color:#225fac;grid-template-columns:minmax(0,1.35fr) minmax(0,.85fr);background:color-mix(in srgb,var(--feature-color) 7%,var(--canvas));border-radius:28px}
+.next-generation .feature-discovery[data-feature=sharing]{--feature-color:#713e9e}
+.next-generation .demo-student-assistant{--feature-color:#1d7652;--scene-accent:#1d7652}
+.next-generation :is(.institution-section,.feature-discovery,.demo-student-assistant)>*{min-width:0}
+.next-generation :is(.feature-discovery,.demo-student-assistant,.institution-section) h2{font-size:clamp(28px,3.5vw,46px);line-height:1.15}
+.next-generation :is(.system-architecture,.discovery-stage,.assistant-demo-paper){width:100%;max-width:none;box-sizing:border-box;border:3px solid var(--feature-color);box-shadow:0 0 0 7px color-mix(in srgb,var(--feature-color) 12%,transparent);border-radius:18px;overflow:hidden}
+.next-generation .demo-student-assistant .scene-player{width:100%;max-width:none}
+.next-generation .architecture-heading{margin:-18px -18px 18px;padding:18px;display:flex;flex-wrap:wrap;align-items:center;gap:10px;background:var(--feature-color);color:white}
+.next-generation .architecture-heading small{width:100%;color:white}
+.next-generation .discovery-toolbar{display:flex;align-items:center;gap:10px}
+.next-generation .discovery-help-icon{margin-left:auto}
+.next-generation :is(.demo-student-assistant .scene-window-top,.discovery-toolbar){background:var(--feature-color);color:#fff}
+.next-generation .demo-student-assistant .scene-window-top small{color:#fff}
+.next-generation :is(.architecture-module[data-active=true],.assistant-demo-question,.discovery-announcement,.discovery-stage .highlight){border-color:var(--feature-color);box-shadow:0 0 0 2px color-mix(in srgb,var(--feature-color) 30%,transparent);background:color-mix(in srgb,var(--feature-color) 12%,var(--surface));color:var(--ink)}
+.next-generation .discovery-evaluate,.next-generation .discovery-evaluate.highlight{background:#225fac;color:#fff;font-weight:800}
+.panel-session-gate .matrix-code{font-family:ui-monospace,SFMono-Regular,Consolas,monospace;letter-spacing:.15em;color:#168144;text-shadow:0 0 14px #22c55e38;white-space:nowrap}
+[data-theme=dark] .panel-session-gate .matrix-code{color:#6bef9a}
+.admin-tile small{font-size:12px;line-height:1.5;color:#fff;font-weight:500}
+.bulk-coefficient-controls{display:grid;gap:14px;margin:20px 0}.bulk-coefficient-controls>label{max-width:100%}.bulk-coefficient-controls>button{justify-self:start}
+.bulk-answer-panel .studio-actions:has([data-help-id=panel-bulk-answer-keys-20]){position:sticky;bottom:0;padding:14px;background:var(--surface);border-top:1px solid var(--line);z-index:2}
+.student-access-settings{margin:16px 0;padding:16px;border:1px solid var(--line);border-radius:12px}.student-access-settings summary{font-weight:750;cursor:pointer;margin-bottom:12px}
+.report-selection-summary{display:flex;justify-content:space-between;align-items:center;gap:20px;padding:20px;margin-bottom:20px;background:var(--surface);border:1px solid var(--line);border-radius:16px}
+.report-selection-summary>div:first-child{display:grid;gap:6px;min-width:0}.report-selection-summary span,.report-selection-summary small{color:var(--muted)}
+.exam-results-desk .report-workspace{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));align-items:start;gap:18px}
+.exam-results-desk .results-choice-card{--report-color:#2163b5;min-width:0;padding:18px;border:1px solid color-mix(in srgb,var(--report-color) 50%,var(--line));border-top:5px solid var(--report-color);border-radius:14px;background:var(--surface)}
+.exam-results-desk .results-choice-card:nth-child(2){--report-color:#087b7b}.exam-results-desk .results-choice-card:nth-child(3){--report-color:#8143b4}
+.exam-results-desk .results-choice-card h2{display:flex;align-items:center;gap:10px;font-size:21px;color:var(--report-color);margin-bottom:20px}
+[data-theme=dark] .exam-results-desk .results-choice-card h2{color:color-mix(in srgb,var(--report-color) 50%,white)}
+.exam-results-desk :is(fieldset,input,select){min-width:0;max-width:100%;box-sizing:border-box}
+.exam-results-desk .evaluation-publisher{border:1px solid var(--line);border-radius:10px;margin:10px 0;padding:10px}.exam-results-desk .evaluation-publisher summary{cursor:pointer;font-weight:750;display:list-item}
+.exam-results-desk .evaluation-publisher[open] .evaluation-cards{animation:report-group-open .18s ease-out}
+@keyframes report-group-open{from{opacity:0;transform:translateY(-5px)}to{opacity:1;transform:none}}
+.exam-results-desk .evaluation-cards,.exam-results-desk .report-type-buttons{display:grid;grid-template-columns:1fr;gap:10px}
+.exam-results-desk .evaluation-card{width:100%;text-align:left;white-space:normal;min-width:0;margin-top:8px}
+.exam-results-desk :is(.evaluation-card[aria-pressed=true],.report-type-buttons [aria-pressed=true],.report-branches [aria-pressed=true]){border:2px solid var(--report-color);background:color-mix(in srgb,var(--report-color) 14%,var(--surface));color:var(--ink);box-shadow:0 0 0 2px color-mix(in srgb,var(--report-color) 15%,transparent)}
+.exam-results-desk .report-type-buttons button{display:flex;align-items:center;gap:12px;justify-content:flex-start;min-height:70px;white-space:normal}.exam-results-desk .report-type-buttons .ui-icon{width:26px;height:26px}
+.exam-results-desk .report-document-options{margin-top:20px;border:1px solid var(--line);border-radius:10px;padding:14px}.report-document-options summary{cursor:pointer;font-weight:750}
+.exam-results-desk .results-toolbar{display:grid;gap:12px;margin-top:20px}
+.selected-school-card{display:grid;gap:6px;padding:16px;background:color-mix(in srgb,#087b7b 12%,var(--surface));border:1px solid #087b7b;border-radius:10px;margin:12px 0}
+.report-branches{display:flex;flex-wrap:wrap;gap:6px;margin:16px 0}
+@media(max-width:1100px){.exam-results-desk .report-workspace{gap:10px}.exam-results-desk .results-choice-card{padding:12px}.report-selection-summary{flex-wrap:wrap}}
+@media(max-width:900px){
+ .next-generation :is(.institution-section,.feature-discovery,.demo-student-assistant),.next-generation .feature-discovery[data-feature]{grid-template-columns:minmax(0,1fr);padding:28px 18px;gap:28px;margin:30px auto}
+ .next-generation .feature-discovery-reverse>div:first-child{order:0}.next-generation :is(.system-architecture,.discovery-stage,.demo-student-assistant .scene-player){max-width:760px;justify-self:center}
+ .exam-results-desk .report-workspace{grid-template-columns:minmax(0,1fr)}
+}
+@media(max-width:480px){.report-selection-summary{padding:14px}.report-selection-summary .studio-actions{display:grid;width:100%}.next-generation .architecture-heading{margin:-12px -12px 14px;padding:14px}.panel-session-gate .matrix-code{letter-spacing:.1em}}
+@media(prefers-reduced-motion:reduce){.exam-results-desk .evaluation-publisher[open] .evaluation-cards{animation:none}.next-generation :is(.institution-section,.feature-discovery,.demo-student-assistant) *{animation:none!important;transition:none!important}}
+.dashboard .exam-results-desk .results-choice-card h2{margin:-18px -18px 18px;padding:16px 18px;background:color-mix(in srgb,var(--report-color) 12%,var(--surface));color:var(--report-color);font-size:21px}
+[data-theme=dark] .dashboard .exam-results-desk .results-choice-card h2{color:color-mix(in srgb,var(--report-color) 50%,white)}
+.exam-results-desk .report-workspace>.report-options{grid-column:auto}

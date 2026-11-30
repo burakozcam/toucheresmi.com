@@ -1,3 +1,4 @@
+import {currentAcademicYear} from "../lib/academic-year";
 import {readResultSnapshot} from "./result-snapshot-validation";
 import {portalCode,portalHash,legacyStudentKey,matchesPortalStudent,attachResultPortals} from "./automatic-portals";
 import {withResultSnapshots} from "./result-snapshot-storage";
@@ -39,7 +40,7 @@ manager.get("/settings",wrap(async(q,r)=>{
  const school=await managedSchool(q,schoolId);
  const settings=await prisma.schoolResultYear.findUnique({where:{schoolId_academicYear:{schoolId,academicYear}}});
  const issues=await prisma.portalMatchIssue.findMany({where:{schoolId,academicYear}});
- r.json({configured:!!settings,closed:!!settings?.closedAt,activeAcademicYear:school.activeAcademicYear,method:school.publicNumberLookup?"number":"code",issues});
+ r.json({configured:true,closed:!!settings?.closedAt,activeAcademicYear:school.activeAcademicYear??currentAcademicYear(),method:school.publicNumberLookup?"number":"code",issues});
 }));
 manager.patch("/settings",wrap(async(q,r)=>{
  const input=z.object({schoolId:z.string(),academicYear:year,method:z.enum(["number","code"])}).parse(q.body);
@@ -94,11 +95,11 @@ manager.post("/students/:id/rotate",wrap(async(q,r)=>{
  r.json({code,renewed:data.confirm});
 }));
 manager.post("/backfill",wrap(async(q,r)=>{
- const data=z.object({schoolId:z.string(),academicYear:year,resultIds:z.array(z.string()).min(1).max(100),confirm:z.boolean().default(false)}).parse(q.body);
+ const data=z.object({schoolId:z.string(),academicYear:year,resultIds:z.array(z.string()).min(1).max(1000).optional(),confirm:z.boolean().default(false)}).refine(d=>!d.confirm||!!d.resultIds,"Önce toplu önizlemeyi açıp dönen sonuç listesini onaylayın.").parse(q.body);
  await managedSchool(q,data.schoolId);
- const rows=await withResultSnapshots(prisma,await prisma.opticalResult.findMany({where:{id:{in:data.resultIds},schoolId:data.schoolId,nextRevision:null},omit:{snapshot:true}}));
- if(rows.length!==data.resultIds.length||rows.some(row=>isDeleted(row.snapshot)||row.academicYear&&row.academicYear!==data.academicYear))throw new SecurityError(409,"Seçili sonuçların kurumu, yılı veya güncel durumu uyuşmuyor.");
- if(!data.confirm){r.json({resultCount:rows.length,studentCount:rows.reduce((n,row)=>n+row.snapshot.data.students.length,0)});return;}
+ const rows=await withResultSnapshots(prisma,await prisma.opticalResult.findMany({where:{...(data.resultIds?{id:{in:data.resultIds}}:{OR:[{academicYear:null},{academicYear:data.academicYear}]}),schoolId:data.schoolId,nextRevision:null},omit:{snapshot:true}}));
+ if(data.resultIds&&rows.length!==data.resultIds.length||rows.some(row=>isDeleted(row.snapshot)||row.academicYear&&row.academicYear!==data.academicYear))throw new SecurityError(409,"Seçili sonuçların kurumu, yılı veya güncel durumu uyuşmuyor.");
+ if(!data.confirm){r.json({resultIds:rows.map(row=>row.id),resultCount:rows.length,studentCount:rows.reduce((n,row)=>n+row.snapshot.data.students.length,0)});return;}
  const outcomes=await prisma.$transaction(async tx=>{
   const output=[];
   for(const row of rows){
@@ -110,7 +111,7 @@ manager.post("/backfill",wrap(async(q,r)=>{
  },{timeout:60000});
  r.json({attached:outcomes.reduce((n,v)=>n+v.attached,0),warnings:outcomes.flatMap(v=>v.warnings)});
 }));
-manager.get("/schools",wrap(async(q,r)=>r.json(await prisma.school.findMany({where:{active:true,...scope(q)},select:{id:true,name:true,activeAcademicYear:true,publicNumberLookup:true},orderBy:{name:"asc"}}))));
+manager.get("/schools",wrap(async(q,r)=>r.json((await prisma.school.findMany({where:{active:true,...scope(q)},select:{id:true,name:true,activeAcademicYear:true,publicNumberLookup:true},orderBy:{name:"asc"}})).map(s=>({...s,activeAcademicYear:s.activeAcademicYear??currentAcademicYear()})))));
 manager.patch("/schools/:id/sharing",wrap(async(q,r)=>{
  const {publicNumberLookup}=z.object({publicNumberLookup:z.boolean()}).parse(q.body);
  await prisma.$transaction(async tx=>{
@@ -175,7 +176,7 @@ publicPortal.post("/lookup-number",wrap(async(q,r)=>{
  if(!limit.allowed){r.setHeader("Retry-After",limit.retryAfter);throw new SecurityError(429,"Çok sık deneme yapıldı. Daha sonra tekrar deneyin.");}
  const found=await lookupStudentResults({schoolId:data.schoolId,identifier:data.studentNo},undefined,true);
  if(!found.length)throw new SecurityError(404,"Bu kurumda öğrenci numaranızla eşleşen yayımlanmış sonuç bulunamadı.");
- r.json({results:found.map(publicResultSummary)});
+ r.json({results:found.map(value=>{const summary=publicResultSummary(value);return {academicYear:summary.academicYear,keyId:summary.keyId,examName:summary.examName,schoolName:summary.schoolName,student:summary.student,summary:{net:summary.summary?.net,score:summary.summary?.score}};})});
 }));
 async function checkPortalAccess(portal:{schoolId:string;academicYear:string;disabledAt:Date|null}){
  const [school,settings]=await Promise.all([

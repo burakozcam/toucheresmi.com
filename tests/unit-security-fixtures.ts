@@ -7,6 +7,13 @@ beforeEach(async()=>{
  const {prisma}=await import("../apps/api/src/db");let dealerId="dealer-1";
  function stub(object:any,key:string,fn:any){const original=object[key];object[key]=fn;undo.push(()=>object[key]=original);}
  stub(prisma,"$executeRaw",async()=>0);
+ stub(prisma.schoolResultYear,"findUnique",async()=>null);
+ stub(prisma.schoolResultYear,"upsert",async({create}:any)=>({...create,closedAt:null}));
+ stub(prisma.studentPortal,"findMany",async()=>[]);
+ stub(prisma.studentPortal,"create",async({data}:any)=>({id:'unit-portal-'+data.studentNo,...data}));
+ stub(prisma.studentPortalGrant,"upsert",async()=>({}));
+ stub(prisma.portalMatchIssue,"deleteMany",async()=>({count:0}));
+ stub(prisma.opticalResult,"update",async({where,data}:any)=>({id:where.id,...data}));
  stub(prisma.school,"findUniqueOrThrow",async({where}:any)=>({id:where.id,activeAcademicYear:null}));
  stub(prisma.announcementAutomation,"findUnique",async()=>({kind:"FMT",enabled:false,audience:"ALL",targetIds:[]}));
  stub(prisma.dealer,"findUnique",async({where}:any)=>{dealerId=where.id;return{id:where.id,active:true,restrictedRegions:false,regions:[],dailyStudentLimit:null,canCreateSchool:true,canEditSchool:true,canEvaluate:true,canDeleteResult:true,canEditResult:true,canReevaluate:true,canExport:true};});

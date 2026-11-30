@@ -15,7 +15,7 @@ const flows=[[7,1],[1,2],[2,0],[0,3],[3,4],[4,5],[3,6],[5,11],[7,9],[9,6],[10,0]
 export default function SystemArchitecture(){
  const {root,step,controls}=useHomeScene(10800,platformModules.length-1);
  return <section ref={root} className="system-architecture" aria-label="Platformun işlevsel alanlarının temsili akışı">
-  <div className="architecture-heading"><span>{platformModules.length} işlevsel alan. Tek platform.</span><small>Kullanıcı iş akışlarının temsili gösterimi</small></div>
+  <div className="architecture-heading"><UiIcon name="activity"/><span>{platformModules.length} işlevsel alan. Tek platform.</span><small>Kullanıcı iş akışlarının temsili gösterimi</small></div>
   <div className="architecture-map"><svg viewBox="0 0 480 480" preserveAspectRatio="none" aria-hidden="true">{flows.map(([from,to],i)=>{
    const [a,b]=positions[from],[c,d]=positions[to],path=`M${a*120+60} ${b*120+60} L${c*120+60} ${d*120+60}`;
    return <g key={i}><path d={path}/><path className="architecture-flow" pathLength="100" style={{'--flow-offset':i/flows.length} as CSSProperties} d={path}/></g>;

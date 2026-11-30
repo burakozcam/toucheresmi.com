@@ -1,3 +1,4 @@
+import {currentAcademicYear} from "../lib/academic-year";
 import crypto from "node:crypto";
 import type {Prisma} from "@prisma/client";
 import {env} from "./config";
@@ -14,19 +15,17 @@ export const matchesPortalStudent=(student:any,key:string)=>key===portalStudentK
 /** Runs inside the result transaction. A single identity conflict never blocks other pupils. */
 export async function attachResultPortals(tx:Prisma.TransactionClient,result:{id:string;schoolId:string;academicYear?:string|null},snapshot:any,selectedYear?:string){
   const school=await tx.school.findUniqueOrThrow({where:{id:result.schoolId},select:{activeAcademicYear:true}});
-  const academicYear=selectedYear??result.academicYear??school.activeAcademicYear;
-  if(!academicYear)return {attached:0,warnings:["Öğrenci portalları için kurumun aktif akademik yılını Öğrenci Erişim Kodları ekranında seçin."]};
+  const academicYear=selectedYear??result.academicYear??school.activeAcademicYear??currentAcademicYear();
   await tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtext(${"portal-year:"+result.schoolId+":"+academicYear}))`;
-  const settings=await tx.schoolResultYear.findUnique({where:{schoolId_academicYear:{schoolId:result.schoolId,academicYear}}});
-  if(!settings)return {attached:0,warnings:["Kurum ve akademik yıl ayarlarını kaydedin."]};
-  if(settings.closedAt)return {attached:0,warnings:[`${academicYear} öğrenci erişimi kapalı.`]};
+  const settings=await tx.schoolResultYear.upsert({where:{schoolId_academicYear:{schoolId:result.schoolId,academicYear}},create:{schoolId:result.schoolId,academicYear},update:{}});
   await tx.opticalResult.update({where:{id:result.id},data:{academicYear}});
+  if(settings.closedAt)return {attached:0,warnings:[`${academicYear} öğrenci erişimi kapalı.`]};
   let attached=0;
   const warnings:string[]=[];
   const groups=new Map<string,any[]>();
   for(const student of snapshot.data.students){
     const number=studentNumberKey(String(student.studentNo??student.id??""));
-    if(!number||number==="—"||number.startsWith("tc-")||!student.name?.trim())continue;
+    if(!number||number==="—"||number.startsWith("tc-")||!student.name?.trim()){warnings.push(`${student.name?.trim()||"Adsız öğrenci"}: geçerli öğrenci numarası ve ad bilgisi eksik; portal hazırlanamadı.`);continue;}
     groups.set(number,[...(groups.get(number)??[]),student]);
   }
   const candidates=await tx.studentPortal.findMany({where:{schoolId:result.schoolId,academicYear}});

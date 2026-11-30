@@ -50,7 +50,7 @@ export const opticalQuestionsSchema = z.array(opticalQuestionSchema).min(1).max(
   if (!books.includes("A")) ctx.addIssue({ code: "custom", message: "A kitapçığı soru eşleştirmeleri gereklidir." });
   for (const lesson of lessons) {
     const rows = qs.filter(q => q.lesson === lesson).sort((a,b) => a.number-b.number);
-    if (rows.some((q,i) => q.number !== i+1 || q.positions.A !== q.number || Object.keys(q.positions).sort().join("") !== books || q.weight !== rows[0].weight)) ctx.addIssue({ code: "custom", message: `${lesson}: soru sırası, kitapçıklar veya katsayılar tutarsız.` });
+    if (rows.some((q,i) => q.number !== i+1 || q.positions.A !== q.number || Object.keys(q.positions).sort().join("") !== books)) ctx.addIssue({ code: "custom", message: `${lesson}: soru sırası veya kitapçıklar tutarsız.` });
     for (const book of books) {
       const positions = rows.map(q => q.positions[book]).sort((a,b)=>a-b);
       if (positions.some((p,i)=>p !== i+1)) ctx.addIssue({ code: "custom", message: `${lesson} / ${book}: soru eşleştirmesi eksik veya yinelenmiş.` });
@@ -220,10 +220,16 @@ export function opticalSummary(data: OpticalData, penalty: number) {
   return data.students.map(student => {
     const lessons = [...new Set(data.questions.map(q=>q.lesson))].map(lesson=> {
       const missing=student.missingLessons?.includes(lesson)??false;
-      let correct=0,wrong=0,blank=0,cancelled=0;
-      data.questions.forEach((q,i)=>{if(q.lesson!==lesson||missing)return; if(q.answer==="X")cancelled++;else if(q.answer==="H" || student.answers[i]===q.answer)correct++;else if(!student.answers[i]||student.answers[i]==="*"&&q.multipleMark==="blank")blank++;else wrong++;});
-      const net=correct-(penalty ? wrong/penalty : 0), weight=data.questions.find(q=>q.lesson===lesson)!.weight;
-      return {lesson,correct,wrong,blank,cancelled,net:missing?null:net,weighted:missing||weight===null?null:net*weight,...(missing?{missing:true}:{})};
+      let correct=0,wrong=0,blank=0,cancelled=0,weighted=0,unscored=false;
+      data.questions.forEach((q,i)=>{
+        if(q.lesson!==lesson||missing)return;
+        if(q.answer==="X"){cancelled++;return;}
+        const value=q.answer==="H"||student.answers[i]===q.answer?1:!student.answers[i]||student.answers[i]==="*"&&q.multipleMark==="blank"?0:-1;
+        if(value===1)correct++;else if(value===0)blank++;else wrong++;
+        if(q.weight===null)unscored=true;else weighted+=(value===1?1:value===-1&&penalty? -1/penalty:0)*q.weight;
+      });
+      const net=correct-(penalty ? wrong/penalty : 0);
+      return {lesson,correct,wrong,blank,cancelled,net:missing?null:net,weighted:missing||unscored?null:weighted,...(missing?{missing:true}:{})};
     });
     const maximum=data.questions.reduce((s,q)=>s+(q.answer==="X"?0:q.weight??0),0), weighted=lessons.reduce((s,l)=>s+(l.weighted??0),0);
     const rawScore=student.missingLessons?.length?null:data.questions.some(q=>q.answer!=="X"&&q.weight===null)?null:data.questions[0]?.scoreBase!==undefined?data.questions[0].scoreBase+weighted:maximum?Math.max(0,Math.min(500,weighted/maximum*500)):null;

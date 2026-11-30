@@ -26,6 +26,7 @@ import path from "node:path";
 import crypto from "node:crypto";
 import { canonicalJson } from "./canonical-json";
 import { env } from "./config";
+import {currentAcademicYear} from "../lib/academic-year";
 import { checksum, keyFingerprint, reviewSnapshot, reEvaluate, scoreChanges, type Snapshot } from "./optical-review";
 import { examQuality } from "./exam-quality";
 import multer from "multer";
@@ -345,6 +346,7 @@ for(const endpoint of ["preview","evaluate"]){
     if(!files.length||files.some(file=>!file.buffer.length||!/\.txt$/i.test(file.originalname))){res.status(400).json({error:"En fazla 2 MB boyutunda bir TXT dosyası seçin."});return;}
     const school=await prisma.school.findFirst({where:{id:input.schoolId,active:true,...scope(req)},select:{id:true,name:true,city:true,district:true,activeAcademicYear:true}});
     if(!school){res.status(403).json({error:"Bu kurum için yükleme yetkiniz yok veya kurum etkin değil."});return;}
+    const academicYear=school.activeAcademicYear??currentAcademicYear();
     const [template,key]=await Promise.all([evaluationTemplate(input.templateId,req),prisma.opticalKey.findFirst({where:{id:input.keyId,publication:evaluationPublicationWhere},include:{publication:{select:{examName:true,grade:true,publisherId:true}}}})]);
     if(!template || !key){res.status(400).json({error:"Etkin bir FMT ve cevap anahtarı seçin."});return;}
     (req as any).evaluationContext={schoolId:school.id,keyId:key.id,publisherId:key.publication?.publisherId??null,city:school.city,district:school.district};
@@ -364,9 +366,9 @@ for(const endpoint of ["preview","evaluate"]){
     }
     const inputStudentCount=data.students.length;
     const uploadChecksum=checksum(decoded+"\nmerge:"+input.mergeSessions+"\nbook:"+(input.missingBooklet??""));
-    const duplicateItem=await prisma.opticalResult.findFirst({where:{schoolId:school.id,academicYear:school.activeAcademicYear,keyId:key.id,templateId:template.id,uploadChecksum},select:{id:true}});
+    const duplicateItem=await prisma.opticalResult.findFirst({where:{schoolId:school.id,academicYear,keyId:key.id,templateId:template.id,uploadChecksum},select:{id:true}});
     const [duplicate]=await withResultSnapshots(prisma,duplicateItem?[duplicateItem]:[]);
-    const previousRows=await withResultSnapshots(prisma,await prisma.opticalResult.findMany({where:{schoolId:school.id,academicYear:school.activeAcademicYear,keyId:key.id,nextRevision:null},omit:{snapshot:true},orderBy:{createdAt:"desc"}}));
+    const previousRows=await withResultSnapshots(prisma,await prisma.opticalResult.findMany({where:{schoolId:school.id,academicYear,keyId:key.id,nextRevision:null},omit:{snapshot:true},orderBy:{createdAt:"desc"}}));
     const replaceKeys=new Set<string>();
     for(const item of archived.filter(item=>evaluatedContext(item,school.id,key.id))){
       try{const original=await cpuParse(decodeOptical(item.file.buffer,input.encoding),opticalLayoutSchema.parse(template.layout),evaluationQuestions(key.questions),school.name,{missingBooklet:input.missingBooklet,allowMismatch:true,mergeSessions:true},false);for(const student of original.students){if(student.identityHash)replaceKeys.add(student.identityHash);replaceKeys.add(`${student.branch.split("-")[0]}:${studentNumberKey(student.studentNo??student.id)}`);}}catch(error){res.status(400).json({error:(error as Error).message});return;}
@@ -382,7 +384,7 @@ for(const endpoint of ["preview","evaluate"]){
     const changes=evaluationChanges(parent?(parent.snapshot as any).data:undefined,data);
     const checks=reviewSnapshot(snapshot);
     if(input.mergeSessions==="false"&&duplicate&&!isDeleted((duplicate as any).snapshot)&&!reprocessing)checks.blockers.push("Bu TXT aynı kurum ve sınav için zaten yüklendi. Sonuç Al ekranından mevcut kaydı açın.");
-    const uploadFingerprint=checksum(canonicalJson({schoolId:school.id,academicYear:school.activeAcademicYear,fileIds:input.fileIds,template:opticalLayoutSchema.parse(template.layout),key:snapshot.keyFingerprint,uploadChecksum,parent:parent?.id,merged:checksum(canonicalJson(safeSnapshot(snapshot).data))}));
+    const uploadFingerprint=checksum(canonicalJson({schoolId:school.id,academicYear,fileIds:input.fileIds,template:opticalLayoutSchema.parse(template.layout),key:snapshot.keyFingerprint,uploadChecksum,parent:parent?.id,merged:checksum(canonicalJson(safeSnapshot(snapshot).data))}));
     if(endpoint==="preview"){
       const dealer=await dealerPermission(req.user!,"canEvaluate");
       // Preview enforces region for new students too, but never reserves quota.
@@ -403,12 +405,15 @@ for(const endpoint of ["preview","evaluate"]){
       const stillAvailable=await tx.opticalKey.findFirst({where:{id:key.id,publication:evaluationPublicationWhere}});
       if(!stillAvailable)return null;
       if(keyFingerprint(stillAvailable.questions,stillAvailable.penalty)!==snapshot.keyFingerprint)throw new z.ZodError([{code:"custom",path:[],message:"Cevap anahtarı değişti. Önizlemeyi yenileyin."}]);
-      const repeatedItem=await tx.opticalResult.findFirst({where:{schoolId:school.id,academicYear:school.activeAcademicYear,keyId:key.id,templateId:template.id,uploadChecksum},select:{id:true}});
+      const repeatedItem=await tx.opticalResult.findFirst({where:{schoolId:school.id,academicYear,keyId:key.id,templateId:template.id,uploadChecksum},select:{id:true}});
       const [repeated]=await withResultSnapshots(tx,repeatedItem?[repeatedItem]:[]);
       if(input.mergeSessions==="false"&&repeated&&!isDeleted(repeated.snapshot)&&!reprocessing)throw new z.ZodError([{code:"custom",path:[],message:"Bu TXT zaten kaydedildi. Sınav Sonuçları ekranından açın."}]);
-      await tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtext(${"portal-year:"+school.id+":"+school.activeAcademicYear}))`;
-      const yearCheck=await tx.school.findUniqueOrThrow({where:{id:school.id},select:{activeAcademicYear:true}});
+      await tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtext(${"portal-year:"+school.id+":"+academicYear}))`;
+      const yearCheck=await tx.school.findUniqueOrThrow({where:{id:school.id},select:{activeAcademicYear:true,publicNumberLookup:true}});
       if((yearCheck.activeAcademicYear??null)!==(school.activeAcademicYear??null))throw new SecurityError(409,"Kurumun akademik yılı değişti. Önizlemeyi yenileyin.");
+      const yearSettings=await tx.schoolResultYear.findUnique({where:{schoolId_academicYear:{schoolId:school.id,academicYear}}});
+      const autoPublish=yearCheck.publicNumberLookup&&!yearSettings?.closedAt&&!checks.blockers.length;
+      const publicationWarnings=yearSettings?.closedAt?[`${academicYear} yılı kapalı; sonuç özeti yayımlanmadı.`]:!yearCheck.publicNumberLookup?["Kurum erişim kodu modunda; numarayla sonuç özeti yayımlanmadı."]:[];
       res.locals.evaluationStep="template";
       const systemTemplate=systemEvaluationTemplate(input.templateId);
       const currentTemplate=systemTemplate
@@ -422,12 +427,12 @@ for(const endpoint of ["preview","evaluate"]){
       if(parent&&!changes.added&&!changes.updated&&(parent.snapshot as any).keyFingerprint===snapshot.keyFingerprint){
        res.locals.evaluationStep="archive-reuse";
        if(input.fileIds){const updated=await tx.opticalTxtFile.updateMany({where:{id:{in:input.fileIds},deletedAt:null,...archiveScope(req.user!)},data:{evaluatedAt:new Date(),resultId:parent.id}});if(updated.count!==input.fileIds.length)throw new SecurityError(409,"TXT arşivi değişti. Dosya listesini yenileyin.");await tx.opticalTxtUse.createMany({data:input.fileIds.map(fileId=>({fileId,resultId:parent.id})),skipDuplicates:true});}
-       const portalStatus=await attachResultPortals(tx,{...parent,schoolId:school.id,academicYear:school.activeAcademicYear},snapshot);
-       return {...parent,reused:true,portalStatus};
+       const portalStatus=await attachResultPortals(tx,{...parent,schoolId:school.id,academicYear},snapshot);
+       return {...parent,reused:true,portalStatus:{...portalStatus,warnings:[...portalStatus.warnings,...publicationWarnings]}};
       }
       res.locals.evaluationStep="create-result";
       const snapshotJson=JSON.stringify(snapshot),largeSnapshot=Buffer.byteLength(snapshotJson)>1024*1024;
-      const created=await tx.opticalResult.create({data:{academicYear:school.activeAcademicYear,schoolId:school.id,templateId:template.id,keyId:key.id,createdById:req.user!.id,filename:files.map(file=>file.originalname).join(" + ").slice(0,200),...(parent?{seriesId:parent.seriesId,revision:parent.revision+1,supersedesId:parent.id,studentPublished:false}:{}),uploadChecksum,snapshot:largeSnapshot?{}:snapshot as unknown as Prisma.InputJsonValue},select:{id:true,createdAt:true,studentPublished:true,revision:true,seriesId:true}});
+      const created=await tx.opticalResult.create({data:{academicYear,schoolId:school.id,templateId:template.id,keyId:key.id,createdById:req.user!.id,filename:files.map(file=>file.originalname).join(" + ").slice(0,200),...(parent?{seriesId:parent.seriesId,revision:parent.revision+1,supersedesId:parent.id,studentPublished:false}:{}),studentPublished:autoPublish,reviewedAt:autoPublish?new Date():null,uploadChecksum,snapshot:largeSnapshot?{}:snapshot as unknown as Prisma.InputJsonValue},select:{id:true,createdAt:true,studentPublished:true,revision:true,seriesId:true}});
       if(largeSnapshot)await writeResultSnapshot(tx,created.id,snapshotJson);
       res.locals.evaluationStep="reader-grants";
       if(parent){await carryReaderGrants(tx,parent,created.id,snapshot.data);if(parent.studentPublished)await tx.opticalResult.update({where:{id:parent.id},data:{studentPublished:false}});}
@@ -435,8 +440,8 @@ for(const endpoint of ["preview","evaluate"]){
       if(input.fileIds){const updated=await tx.opticalTxtFile.updateMany({where:{id:{in:input.fileIds},deletedAt:null,...archiveScope(req.user!)},data:{evaluatedAt:new Date(),resultId:created.id}});if(updated.count!==input.fileIds.length)throw new Error("TXT arşivi değişti. Dosya listesini yenileyin.");await tx.opticalTxtUse.createMany({data:input.fileIds.map(fileId=>({fileId,resultId:created.id})),skipDuplicates:true});}
       res.locals.evaluationStep="activity";
       await activity(tx,req.user!,"EVALUATE",{schoolId:school.id,keyId:key.id,publisherId:authorization.publisherId,city:authorization.school.city,district:authorization.school.district,studentCount:inputStudentCount,resultId:created.id});
-      const portalStatus=await attachResultPortals(tx,{...created,schoolId:school.id,academicYear:school.activeAcademicYear},snapshot);
-      return {...created,portalStatus};
+      const portalStatus=await attachResultPortals(tx,{...created,schoolId:school.id,academicYear},snapshot);
+      return {...created,portalStatus:{...portalStatus,warnings:[...portalStatus.warnings,...publicationWarnings]}};
     },{isolationLevel:Prisma.TransactionIsolationLevel.Serializable,timeout:60000});
     if(!result){res.status(403).json({error:"Kurum erişimi değişti. Listeyi yenileyin."});return;}
     res.status("reused" in result?200:201).json({changes,reused:"reused" in result,id:result.id,createdAt:result.createdAt,studentPublished:result.studentPublished,revision:result.revision,seriesId:result.seriesId,checks,portalStatus:result.portalStatus,evaluationStatus:checks.warnings.length?"completed_with_warnings":"completed",schoolId:school.id,keyId:key.id,...safeSnapshot(snapshot)});

@@ -13,6 +13,8 @@ import './v150.css';
 import './v152.css';
 import './v153.css';
 import './v154.css';
+import './v155.css';
+import './v156.css';
 
 export const metadata: Metadata = {
   verification: {google:process.env.NEXT_PUBLIC_GOOGLE_SITE_VERIFICATION||undefined},

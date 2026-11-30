@@ -123,6 +123,7 @@ model RegistrationRequest {
 
   @@unique([email, status])
   @@index([status, createdAt])
+  pendingSince DateTime @default(now())
 }
 
 model Dealer {
@@ -159,7 +160,7 @@ model School {
   studentGroups StudentGroup[]
   digitalExams DigitalExam[]
   studentDocuments StudentDocument[]
-  publicNumberLookup Boolean @default(false)
+  publicNumberLookup Boolean @default(true)
   examReportLogos ExamReportLogo[]
   studentPortals StudentPortal[]
   opticalResults OpticalResult[]
@@ -421,6 +422,7 @@ model Publisher {
   scheduleEntries   ExamScheduleEntry[]
 
   @@index([active, name])
+  publicSlug String @unique @default("")
 }
 
 model PublisherRequest {
@@ -470,6 +472,7 @@ model PublishedAnswerKey {
   @@index([published, createdAt])
   @@index([published, publishedAt])
   @@index([publisherId, grade])
+  pendingSince DateTime? @default(now())
 }
 
 model ExamScheduleEntry {
@@ -1077,6 +1080,7 @@ model SupportTicket {
   updates SupportUpdate[]
   @@index([userId,updatedAt])
   @@index([category,status,updatedAt])
+  pendingSince DateTime @default(now())
 }
 
 model SupportUpdate {
