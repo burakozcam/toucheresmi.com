@@ -2,7 +2,7 @@
 import StudentCodeManagement from "./student-code-management";
 import ActionButton from "./action-button";
 
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import type { FormEvent } from "react";
 import {locationKey} from "../../../api/lib/turkey-locations";
 import LocationFields from "../location-fields";
@@ -15,6 +15,7 @@ type School = {
   district: string | null;
   code: string | null;
   active: boolean;
+  publicNumberLookup: boolean;
   dealer: { id: string; name: string } | null;
   createdBy: { id: string; firstName: string; lastName: string; email: string } | null;
 };
@@ -33,7 +34,8 @@ type SchoolForm = { name: string; city: string; district: string; code: string; 
 const emptyForm: SchoolForm = { name: "", city: "", district: "", code: "", dealerId: "" };
 
 export default function SchoolManagement({ token, role }: { token: string; role: "SUPER_ADMIN" | "DEALER" }) {
-  const [accessSchool,setAccessSchool]=useState("");
+  const [accessSchool,setAccessSchool]=useState(""),[savingAccess,setSavingAccess]=useState("");
+  const accessLock=useRef(false);
   const [schools, setSchools] = useState<School[]>([]);
   const [dealers, setDealers] = useState<Dealer[]>([]);
   const [duplicateAttempts, setDuplicateAttempts] = useState<DuplicateAttempt[]>([]);
@@ -144,6 +146,17 @@ export default function SchoolManagement({ token, role }: { token: string; role:
     }
   }
 
+  async function setStudentAccess(school:School,publicNumberLookup:boolean){
+    if(accessLock.current)return;accessLock.current=true;setSavingAccess(school.id);setError("");setNotice("");
+    try{
+      const response=await fetch(`${API_URL}/api/student-portal-admin/schools/${encodeURIComponent(school.id)}/sharing`,{method:"PATCH",headers:{Authorization:`Bearer ${token}`,"Content-Type":"application/json"},body:JSON.stringify({publicNumberLookup})});
+      const result=await response.json();if(!response.ok)throw Error(result.error??"Öğrenci erişimi kaydedilemedi.");
+      setSchools(current=>current.map(row=>row.id===school.id?{...row,publicNumberLookup:result.publicNumberLookup}:row));
+      setNotice(`${school.name}: ${publicNumberLookup?"öğrenci numarasıyla erişim açıldı":"erişim koduyla giriş seçildi"}. Sonraki sınav okumalarında bu tercih korunur.`);
+    }catch(e){setError(e instanceof TypeError?"Sunucuya ulaşılamadı. Kaydı kontrol edip yeniden deneyin.":(e as Error).message);}
+    finally{accessLock.current=false;setSavingAccess("");}
+  }
+
   async function markDuplicateAttemptReviewed(attemptId: string) {
     setError("");
     try {
@@ -164,7 +177,7 @@ export default function SchoolManagement({ token, role }: { token: string; role:
     }
   }
 
-  if(accessSchool)return <section><button data-help-id="panel-school-management-1x" className="button button-quiet" onClick={()=>setAccessSchool("")}>Kurumlara dön</button><StudentCodeManagement token={token} initialSchoolId={accessSchool}/></section>;
+  if(accessSchool)return <section><button data-help-id="panel-school-management-1x" className="button button-quiet" onClick={()=>{setAccessSchool("");void loadData();}}>Kurumlara dön</button><StudentCodeManagement token={token} initialSchoolId={accessSchool}/></section>;
   return (
     <section className="management-panel school-management">
       <header className="panel-header">
@@ -185,7 +198,7 @@ export default function SchoolManagement({ token, role }: { token: string; role:
           <label>Kurum kodu (isteğe bağlı)<input data-help-id="panel-school-management-2" value={form.code} onChange={(event) => setForm({ ...form, code: event.target.value })} maxLength={80} /></label>
           {role === "SUPER_ADMIN" && <label>Bayi (isteğe bağlı)<select data-help-id="panel-school-management-3" value={form.dealerId} onChange={(event) => setForm({ ...form, dealerId: event.target.value })}><option value="">Bayi seçilmedi</option>{dealers.map((dealer) => <option key={dealer.id} value={dealer.id}>{dealer.name}</option>)}</select></label>}
         </div>
-        <p className="school-duplicate-help">Aynı adlı kurumlar farklı il veya ilçelerde ayrı kayıt olarak eklenebilir.</p>
+        <p className="school-duplicate-help">Aynı adlı kurumlar farklı il veya ilçelerde ayrı kayıt olarak eklenebilir. Yeni kurumlarda öğrenci erişimi varsayılan olarak öğrenci numarasıdır; sınav okutulunca sonuçlar bu yöntemle açılır. İsterseniz kurumun erişimini aşağıdan kodlu girişe çevirebilirsiniz.</p>
         <ActionButton data-help-id="panel-school-management-4" intent="manage" loading={submitting} className="button button-navy" type="submit" disabled={submitting}>{submitting ? "Kaydediliyor..." : "Kurumu ekle"}</ActionButton>
       </form>
 
@@ -218,8 +231,9 @@ export default function SchoolManagement({ token, role }: { token: string; role:
                 ) : (
                   <>
                     <div className="school-item-main">
-                      <strong>{school.name}</strong><button data-help-id="panel-school-management-12x" className="button button-quiet" onClick={()=>setAccessSchool(school.id)}>Sonuç erişimi ve yılı kapat</button>
+                      <strong>{school.name}</strong><button data-help-id="panel-school-management-12x" className="button button-quiet" onClick={()=>setAccessSchool(school.id)}>{school.publicNumberLookup?"Öğrenci erişimi ve yıl ayarları":"Erişim kodu ver"}</button>
                       <span>{[school.district, school.city].filter(Boolean).join(" / ") || "Konum belirtilmemiş"}</span>
+                      {role==="SUPER_ADMIN"?<label className="school-student-access">Öğrenci sonuç erişimi<select data-help-id="panel-school-student-access" aria-label={`${school.name} öğrenci sonuç erişimi`} value={school.publicNumberLookup?"number":"code"} disabled={!!savingAccess||!school.active} onChange={event=>void setStudentAccess(school,event.target.value==="number")}><option value="number">Öğrenci numarası (varsayılan)</option><option value="code">Erişim koduyla giriş</option></select>{savingAccess===school.id&&<small role="status">Kaydediliyor…</small>}</label>:<small>Öğrenci erişimi: {school.publicNumberLookup?"Öğrenci numarası":"Erişim kodu"}</small>}
                       <small>{school.code ? `Kod: ${school.code} · ` : ""}{school.active ? "Aktif" : "Pasif"}</small>
                       {role === "SUPER_ADMIN" && <small>Ekleyen: {school.createdBy ? `${school.createdBy.firstName} ${school.createdBy.lastName}` : school.dealer?.name ?? "Bilinmiyor"}{school.dealer ? ` · ${school.dealer.name}` : ""}</small>}
                     </div>

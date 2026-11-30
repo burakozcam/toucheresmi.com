@@ -1360,6 +1360,7 @@ app.get(
           city: true,
           district: true,
           active: true,
+          publicNumberLookup: true,
           createdAt: true,
           updatedAt: true,
           dealer: { select: { id: true, name: true } },

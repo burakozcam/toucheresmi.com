@@ -1,3 +1,4 @@
+import {studentNotices} from '../lib/student-notices';
 import {studentExam} from './student-insights';
 import {currentAcademicYear} from '../lib/academic-year';
 import {SecurityError} from './security-errors';
@@ -148,6 +149,6 @@ readerRouter.get('/student-games',studentOnly,wrap(async(q,r)=>{
 readerRouter.get('/student-insights',studentOnly,insightsGuard,wrap(async(q,r)=>{r.json(await accountInsights(q.user!.id));}));
 readerRouter.get('/student-welcome',studentOnly,wrap(async(q,r)=>{
  const [welcome,announcements]=await Promise.all([studentWelcome('account',q.user!.id),studentAnnouncements(q.user!.schoolId,q.user!.id)]);
- r.json({...welcome,announcements});
+ const insights=await accountInsights(q.user!.id);r.json({...welcome,announcements:studentNotices(announcements,insights.exams.map(exam=>({grantId:exam.id,examName:exam.name,createdAt:exam.date})))});
 }));
 readerRouter.post('/student-assistant',studentOnly,new RequestLimiter(30,60_000).middleware(),insightsGuard,wrap(async(q,r)=>{r.json(respondToStudent(q.body,await accountInsights(q.user!.id),await studentAnnouncements(q.user!.schoolId,q.user!.id),await digitalStudentInfo(q.user!.id)));}));

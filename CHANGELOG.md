@@ -1,3 +1,12 @@
+# v1.5.9 · 2026-12-01 · yerel teslim
+
+- Kurumlar listesinde öğrenci numarası (varsayılan) / erişim koduyla giriş seçeneği ve doğrudan kod yönetimi; sonraki TXT okumalarında admin tercihi korunur.
+- Numarayla paylaşımı açık kurumlarda tekil öğrenci eşleşmesine bağlı süreli panel erişimi; karne, PDF, analiz ve asistan aynı oturumda kod istemeden çalışır. Mevcut kodla doğrudan giriş korunur. Kurum/yıl ve yayın koşulları her istekte yeniden denetlenir.
+- Oyun izinleri kişisel karne yetkisinden ayrıldı; kurumun izinli oyunları ve kapatılmış yıl kısıtları korunur.
+- İl/ilçe/kurum listeleri veri güncellenirken açık durumu ve odağı koruyan denetimli seçicilere taşındı. Bağımlı seçimler olay anında temizlenir; eski yanıtlar elenir, yükleme durumunun alanı sabittir.
+- Mevcut izinli kayıttan öğrenci adı, yukarı alınan asistan ve en yeni üç kısa duyuru. Sonuç/cevap anahtarı/sınav türleri renk ve ikonla ayrılır; karne düğmesi ilgili sınavı yeniden yetkilendirip doğrudan açar.
+- Gerçek kişi kimliğinin yalnız numarayla kanıtlanamaması ve eski canlı seçici sorununun yerelde tekrarlanamaması dahil doğrulama sınırları [v1.5.9 teslim raporunda](docs/v159-release-report.md). Yeni migration veya canlı yayın işlemi yoktur.
+
 # v1.5.8 · 2026-12-01 · yerel teslim
 
 - Sınav listesinde bağımsız toplu “Ölçme Değerlendirme’de Göster” işlemi; güncel sınav bilgilerini koruyan dar kapsamlı kayıt, satır bazında hata ve destek kodu, güncellenen/zaten görünür/başarısız sayıları.

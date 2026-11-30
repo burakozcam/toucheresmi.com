@@ -1,4 +1,5 @@
 "use client";
+import StudentLocationSelect from "./student-location-select";
 import StudentResultPanel,{type PublicEntry} from './student-result-panel';
 import StudentEntryVisual from './student-entry-visual';
 import SessionGate from './panel/session-gate';
@@ -12,7 +13,7 @@ export const PORTAL_SESSION='kurumsal-student-portal-token';
 type Method='code'|'number'|'account';
 export default function StudentPortal(){
  const [entry,setEntry]=useState<PublicEntry|null>(null),[token,setToken]=useState(''),[transition,setTransition]=useState(false);
- const [humanToken,setHumanToken]=useState(''),[attempt,setAttempt]=useState(0),[method,setMethod]=useState<Method>('number'),[locations,setLocations]=useState<any[]>([]),[city,setCity]=useState(''),[district,setDistrict]=useState(''),[schools,setSchools]=useState<any[]>([]),[schoolId,setSchoolId]=useState(''),[studentNo,setNo]=useState(''),[code,setCode]=useState(''),[error,setError]=useState(''),[busy,setBusy]=useState(false),[loading,setLoading]=useState(true),[schoolState,setSchoolState]=useState('idle'),[schoolRetry,setSchoolRetry]=useState(0);
+ const [humanToken,setHumanToken]=useState(''),[attempt,setAttempt]=useState(0),[method,setMethod]=useState<Method>('number'),[locations,setLocations]=useState<any[]>([]),[city,setCity]=useState(''),[district,setDistrict]=useState(''),[schools,setSchools]=useState<any[]>([]),[schoolId,setSchoolId]=useState(''),[studentNo,setNo]=useState(''),[code,setCode]=useState(''),[error,setError]=useState(''),[busy,setBusy]=useState(false),[loading,setLoading]=useState(true),[schoolState,setSchoolState]=useState('idle'),[schoolRetry,setSchoolRetry]=useState(0),[locationsLoading,setLocationsLoading]=useState(false);
  const lock=useRef(false);
  async function request(path:string,body?:unknown,session?:string){
   const r=await fetch(`${API_URL}/api/student-portal${path}`,{method:body?'POST':'GET',cache:'no-store',headers:{...(session?{Authorization:`Bearer ${session}`}:{ }),...(body?{'Content-Type':'application/json'}:{})},...(body?{body:JSON.stringify(body)}:{})});
@@ -24,9 +25,9 @@ export default function StudentPortal(){
   setTransition(true);
   void Promise.all([request('/session',undefined,saved),request('/reports',undefined,saved)]).then(()=>setToken(saved)).catch(e=>{sessionStorage.removeItem(PORTAL_SESSION);setError(e.message);}).finally(()=>{setLoading(false);setTransition(false);});
  },[]);
- useEffect(()=>{if(method!=='number')return;const controller=new AbortController();void fetch(`${API_URL}/api/student-portal/locations`,{signal:controller.signal}).then(async r=>{if(!r.ok)throw Error('İller yüklenemedi. Yeniden deneyin.');return r.json();}).then(setLocations).catch(e=>{if(!controller.signal.aborted)setError(e.message);});return()=>controller.abort();},[method,schoolRetry]);
+ useEffect(()=>{if(method!=='number')return;const controller=new AbortController();setLocationsLoading(true);void fetch(`${API_URL}/api/student-portal/locations`,{signal:controller.signal}).then(async r=>{if(!r.ok)throw Error('İller yüklenemedi. Yeniden deneyin.');return r.json();}).then(data=>{if(!controller.signal.aborted)setLocations(data);}).catch(e=>{if(!controller.signal.aborted)setError(e.message);}).finally(()=>{if(!controller.signal.aborted)setLocationsLoading(false);});return()=>controller.abort();},[method,schoolRetry]);
  useEffect(()=>{
-  setSchools([]);setSchoolId('');setSchoolState('idle');if(!city||!district)return;
+  if(!city||!district)return;
   const controller=new AbortController();setSchoolState('loading');
   void fetch(`${API_URL}/api/student-portal/schools?${new URLSearchParams({city,district})}`,{signal:controller.signal,cache:'no-store'}).then(async r=>{const data=await r.json();if(!r.ok)throw Error(data.error??'Kurumlar yüklenemedi.');if(!controller.signal.aborted){setSchools(data);setSchoolState(data.length?'ready':'empty');}}).catch(()=>{if(!controller.signal.aborted)setSchoolState('error');});return()=>controller.abort();
  },[city,district,schoolRetry]);
@@ -34,8 +35,11 @@ export default function StudentPortal(){
   if(lock.current)return;lock.current=true;setBusy(true);setError('');
   try{
    if(method==='number'){
-    const data=await request('/lookup-number',{city,district,schoolId,studentNo});
-    setTransition(true);setEntry({results:data.results,announcements:data.announcements??[],scope:{schoolId,studentNo,city,district}});
+    if(!city||!district||!schoolId||!studentNo.trim())throw Error('İl, ilçe, kurum ve öğrenci numaranı kontrol et.');
+    const data=await request('/login-number',{city,district,schoolId,studentNo});
+    setTransition(true);
+    await Promise.all([request('/session',undefined,data.token),request('/reports',undefined,data.token)]);
+    sessionStorage.setItem(PORTAL_SESSION,data.token);setToken(data.token);
    }else{
     const trimmed=code.trim();if(!/^(?:[A-Za-z0-9_-]{16}|[A-Za-z0-9_-]{24})$/.test(trimmed))throw Error('16 veya 24 karakterli geçerli öğrenci erişim kodunu gir.');
     if(trimmed.length===16){
@@ -59,11 +63,10 @@ export default function StudentPortal(){
  {error&&<p className="notice error" role="alert">{error}</p>}
  {method==='account'?<StudentLogin/>:<form className="student-entry-form" onSubmit={e=>{e.preventDefault();void submit();}}>
  {method==='code'?<label>Öğrenciye özel erişim kodu<input aria-label="Öğrenciye özel erişim kodu" required type="password" autoComplete="off" maxLength={24} disabled={busy} autoCapitalize="none" spellCheck={false} value={code} onChange={e=>setCode(e.target.value)}/><small>Kurumunun verdiği kişisel kod veya sınav erişim kodu.</small></label>:<>
- <div className="student-location-fields"><label>İl<select aria-label="İl" required disabled={busy} value={city} onChange={e=>{setCity(e.target.value);setDistrict('');}}><option value="">İl seç</option>{locations.map(v=><option key={v.id} value={v.name}>{v.name}</option>)}</select></label>
- <label>İlçe<select aria-label="İlçe" required disabled={busy||!city} value={district} onChange={e=>setDistrict(e.target.value)}><option value="">İlçe seç</option>{locations.find(v=>v.name===city)?.districts.map((v:any)=><option key={v.id} value={v.name}>{v.name}</option>)}</select></label></div>
- <label>Kurum<select aria-label="Kurum" required disabled={busy||schoolState!=='ready'} value={schoolId} onChange={e=>setSchoolId(e.target.value)}><option value="">Kurum seç</option>{schools.map(s=><option key={s.id} value={s.id}>{s.name}</option>)}</select></label>
- {schoolState==='loading'&&<p role="status">Kurumlar yükleniyor…</p>}{schoolState==='empty'&&<p role="status">Bu ilçede kayıtlı etkin kurum bulunamadı.</p>}{schoolState==='error'&&<p role="alert">Kurum listesi alınamadı. <button type="button" className="text-link" onClick={()=>setSchoolRetry(n=>n+1)}>Yeniden dene</button></p>}
- {!locations.length&&<button type="button" className="text-link" onClick={()=>setSchoolRetry(n=>n+1)}>İlleri yeniden yükle</button>}
+ <div className="student-location-fields"><StudentLocationSelect label="İl" value={city} options={locations.map(v=>({id:v.name,label:v.name}))} disabled={busy} loading={locationsLoading} onChange={value=>{setCity(value);setDistrict('');setSchoolId('');setSchools([]);setSchoolState('idle');}}/>
+ <StudentLocationSelect label="İlçe" value={district} options={(locations.find(v=>v.name===city)?.districts??[]).map((v:any)=>({id:v.name,label:v.name}))} disabled={busy||!city} onChange={value=>{setDistrict(value);setSchoolId('');setSchools([]);setSchoolState('loading');}}/></div>
+ <StudentLocationSelect label="Kurum" value={schoolId} options={schools.map(s=>({id:s.id,label:s.name}))} disabled={busy||!city||!district} loading={schoolState==='loading'} empty={schoolState==='error'?'Kurum listesi alınamadı. Yeniden deneyin.':'Bu ilçede kayıtlı etkin kurum bulunamadı.'} onChange={setSchoolId}/>
+ <div className="student-entry-status" aria-live="polite">{schoolState==='loading'?<span>Kurumlar yükleniyor…</span>:schoolState==='empty'?<span>Bu ilçede kayıtlı etkin kurum bulunamadı.</span>:schoolState==='error'?<span>Kurum listesi alınamadı. <button type="button" className="text-link" onClick={()=>setSchoolRetry(n=>n+1)}>Yeniden dene</button></span>:!locationsLoading&&!locations.length?<button type="button" className="text-link" onClick={()=>setSchoolRetry(n=>n+1)}>İlleri yeniden yükle</button>:null}</div>
  {schoolId&&schools.find(s=>s.id===schoolId)?.publicNumberLookup===false&&<p className="notice">Bu kurum numarayla sonuç paylaşımını açmamış. Erişim Kodumla veya hesabınla giriş yapabilirsin.</p>}
  <label>Öğrenci numarası<input required autoComplete="off" inputMode="numeric" maxLength={100} disabled={busy} value={studentNo} onChange={e=>setNo(e.target.value)} placeholder="Kurumundaki öğrenci numaran"/></label>
  </>}
