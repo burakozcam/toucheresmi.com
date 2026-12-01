@@ -1,3 +1,10 @@
+# v1.6.2 · 2026-12-01 · yerel teslim
+
+- Herkese açık ana sayfada SVG Noel Baba ve hediye arabası; birlikte sağa/sola yürüyüş, ara sıra el sallama ve masaüstünde kısa selamlama. Mobilde kompakt boyut, açık çerez/yardım kontrolleri ve yalnız düğmelerde tıklama alanı.
+- Her seferinde 6–7 farklı uçuş ve rüzgâr izi; yalnız Noel Baba tıklamasıyla tek, sınırlı havai fişek gösterisi. Azaltılmış harekette sabit karakter, arka planda durdurma ve efekt temizliği.
+- Kullanıcı tıklamasıyla başlayan, ikinci tıklamada duran, tekrarsız 38 saniyelik müzik; gerçek oynatıma bağlı notalar ve oturum boyunca kapatma. Ses ilk yüklemede indirilmez.
+- Kök/Web/API/lockfile ve mevcut sürüm gösterimleri doğrudan v1.6.2’ye eşlendi. Yeni bağımlılık, Sharp işlemi veya migration yok. Kontroller ve ses lisansının doğrulanmasına ilişkin yayın adımı: [v1.6.2 teslim raporu](docs/v162-release-report.md).
+
 # v1.6.0 · 2026-12-01 · yerel teslim
 
 - Ortak öğrenci asistanında kişisel, oturumda tekrarlanmayan yazı animasyonu; hareket tercihine duyarlı mor/mavi/turkuaz kart ve hızlı sorular. Son yayımlanmış sınavın yalnız yanlış soruları, gerçek kitapçık numarası ve kazanımla listelenir. Özel veri içermeyen YouTube araması; tıklamayla açılan resmî oynatıcı altyapısı. Üretim video kataloğu boş, gömme dış bildirim tamamlanana kadar varsayılan kapalıdır.

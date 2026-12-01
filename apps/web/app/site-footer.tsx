@@ -23,6 +23,7 @@ export default function SiteFooter({home=false}:{home?:boolean}) {
         <Link href="/contact">İletişim</Link>
         <a href="/contact#contact-form">destek@kurumsalsinav.com</a>
         <ConsentPreferences/>
+        {home && <a href="/seasonal/music-credit.txt">Noel müziği: Musicphrase</a>}
       </nav>
     </footer>
   );

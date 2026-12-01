@@ -1,0 +1,43 @@
+.christmas-scene{position:fixed;inset:0;z-index:30;pointer-events:none;overflow:hidden;contain:layout paint;--visitor-width:186px;--visitor-height:116px}
+.christmas-effects{position:absolute;inset:0;pointer-events:none}
+.christmas-traveler{position:absolute;left:12px;bottom:calc(35px + env(safe-area-inset-bottom,0px));width:var(--visitor-width);height:var(--visitor-height);pointer-events:none;will-change:transform}
+.christmas-facing{position:relative;width:100%;height:100%;transform-origin:center;pointer-events:none}
+.christmas-scene[data-direction=left] .christmas-facing{transform:scaleX(-1)}
+.christmas-cart{position:absolute;width:110px;height:100px;left:0;bottom:0;pointer-events:none;user-select:none}
+.christmas-scene button{pointer-events:auto;cursor:pointer;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
+.christmas-santa{position:absolute;right:0;bottom:0;width:80px;height:116px;padding:0;border:0;background:none;border-radius:34px;color:#233b48}
+.christmas-santa svg{display:block;width:100%;height:100%;overflow:visible}
+.christmas-music{position:absolute;left:32px;bottom:18px;width:32px;height:32px;border:1px solid #f7ddb0;border-radius:8px;background:#31535c;color:#ffdfa1;box-shadow:0 2px 4px #233b4826;font:700 20px/1 sans-serif;z-index:1}
+.christmas-music[aria-pressed=true]{background:#a82b3c;color:#fff3df}
+.christmas-close{position:absolute;right:-3px;top:-10px;display:grid;place-items:center;width:28px;height:28px;padding:0;background:#fff9ec;color:#733342;border:1px solid #cfae8d;border-radius:50%;font:22px/1 sans-serif;box-shadow:0 2px 5px #233b481a}
+.christmas-scene button:focus-visible{outline:3px solid #297b9c;outline-offset:3px}
+.christmas-leg{transform-origin:36px 87px;animation:christmas-step .68s ease-in-out infinite alternate}
+.christmas-leg-back{animation-delay:-.68s;opacity:.85}
+.christmas-body{animation:christmas-bob .68s ease-in-out infinite alternate}
+.christmas-arm{transform-origin:32px 57px;animation:christmas-wave 12s ease-in-out infinite}
+.christmas-head-front{opacity:0}
+.christmas-scene[data-greeting=true] .christmas-head-front{opacity:1}
+.christmas-scene[data-greeting=true] .christmas-head-side{opacity:0}
+.christmas-scene[data-greeting=true] .christmas-arm{transform:rotate(-90deg)}
+.christmas-scene[data-paused=true] .christmas-leg,.christmas-scene[data-paused=true] .christmas-body,.christmas-scene[data-paused=true] .christmas-arm{animation-play-state:paused!important}
+.christmas-notes{position:absolute;left:47px;bottom:54px;opacity:0;pointer-events:none}
+.christmas-notes i{position:absolute;left:0;bottom:0;font:700 22px/1 sans-serif;color:#c73860;opacity:0;animation:christmas-note 1.8s ease-out infinite;animation-play-state:paused}
+.christmas-notes i:nth-child(2){animation-delay:.6s;color:#388b84;--note-x:16px}
+.christmas-notes i:nth-child(3){animation-delay:1.2s;color:#8c66bf;--note-x:-12px}
+.christmas-scene[data-playing=true] .christmas-notes{opacity:1}
+.christmas-scene[data-playing=true] .christmas-notes i{animation-play-state:running}
+.christmas-gift{position:absolute;width:16px;height:16px;pointer-events:none}
+.christmas-gift-box{position:absolute;inset:0;display:block;border-radius:2px;background:var(--gift-color);box-shadow:inset 0 3px #ffffff45,0 2px 3px #0002}
+.christmas-gift-box:before,.christmas-gift-box:after{content:"";position:absolute;background:#fff0ba}
+.christmas-gift-box:before{width:3px;height:100%;left:6px}
+.christmas-gift-box:after{height:3px;width:100%;top:5px}
+.christmas-wind{position:absolute;left:8px;top:7px;width:31px;height:6px;border-top:1px solid #a7c6cd;border-bottom:1px solid #a7c6cd;border-radius:50%;transform-origin:0 50%;pointer-events:none}
+.christmas-spark{position:absolute;width:4px;height:4px;border-radius:50%;box-shadow:0 0 5px currentColor;pointer-events:none}
+.christmas-rocket{position:absolute;width:3px;height:20px;border-radius:50%;pointer-events:none}
+@keyframes christmas-step{from{transform:rotate(-19deg)}to{transform:rotate(19deg)}}
+@keyframes christmas-bob{from{transform:translateY(0)}to{transform:translateY(-2px)}}
+@keyframes christmas-wave{0%,68%,84%,100%{transform:rotate(0)}71%,77%{transform:rotate(-105deg)}74%,80%{transform:rotate(-70deg)}}
+@keyframes christmas-note{0%{opacity:0;transform:translate(0,0) rotate(-12deg)}18%{opacity:1}100%{opacity:0;transform:translate(var(--note-x,8px),-50px) rotate(14deg)}}
+@media(max-width:600px){.christmas-scene{--visitor-width:146px;--visitor-height:92px}.christmas-santa{width:63px;height:92px}.christmas-cart{width:87px;height:79px}.christmas-music{left:21px;bottom:11px;width:32px;height:32px;font-size:18px}.christmas-close{width:32px;height:32px;right:-6px;top:-14px}.christmas-notes{left:35px;bottom:48px}.christmas-gift{width:13px;height:13px}.christmas-wind{width:23px}}
+@media(prefers-reduced-motion:reduce){.christmas-scene .christmas-facing *{animation:none!important}.christmas-effects,.christmas-notes{display:none}.christmas-head-front{opacity:1}.christmas-head-side{opacity:0}.christmas-traveler{will-change:auto}}
+@media print{.christmas-scene{display:none}}

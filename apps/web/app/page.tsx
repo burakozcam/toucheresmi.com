@@ -1,5 +1,6 @@
 import {AnnouncementDiscovery,HelpDiscovery,ScheduledShareDiscovery,PdfDiscovery} from './feature-discovery';
 import HomeHelp from './home-help';
+import ChristmasVisitor from './christmas-visitor';
 import StudyPlanDiscovery from "./study-plan-discovery";
 import SystemArchitecture from './system-architecture';
 import UiIcon from "./ui-icon";
@@ -38,7 +39,7 @@ export default async function Home() {
   const items = Array.isArray(keys?.items) ? keys.items : [];
   const publishers = Array.isArray(publisherData) ? publisherData : [];
   return <main className="landing next-generation">
-    <HomeEffects/><a className="skip-to-content" href="#sinav-ara">Sınav aramaya geç</a>
+    <HomeEffects/><ChristmasVisitor/><a className="skip-to-content" href="#sinav-ara">Sınav aramaya geç</a>
     <header className="landing-header"><Link className="brand" href="/" aria-label="Kurumsal Sınav ana sayfa"><span className="brand-mark">K</span><span>kurumsal<span className="brand-light">sinav.com</span></span></Link><nav className="header-actions" aria-label="Ana menü"><Link className="header-link" href="/cevap-anahtarlari">Cevap Anahtarları</Link><Link className="header-link" href="/sinav-takvimi">Sınav Takvimi</Link><a className="header-link" href="#kurumlar">Kurumlar İçin</a>{storeStatus?.open&&<Link className="header-link" href="/magaza">Mağaza</Link>}<ThemeToggle/><TurkishFlag/><Link className="button button-navy" href="/login">Giriş Yap <UiIcon name="arrow"/></Link></nav></header>
     <section className="landing-hero student-hero"><div className="hero-copy"><h1>Sınava girdin.<br />Şimdi sıra<br /><span>sonuçlarda!</span></h1><p className="hero-description">Cevap anahtarını kontrol et, sınav sonucunu görüntüle.</p><HomeSearch/><div className="hero-shortcuts"><Link href="/cevap-anahtarlari">Cevap Anahtarlarını Bul <span><UiIcon name="arrow"/></span></Link><Link href="/sonuclar">Sınav Sonucunu Öğren <span><UiIcon name="arrow"/></span></Link></div><p className="hero-proof">Kurumun için mi buradasın? <a href="#kurumlar">Çözümlerimizi keşfet <UiIcon name="arrow-right"/></a></p></div><div className="student-visual"><figure className="real-report-hero"><a href="/home-report.webp?v=2" target="_blank" rel="noreferrer" aria-label="Anonim örnek karneyi büyüt"><img src="/home-report.webp?v=2" width="990" height="1400" alt="Sistemin ürettiği örnek öğrenci karnesi: ders performansı, sıralamalar, cevap ve kazanım analizi" fetchPriority="high"/></a><figcaption>Gerçek karne tasarımımız · tamamı anonim örnek veriler</figcaption></figure></div></section>
     <InferenceScene/><OpenEndedScene/><BatchScene/><LiveReport/><StudyPlanDiscovery/><AcademicProgress/><SecurityScene/>
