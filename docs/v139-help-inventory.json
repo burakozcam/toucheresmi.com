@@ -2,7 +2,7 @@
   "files": [
     {
       "file": "panel/account-security.tsx",
-      "controls": 8
+      "controls": 10
     },
     {
       "file": "panel/action-button.tsx",
@@ -93,8 +93,12 @@
       "controls": 6
     },
     {
+      "file": "panel/dealer-capabilities.tsx",
+      "controls": 5
+    },
+    {
       "file": "panel/dealer-management.tsx",
-      "controls": 24
+      "controls": 25
     },
     {
       "file": "panel/dealer-status.tsx",
@@ -374,7 +378,7 @@
     },
     {
       "file": "pdf-duzenleyici/editor.tsx",
-      "controls": 2
+      "controls": 4
     },
     {
       "file": "pdf-duzenleyici/scanner.tsx",
@@ -413,6 +417,6 @@
       "controls": 1
     }
   ],
-  "total": 952,
+  "total": 962,
   "needsLabelReview": []
 }

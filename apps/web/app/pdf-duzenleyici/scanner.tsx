@@ -56,6 +56,7 @@ export default function DocumentScanner({active=true}:{active?:boolean}) {
   async function download() {
     if (!files.length || busy) return; setBusy(true); setError("");
     try {
+      const access=await fetch("/api/tool-session?tool=scan",{cache:"no-store"});if(!access.ok)throw Error("Belge tarama yetkiniz kapatılmış.");
       const pdf = format === "pdf" && window.PDFLib ? await window.PDFLib.PDFDocument.create() : null;
       if (format === "pdf" && !pdf) throw new Error("PDF kütüphanesi yüklenemedi.");
       const zip = files.length > 1 && format !== "pdf" && window.JSZip ? new window.JSZip() : null;

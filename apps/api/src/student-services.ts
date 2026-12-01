@@ -30,5 +30,6 @@ export async function studentAnnouncements(schoolId:string|null|undefined,userId
 export function respondToStudent(input:unknown,insights:ReturnType<typeof studentInsights>,announcements:Awaited<ReturnType<typeof studentAnnouncements>>,activity:Parameters<typeof assistantReply>[4]={}){
  const {message,context}=assistantInput.parse(input);
  if(context?.examId&&!insights.exams.some(e=>e.id===context.examId))throw new SecurityError(404,'Bu sınav bağlamına erişim yok.');
+ if(/yanlışlarımı izleyerek öğren/i.test(message)){const exam=insights.exams[0];return {text:!exam?'Henüz erişebildiğin yayımlanmış sınav yok.':exam.wrongQuestions?.length?'Son sınavındaki yanlış soruları derslerine göre inceleyebilirsin.':'Son sınavında yanlış yapılan soru yok.',wrongQuestions:exam?.wrongQuestions??[],context:{intent:'latest' as const,examId:exam?.id},actions:exam?[{kind:'report' as const,id:exam.id,label:'Karnemi aç'}]:[]};}
  return assistantReply(message,insights,context,announcements,activity);
 }

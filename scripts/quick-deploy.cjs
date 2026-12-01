@@ -14,11 +14,11 @@ const SERVER = {
   api: { root: '/home/kurums22/api', node: '/home/kurums22/nodevenv/api/22/bin/node' },
 };
 const INPUTS = {
-  web: ['app', 'lib', 'config', 'data', 'public', 'scripts', 'next.config.ts', 'next-env.d.ts', 'tsconfig.json', 'package.json'],
+  web: ['app', 'lib', 'config', 'data', 'public', 'scripts', 'middleware.ts', 'next.config.ts', 'next-env.d.ts', 'tsconfig.json', 'package.json'],
   api: ['src', 'lib', 'assets', 'prisma', 'scripts', 'tsconfig.json', 'package.json'],
 };
 const PRIVATE = /^(?:node_modules|storage|uploads?|private|tmp|logs?|\.git|\.env(?:\..*)?|\.htaccess|\.user\.ini)$/i;
-const PDF_FILES = ['araclar/pdf-tools.html', 'araclar/pdf-page-editor.html', 'araclar/pdf-page-editor.js', 'araclar/pdf-text-selection.js', 'araclar/tool-theme.js', 'araclar/tool-theme.css', 'vendor/pdfjs/pdf.min.mjs', 'vendor/pdfjs/pdf.worker.min.mjs'];
+const PDF_FILES = ['araclar/pdf-text-editor.html','araclar/pdf-text-editor.js','araclar/pdf-text-edit-core.js','araclar/tool-authorization.js','araclar/pdf-tools.html', 'araclar/pdf-page-editor.html', 'araclar/pdf-page-editor.js', 'araclar/pdf-text-selection.js', 'araclar/tool-theme.js', 'araclar/tool-theme.css', 'vendor/pdfjs/pdf.min.mjs', 'vendor/pdfjs/pdf.worker.min.mjs'];
 const exists = p => { try { return fs.lstatSync(p); } catch (e) { if (e.code === 'ENOENT') return null; throw e; } };
 const json = p => JSON.parse(fs.readFileSync(p, 'utf8'));
 const inside = (root, file) => file === root || file.startsWith(root + path.sep);

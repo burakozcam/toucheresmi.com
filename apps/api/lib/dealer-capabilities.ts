@@ -1,0 +1,26 @@
+export const pdfToolIds=['edit','scan','merge','cutter','split','pdf-image','image-pdf','image-image','excel-pdf','pdf-excel','split-text','text-edit'] as const;
+export const capabilityGroups=[
+ {name:'Sınavlar',color:'purple',items:[['menu:exam','Sınav değerlendir'],['menu:reevaluate','Tekrar değerlendir'],['menu:fmt-upload','FMT yönetimi'],['menu:txt-converter','FMT dönüştürücü']]},
+ {name:'Öğrenci Sonuçları',color:'blue',items:[['menu:results','Görüntüle'],['menu:result-editor','Düzenle'],['results.publish','Yayımla'],['results.download','İndir'],['menu:data-delete','Veri silme'],['menu:students','Öğrenci / veli hesapları'],['menu:student-codes','Öğrenci erişim kodları']]},
+ {name:'Kurumlar',color:'teal',items:[['menu:school-add','Kurumları görüntüle'],['schools.edit','Kurumları düzenle']]},
+ {name:'PDF Araçları',color:'orange',items:[['menu:pdf-tools','PDF araçları menüsü'],...pdfToolIds.map((id,i)=>[`pdf:${id}`,['PDF Düzenleyici','Belge Tarama','PDF Birleştir','PDF Soru Kesici','PDF Böl','PDF’den Görsel','Görselden PDF','Görsel Formatı','Excel → PDF','PDF → Excel','Metne Göre Böl','PDF Metnini Düzenle'][i]])]},
+ {name:'Diğer menüler',color:'blue',items:[['menu:e-students','E-Sınav öğrencileri'],['menu:e-exams','E-Sınavlar'],['menu:e-files','E-Sınav dosyaları'],['menu:publishers','Yayınevleri'],['menu:answer-keys','Cevap anahtarları'],['menu:calendar','Takvim'],['menu:rebuilder','Sınav listesi'],['menu:announcements','Duyurular']]},
+] as const;
+export const capabilityKeys=capabilityGroups.flatMap(g=>g.items.map(i=>i[0]));
+export function capabilityAllowed(overrides:unknown,key:string){return !(overrides&&typeof overrides==='object'&&(overrides as Record<string,unknown>)[key]===false);}
+/** Applied in requireAuth on every protected request, after current account/session checks. */
+export function requestCapabilities(method:string,path:string):string[]{
+ const p=path.split('?')[0],read=method==='GET';
+ if(/^\/api\/optical\/(result|exam-analysis|deletion)/.test(p))return [p.includes('re-evaluate')?'menu:reevaluate':p.includes('/edit')?'menu:result-editor':/delete|restore|deletion/.test(p)?'menu:data-delete':'menu:results',...(p.includes('/export')?['results.download']:[]),...(p.includes('/publication')?['results.publish']:[])];
+ if(/^\/api\/optical\/(preview|evaluate|suggest-exams|infer-fmt|evaluation-)/.test(p))return ['menu:exam'];
+ if(/^\/api\/optical\/convert/.test(p))return ['menu:txt-converter'];
+ if(/^\/api\/optical\/(templates|fmt-|exam-templates)/.test(p))return ['menu:fmt-upload'];
+ if(/^\/api\/schools/.test(p))return ['menu:school-add',...(!read?['schools.edit']:[])];
+ if(/^\/api\/(reader-accounts|reader-access)/.test(p))return ['menu:students'];
+ if(/^\/api\/(student-portal-admin|student-portals|student-codes)/.test(p))return ['menu:student-codes'];
+ if(/^\/api\/(e-exam-admin|student-files-admin|digital)/.test(p))return [p.includes('file')||p.includes('document')?'menu:e-files':p.includes('student')||p.includes('group')?'menu:e-students':'menu:e-exams'];
+ if(/^\/api\/exam-analytics/.test(p))return ['menu:results',...(p.includes('export')?['results.download']:[])];
+ if(/^\/api\/optical\/(txt|archive)/.test(p))return ['menu:exam'];
+ if(/^\/api\/announcements/.test(p))return ['menu:announcements'];
+ return [];
+}

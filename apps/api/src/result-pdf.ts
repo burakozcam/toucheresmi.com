@@ -1,3 +1,4 @@
+import {monochromeReportPdf} from "./result-monochrome-pdf";
 import {drawBrandLogo} from "./brand-logo";
 const scoreText=(v:unknown)=>typeof v==="number"&&Number.isFinite(v)?v.toLocaleString("tr-TR",{minimumFractionDigits:3,maximumFractionDigits:3}):"Hesaplanmadı";
 import {referenceReportPdf} from "./result-reference-pdf";
@@ -20,6 +21,7 @@ const displayNo=(s:OpticalStudent,hide:boolean)=>hide&&/^\d{11}$/.test(s.student
 const n=(value:number|null)=>value===null?"Hesaplanmadı":new Intl.NumberFormat("tr-TR",{maximumFractionDigits:2}).format(value);
 export function reportPdf(view:ReportView,options:ReportOptions):Promise<Buffer>{
  const template=reportTemplate(options.kind,options.templateId);
+ if(options.kind==="cards"&&template.id==="monochrome-table")return monochromeReportPdf(view,options);
  if(options.kind==="cards")return referenceReportPdf(view,{...options,templateId:template.id});
  if(["school-table"].includes(template.id))return professionalReportPdf(view,{...options,templateId:template.id});
  if(!template.id.startsWith("classic-"))return designedReportPdf(view,{...options,templateId:template.id});

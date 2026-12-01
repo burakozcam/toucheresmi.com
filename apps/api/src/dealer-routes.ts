@@ -1,3 +1,4 @@
+import {capabilityKeys,capabilityAllowed,pdfToolIds} from "../lib/dealer-capabilities";
 import {resolveLocation,schoolLocationIdentity,findProvince} from "../lib/turkey-locations";
 import express from "express";
 import crypto from "node:crypto";
@@ -16,7 +17,7 @@ const wrap = (fn: (q: AuthenticatedRequest, r: express.Response) => Promise<void
 const admin = express.Router(); admin.use(requireAuth, requireRole(Role.SUPER_ADMIN));
 const permissions = { canCreateSchool: z.boolean(), canEditSchool: z.boolean(), canEvaluate: z.boolean(), canDeleteResult: z.boolean(), canEditResult: z.boolean(), canReevaluate: z.boolean(), canExport: z.boolean() };
 const region = z.object({ publisherId: z.string().min(1).max(100).nullable(), city: z.string().trim().min(1).max(100).nullable(), district: z.string().trim().min(1).max(100).nullable() }).refine(v => !v.district || !!v.city, { message: "İlçeden önce il seçin." }).refine(v=>!v.city&&!v.district||!!findProvince(v.city)&&(!v.district||!!resolveLocation(v.city,v.district)),{message:"Geçerli il ve ilçe ilişkisi seçin."}).transform(v=>({...v,city:v.city?findProvince(v.city)!.name:null,district:v.district?resolveLocation(v.city,v.district)!.district:null}));
-const policy = z.object({ ...permissions, name: z.string().trim().min(2).max(180), email: z.string().email().max(254).nullable(), phone: z.string().max(40).nullable(), active: z.boolean(), restrictedRegions: z.boolean(), dailyStudentLimit: z.number().int().min(0).max(10000000).nullable(), regions: z.array(region).max(500) }).strict();
+const policy = z.object({ capabilityOverrides:z.partialRecord(z.enum(capabilityKeys as [string,...string[]]),z.boolean()).nullable().optional(), ...permissions, name: z.string().trim().min(2).max(180), email: z.string().email().max(254).nullable(), phone: z.string().max(40).nullable(), active: z.boolean(), restrictedRegions: z.boolean(), dailyStudentLimit: z.number().int().min(0).max(10000000).nullable(), regions: z.array(region).max(500) }).strict();
 const usersSelect = { id: true, firstName: true, lastName: true, email: true, active: true, createdAt: true, lastLoginAt: true, role: true, twoFactorEnabled: true } as const;
 async function summary(dealerId: string) {
   const rows = await prisma.$queryRaw<Array<{ exams: bigint; students: bigint }>>`SELECT COUNT(DISTINCT (r."schoolId",r."keyId")) AS exams, COUNT(DISTINCT (r."schoolId",r."keyId", COALESCE(s->>'identityHash', concat_ws('|',s->>'studentNo',s->>'name',split_part(s->>'branch','-',1))))) AS students FROM "OpticalResult" r JOIN "School" sc ON sc.id=r."schoolId" CROSS JOIN LATERAL jsonb_array_elements(r.snapshot->'data'->'students') s WHERE sc."dealerId"=${dealerId} AND NOT (r.snapshot ? 'deletedAt') AND NOT EXISTS (SELECT 1 FROM "OpticalResult" n WHERE n."supersedesId"=r.id)`;
@@ -42,9 +43,9 @@ admin.patch("/dealers/:id", wrap(async (q, r) => {
     const existing = await tx.dealer.findUnique({ where: { id } }); if (!existing) throw new SecurityError(404, "Bayi bulunamadı.");
     const publisherIds = [...new Set(data.regions.flatMap(v => v.publisherId ? [v.publisherId] : []))];
     if (publisherIds.length !== await tx.publisher.count({ where: { id: { in: publisherIds } } })) throw new SecurityError(400, "Bölge kuralındaki yayınevi bulunamadı.");
-    const { regions, ...settings } = data;
+    const { regions, capabilityOverrides, ...settings } = data;
     await tx.dealerRegion.deleteMany({ where: { dealerId: id } }); if (regions.length) await tx.dealerRegion.createMany({ data: regions.map(rule => ({ ...rule, dealerId: id })) });
-    const updated = await tx.dealer.update({ where: { id }, data: settings });
+    const updated = await tx.dealer.update({ where: { id }, data: {...settings,...(capabilityOverrides!==undefined?{capabilityOverrides:capabilityOverrides===null?Prisma.DbNull:capabilityOverrides}:{})} });
     await tx.auditLog.create({ data: { actorUserId: q.user!.id, actorName: q.user!.id, action: "DEALER_POLICY_CHANGED", targetType: "Dealer", targetId: id, summary: "Bayi yetkileri, durum veya bölge/kota ayarları güncellendi." } }); return updated;
   }, { isolationLevel: Prisma.TransactionIsolationLevel.Serializable }); r.json(saved);
 }));
@@ -105,4 +106,15 @@ dealerRouter.patch("/api/schools/:id",requireAuth,wrap(async(q,r)=>{
   if((await tx.school.findMany({where:{id:{not:school.id}},select:{name:true,city:true,district:true}})).some(s=>schoolLocationIdentity(s.name,s.city,s.district)===duplicateKey))throw new SecurityError(409,"Bu konumda aynı kurum zaten var.");
   await tx.school.update({where:{id:school.id},data:{...nonGeo,duplicateKey}});await activity(tx,q.user!,"SCHOOL_EDIT",{schoolId:school.id});return{message:"Kurum güncellendi."};
  },{isolationLevel:Prisma.TransactionIsolationLevel.Serializable});r.status("pending"in outcome?202:200).json(outcome);
+}));
+
+dealerRouter.get('/api/tools/authorize',requireAuth,wrap(async(q,r)=>{
+ const tool=String(q.query.tool??'');if(tool&&!pdfToolIds.includes(tool as any))throw new SecurityError(400,'Geçersiz araç.');
+ const user=q.user!;if(!['SUPER_ADMIN','DEALER','SCHOOL_ADMIN','TEMPORARY'].includes(user.role))throw new SecurityError(403,'Araç erişimi yok.');
+ if(user.role==='TEMPORARY'&&!user.temporary?.scopes.includes('PDF_TOOLS'))throw new SecurityError(403,'Araç erişimi yok.');
+ const dealer=user.role==='DEALER'?await prisma.dealer.findUnique({where:{id:user.dealerId!}}):null;
+ const overrides=dealer?.capabilityOverrides;
+ const allowed=pdfToolIds.filter(id=>capabilityAllowed(overrides,'menu:pdf-tools')&&capabilityAllowed(overrides,'pdf:'+id));
+ if(tool&&!allowed.includes(tool as any)||!allowed.length)throw new SecurityError(403,'Bu PDF aracının yetkisi kapatılmış.');
+ r.setHeader('Cache-Control','private, no-store');r.json({allowed});
 }));

@@ -68,7 +68,7 @@ securityRouter.post("/api/security/mfa/login", wrap(async (q, r) => {
 // A setup challenge proves a recent password check but grants no application access.
 securityRouter.post("/api/security/mfa/setup", wrap(async (q, r) => {
   const data = z.object({ challengeToken: z.string().max(2000) }).parse(q.body), user = await challengedUser(data.challengeToken, "MFA_SETUP");
-  if (user.twoFactorEnabled || !["SUPER_ADMIN", "DEALER"].includes(user.role)) throw new SecurityError(403, "Bu hesap için kurulum açılamaz.");
+  if (user.twoFactorEnabled || user.role === "TEMPORARY") throw new SecurityError(403, "Bu hesap için kurulum açılamaz.");
   const secret = base32(crypto.randomBytes(20)), encrypted = encryptMfa(secret), now = new Date();
   await prisma.user.updateMany({ where: { id: user.id, twoFactorEnabled: false, passwordHash: user.passwordHash }, data: { twoFactorPending: encrypted, twoFactorPendingAt: now } });
   const uri = `otpauth://totp/${encodeURIComponent("Kurumsal Sınav:" + user.email)}?secret=${secret}&issuer=${encodeURIComponent("Kurumsal Sınav")}&algorithm=SHA1&digits=6&period=30`;
@@ -94,7 +94,7 @@ securityRouter.post("/api/security/mfa/confirm", wrap(async (q, r) => {
   r.json({ ...result, recoveryCodes: codes.codes });
 }));
 securityRouter.post("/api/security/mfa/enroll", requireAuth, wrap(async (q, r) => {
-  if (q.user!.actorAdminId || !["DEALER", "SUPER_ADMIN"].includes(q.user!.role)) throw new SecurityError(403, "Temsil oturumunda güvenlik ayarları değiştirilemez.");
+  if (q.user!.actorAdminId || q.user!.role === "TEMPORARY") throw new SecurityError(403, "Temsil oturumunda güvenlik ayarları değiştirilemez.");
   await limitFactor(q.user!.id);
   const data = z.object({ password: z.string().max(128) }).parse(q.body), user = await prisma.user.findUniqueOrThrow({ where: { id: q.user!.id } });
   if (!await verifyPassword(data.password, user.passwordHash) || user.twoFactorEnabled) throw new SecurityError(403, "Şifreyi ve mevcut 2FA durumunu kontrol edin.");
@@ -106,6 +106,14 @@ securityRouter.post("/api/security/mfa/step-up", requireAuth, wrap(async (q, r) 
   await limitFactor(q.user!.id);
   await prisma.$transaction(async tx => { const user = await tx.user.findUniqueOrThrow({ where: { id: q.user!.id } }); await consumeFactor(tx, user, data.code); await tx.authSession.update({ where: { id: q.user!.sessionId }, data: { mfaVerifiedAt: new Date() } }); }, { isolationLevel: Prisma.TransactionIsolationLevel.Serializable });
   r.json({ message: "Güncel doğrulama tamamlandı." });
+}));
+// Reauthentication and factor consumption happen in the same serializable transaction.
+securityRouter.post("/api/security/mfa/recovery", requireAuth, wrap(async(q,r)=>{
+ if(q.user!.actorAdminId||q.user!.role==='TEMPORARY')throw new SecurityError(403,"Bu oturumda kullanılamaz.");
+ const data=factorInput.extend({password:z.string().max(128)}).parse(q.body);await limitFactor(q.user!.id);
+ const codes=recoveryCodes();
+ await prisma.$transaction(async tx=>{const user=await tx.user.findUniqueOrThrow({where:{id:q.user!.id}});if(!await verifyPassword(data.password,user.passwordHash))throw new SecurityError(401,"Şifre hatalı.");await consumeFactor(tx,user,data.code);await tx.user.update({where:{id:user.id},data:{recoveryHashes:codes.hashes}});await tx.auditLog.create({data:{actorUserId:user.id,actorName:user.id,action:'MFA_RECOVERY_REGENERATED',targetType:'User',targetId:user.id}});},{isolationLevel:Prisma.TransactionIsolationLevel.Serializable});
+ r.json({recoveryCodes:codes.codes});
 }));
 securityRouter.post("/api/security/mfa/reset", requireAuth, wrap(async (q, r) => {
   if (q.user!.actorAdminId) throw new SecurityError(403, "Temsil oturumunda kullanılamaz.");

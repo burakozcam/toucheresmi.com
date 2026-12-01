@@ -1,3 +1,13 @@
+# v1.6.0 · 2026-12-01 · yerel teslim
+
+- Ortak öğrenci asistanında kişisel, oturumda tekrarlanmayan yazı animasyonu; hareket tercihine duyarlı mor/mavi/turkuaz kart ve hızlı sorular. Son yayımlanmış sınavın yalnız yanlış soruları, gerçek kitapçık numarası ve kazanımla listelenir. Özel veri içermeyen YouTube araması; tıklamayla açılan resmî oynatıcı altyapısı. Üretim video kataloğu boş, gömme dış bildirim tamamlanana kadar varsayılan kapalıdır.
+- PDF Metnini Düzenle: desteklenen metin/fontlarda yalnız seçili sayfa ve tekil metin gösterimi içerik akışından değiştirilir; eski metni örtme yok. Türkçe, anlık önizleme, 20 işleme kadar geri alma ve ayrı çıktı; desteklenmeyen seçimler açıkça reddedilir.
+- Metne Göre Böl’de dosya satırında turuncu Metin Seç / PDF’yi Böl ve gömülü önizlemede sabit ana eylem. Mevcut OCR, sonuç kontrolü ve ZIP indirme korunur.
+- Mevcut hesaplarda isteğe bağlı TOTP 2FA, kurtarma kodu yenileme ve güvenli kapatma; mevcut Süper Admin zorunluluğu korunur. Numara/kod öğrenci portalı ayrı kalır.
+- Bayi yönetiminde üç sekme, ayrı menü/araç izinleri, gruplar, arama ve menü önizlemesi. Güncel izinler korumalı API ve gömülü araç girişinde uygulanır. PDF araçları hesapla yetkilendirilir; yeni middleware yayın paketine dahildir.
+- Açık seçimle Tablolu Karne · Siyah-Beyaz; varsayılan Kazanımlı Karne korunur. Önizleme, PDF ve öğrenci bazlı ZIP aynı seçimi kullanır. Mevcut toplu ölçme görünürlüğü doğrulandı.
+- Yeni additive migration: `20261201030000_v160_dealer_capabilities`. Yeni npm/Python bağımlılığı yok. Kabul ve yayın öncesi dış adımlar: [v1.6.0 teslim raporu](docs/v160-release-report.md).
+
 # v1.5.9 · 2026-12-01 · yerel teslim
 
 - Kurumlar listesinde öğrenci numarası (varsayılan) / erişim koduyla giriş seçeneği ve doğrudan kod yönetimi; sonraki TXT okumalarında admin tercihi korunur.

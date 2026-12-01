@@ -232,7 +232,7 @@ function runtimePlan(c, stage, records) {
   const plan = [], protectedList = protectedFiles(c, records);
   for (const app of ['web', 'api']) {
     const sourceApp = path.join(stage, 'apps', app), targetRoot = c[app].root;
-    const names = app === 'web' ? ['.next', 'public', 'app', 'config', 'data', 'lib', 'scripts', 'next.config.ts', 'next-env.d.ts', 'tsconfig.json'] : ['dist', 'src', 'lib', 'assets', 'scripts', 'tsconfig.json'];
+    const names = app === 'web' ? ['.next', 'public', 'app', 'config', 'data', 'lib', 'scripts', 'middleware.ts', 'next.config.ts', 'next-env.d.ts', 'tsconfig.json'] : ['dist', 'src', 'lib', 'assets', 'scripts', 'tsconfig.json'];
     // Existing JSON/JS/MJS runtime config must not coexist with a newly introduced TS config.
     if (app === 'web') for (const name of ['next.config.js', 'next.config.mjs']) assert(!exists(path.join(targetRoot, name)), 'Özel Next config JS/MJS var; TS config ile güvenli eşleme önce incelenmeli');
     for (const name of names) {
@@ -417,7 +417,9 @@ async function checkWeb(c, io, urls, version) {
   }
   for (const [rel, mime] of [['araclar/pdf-tools.html', 'text/html'], ['araclar/pdf-page-editor.html', 'text/html'], ['araclar/tool-theme.js', 'javascript'], ['vendor/pdfjs/pdf.min.mjs', 'javascript'], ['vendor/pdfjs/pdf.worker.min.mjs', 'javascript']]) {
     const r = await request(io, `${urls.web}/${rel}`);
-    assert(r.status === 200 && (r.headers.get('content-type') || '').includes(mime), 'PDF araç HTTP/MIME kontrolü başarısız');
+    const protectedTool=Number(version.split('.')[0])>1||Number(version.split('.')[1])>=6;
+    if(protectedTool&&rel.endsWith('.html'))assert([401,403].includes(r.status),'PDF araç erişim kontrolü atlanıyor: HTML doğrudan statik sunulmamalı');
+    else assert(r.status === 200 && (r.headers.get('content-type') || '').includes(mime), 'PDF araç HTTP/MIME kontrolü başarısız');
   }
   const build = json(path.join(c.web.root, '.next/build-manifest.json'));
   const app = json(path.join(c.web.root, '.next/app-build-manifest.json'));

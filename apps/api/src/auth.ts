@@ -1,4 +1,5 @@
 import type { NextFunction, Request, Response } from "express";
+import {capabilityAllowed,requestCapabilities} from "../lib/dealer-capabilities";
 import jwt from "jsonwebtoken";
 import { Role } from "@prisma/client";
 import { env } from "./config";
@@ -20,7 +21,7 @@ export async function requireAuth(request: AuthenticatedRequest, response: Respo
   } catch { response.status(401).json({ error: "Oturum geçersiz veya süresi dolmuş. Yeniden giriş yapın." }); return; }
   try {
     const [user, session] = await Promise.all([
-      prisma.user.findUnique({ where: { id: claims.sub }, include: { dealer: { select: { active: true } }, school: { select: { active: true } } } }),
+      prisma.user.findUnique({ where: { id: claims.sub }, include: { dealer: { select: { active: true, capabilityOverrides: true } }, school: { select: { active: true } } } }),
       prisma.authSession.findUnique({ where: { id: claims.jti } }),
     ]);
     const valid = user && session && user.active && user.role === claims.role && session.userId === user.id && session.role === user.role && !session.revokedAt && +session.expiresAt > Date.now() && session.credentialVersion === credentialVersion(user.passwordHash) && claims.credentialVersion === session.credentialVersion;
@@ -57,6 +58,7 @@ export async function requireAuth(request: AuthenticatedRequest, response: Respo
     }
     if (session.actorAdminId && pathname?.startsWith("/api/account") && request.method !== "GET") { response.status(403).json({ error: "Temsil oturumunda bayi hesap bilgileri ve şifresi değiştirilemez." }); return; }
     if (user.mustChangePassword && !(pathname === "/api/account/password" || pathname === "/api/account" && request.method === "GET" || pathname === "/api/security/logout")) { response.status(403).json({ code: "PASSWORD_CHANGE_REQUIRED", error: "Devam etmek için kendi şifrenizi belirlemelisiniz." }); return; }
+    if(request.user.role==="DEALER"&&requestCapabilities(request.method,pathname??"").some(key=>!capabilityAllowed(user.dealer?.capabilityOverrides,key))){response.status(403).json({error:"Bu menü veya işlem yetkiniz kapatılmış.",code:"DEALER_CAPABILITY_DISABLED"});return;}
     next();
   } catch (error) { next(error); }
 }

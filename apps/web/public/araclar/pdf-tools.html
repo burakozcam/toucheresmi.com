@@ -69,16 +69,16 @@
       .pdf-panel { margin-top: 12px; padding: 18px 14px; border-radius: 15px; }
       .pdf-dropzone { min-height: 180px; padding: 18px; }
     }
-  </style>
-<link rel="stylesheet" href="tool-theme.css"><script src="tool-theme.js"></script></head>
+  .split-primary{background:#f27a18!important;color:#241000!important;border:2px solid #ffad60!important;border-radius:9px;padding:12px 22px;font-weight:800;white-space:nowrap}.pdf-file-list:has(.split-primary){position:sticky;top:8px;z-index:30}#file-list:has(.split-primary){position:sticky;top:8px;z-index:30;background:var(--tool-bg,#111c30);border-radius:12px}.split-primary:focus-visible{outline:3px solid #ffb86b;outline-offset:3px}</style>
+<link rel="stylesheet" href="tool-theme.css"><script src="tool-theme.js"></script><script src="tool-authorization.js"></script></head>
 <body class="pdf-tools">
   <main id="pdf-main">
     <section class="pdf-hero">
       <div class="mx-auto max-w-3xl">
-        <span class="mb-4 inline-flex items-center gap-2 rounded-full border border-blue-400/20 bg-blue-400/10 px-3 py-1.5 text-xs font-semibold tracking-wide text-blue-200">✦ ÜCRETSİZ PDF ARAÇ KUTUSU</span>
+        <span class="mb-4 inline-flex items-center gap-2 rounded-full border border-blue-400/20 bg-blue-400/10 px-3 py-1.5 text-xs font-semibold tracking-wide text-blue-200">✦ PDF ARAÇ KUTUSU</span>
         <h1 class="mb-4 text-4xl font-extrabold tracking-tight text-white sm:text-5xl">Dosyaların, <span class="bg-gradient-to-r from-blue-300 to-blue-100 bg-clip-text text-transparent">kontrolün altında.</span></h1>
         <p class="mx-auto max-w-2xl text-sm leading-7 text-slate-400 sm:text-base">PDF ve Excel dosyalarını dönüştür, birleştir veya böl. Dosyaların cihazından çıkmadan, doğrudan tarayıcında çalış.</p>
-        <div class="mt-5 flex flex-wrap justify-center gap-x-5 gap-y-2 text-xs text-slate-400"><span>✓ Kayıt yok</span><span>✓ Ücretsiz</span><span>✓ Dosyalar sunucuya yüklenmez</span></div>
+        <div class="mt-5 flex flex-wrap justify-center gap-x-5 gap-y-2 text-xs text-slate-400"><span>✓ Yetkili panel erişimi</span><span>✓ Ücretsiz</span><span>✓ Dosyalar sunucuya yüklenmez</span></div>
       </div>
     </section>
 
@@ -103,7 +103,7 @@
         <div class="pdf-note mb-5 px-4 py-3" id="tool-note" hidden></div>
         <label class="pdf-dropzone" id="pdf-dropzone" for="tool-files">
           <span class="drop-icon" id="drop-icon">↑</span><strong id="drop-title">PDF dosyalarını buraya bırak</strong><span id="drop-description">veya cihazından seç · PDF · en fazla 100 MB / dosya</span>
-          <input id="tool-files" type="file" accept="application/pdf,.pdf" multiple>
+          <input id="tool-files" disabled type="file" accept="application/pdf,.pdf" multiple>
         </label>
         <div class="pdf-file-list" id="pdf-file-list" aria-live="polite"></div>
         <div id="merge-controls" hidden></div><div id="cutter-review" hidden></div>
@@ -181,6 +181,7 @@
       const cutter=questionCutter(document.getElementById("cutter-review"),setStatus,downloadBlob);
       const previewMerge=mergeControls(document.getElementById("merge-controls"),()=>selectedFiles,renderFiles);
       function renderFiles() {
+        if(parent!==window)parent.postMessage({type:'kurumsal-split-state',ready:activeTool==='split-text'&&!!splitTextDocument,selected:!!splitTextAnchor,busy:busy},location.origin);
         void previewMerge(activeTool==="merge");
         fileList.replaceChildren();
         selectedFiles.forEach(function (file, index) {
@@ -217,6 +218,7 @@
             const remove=document.createElement("button");remove.className="merge-remove";remove.textContent="Kaldır";remove.setAttribute("aria-label",file.name+" dosyasını kaldır");
             remove.onclick=()=>{selectedFiles.splice(index,1);renderFiles();};row.append(remove);
           }
+          if(activeTool==='split-text'&&splitTextDocument){const primary=document.createElement('button');primary.type='button';primary.className='split-primary';primary.textContent=busy?'Hazırlanıyor…':splitTextAnchor?'PDF’yi Böl':'Metin Seç';primary.disabled=busy;primary.onclick=()=>{if(splitTextAnchor)actionButton.click();else{const target=document.getElementById('text-page-canvas-wrap');target.tabIndex=-1;target.focus({preventScroll:true});target.scrollIntoView({block:'start',behavior:'instant'});if(parent!==window)parent.postMessage({type:'kurumsal-tool-scroll',top:target.getBoundingClientRect().top+scrollY},location.origin);}};row.append(primary);}
           fileList.appendChild(row);
         });
         actionButton.disabled = busy || selectedFiles.length < definitions[activeTool].minFiles || selectedFiles.length === 0 || (activeTool === "split-text" && !splitTextAnchor);
@@ -279,8 +281,13 @@
         }
       }
 
+      var toolInitialized=false;
       function selectTool(tool) {
+        if(toolInitialized&&activeTool===tool)return;
+        if(!definitions[tool]){setStatus('Bu araç bu çalışma alanında açılamaz.','error');return;}
+        if(!window.ksAllowedTools){window.ksToolReady.then(d=>{if(d)selectTool(d.allowed.includes(tool)?tool:d.allowed.find(id=>definitions[id]));});return;}
         if(busy){pendingTool=tool;return;}
+        if(window.ksAllowedTools&&!window.ksAllowedTools.includes(tool)){setStatus('Bu aracın yetkisi kapatılmış.','error');return;}
         cutter.clear();
         activeTool = tool;
         selectedFiles = [];
@@ -309,10 +316,11 @@
         fileInput.multiple = definition.multiple;
         renderOptions(tool);
         renderFiles();
-        setStatus("Başlamak için dosya seç.");
+        setStatus("Başlamak için dosya seç.");fileInput.disabled=false;toolInitialized=true;
       }
 
       async function loadSplitTextDocument(file) {
+        splitTextDocument=null;
         var renderId = ++splitTextRenderId;
         splitTextAnchor = null;
         renderFiles();
@@ -323,7 +331,7 @@
           if (activeTool !== "split-text" || selectedFiles[0] !== file || renderId !== splitTextRenderId) return;
           splitTextDocument = loadedDocument;
           splitTextPageNumber = 1;
-          await renderSplitTextPage(1);
+          await renderSplitTextPage(1);renderFiles();
         } catch (error) {
           if (renderId === splitTextRenderId) setStatus(error.message || "PDF önizlemesi açılamadı.", "error");
         }
@@ -398,7 +406,7 @@
         var selection = window.getSelection();
         if (!selection || !selection.rangeCount || !selection.toString().trim() || !layer.contains(selection.anchorNode)) return;
         var range = selection.getRangeAt(0);
-        if (!layer.contains(range.endContainer)) return;
+        if (!range.intersectsNode(layer)) return;
         splitTextAnchor = PdfTextSelection.capture(range, layer._pdfTextDivs || [], layer.getBoundingClientRect());
         if (!splitTextAnchor) return;
         document.getElementById("text-selection-status").textContent = "Seçilen alan: “" + splitTextAnchor.text.slice(0, 100) + (splitTextAnchor.text.length > 100 ? "…" : "") + "” · Şimdi tüm sayfalara göre PDF'leri hazırla.";
@@ -739,6 +747,7 @@
         XLSX.writeFile(workbook, safeBaseName(file.name) + ".xlsx");
       }
 
+      window.addEventListener('message',event=>{if(event.origin!==location.origin||event.source!==parent||event.data?.type!=='kurumsal-split-action'||activeTool!=='split-text'||busy)return;const primary=fileList.querySelector('.split-primary');primary?.click();});
       var actions = { cutter:()=>cutter.scan(selectedFiles[0]), merge: mergePdfs, split: splitPdf, "pdf-image": pdfToPng, "image-pdf": imagesToPdf, "image-image": convertImages, "excel-pdf": excelToPdf, "pdf-excel": pdfToExcel, "split-text": splitPdfByText };
       actionButton.addEventListener("click", async function () {
         if (busy) return;
@@ -748,12 +757,13 @@
           setStatus("Gerekli araç kütüphaneleri yüklenemedi. İnternet bağlantını kontrol edip sayfayı yenile.", "error");
           return;
         }
-        busy = true;
+        busy = true;renderFiles();
         fileList.inert=true;document.getElementById("merge-controls").inert=true;
         actionButton.disabled = true;
         actionButton.classList.add("opacity-70");
         setStatus("Dosyan cihazında işleniyor…");
         try {
+          await window.ksAuthorizeTool(activeTool);
           var resultMessage = await actions[activeTool]();
           setStatus(resultMessage || "İşlem tamamlandı. Dosyan indirilmeye hazır.", "success");
         } catch (error) {
@@ -767,7 +777,7 @@
         }
       });
 
-      selectTool("merge");
+      selectTool(new URLSearchParams(location.search).get("tool")||"merge");
     }());
   </script>
   <script>

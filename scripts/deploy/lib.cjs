@@ -10,7 +10,7 @@ const SOURCE = path.resolve(__dirname, '../..');
 const SOURCE_ENTRIES = [
   'package.json', 'package-lock.json',
   ...['src', 'lib', 'assets', 'prisma', 'scripts', 'tsconfig.json', 'package.json'].map(p => `apps/api/${p}`),
-  ...['app', 'lib', 'config', 'data', 'public', 'scripts', 'next.config.ts', 'next-env.d.ts', 'tsconfig.json', 'package.json'].map(p => `apps/web/${p}`),
+  ...['app', 'lib', 'config', 'data', 'public', 'scripts', 'middleware.ts', 'next.config.ts', 'next-env.d.ts', 'tsconfig.json', 'package.json'].map(p => `apps/web/${p}`),
 ];
 class DeploymentError extends Error {}
 function assert(ok, message) { if (!ok) throw new DeploymentError(message); }

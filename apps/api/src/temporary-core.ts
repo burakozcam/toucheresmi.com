@@ -17,6 +17,7 @@ export function newAccessSecrets() {
 export const accessHash = (kind: 'code' | 'link', value: string) => crypto.createHash('sha256').update(`ks-temporary-${kind}:`).update(value).digest('hex');
 export function temporaryPathAllowed(method: string, pathname: string, scopes: string[]) {
   if (method === 'GET' && pathname === '/api/account' || method === 'POST' && pathname === '/api/security/logout') return true;
+  if(method==='GET'&&pathname==='/api/tools/authorize'&&scopes.includes('PDF_TOOLS'))return true;
   // Only explicitly issued dealer grants use the existing dealer routes. Each route
   // still enforces its own role, institution ownership and dealer permissions.
   if (scopes.includes('DEALER_EXAMS')) {
