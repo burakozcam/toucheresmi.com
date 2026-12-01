@@ -5,7 +5,7 @@ import {SecurityError} from './security-errors';
 import {digitalStudentInfo} from './digital-exams';
 import {studentWelcome} from './student-welcome';
 import {heavyWorkGuard} from './heavy-work';
-import {accountInsights,studentAnnouncements,respondToStudent} from './student-services';
+import {accountInsights,studentAnnouncements,studentWeatherLocation,respondToStudent} from './student-services';
 import {compatibleStudent} from "./result-data";
 import {encryptShareToken} from "./share-security";
 import {examView} from "./result-routes";
@@ -113,7 +113,7 @@ readerRouter.patch("/reader-accounts/:id",manager,wrap(async(req,res)=>{
 }));
 readerRouter.get("/my-results",reader,wrap(async(req,res)=>{
   const access=await prisma.studentResultAccess.findMany({where:{userId:req.user!.id,result:{studentPublished:true,nextRevision:null,school:{active:true}}},select:{id:true,studentNo:true,studentName:true,result:{select:{id:true,createdAt:true,snapshot:true,academicYear:true,key:{select:{publication:{select:{examDate:true}}}}}}},orderBy:{result:{createdAt:"desc"}},take:100});
-  res.json(access.filter(a=>!(a.result.snapshot as any)?.deletedAt).map(a=>({id:a.id,studentNo:a.studentNo,studentName:a.studentName,resultId:a.result.id,createdAt:a.result.createdAt,examName:(a.result.snapshot as unknown as StoredResult).keyName,schoolName:(a.result.snapshot as unknown as StoredResult).schoolName,academicYear:a.result.academicYear,examDate:a.result.key.publication?.examDate??null,summary:(a.result.snapshot as unknown as StoredResult).summary.find(s=>s.id===a.studentNo)})));
+  res.json(access.filter(a=>!(a.result.snapshot as any)?.deletedAt).map(a=>({id:a.id,studentNo:a.studentNo,studentName:a.studentName,resultId:a.result.id,createdAt:a.result.createdAt,examName:(a.result.snapshot as unknown as StoredResult).keyName,schoolName:(a.result.snapshot as unknown as StoredResult).schoolName,academicYear:a.result.academicYear,expectedGrade:(a.result.snapshot as unknown as StoredResult).expectedGrade??null,examDate:a.result.key.publication?.examDate??null,summary:(a.result.snapshot as unknown as StoredResult).summary.find(s=>s.id===a.studentNo)})));
 }));
 async function ownExam(req:AuthenticatedRequest){
  const access=await prisma.studentResultAccess.findFirst({where:{id:id(req),userId:req.user!.id,result:{studentPublished:true,nextRevision:null,school:{active:true}}},select:{studentNo:true,result:{select:{schoolId:true,keyId:true,createdAt:true,snapshot:true}}}});
@@ -151,4 +151,4 @@ readerRouter.get('/student-welcome',studentOnly,wrap(async(q,r)=>{
  const [welcome,announcements]=await Promise.all([studentWelcome('account',q.user!.id),studentAnnouncements(q.user!.schoolId,q.user!.id)]);
  const insights=await accountInsights(q.user!.id);r.json({...welcome,announcements:studentNotices(announcements,insights.exams.map(exam=>({grantId:exam.id,examName:exam.name,createdAt:exam.date})))});
 }));
-readerRouter.post('/student-assistant',studentOnly,new RequestLimiter(30,60_000).middleware(),insightsGuard,wrap(async(q,r)=>{r.json(respondToStudent(q.body,await accountInsights(q.user!.id),await studentAnnouncements(q.user!.schoolId,q.user!.id),await digitalStudentInfo(q.user!.id)));}));
+readerRouter.post('/student-assistant',studentOnly,new RequestLimiter(30,60_000).middleware(),insightsGuard,wrap(async(q,r)=>{const location=await studentWeatherLocation(q.user!.schoolId);r.json(await respondToStudent(q.body,await accountInsights(q.user!.id),await studentAnnouncements(q.user!.schoolId,q.user!.id),{...await digitalStudentInfo(q.user!.id),location}));}));

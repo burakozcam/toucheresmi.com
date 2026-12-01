@@ -3,7 +3,7 @@ import {learningVideo} from './learning-videos';
 import {createHash} from 'node:crypto';
 import type {Snapshot} from './optical-review';
 
-export type StudentExam={id:string;name:string;date:string;scale:string;net:number;score:number|null;correct:number;wrong:number;blank:number;questionCount:number;lessons:ReturnType<typeof opticalSummary>[number]['lessons'];wrongQuestions?:{lesson:string;number:number;outcome:string;code:string;grade:number|null;searchUrl:string;videoId?:string}[];outcomes:{lesson:string;code:string;name:string;correct:number;wrong:number;blank:number;questions:number}[]};
+export type StudentExam={id:string;name:string;date:string;scale:string;net:number;score:number|null;correct:number;wrong:number;blank:number;questionCount:number;lessons:ReturnType<typeof opticalSummary>[number]['lessons'];wrongQuestions?:{lesson:string;number:number;outcome:string;code:string;grade:number|null;searchUrl:string;videoId?:string;videoEmbedded?:boolean}[];outcomes:{lesson:string;code:string;name:string;correct:number;wrong:number;blank:number;questions:number}[]};
 /** The caller must resolve an explicit, published grant before calling. No peer data leaves this boundary. */
 export function studentExam(snapshot:Snapshot,studentId:string,id:string,date:Date|string):StudentExam{
  const matches=snapshot.data.students.filter(s=>s.id===studentId);if(matches.length!==1)throw Error('Öğrenci sonucu tekil değil.');

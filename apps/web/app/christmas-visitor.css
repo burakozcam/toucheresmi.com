@@ -14,6 +14,7 @@
 .christmas-leg{transform-origin:36px 87px;animation:christmas-step .68s ease-in-out infinite alternate}
 .christmas-leg-back{animation-delay:-.68s;opacity:.85}
 .christmas-body{animation:christmas-bob .68s ease-in-out infinite alternate}
+.christmas-head{transform-box:fill-box;transform-origin:50% 70%;will-change:transform}
 .christmas-arm{transform-origin:32px 57px;animation:christmas-wave 12s ease-in-out infinite}
 .christmas-head-front{opacity:0}
 .christmas-scene[data-greeting=true] .christmas-head-front{opacity:1}

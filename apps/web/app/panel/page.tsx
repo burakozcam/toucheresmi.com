@@ -301,7 +301,7 @@ export default function PanelPage() {
 
   return (
     <main className="dashboard" data-menu-open={menu.open} data-management={panelRole==="SUPER_ADMIN"||panelRole==="DEALER"}>
-      <div className="session-success-flash" aria-hidden="true"><SessionGate verified/></div>
+      <div className="session-success-flash" aria-hidden="true"><SessionGate verified displayName={[profile.firstName,profile.lastName].filter(Boolean).join(" ")}/></div>
       <nav className="sidebar-rail" aria-label="Menü simgeleri" inert={menu.open}>
         <button data-help-id="panel-menu-rail-open" className="rail-brand" type="button" aria-label="Yönetim menüsünü aç" title="Yönetim menüsünü aç" aria-controls="panel-sidebar" aria-expanded={menu.open} onClick={e=>menu.show(e.currentTarget)}><span className="brand-mark">K</span></button>
         {visibleGroups.map(group=><button data-help-id="panel-menu-rail-group" data-help-label="Simgeyle menü bölümünü aç" type="button" key={group.title} data-menu-group={group.title} title={group.title} aria-label={`${group.title} menüsünü aç`} aria-controls="panel-sidebar" aria-expanded={menu.open} data-current={group.items.some(item=>canonicalSection(item.id)===section)} onClick={e=>{setOpenGroups(v=>({...v,[group.title]:true}));menu.show(e.currentTarget,`nav-heading-${group.index}`);}}><UiIcon name={groupIcon(group)}/></button>)}

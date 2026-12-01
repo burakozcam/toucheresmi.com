@@ -12270,6 +12270,32 @@
     "max": "",
     "review": false
   },
+  "student-workspace-11": {
+    "id": "student-workspace-11",
+    "file": "apps/web/app/student-workspace.tsx",
+    "tag": "button",
+    "type": "button",
+    "label": "Asistan soru örneği",
+    "options": [],
+    "accept": "",
+    "required": false,
+    "min": "",
+    "max": "",
+    "review": false
+  },
+  "student-workspace-12": {
+    "id": "student-workspace-12",
+    "file": "apps/web/app/student-workspace.tsx",
+    "tag": "button",
+    "type": "button",
+    "label": "Yeni yanıtı görüntüle",
+    "options": [],
+    "accept": "",
+    "required": false,
+    "min": "",
+    "max": "",
+    "review": false
+  },
   "student-workspace-2": {
     "id": "student-workspace-2",
     "file": "apps/web/app/student-workspace.tsx",

@@ -1,6 +1,6 @@
 type Student={id:string;name:string;school:string;branch:string;answers:string[];booklets?:Record<string,string>};
 type Summary={id:string;score:number|null;net:number;lessons:unknown[]};
-export type StoredResult={data:{questions:unknown[];students:Student[]};summary:Summary[];penalty:number;schoolName:string;keyName:string;templateName:string};
+export type StoredResult={data:{questions:unknown[];students:Student[]};summary:Summary[];penalty:number;schoolName:string;keyName:string;templateName:string;expectedGrade?:number|null};
 export function resultStudent(snapshot:unknown,studentNo:string):Student {
   if((snapshot as any)?.deletedAt)throw new Error("Sonuç kaldırılmış.");
   const s=snapshot as StoredResult;

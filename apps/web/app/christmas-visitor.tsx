@@ -27,7 +27,7 @@ export default function ChristmasVisitor() {
 }
 
 function Visitor({ onDismiss }: { onDismiss: () => void }) {
-  const root = useRef<HTMLElement>(null), traveler = useRef<HTMLDivElement>(null);
+  const root = useRef<HTMLElement>(null), traveler = useRef<HTMLDivElement>(null), santaHead=useRef<SVGGElement>(null);
   const effects = useRef<HTMLDivElement>(null), audio = useRef<HTMLAudioElement | null>(null);
   const requested = useRef(false), generation = useRef(0), fireworksBusy = useRef(false);
   const fire = useRef<() => void>(() => {}), greet = useRef<(active: boolean) => void>(() => {});
@@ -70,12 +70,25 @@ function Visitor({ onDismiss }: { onDismiss: () => void }) {
   }
 
   useEffect(() => {
-    const scene = root.current!, actor = traveler.current!, layer = effects.current!;
-    const motion = matchMedia("(prefers-reduced-motion: reduce)"), mobile = matchMedia("(max-width: 600px)");
-    let disposed = false, direction = 1, travel: Animation | null = null;
+    const scene = root.current!, actor = traveler.current!, layer = effects.current!,head=santaHead.current!;
+    const motion = matchMedia("(prefers-reduced-motion: reduce)"), mobile = matchMedia("(max-width: 600px)"),finePointer=matchMedia("(hover: hover) and (pointer: fine)");
+    let disposed = false, direction = 1, travel: Animation | null = null,headFrame=0,headAngle=0,pointerX=0,pointerY=0,hasPointer=false;
     let hoverTimer: ReturnType<typeof setTimeout> | undefined;
     let greeting = false, giftBusy = false;
     const transient = new Set<Animation>();
+    const canTrackHead=()=>!disposed&&!document.hidden&&!motion.matches&&!mobile.matches&&finePointer.matches;
+    function trackHead(){
+      headFrame=0;
+      if(!canTrackHead()){head.style.transform="rotate(0deg)";headAngle=0;return;}
+      const bounds=head.getBoundingClientRect(),dx=(pointerX-(bounds.left+bounds.width/2))*(scene.dataset.direction==="left"?-1:1),dy=pointerY-(bounds.top+bounds.height/2);
+      const target=hasPointer?Math.max(-12,Math.min(12,Math.atan2(dy,dx)*180/Math.PI)):0;
+      headAngle+=(target-headAngle)*.12;
+      head.style.transform=`rotate(${headAngle}deg)`;
+      headFrame=requestAnimationFrame(trackHead);
+    }
+    function startHead(){if(canTrackHead()&&!headFrame)headFrame=requestAnimationFrame(trackHead);}
+    function stopHead(){if(headFrame)cancelAnimationFrame(headFrame);headFrame=0;headAngle=0;head.style.transform="rotate(0deg)";}
+    function pointerMove(event:PointerEvent){if(event.pointerType!=="mouse"||!canTrackHead())return;pointerX=event.clientX;pointerY=event.clientY;hasPointer=true;startHead();}
     const blocked = () => document.hidden || motion.matches;
     const limit = () => Math.max(0, scene.clientWidth - actor.offsetWidth - (mobile.matches ? 86 : 116) - 12);
     function syncPause() {
@@ -97,6 +110,7 @@ function Visitor({ onDismiss }: { onDismiss: () => void }) {
       const x = new DOMMatrixReadOnly(getComputedStyle(actor).transform).m41;
       travel?.cancel();
       walk(Math.min(Math.max(0, x), limit()));
+      if(canTrackHead())startHead();else stopHead();
     }
     function clearEffects() {
       for (const animation of transient) animation.cancel();
@@ -173,18 +187,22 @@ function Visitor({ onDismiss }: { onDismiss: () => void }) {
       if (greeting) hoverTimer = setTimeout(() => { greeting = false; scene.dataset.greeting = "false"; syncPause(); }, 2200);
     };
     function visibility() {
-      if (document.hidden) { clearEffects(); stopAudio(); setStatus(""); greet.current(false); }
+      if (document.hidden) { clearEffects(); stopAudio(); setStatus(""); greet.current(false);stopHead(); } else startHead();
       syncPause();
     }
-    function preference() { clearEffects(); greet.current(false); resize(); }
+    function preference() { clearEffects(); greet.current(false); resize();if(canTrackHead())startHead();else stopHead(); }
     const observer = new ResizeObserver(resize); observer.observe(scene);
     const giftTimer = setInterval(gifts, 10500);
     document.addEventListener("visibilitychange", visibility);
     motion.addEventListener("change", preference);
+    mobile.addEventListener("change",preference);
+    finePointer.addEventListener("change",preference);
+    window.addEventListener("pointermove",pointerMove,{passive:true});
     walk(0);
     return () => {
       disposed = true; clearTimeout(hoverTimer); clearInterval(giftTimer); observer.disconnect();
       document.removeEventListener("visibilitychange", visibility); motion.removeEventListener("change", preference);
+      mobile.removeEventListener("change",preference);finePointer.removeEventListener("change",preference);window.removeEventListener("pointermove",pointerMove);stopHead();
       travel?.cancel(); clearEffects(); fire.current = () => {}; greet.current = () => {};
       stopAudio();
       if (audio.current) { audio.current.removeAttribute("src"); audio.current.load(); audio.current = null; }
@@ -207,7 +225,7 @@ function Visitor({ onDismiss }: { onDismiss: () => void }) {
             <ellipse cx="40" cy="112" rx="28" ry="3" fill="#233b48" opacity=".14"/>
             <g className="christmas-leg christmas-leg-back"><use href={`${parts}#leg`}/></g>
             <g className="christmas-leg christmas-leg-front"><use href={`${parts}#leg`}/></g>
-            <g className="christmas-body"><use href={`${parts}#body`}/><g className="christmas-head-side"><use href={`${parts}#head`}/></g><g className="christmas-head-front"><use href={`${parts}#front`}/></g><g className="christmas-arm"><use href={`${parts}#arm`}/></g></g>
+            <g className="christmas-body"><use href={`${parts}#body`}/><g ref={santaHead} className="christmas-head"><g className="christmas-head-side"><use href={`${parts}#head`}/></g><g className="christmas-head-front"><use href={`${parts}#front`}/></g></g><g className="christmas-arm"><use href={`${parts}#arm`}/></g></g>
           </svg>
         </button>
       </div>

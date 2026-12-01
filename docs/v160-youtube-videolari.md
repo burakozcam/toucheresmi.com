@@ -2,7 +2,7 @@
 
 Üretim kataloğu `apps/api/src/learning-videos.ts` içindeki `verifiedLearningVideos` listesidir. İlk teslimde liste boştur. Arama sonucu, otomatik eşleştirme veya örnek video üretim kataloğuna yazılmaz. Yönetim yolu sürüm kontrollü kaynak değişikliğidir: eğitim içeriğini inceleyen kişi sınıf, kayıttaki tam ders adı, kazanım kodu, 11 karakterli YouTube video kimliği, doğrulama tarihi ve kaynak URL’si ekler. Kazanım doğruluğu, erişilebilirlik ve gömülebilirlik insan tarafından doğrulanıp değişiklik incelendikten sonra normal yayın yapılır. Bu sürümde ayrı katalog yönetim ekranı yoktur.
 
-`YOUTUBE_EMBED_ENABLED=false` varsayılandır; ayar yoksa da kapalıdır. Çocuklara yönelik site/uygulama bildirimi, gizlilik ve gerekli dış işlemler tamamlanıp doğrulanana kadar kapalı kalmalıdır. Yalnız doğrulanmış katalog eşleşmesi **ve** `YOUTUBE_EMBED_ENABLED=true` birlikte olduğunda API “İzle” için video kimliği gönderir. Ayar veya eşleşme yokken sınıf/ders/kazanım araması çalışır. Açık oturumdan sonraki asistan isteği güncel ayarı kullanır.
+`YOUTUBE_EMBED_ENABLED=false` varsayılandır; ayar yoksa da kapalıdır. Çocuklara yönelik site/uygulama bildirimi, gizlilik ve gerekli dış işlemler tamamlanıp doğrulanana kadar kapalı kalmalıdır. Yalnız doğrulanmış katalog eşleşmesi API'ye aynı videonun kimliğini verir: ayar açıksa panelde resmî oynatıcı tıklamayla yüklenir; kapalıysa düğme doğrudan doğrulanmış YouTube videosunu açar. Eşleşme yoksa “Video henüz eklenmedi” gösterilir; otomatik arama sonucu seçilmez. Açık oturumdan sonraki asistan isteği güncel ayarı kullanır.
 
 1 Aralık 2026’da resmî kaynaklar kontrol edildi:
 
@@ -11,6 +11,6 @@
 - [Geliştirici politikaları](https://developers.google.com/youtube/terms/developer-policies), özellikle III.J: çocuklara yönelik istemci bildirimi ve ilgili sınırlamalar.
 - [Referer gereksinimi](https://support.google.com/youtube/answer/171780?hl=en): iframe `strict-origin-when-cross-origin` kullanır. Yalnız site kökeni iletilir; yol veya sorgu iletilmez. Dış bağlantılar `noreferrer` kullanır.
 
-Oynatıcı resmî `https://www.youtube-nocookie.com/embed/VIDEO_ID` iframe’idir. Yalnız “İzle” tıklanınca DOM’a eklenir, kapatılınca kaldırılır. Kontroller veya marka örtülmez. CSP yalnız bu oynatıcı kaynağına genişletildi. Arama sorgusu yalnız mevcut sınıf, ders ve kazanım adı ile “konu anlatımı” içerir. Öğrenci kimliği, sınav bilgileri, cevaplar, rapor kimliği ve token dış URL’ye eklenmez. Eşleşme geçerliliğini kaybeder veya oynatılamazsa dış bağlantılar kullanılabilir; katalog kaydı sonraki kaynak güncellemesinde kaldırılır/düzeltilir.
+Oynatıcı resmî `https://www.youtube-nocookie.com/embed/VIDEO_ID` iframe’idir. Yalnız tıklanınca DOM’a eklenir, kapatılınca kaldırılır. Kontroller veya marka örtülmez. CSP yalnız bu oynatıcı kaynağına genişletildi. Dış bağlantı yalnız doğrulanmış video kimliğini kullanır; öğrenci kimliği, sınav bilgileri, cevaplar, rapor kimliği ve token URL’ye eklenmez. Katalog kaydı geçerliliğini kaybederse sonraki kaynak güncellemesinde kaldırılır/düzeltilir.
 
 Tarayıcı kabulündeki örnek video kimliği yalnız testin yakaladığı sentetik API yanıtına eklendi. Üretim dosyasına eklenmedi. Dış ağ kapalı olduğundan YouTube akışı/reklam davranışı doğrulanmadı; tıklamayla yükleme, iframe parametreleri, mobil boyut, kapanma ve odak dönüşü doğrulandı.

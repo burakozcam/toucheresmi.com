@@ -1,3 +1,11 @@
+# v1.6.3 · 2026-12-01 · yerel teslim
+
+- Öğrenci panelinde güvenilir sınav sınıfı, taşmayan öğrenci başlığı ve sade Ana Sayfa / Sınavlarım / Oyunlar menüsü. Karne, PDF ve sınav bazlı eksik kazanım/video eylemleri tek sınav akışında; geçerli oturum korunur.
+- Asistan kartı sınırlı yükseklikte; yalnız sohbet geçmişi kayar, yeni yanıt okuma konumunu zorla değiştirmez. Beş renkli örnek, 100 soruluk erişilebilir seçici ve soru girişine odak dönüşü.
+- 100 örnek için tek tablo eşleştirmesi, tek sınavla çalışma/kazanım önerisi, bağlamlı ders/sınav takibi ve kişisel veriye göre bugün/yarın hava tahmini. Tahmin yalnız kullanıcı istediğinde Open-Meteo üzerinden sunucu tarafında alınır; konum olmayan oturum il/ilçe sorar.
+- Doğrulanmış kazanım videosu yoksa rastgele arama/oynatıcı gösterilmez. Ortak giriş geçişi doğrulanmış kullanıcı adı ve yerel saate göre selam verir. Noel Baba masaüstünde mevcut yürüyüş döngüsü sırasında fareyi küçük açıyla izler; mobil, arka plan ve azaltılmış harekette durur.
+- Kök/Web/API/lockfile ve statik sürüm etiketi v1.6.3. Yeni şema/migration veya bağımlılık yok. Yerel kontroller ve yayın öncesi koşullar: [v1.6.3 teslim raporu](docs/v163-release-report.md).
+
 # v1.6.2 · 2026-12-01 · yerel teslim
 
 - Herkese açık ana sayfada SVG Noel Baba ve hediye arabası; birlikte sağa/sola yürüyüş, ara sıra el sallama ve masaüstünde kısa selamlama. Mobilde kompakt boyut, açık çerez/yardım kontrolleri ve yalnız düğmelerde tıklama alanı.

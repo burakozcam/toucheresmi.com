@@ -374,7 +374,7 @@
     },
     {
       "file": "student-workspace.tsx",
-      "controls": 13
+      "controls": 15
     },
     {
       "file": "pdf-duzenleyici/editor.tsx",
@@ -417,6 +417,6 @@
       "controls": 1
     }
   ],
-  "total": 962,
+  "total": 964,
   "needsLabelReview": []
 }
