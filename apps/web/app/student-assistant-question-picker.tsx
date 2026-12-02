@@ -12,7 +12,7 @@ export default function StudentAssistantQuestionPicker({onSelect}:{onSelect:(que
  }
  return <>
   <button ref={trigger} type="button" className="student-question-picker-trigger" onClick={()=>{selected.current=false;dialog.current?.showModal();}}>
-   Sorabileceğiniz soruların tamamını görmek için tıklayın
+   Tüm soru örneklerini gör
   </button>
   <dialog ref={dialog} className="student-question-picker" aria-labelledby="student-question-picker-title" onClose={()=>{if(!selected.current)trigger.current?.focus({preventScroll:true});}}>
    <header><h2 id="student-question-picker-title">Asistana sorabileceğin sorular</h2><button type="button" className="button button-quiet" onClick={close} autoFocus>Kapat</button></header>

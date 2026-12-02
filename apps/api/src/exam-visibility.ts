@@ -27,10 +27,10 @@ examVisibilityRouter.patch('/api/admin/answer-keys/:id/visibility',requireAuth,r
     opticalKey=current.opticalKey?(!current.opticalKey.active?{update:{active:true}}:undefined):{create:{name:`${current.examName} · ${id}`,questions:questions as unknown as Prisma.InputJsonValue,penalty:3,active:true}};
    }
    const changed=(input.published!==undefined&&input.published!==current.published)||(input.showInEvaluation!==undefined&&input.showInEvaluation!==current.showInEvaluation)||!!opticalKey;
-   if(!changed)return{status:'unchanged',id};
-   await tx.publishedAnswerKey.update({where:{id},data:{...(input.published!==undefined?{published:input.published}:{}),...(input.showInEvaluation!==undefined?{showInEvaluation:input.showInEvaluation}:{}),...(opticalKey?{opticalKey}:{} )}});
+   if(!changed)return{status:'unchanged',id,visibility:{published:current.published,showInEvaluation:current.showInEvaluation,opticalKey:current.opticalKey?{id:current.opticalKey.id,active:current.opticalKey.active,penalty:current.opticalKey.penalty}:null}};
+   const visibility=await tx.publishedAnswerKey.update({where:{id},select:{published:true,showInEvaluation:true,opticalKey:{select:{id:true,active:true,penalty:true}}},data:{...(input.published!==undefined?{published:input.published}:{}),...(input.showInEvaluation!==undefined?{showInEvaluation:input.showInEvaluation}:{}),...(opticalKey?{opticalKey}:{} )}});
    if(input.published===true&&!current.published)await announceAnswerKey(tx,id);
-   return{status:'updated',id};
+   return{status:'updated',id,visibility};
   });
   r.json(result);
  }catch(e){

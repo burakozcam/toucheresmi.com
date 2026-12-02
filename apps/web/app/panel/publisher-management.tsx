@@ -30,6 +30,8 @@ type PublisherRequest = {
 };
 
 export default function PublisherManagement({ token, role }: { token: string; role: "SUPER_ADMIN" | "DEALER" | "SCHOOL_ADMIN" | "STUDENT" | "PARENT" }) {
+  const saveLocks=useRef(new Set<string>());
+  const [rowState,setRowState]=useState<Record<string,{busy?:boolean;error?:string}>>({});
   const createDialog=useRef<HTMLDialogElement>(null);
   const [creating,setCreating]=useState(false),[contact,setContact]=useState({email:"",phone:"",active:true});
   useEffect(()=>{if(creating)createDialog.current?.showModal();},[creating]);
@@ -49,7 +51,7 @@ export default function PublisherManagement({ token, role }: { token: string; ro
     return publishers;
   }, [publishers]);
   const [page,setPage]=useState(1),[total,setTotal]=useState(0),[applied,setApplied]=useState(''),[loading,setLoading]=useState(true);
-  useEffect(()=>{const timer=setTimeout(()=>{setApplied(query.trim());setPage(1);},250);return()=>clearTimeout(timer);},[query]);
+  useEffect(()=>{if(query.trim()===applied)return;const timer=setTimeout(()=>{setApplied(query.trim());setPage(1);},250);return()=>clearTimeout(timer);},[query,applied]);
 
   const loadData = async (signal?:AbortSignal) => {
     setLoading(true);
@@ -151,28 +153,15 @@ export default function PublisherManagement({ token, role }: { token: string; ro
   }
 
   async function updatePublisher(publisher: Publisher, changes: { name?: string; active?: boolean; description?:string; email?:string; phone?:string }) {
-    setError("");
-    setNotice("");
+    if(saveLocks.current.has(publisher.id))return;
+    saveLocks.current.add(publisher.id);setRowState(current=>({...current,[publisher.id]:{busy:true}}));
     try {
-      const response = await fetch(`${API_URL}/api/admin/publishers/${encodeURIComponent(publisher.id)}`, {
-        method: "PATCH",
-        headers: {
-          Authorization: "Bearer " + token,
-          "Content-Type": "application/json",
-        },
-        body: JSON.stringify(changes),
-      });
-      const result = await response.json() as { error?: string };
-      if (!response.ok) {
-        setError(result.error ?? "Yayınevi güncellenemedi.");
-        return;
-      }
-      setEditingPublisherId("");
-      setNotice("Yayınevi bilgileri güncellendi.");
-      await loadData();
-    } catch {
-      setError("Yayınevi güncellenirken sunucuya ulaşılamadı.");
-    }
+      const response=await fetch(`${API_URL}/api/admin/publishers/${encodeURIComponent(publisher.id)}`,{method:"PATCH",headers:{Authorization:`Bearer ${token}`,"Content-Type":"application/json"},body:JSON.stringify(changes)});
+      const result=await response.json();if(!response.ok)throw Error(result.error??"Yayınevi güncellenemedi.");
+      setPublishers(current=>current.map(row=>row.id===publisher.id?{...row,...changes,...(result.id===publisher.id?result:{})}:row));
+      setEditingPublisherId("");setRowState(current=>({...current,[publisher.id]:{}}));setNotice("Yayınevi bilgileri güncellendi.");
+    } catch(e) {setRowState(current=>({...current,[publisher.id]:{error:(e as Error).message}}));}
+    finally {saveLocks.current.delete(publisher.id);}
   }
 
   async function deletePublisher(publisher: Publisher) {
@@ -202,7 +191,7 @@ export default function PublisherManagement({ token, role }: { token: string; ro
   const pendingRequests = requests.filter((request) => request.status === "PENDING");
 
   return (
-    <section className="management-panel">
+    <section className="management-panel publisher-management">
       <header className="panel-header">
         <div>
           <p className="hero-tag">YAYINEVLERİ</p>
@@ -233,7 +222,7 @@ export default function PublisherManagement({ token, role }: { token: string; ro
           ) : (
             <div className="publisher-list">
               {filteredPublishers.map((publisher) => (
-                <div className="publisher-item" key={publisher.id}>
+                <div className="publisher-item" key={publisher.id} data-publisher-id={publisher.id} aria-busy={!!rowState[publisher.id]?.busy}>
                   {role === "SUPER_ADMIN" && editingPublisherId === publisher.id ? (
                     <form className="publisher-inline-edit" onSubmit={(event) => {
                       event.preventDefault();
@@ -241,15 +230,15 @@ export default function PublisherManagement({ token, role }: { token: string; ro
                       void updatePublisher(publisher, { name: editingPublisherName,description:String(data.get("description")??""),email:String(data.get("email")??""),phone:String(data.get("phone")??"") });
                     }}>
                       <input data-help-id="panel-publisher-management-4" aria-label="Yayınevi adı" value={editingPublisherName} onChange={(event) => setEditingPublisherName(event.target.value)} maxLength={180} required />
-                      <label>Açıklama<textarea data-help-id="panel-publisher-management-5" name="description" defaultValue={publisher.description??""} maxLength={1000}/></label><label>E-posta<input data-help-id="panel-publisher-management-6" name="email" type="email" defaultValue={publisher.email??""} maxLength={254}/></label><label>Telefon<input data-help-id="panel-publisher-management-7" name="phone" defaultValue={publisher.phone??""} maxLength={40}/></label><ActionButton data-help-id="panel-publisher-management-8" intent="save" className="button button-navy" type="submit">Kaydet</ActionButton>
+                      <label>Açıklama<textarea data-help-id="panel-publisher-management-5" name="description" defaultValue={publisher.description??""} maxLength={1000}/></label><label>E-posta<input data-help-id="panel-publisher-management-6" name="email" type="email" defaultValue={publisher.email??""} maxLength={254}/></label><label>Telefon<input data-help-id="panel-publisher-management-7" name="phone" defaultValue={publisher.phone??""} maxLength={40}/></label><ActionButton data-help-id="panel-publisher-management-8" intent="save" disabled={!!rowState[publisher.id]?.busy} className="button button-navy" type="submit">Kaydet</ActionButton>
                       <ActionButton data-help-id="panel-publisher-management-9" intent="manage" className="button button-quiet" type="button" onClick={() => setEditingPublisherId("")}>Vazgeç</ActionButton>
                     </form>
                   ) : <strong>{publisher.name}</strong>}
-                  <small>{publisher.active ? "Aktif" : "Pasif"}</small>
+                  <small>{publisher.active ? "Aktif" : "Pasif"}</small>{rowState[publisher.id]?.busy&&<span role="status">Kaydediliyor…</span>}{rowState[publisher.id]?.error&&<p role="alert" className="notice error">{rowState[publisher.id].error}</p>}
                   {role === "SUPER_ADMIN" && editingPublisherId !== publisher.id && (
                     <div className="publisher-admin-actions">
                       <ActionButton data-help-id="panel-publisher-management-10" intent="manage" type="button" className="button button-quiet" onClick={() => { setEditingPublisherId(publisher.id); setEditingPublisherName(publisher.name); }}>Düzenle</ActionButton>
-                      <ActionButton data-help-id="panel-publisher-management-11" intent={publisher.active?'danger':'save'} type="button" className="button button-quiet" onClick={() => void updatePublisher(publisher, { active: !publisher.active })}>
+                      <ActionButton data-help-id="panel-publisher-management-11" intent={publisher.active?'danger':'save'} type="button" className="button button-quiet" disabled={!!rowState[publisher.id]?.busy} onClick={() => void updatePublisher(publisher, { active: !publisher.active })}>
                         {publisher.active ? "Pasife al" : "Yeniden aktifleştir"}
                       </ActionButton>
                       <ActionButton data-help-id="panel-publisher-management-12" intent="danger" type="button" className="button button-quiet" onClick={() => void deletePublisher(publisher)} disabled={deletingPublisherId === publisher.id}>

@@ -1,6 +1,6 @@
 {
   "name": "@optik/web",
-  "version": "1.6.3",
+  "version": "1.6.4",
   "private": true,
   "scripts": {
     "dev": "node scripts/run-next.cjs dev",
@@ -16,12 +16,14 @@
     "next": "15.5.29",
     "react": "^19.1.0",
     "react-dom": "^19.1.0",
-    "tesseract.js": "6.0.1"
+    "tesseract.js": "6.0.1",
+    "three": "0.187.0"
   },
   "devDependencies": {
     "@types/node": "^22.15.21",
     "@types/react": "^19.1.6",
     "@types/react-dom": "^19.1.6",
+    "@types/three": "0.187.0",
     "typescript": "^5.8.3"
   }
 }

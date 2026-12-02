@@ -52,7 +52,7 @@ export async function respondToStudent(input:unknown,insights:ReturnType<typeof 
   const numberMatch=message.match(/(\d+)\.?\s*soru|soru(?:nun|su)?\s*(\d+)/i),number=numberMatch?.[1]??numberMatch?.[2];
   let questions=exam.wrongQuestions??[];
   if(parsed.lesson)questions=questions.filter(question=>question.lesson===parsed.lesson);
-  if(context?.outcome)questions=questions.filter(question=>question.outcome===context.outcome);
+  if(context?.outcome&&!/yanlışlarımın videolarını göster/i.test(message))questions=questions.filter(question=>question.outcome===context.outcome);
   const normalized=message.toLocaleLowerCase('tr-TR').normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/ı/g,'i');
   const matchingTopics=questions.filter(question=>{const words=question.outcome.toLocaleLowerCase('tr-TR').normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/ı/g,'i').split(/\s+/).filter(word=>word.length>3);return words.length&&words.every(word=>normalized.includes(word));});
   if(matchingTopics.length)questions=matchingTopics;

@@ -106,7 +106,7 @@
     },
     {
       "file": "panel/e-exam-management.tsx",
-      "controls": 31
+      "controls": 32
     },
     {
       "file": "panel/exam-analytics.tsx",
@@ -126,7 +126,7 @@
     },
     {
       "file": "panel/exam-results.tsx",
-      "controls": 34
+      "controls": 35
     },
     {
       "file": "panel/exam-template-picker.tsx",
@@ -377,8 +377,12 @@
       "controls": 15
     },
     {
+      "file": "image-tools.tsx",
+      "controls": 14
+    },
+    {
       "file": "pdf-duzenleyici/editor.tsx",
-      "controls": 4
+      "controls": 5
     },
     {
       "file": "pdf-duzenleyici/scanner.tsx",
@@ -417,6 +421,6 @@
       "controls": 1
     }
   ],
-  "total": 964,
+  "total": 981,
   "needsLabelReview": []
 }

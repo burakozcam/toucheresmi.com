@@ -28,7 +28,7 @@ export const studentAssistantQuestionCategories:AssistantQuestionCategory[]=[
  category('Derslere göre sonuçlar','bestLesson',['Bu sınavda en iyi dersim hangisi?']),
  category('Derslere göre sonuçlar','totals',['Ders ders netlerimi yazar mısın?']),
  category('Yanlış sorular ve kazanımlar','outcomes',[
-  'Hangi konuları tekrar etmeliyim?','Türkçedeki yanlışlarım hangi konulardan?','Fen yanlışlarımın kazanımları ne?',
+  'Türkçedeki yanlışlarım hangi konulardan?','Fen yanlışlarımın kazanımları ne?',
   'En çok hangi konuda yanlış yaptım?','Çarpanlar ve katlarda kaç yanlışım var?',
   'Aynı kazanımdan yanlış yaptığım soru numaralarını göster.','Bu sınavdaki eksik konularımı ders ders göster.'
  ]),
@@ -43,7 +43,7 @@ export const studentAssistantQuestionCategories:AssistantQuestionCategory[]=[
  category('Video ve konu tekrarı','videos',['Bir önceki denemedeki yanlışlarım için video var mı.']),
  category('Video ve konu tekrarı','wrong',['Yanlışlarımı izleyerek öğren.']),
  category('Çalışma planı','study',[
-  'Bugün ne çalışayım?','Nereden başlamalıyım?','Sadece 20 dakikam var, ne çalışayım?',
+  'Hangi konuları tekrar etmeliyim?','Bugün ne çalışayım?','Nereden başlamalıyım?','Sadece 20 dakikam var, ne çalışayım?',
   'Matematiğe çalışmaya hangi konudan başlayayım?','Türkçe için kısa bir tekrar planı ver.',
   'Son sınavıma göre üç çalışma önerisi ver.','Bir sonraki denemeden önce neyi tekrar edeyim?',
   'Çok boş bıraktığım ders için ne yapayım?','Bu hafta hangi iki konuya öncelik vereyim?',

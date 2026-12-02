@@ -26,6 +26,13 @@ export function PublisherRibbon({ publishers }: { publishers: { id: string; name
 export function HomeEffects(){
  const [loggedOut,setLoggedOut]=useState(false);
  useEffect(()=>{
+  const header=document.querySelector<HTMLElement>('.next-generation .landing-header');
+  if(!header)return;
+  const sync=()=>header.dataset.scrolled=String(window.scrollY>24?'true':'false');
+  sync();window.addEventListener('scroll',sync,{passive:true});
+  return()=>window.removeEventListener('scroll',sync);
+ },[]);
+ useEffect(()=>{
   if(sessionStorage.getItem('ks-logout-complete')){
    sessionStorage.removeItem('ks-logout-complete');
    setLoggedOut(true);

@@ -7,7 +7,7 @@ const steps=[['upload','Optik sonuçlar alınır'],['school','Kurum ve şube son
 const points=[[114,106],[200,82],[280,130],[382,104],[468,98]];
 /** Schematic outline and institution markers are illustrative, never participation data. */
 export default function PublisherEvaluationDemo({publisher}:{publisher:PublisherPage}){
- const scene=useHomeScene(12000,3);
+ const scene=useHomeScene(6400,3);
  return <section ref={scene.root} className="publisher-evaluation-demo" aria-label={`${publisher.name} Türkiye geneli değerlendirme demosu`}>
   <header className="publisher-demo-top"><PublisherLogo id={publisher.id} name={publisher.name} version={publisher.logoUpdatedAt} className="publisher-demo-logo"/><strong>{publisher.name}<small>Türkiye geneli değerlendirme</small></strong><UiIcon name="results"/></header>
   <div className="publisher-demo-label">Temsili değerlendirme</div>

@@ -8,7 +8,7 @@ import ActionButton from "./action-button";
 import PublisherTransfer from "./publisher-transfer";
 import CoverEditor from "./cover-editor";
 import AnswerPdfOptions from "../answer-pdf-options";
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useState, useRef } from "react";
 import type { FormEvent } from "react";
 import ManualKeyEntry,{type ManualReview} from "./manual-key-entry";
 import LegacyKeyLink from "./legacy-key-link";
@@ -38,6 +38,8 @@ type AnswerKeyRecord = {
 };
 
 export default function AnswerKeyManagement({ token, initialMode="",onEvaluate, readOnly = false, initialPublicationId = "", onAddExam }: { token: string;initialMode?:string;onEvaluate?:(id:string)=>void; readOnly?: boolean; initialPublicationId?: string; onAddExam?: () => void }) {
+  const visibilityLocks=useRef(new Set<string>());
+  const [rowState,setRowState]=useState<Record<string,{busy?:boolean;error?:string}>>({});
   const [publishers, setPublishers] = useState<Publisher[]>([]);
   const [records, setRecords] = useState<AnswerKeyRecord[]>([]);
   const [query, setQuery] = useState("");
@@ -76,7 +78,7 @@ export default function AnswerKeyManagement({ token, initialMode="",onEvaluate, 
   }, [filteredRecords]);
 
   const loadData = async () => {
-    setLoading(true);
+    if(!records.length)setLoading(true);
     try {
       const headers = { Authorization: `Bearer ${token}` };
       const [publisherResponse, answerResponse] = await Promise.all([
@@ -288,10 +290,10 @@ export default function AnswerKeyManagement({ token, initialMode="",onEvaluate, 
                     <span className="badge">{item.grade}. Sınıf</span>
                     <span className="status-dot">Ana sayfa: {item.published ? "Görünür" : "Gizli"} · Değerlendirme: {item.showInEvaluation?"Görünür":"Gizli"} · {item.opticalKey ? "Anahtar kayıtlı" : "Cevap eşleştirmesi gerekli"}</span>
                   </div>
-                  <h4>{item.examName}</h4>{!readOnly && <details className="publication-id"><summary data-help-id="panel-answer-key-management-20x">Teknik ayrıntılar</summary>Takvim eşleştirme ID: <code>{item.id}</code></details>}
+                  <h4>{item.examName}</h4>{rowState[item.id]?.busy&&<p role="status" className="row-save-state">Kaydediliyor…</p>}{rowState[item.id]?.error&&<p role="alert" className="notice error">{rowState[item.id].error}</p>}{!readOnly && <details className="publication-id"><summary data-help-id="panel-answer-key-management-20x">Teknik ayrıntılar</summary>Takvim eşleştirme ID: <code>{item.id}</code></details>}
                   <p>{item.publisher.name}</p>
                   <small>{new Intl.DateTimeFormat("tr-TR", { dateStyle: "medium" }).format(new Date(item.publishedAt))}</small>
-                  {onEvaluate&&item.showInEvaluation&&item.opticalKey?.active&&<button data-help-id="panel-answer-key-management-24xx" className="button button-quiet" onClick={()=>onEvaluate(item.opticalKey!.id)}>Ölçme Değerlendirme Sisteminde Aç</button>}{!readOnly&&<div className="answer-inline-publication"><label className="checkbox-row"><input data-help-id="panel-answer-key-management-18" type="checkbox" checked={item.published} disabled={submitting||bulkWorking} onChange={e=>void setPublication(item,e.target.checked,item.showInEvaluation)}/>Cevap Anahtarları sayfasında göster</label><label className="checkbox-row"><input data-help-id="panel-answer-key-management-24x" type="checkbox" checked={item.showInEvaluation} disabled={submitting||bulkWorking} onChange={e=>void setPublication(item,item.published,e.target.checked)}/>Ölçme değerlendirme sisteminde göster</label></div>}
+                  {onEvaluate&&item.showInEvaluation&&item.opticalKey?.active&&<button data-help-id="panel-answer-key-management-24xx" className="button button-quiet" onClick={()=>onEvaluate(item.opticalKey!.id)}>Ölçme Değerlendirme Sisteminde Aç</button>}{!readOnly&&<div className="answer-inline-publication"><label className="checkbox-row"><input data-help-id="panel-answer-key-management-18" type="checkbox" checked={item.published} disabled={submitting||bulkWorking||!!rowState[item.id]?.busy} onChange={e=>void setPublication(item,e.target.checked,item.showInEvaluation)}/>Cevap Anahtarları sayfasında göster</label><label className="checkbox-row"><input data-help-id="panel-answer-key-management-24x" type="checkbox" checked={item.showInEvaluation} disabled={submitting||bulkWorking||!!rowState[item.id]?.busy} onChange={e=>void setPublication(item,item.published,e.target.checked)}/>Ölçme değerlendirme sisteminde göster</label></div>}
                   {!readOnly&&<CoverEditor disabled={submitting||bulkWorking} token={token} id={item.id} initial={item.coverImage} onImage={image=>setRecords(current=>current.map(row=>row.id===item.id?{...row,coverImage:image}:row))}/>}
                   <details className="answer-record-details"><summary data-help-id="panel-answer-key-management-22x">Dosyalar, yayınevi ve yönetim işlemleri</summary>
                   {!readOnly&&<PublisherTransfer token={token} record={item} publishers={publishers} onSaved={()=>{setEditing(null);void loadData();}}/>}
@@ -336,7 +338,7 @@ export default function AnswerKeyManagement({ token, initialMode="",onEvaluate, 
                       : <ActionButton data-help-id="panel-answer-key-management-32" intent="neutral" type="button" className="button button-quiet" onClick={() => void downloadFile(outcomesFile, item)}>Kazanımı İncele</ActionButton>)}
                     {!readOnly && <>
                       <ActionButton data-help-id="panel-answer-key-management-33" intent="manage" type="button" className="button button-quiet" onClick={() => {setEditing(item);setEditConfirmed(false);setEditingQuestions(null);}}>Bilgi / dosya düzenle</ActionButton>{item.opticalKey&&<ActionButton data-help-id="panel-answer-key-management-34" intent="manage" type="button" className="button button-quiet" onClick={()=>{setEditing(null);setEditingQuestions(item.opticalKey!.id);}}>Soruları ve kazanımları düzenle</ActionButton>}
-                      <ActionButton data-help-id="panel-answer-key-management-35" intent={item.published?'danger':'save'} type="button" className="button button-quiet" onClick={() => void setPublished(item, !item.published)}>{item.published ? "Yayından kaldır" : "Yeniden yayımla"}</ActionButton>
+                      <ActionButton data-help-id="panel-answer-key-management-35" intent={item.published?'danger':'save'} type="button" className="button button-quiet" disabled={submitting||bulkWorking||!!rowState[item.id]?.busy} onClick={() => void setPublished(item, !item.published)}>{item.published ? "Yayından kaldır" : "Yeniden yayımla"}</ActionButton>
                       <ActionButton data-help-id="panel-answer-key-management-36" intent="danger" type="button" className="button button-navy danger-button" onClick={() => void deleteRecord(item.id)}>Sil</ActionButton>
                     </>}
                   </div></details>
@@ -383,21 +385,28 @@ export default function AnswerKeyManagement({ token, initialMode="",onEvaluate, 
     return body;
   }
   async function setPublication(item:AnswerKeyRecord,published:boolean,showInEvaluation:boolean){
-    setSubmitting(true);setError("");setNotice("");
-    try{await updateVisibility(item.id,{...(published!==item.published?{published}:{}),...(showInEvaluation!==item.showInEvaluation?{showInEvaluation}:{})});await loadData();setNotice("Görünürlük kaydedildi.");}
-    catch(e){setError((e as Error).message+((e as any).requestId?` Destek takip kodu: ${(e as any).requestId}`:""));}finally{setSubmitting(false);}
+    if(visibilityLocks.current.has(item.id)||bulkWorking)return;
+    const flags={...(published!==item.published?{published}:{}),...(showInEvaluation!==item.showInEvaluation?{showInEvaluation}:{})};
+    if(!Object.keys(flags).length)return;
+    visibilityLocks.current.add(item.id);setRowState(current=>({...current,[item.id]:{busy:true}}));
+    setRecords(current=>current.map(row=>row.id===item.id?{...row,...flags}:row));
+    try{const result=await updateVisibility(item.id,flags);if(result.visibility)setRecords(current=>current.map(row=>row.id===item.id?{...row,...result.visibility}:row));setRowState(current=>({...current,[item.id]:{}}));}
+    catch(e){
+      setRecords(current=>current.map(row=>row.id===item.id?{...row,...Object.fromEntries(Object.keys(flags).map(key=>[key,item[key as keyof AnswerKeyRecord]]))}:row));
+      setRowState(current=>({...current,[item.id]:{error:(e as Error).message+((e as any).requestId?` Destek takip kodu: ${(e as any).requestId}`:"")}}));
+    }finally{visibilityLocks.current.delete(item.id);}
   }
   async function applyBulk(published:boolean|undefined,showInEvaluation:boolean|undefined){
-    if(bulkWorking)return;
+    if(bulkWorking||visibilityLocks.current.size)return;
     setBulkWorking(true);setError("");setNotice("");setBulkFailures([]);
     const failed:{name:string;error:string;requestId?:string}[]=[];let updated=0,unchanged=0;
     try{
       for(const id of [...selectedIds]){
         const item=records.find(r=>r.id===id);
-        try{const result=await updateVisibility(id,{...(published!==undefined?{published}:{}),...(showInEvaluation!==undefined?{showInEvaluation}:{})});if(result.status==="unchanged")unchanged++;else updated++;}
+        try{const flags={...(published!==undefined?{published}:{}),...(showInEvaluation!==undefined?{showInEvaluation}:{})};const result=await updateVisibility(id,flags);setRecords(current=>current.map(row=>row.id===id?{...row,...flags,...result.visibility}:row));if(result.status==="unchanged")unchanged++;else updated++;}
         catch(e){failed.push({name:item?.examName??"Sınav kaydı",error:e instanceof TypeError?"Sunucuya ulaşılamadı. Kayıt durumunu kontrol edip yeniden deneyin.":(e as Error).message,requestId:(e as any).requestId});}
       }
-      await loadData();setSelectedIds([]);setBulkFailures(failed);
+      setSelectedIds([]);setBulkFailures(failed);
       setNotice(`${updated} güncellendi · ${unchanged} zaten ${showInEvaluation!==undefined?"görünür":"yayımlanmış"} · ${failed.length} güncellenemedi.`);
     }finally{setBulkWorking(false);}
   }

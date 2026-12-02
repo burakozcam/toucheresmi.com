@@ -5,7 +5,7 @@ export const intentPhrases={
  assignment:['bana sinav atanmis mi','hangi sinavim kaldi','sinav kac dakika','suresiz girebilir miyim','sinavlarim'],
  status:['sinavim teslim edildi mi','sonucum aciklandi mi','sinav teslim durumu','sonuc yayimlandi mi'],
  files:['bana pdf atilmis mi','dosyalarimi goster','pdf dosyalarim'],
- study:['bugun ne calisayim','nereden baslamaliyim','hangi konuyu unutuyorum','nerede ilerledim','matematik nasil gidiyor'],
+ study:['calisma onerisi al','hangi konulari tekrar etmeliyim','hangi konudan baslamaliyim','bugun ne calisayim','nereden baslamaliyim','hangi konuyu unutuyorum','nerede ilerledim','matematik nasil gidiyor'],
  thanks:['tesekkurler','sag ol','tesekkur ederim'],
  farewell:['gorusuruz','hosca kal','iyi geceler'],
  wellbeing:['nasilsin','naber','ne haber'],
@@ -29,7 +29,7 @@ export const intentPhrases={
  announcements:['duyurular','yeni duyuru','haber var mi','duyuru merkezi','guncel duyuru','duyurulari goster','ne duyuruldu'],
  help:['sana ne sorabilirim','yardim','neler sorabilirim','ne yapabilirsin','nasil kullanirim','ornek soru','komutlar','sana ne sorayim'],
  greeting:['merhaba','selam','gunaydin','iyi aksamlar','iyi gunler','selamlar','merhabalar'],
- videos:['video var mi','konu videolari','videolari ac','video goster','videoyu izleyeyim'],
+ videos:['yanlislarimin videolarini goster','video var mi','konu videolari','videolari ac','video goster','videoyu izleyeyim'],
  weather:['hava nasil','bugun hava','yarin hava','hava durumu','yagmur var mi','sisme alayim mi','disarisi soguk'],
  ranking:['sinifimda kacinc','kurum siralamam','genel siralamam','kac kisi katildi'],
  mostWrong:['en cok hangi derste yanlisim var'],
@@ -62,6 +62,7 @@ export function recognize(message:string,lessons:string[],context:AssistantConte
  if(/atanmis|sinavim kaldi|kac dakika|suresiz/.test(text))intent='assignment';
  if(/bugun ne calis|nereden basla|hangi konudan basla|unutuyor|nerede ilerle|nasil gidiyor\b/.test(text))intent='study';
  if(curated)intent=curated.intent;
+ if(/^(bugun ne calisayim|hangi konulari tekrar etmeliyim|hangi konudan baslamaliyim|calisma onerisi al)$/.test(raw))intent='study';
  const previous=!['compare','improved'].includes(intent??'')&&/gecen|onceki/.test(text),follow=!!lesson||previous||/^(peki|o sinav|ikisi)/.test(text);
  const needsContext=!!curated?.followUp&&!context.intent&&!['latest','weather'].includes(intent??'');
  if(needsContext)intent='follow';
@@ -93,7 +94,16 @@ export function assistantReply(message:string,insights:Insights,context:Assistan
  }
  else if(intent==='files'){text=(activity.files??[]).length?`${activity.files!.length} PDF sana açık: ${activity.files!.map(f=>f.file.name).join(', ')}.`:'Şu anda sana açılmış PDF bulunmuyor.';actions.push({kind:'files',label:'Dosyalarım'});}
  else if(topic.length&&intent!=='compare'&&intent!=='report'){text=topic.slice(0,2).map(o=>`${o.lesson} / ${o.name}: ${o.questions} ilgili soru, ${o.wrong} yanlış, ${o.blank} boş. ${o.evidence}.`).join('\n');}
- else if(intent==='study'){const supported=insights.outcomes.filter(o=>(!parsed.lesson||o.lesson===parsed.lesson)&&(o.status==='repeat'||o.status==='practice'||insights.exams.length===1&&o.wrong>0)).sort((a,b)=>Number(b.status==='repeat')-Number(a.status==='repeat')||b.wrong-a.wrong).slice(0,2);text=supported.length?supported.map(o=>`${o.lesson} / ${o.name}: ${o.evidence}, ${o.wrong} yanlış. ${raw.includes('20 dakika')?'20 dakikada kısa konu özeti yapıp ardından birkaç soru çöz.':'Kısa konu tekrarı yapıp ardından birkaç alıştırma çözerek başlayabilirsin.'}`).join('\n'):insights.exams.length?'Yayımlanmış sonuçlarında belirgin tekrar alanı yok. Bu verilerden özel bir konu önerisi çıkarmıyorum.':'Öneri verebilmem için sana bağlı yayımlanmış sonuç gerekli.';if(/unut/.test(raw))text+=' Bu verilerden öğrenme veya unutma teşhisi çıkaramam.';actions.push({kind:'analysis',label:'Analizim'});}
+ else if(intent==='study'){
+  const supported=(exam?.outcomes??[]).filter(o=>(!parsed.lesson||o.lesson===parsed.lesson)&&o.wrong>0).sort((a,b)=>b.wrong-a.wrong).slice(0,3);
+  text=supported.length?[...new Set(supported.map(o=>o.lesson))].map(lesson=>lesson+"\n"+supported.filter(o=>o.lesson===lesson).map(o=>{
+    const numbers=(exam?.wrongQuestions??[]).filter(q=>q.lesson===o.lesson&&(q.code===o.code||q.outcome===o.name)).map(q=>q.number);
+    return `• ${o.name}: ${o.wrong} yanlış${numbers.length?` · ${numbers.join(', ')}. soru`:''}. İlk adım: kısa konu tekrarı, ardından birkaç alıştırma.`;
+  }).join("\n")).join("\n\n"):insights.exams.length?'Yayımlanmış sınavlarında yanlış kazanım kaydı yok. Bu verilerden özel bir konu önerisi çıkarmıyorum.':'Öneri verebilmem için sana bağlı yayımlanmış sonuç gerekli.';
+  if(/unut/.test(raw))text+=' Bu verilerden öğrenme veya unutma teşhisi çıkaramam.';
+  if(supported.length)suggestions.push('Yanlışlarımın videolarını göster');
+  actions.push({kind:'analysis',label:'Analizim'});
+ }
  else if(intent==='follow'&&parsed.needsContext)text='Hangi sınavı, dersi veya konuyu kastediyorsun?';
  else if(!intent||intent==='help'||intent==='greeting')text=intent==='greeting'?'Merhaba! Yayımlanmış sonuçlarını birlikte inceleyebiliriz. “Son sınavdan kaç aldım?” veya “Analizim” diye sorabilirsin.':'Son sınavını, netlerini, doğru/yanlış/boş sayılarını, kazanımlarını ve duyurularını inceleyebilir; çalışma önerisi ve video eşleşmeleri isteyebilirsin.';
  else if(intent==='announcements')text=announcements.length?announcements.map(a=>`${a.title}: ${a.summary}`).join('\n'):'Şu anda sana açık güncel duyuru yok.';
@@ -125,11 +135,11 @@ export function assistantReply(message:string,insights:Insights,context:Assistan
  }
  else if(intent==='highest'||intent==='lowest'){const comparable=insights.exams.filter(e=>e.scale===exam!.scale&&e.score!==null).sort((a,b)=>intent==='highest'?b.score!-a.score!:a.score!-b.score!);if(!comparable.length)text='Bu ölçekte hesaplanmış puan yok.';else{exam=comparable[0];text=`Son beş uygun sonuç içinde aynı içerik ve kurallardaki ${intent==='highest'?'en yüksek':'en düşük'} puanın ${f(exam.score!)} (${exam.name}). Farklı ölçekler bu sıralamaya alınmadı.`;}}
  else if(intent==='report'){text=`${exam.name} karneni güvenli bağlantıyla açabilirsin.`;actions.push({kind:'report',id:exam.id,label:'Bu sınavın karnesini aç'});}
- else if(intent==='latest'){text=`Son yayımlanmış sonuç kaydın: ${exam.name}. ${f(exam.net)} net · ${exam.score===null?'Puan hesaplanmadı':f(exam.score)+' puan'}. Kayıt tarihi: ${new Date(exam.date).toLocaleDateString('tr-TR',{timeZone:'Europe/Istanbul'})}.`;actions.push({kind:'report',id:exam.id,label:'Karnemi aç'});}
+ else if(intent==='latest'){text=`Son yayımlanmış sonuç kaydın: ${exam.name}. ${f(exam.net)} net · ${exam.score===null?'Puan hesaplanmadı':f(exam.score)+' puan'}. Kayıt tarihi: ${new Date(exam.date).toLocaleDateString('tr-TR',{timeZone:'Europe/Istanbul'})}.`;actions.push({kind:'report',id:exam.id,label:'Karnemi Aç'});}
  else if(intent==='bestLesson'){const ranked=exam.lessons.filter(l=>!l.missing&&l.net!==null&&l.correct+l.wrong+l.blank>=5).sort((a,b)=>b.net!/(b.correct+b.wrong+b.blank)-a.net!/(a.correct+a.wrong+a.blank));text=ranked.length?`${exam.name}: soru sayısına göre net oranı en yüksek dersin ${ranked[0].lesson}. Bu yalnız bu sınavın betimsel sonucudur.`:'Ders karşılaştırması için yeterli soru yok.';}
  else {const row=parsed.lesson?exam.lessons.find(l=>l.lesson===parsed.lesson):exam;if(!row||'missing'in row&&row.missing)text='Bu derste değerlendirilebilir oturum bulunmuyor.';else{const key=intent==='net'?'net':intent==='score'?'score':intent==='correct'?'correct':intent==='wrong'?'wrong':'blank';const value=key==='score'?parsed.lesson?'weighted'in row?row.weighted:null:exam.score:(row as any)[key];text=`${exam.name}${parsed.lesson?' · '+parsed.lesson:''}: ${value===null?key==='score'?'Puan hesaplanmadı.':'Bu ölçü hesaplanmadı.':f(value)+' '+({net:'net',score:parsed.lesson?'katsayılı puan katkısı (başlangıç puanı hariç)':'puan',correct:'doğru',wrong:'yanlış',blank:'boş'}[key])}`;}}
  if(!intent&&!topic.length&&!suggestions.length){text='Şunu mu demek istedin?';suggestions.push('Son notum ne?','Bugün ne çalışayım?','Sana ne sorabilirim?');}
  if(intent==='help')suggestions.push(...studentAssistantExamples);
- else if(!suggestions.length&&exam){if(intent==='outcomes'||intent==='study')suggestions.push('Hangi konudan başlamalıyım?','Peki matematikte?');else if(intent==='compare'||intent==='improved')suggestions.push('Peki matematikte?','En çok gelişen ders hangisi?');else suggestions.push('Konu eksiklerimi göster','Önceki sınavla karşılaştır');}
+ else if(!suggestions.length&&exam&&intent!=='study'){if(intent==='outcomes')suggestions.push('Hangi konudan başlamalıyım?');else if(intent==='compare'||intent==='improved')suggestions.push('Peki matematikte?','En çok gelişen ders hangisi?');else suggestions.push('Konu eksiklerimi göster','Önceki sınavla karşılaştır');}
  return{text,table,actions,suggestions,context:{...next,examId:exam?.id},scope:'Yalnız hesabına bağlı yayımlanmış son beş uygun sınav.'};
 }

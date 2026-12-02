@@ -1,4 +1,5 @@
 "use client";
+import SessionGate from "../panel/session-gate";
 import TemporaryLogin from "../temporary-login";
 import MfaLogin, {type SecurityLogin} from "../mfa-login";
 import {getHumanToken} from "../../lib/human-token";
@@ -35,6 +36,7 @@ export default function LoginPage() {
   const [registering, setRegistering] = useState(false);
   const [submitting, setSubmitting] = useState(false);
   const [message, setMessage] = useState("");
+  const [verifiedName,setVerifiedName]=useState("");
   const [success, setSuccess] = useState(false);
   const homeHref = "/";
 
@@ -95,6 +97,7 @@ export default function LoginPage() {
       }
       window.sessionStorage.setItem("kurumsal-auth-token", result.token);
       window.sessionStorage.setItem("kurumsal-auth-user", JSON.stringify(result.user));
+      setVerifiedName([result.user.firstName,result.user.lastName].filter(Boolean).join(" "));
       setSuccess(true);
       setMessage("Giriş başarılı. Yönetim paneline yönlendiriliyorsunuz...");
       router.replace(result.user!.role === "STUDENT" || result.user!.role === "PARENT" ? "/sonuclarim" : "/panel");
@@ -140,7 +143,8 @@ export default function LoginPage() {
     }
   }
 
-  if(mfa)return <main className="auth-page"><header className="auth-header"><Link className="brand" href="/"><span className="brand-mark">K</span>Kurumsal Sınav</Link><ThemeToggle/></header><MfaLogin {...mfa} onCancel={()=>setMfa(null)} onComplete={result=>{sessionStorage.setItem("kurumsal-auth-token",result.token);sessionStorage.setItem("kurumsal-auth-user",JSON.stringify(result.user));location.assign("/panel");}}/></main>;
+  if(success&&verifiedName&&!registering)return <main className="panel-session-screen"><SessionGate verified displayName={verifiedName}/></main>;
+  if(mfa)return <main className="auth-page"><header className="auth-header"><Link className="brand" href="/"><span className="brand-mark">K</span>Kurumsal Sınav</Link><ThemeToggle/></header><MfaLogin {...mfa} onCancel={()=>setMfa(null)} onComplete={result=>{sessionStorage.setItem("kurumsal-auth-token",result.token);sessionStorage.setItem("kurumsal-auth-user",JSON.stringify(result.user));setVerifiedName([result.user.firstName,result.user.lastName].filter(Boolean).join(" "));setSuccess(true);setMfa(null);router.replace("/panel");}}/></main>;
 
   return (
     <main className="auth-page login-page">
@@ -157,12 +161,12 @@ export default function LoginPage() {
           <p>Optik sınav süreçlerinize devam etmek için hesabınızla giriş yapın.</p>
           <div className="aside-decoration"><span><UiIcon name="tick"/></span> Güvenli oturum <i /> <span>▤</span> Kolay yönetim</div>
         </div>
-        <section className="login-card">
+        <section className="login-card" data-login-type={selectedType}>
           <p className="hero-tag">{registering ? "YENİ HESAP" : "HOŞ GELDİNİZ"}</p>
           <h2>{registering ? "Üyelik talebi oluşturun" : "Hesabınıza giriş yapın"}</h2>
           <p className="login-subtitle">{registering ? "Bilgileriniz yönetici onayına gönderilir." : "Devam etmek için giriş türünüzü seçin."}</p>
           {!registering && <div className="login-types">
-            {loginTypes.filter(t=>!["admin","parent"].includes(t.id)).map((type) => <button className={`login-type ${selectedType === type.id ? "active" : ""} ${!type.available ? "unavailable" : ""}`} key={type.id} onClick={() => type.id==="student" ? location.assign("/sonuclar") : selectType(type.id, type.available)} type="button">
+            {loginTypes.filter(t=>!["admin","parent"].includes(t.id)).map((type) => <button className={`login-type ${selectedType === type.id ? "active" : ""} ${!type.available ? "unavailable" : ""}`} key={type.id} data-login-type={type.id} onClick={() => type.id==="student" ? location.assign("/sonuclar") : selectType(type.id, type.available)} type="button">
               <span className="login-type-icon"><UiIcon name={type.id==="dealer"?"book":type.id==="admin"?"settings":type.id==="institution"?"school":type.id==="temporary"?"key-clock":"student"}/></span>
               <span className="login-type-copy"><strong>{type.title}</strong><small>{type.description}</small></span>
               <span className="login-type-arrow">{selectedType === type.id ? "●" : "○"}</span>
