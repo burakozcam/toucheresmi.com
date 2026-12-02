@@ -1,6 +1,7 @@
 "use client";
 import {currentAcademicYear} from "../../../api/lib/academic-year";
 import SessionGate from './session-gate';
+import {sessionDisplayName} from '../../lib/session-greeting';
 import {ROLE_LABELS,notificationCounts} from '../../lib/access-labels';
 const SupportWorkspace=dynamic(()=>import('./support-workspace'));
 const TemporaryMembers=dynamic(()=>import('./temporary-members'));
@@ -164,6 +165,7 @@ export default function PanelPage() {
   const [viewTarget,setViewTarget]=useState("");
   const setSection=(requested:Section,view="")=>{if(authUser?.role==='DEALER'&&!capabilityAllowed(capabilities,'menu:'+canonicalSection(requested)))return;const next=canonicalSection(requested) as Section;if(!canOpenSection(next,authUser?.role??'',authUser?.canPlayGames,authUser?.temporary?.scopes)||!mayLeave(next))return;menu.afterNavigation();setViewTarget(view);updateSection(next);const url=new URL(location.href);url.search='';url.searchParams.set('section',next);if(view)url.searchParams.set(next==='exam'?'keyId':'view',view);history.pushState({ksPanelIndex:++historyIndex.current},'',url.pathname+url.search);};
   const [authorized, setAuthorized] = useState(false);
+  const [sessionName,setSessionName]=useState("");
   const menu=usePanelMenu(authorized);
   const [profile, setProfile] = useState({ firstName: "", lastName: "", email: "", phone: "", avatar: null as string | null });
   const [profileSaving, setProfileSaving] = useState(false);
@@ -192,6 +194,7 @@ export default function PanelPage() {
     const token = window.sessionStorage.getItem("kurumsal-auth-token");
     if (!token) { if(sessionStorage.getItem("kurumsal-admin-session")){setProfileNotice("Bayi oturumu sonlandı. Kendi panelinize dönebilirsiniz.");return;}router.replace("/login"); return; }
     setAuthToken(token);
+    try { setSessionName(sessionDisplayName(JSON.parse(sessionStorage.getItem("kurumsal-auth-user") || "null"))); } catch { /* No cached display name. */ }
     void fetch(`${API_URL}/api/account`, { headers: { Authorization: `Bearer ${token}` } }).then(async (response) => {
       if (response.status === 401) {
         window.sessionStorage.removeItem("kurumsal-auth-token");
@@ -293,7 +296,7 @@ export default function PanelPage() {
     finally { setProfileSaving(false); }
   }
 
-  if (!authorized) return <main className="panel-session-screen"><SessionGate verified={!!authUser} displayName={authUser?[authUser.firstName,authUser.lastName].filter(Boolean).join(" "):undefined}>{profileNotice&&<p role="alert">{profileNotice}</p>}{profileNotice&&sessionStorage.getItem("kurumsal-admin-session")&&<button data-help-id="panel-page-1x" className="button button-danger" onClick={()=>void returnToAdmin()}>KENDİ PANELİME DÖN</button>}{profileNotice&&<ActionButton data-help-id="panel-page-1" intent="manage" className="button button-navy" onClick={()=>location.reload()}>Tekrar dene</ActionButton>}</SessionGate></main>;
+  if (!authorized) return <main className="panel-session-screen"><SessionGate verified={!!authUser} displayName={authUser?sessionDisplayName(authUser):sessionName}>{profileNotice&&<p role="alert">{profileNotice}</p>}{profileNotice&&sessionStorage.getItem("kurumsal-admin-session")&&<button data-help-id="panel-page-1x" className="button button-danger" onClick={()=>void returnToAdmin()}>KENDİ PANELİME DÖN</button>}{profileNotice&&<ActionButton data-help-id="panel-page-1" intent="manage" className="button button-navy" onClick={()=>location.reload()}>Tekrar dene</ActionButton>}</SessionGate></main>;
   if (authUser?.mustChangePassword) return <PasswordSetup token={authToken} onComplete={(token, user) => { setAuthToken(token); setAuthUser(user); }} />;
   const activePage = pages[section];
   const visibleGroups=groups.map((group,index)=>({...group,index,items:group.items.filter(item=>canOpenSection(item.id,authUser?.role??'',authUser?.canPlayGames,authUser?.temporary?.scopes)).filter(item=>authUser?.role!=='DEALER'||capabilityAllowed(capabilities,'menu:'+canonicalSection(item.id))).filter(item=>!(item.id==='answer-keys'&&authUser?.role==='SUPER_ADMIN'))})).filter(group=>group.items.length);

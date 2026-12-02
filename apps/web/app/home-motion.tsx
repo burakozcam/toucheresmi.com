@@ -28,7 +28,14 @@ export function HomeEffects(){
  useEffect(()=>{
   const header=document.querySelector<HTMLElement>('.next-generation .landing-header');
   if(!header)return;
-  const sync=()=>header.dataset.scrolled=String(window.scrollY>24?'true':'false');
+  let scrolled=window.scrollY>48;
+  header.dataset.scrolled=String(scrolled);
+  // Hysteresis keeps a small scroll around the threshold from replaying the glint.
+  const sync=()=>{
+   const next=scrolled?window.scrollY>8:window.scrollY>48;
+   if(next===scrolled)return;
+   scrolled=next;header.dataset.scrolled=String(next);
+  };
   sync();window.addEventListener('scroll',sync,{passive:true});
   return()=>window.removeEventListener('scroll',sync);
  },[]);

@@ -1,15 +1,16 @@
 import * as THREE from "three";
+import { distance, moveOnCampus, nearbyStop, type GroundPoint } from "./k-campus-navigation";
 
-export type CampusState = { x: number; stage: number; answers: number; participants: number; moving: boolean; correct: number; wrong: number; total: number };
+export type CampusState = { x: number; z: number; nearStop: number | null; stage: number; answers: number; participants: number; moving: boolean; correct: number; wrong: number; total: number };
 const NAVY = "#172b4d", MINT = "#70d9a7", GOLD = "#ffd15d";
 const clamp = THREE.MathUtils.clamp;
 
 /** Procedural toy campus: no remote assets, models or runtime requests. */
-export function createCampus(host: HTMLDivElement, onChange: (state: CampusState) => void) {
+export function createCampus(host: HTMLDivElement, onChange: (state: CampusState) => void, rendererFactory = () => new THREE.WebGLRenderer({ antialias: true, alpha: false, powerPreference: "low-power" })) {
   const scene = new THREE.Scene();
   scene.background = new THREE.Color("#edf5fc");
   scene.fog = new THREE.Fog("#edf5fc", 34, 66);
-  const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: false, powerPreference: "low-power" });
+  const renderer = rendererFactory();
   renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
   renderer.shadowMap.enabled = true;
   renderer.shadowMap.type = THREE.PCFSoftShadowMap;
@@ -201,35 +202,70 @@ export function createCampus(host: HTMLDivElement, onChange: (state: CampusState
   }
   const player=mascot(1.16);world.add(player.root);player.root.position.set(1.7,.13,2.25);
   const friend=mascot(.55);world.add(friend.root);friend.root.position.set(19.9,.13,.75);
-  // A curious ginger cat with a curved tail, triangular ears, whiskers and eyes.
-  const cat=new THREE.Group();cat.position.set(25.65,.18,3.1);world.add(cat);
-  const catBody=ball(cat,.27,"#dfa36e",0,.2,0);catBody.scale.set(1.5,.9,.8);
-  ball(cat,.22,"#edb47d",.29,.39,.05);
-  for(const dx of [.15,.42])mesh(new THREE.ConeGeometry(.1,.22,3),"#d99067",cat,dx,.61,.04);
-  for(const dx of [.22,.37])ball(cat,.024,NAVY,dx,.43,.24);
-  ball(cat,.022,"#b86e65",.3,.35,.258);
-  const tailCurve=new THREE.CatmullRomCurve3([new THREE.Vector3(-.25,.25,0),new THREE.Vector3(-.58,.35,0),new THREE.Vector3(-.65,.62,0),new THREE.Vector3(-.49,.66,0)]);
-  mesh(new THREE.TubeGeometry(tailCurve,16,.055,8,false),"#d99067",cat);
+  // Small reusable toy animals. Their motion never participates in player collision or stops.
+  function animal(kind: "cat" | "dog") {
+    const root = new THREE.Group(), body = new THREE.Group(), head = new THREE.Group();
+    const color = kind === "cat" ? "#dfa36e" : "#cda27e";
+    root.add(body);world.add(root);
+    const torso = ball(body,.27,color,0,.35,0);torso.scale.set(1.65,.9,.85);
+    head.position.set(.34,.6,0);body.add(head);
+    ball(head,.22,kind === "cat" ? "#edb47d" : "#e4c1a0",0,0,0);
+    for(const side of [-1,1]) {
+      if(kind === "cat") mesh(new THREE.ConeGeometry(.095,.22,3),color,head,-.04,.23,side*.14);
+      else {const ear=ball(head,.12,"#8b6149",-.06,.01,side*.2);ear.scale.set(.75,1.65,.7);}
+      ball(head,.028,NAVY,.16,.045,side*.10);
+    }
+    ball(head,.065,kind === "cat" ? "#b86e65" : "#49382e",.22,-.05,0);
+    const feet:THREE.Mesh[]=[];
+    for(const dx of [-.26,.23])for(const dz of [-.15,.15]) {
+      const foot=cylinder(body,.06,.25,color,dx,.13,dz);feet.push(foot);
+    }
+    const tail = new THREE.Group();tail.position.set(-.4,.43,0);body.add(tail);
+    const curve = new THREE.CatmullRomCurve3([new THREE.Vector3(0,0,0),new THREE.Vector3(-.2,.15,0),new THREE.Vector3(-.25,.42,0),new THREE.Vector3(-.08,.48,0)]);
+    mesh(new THREE.TubeGeometry(curve,12,.045,6,false),color,tail);
+    root.scale.setScalar(kind === "cat" ? .8 : .92);
+    return {root,body,head,feet,tail};
+  }
+  const cat=animal("cat"), dog=animal("dog");
+  const animalPaths = {
+    cat: [new THREE.Vector3(25,.13,1.35),new THREE.Vector3(27,.13,1.5),new THREE.Vector3(27,.13,3.7),new THREE.Vector3(24.7,.13,3.7),new THREE.Vector3(25,.13,1.35)],
+    dog: [new THREE.Vector3(9.4,.13,3.55),new THREE.Vector3(11.3,.13,3.6),new THREE.Vector3(11.8,.13,4),new THREE.Vector3(9,.13,4),new THREE.Vector3(9.4,.13,3.55)]
+  };
+  const catRoute=new THREE.CatmullRomCurve3(animalPaths.cat), dogRoute=new THREE.CatmullRomCurve3(animalPaths.dog);
+  let catProgress=0,dogProgress=0;
+  function animateAnimal(pet:ReturnType<typeof animal>, route:THREE.CatmullRomCurve3, progress:number, moving:boolean, time:number, player:GroundPoint) {
+    const pos=route.getPoint(progress%1);pet.root.position.copy(pos);
+    const tangent=route.getTangent(progress%1);
+    pet.root.rotation.y=-Math.atan2(tangent.z,tangent.x);
+    const stride=moving?Math.sin(time*10):0;
+    pet.body.position.y=moving?Math.abs(stride)*.025:-.04;
+    pet.body.scale.y=moving?1:.78;
+    pet.feet.forEach((foot,i)=>{foot.rotation.z=stride*(i%2?-.3:.3);});
+    pet.tail.rotation.x=Math.sin(time*(moving?4:9))*.4;
+    const near=distance({x:pos.x,z:pos.z},player)<2.6;
+    const look=near?-Math.atan2(player.z-pos.z,player.x-pos.x)-pet.root.rotation.y:0;
+    pet.head.rotation.y=THREE.MathUtils.damp(pet.head.rotation.y,clamp(Math.atan2(Math.sin(look),Math.cos(look)),-1.2,1.2),.12,1);
+  }
   // Directional floor labels keep the campus readable without floating UI clutter.
   for(const [x,text] of [[1.1,"01 · OKUT"],[15.8,"02 · TÜRKİYE"],[22.3,"03 · SONUÇ"],[29,"04 · KARNEN"]] as const) {
     const l=label(world,[text],2.5,.42,x,.09,3.98,"#b4d69d","#42694f",76);l.obj.rotation.x=-Math.PI/2;
   }
-  let x=1.7, target=x, facing=1, participants=0, arrival=0, flowTime=0, cameraX=4.9, running=true, visible=true, paused=false, raf=0;
+  let x=1.7, z=2.25, target:GroundPoint={x,z}, stage=0, participants=0, arrival=0, flowTime=0, cameraX=4.9, cameraZ=.3, elapsed=0, running=true, visible=true, paused=false, raf=0;
   const keys=new Set<string>(), reduced=matchMedia("(prefers-reduced-motion: reduce)");
   let previous=performance.now(), lastEmit=0;
   const keydown=(event:KeyboardEvent)=>{
     if(!host.contains(document.activeElement))return;
-    if(event.target instanceof HTMLElement && (event.target.closest("button,input,textarea,select,[contenteditable=true]") || event.target.closest('[role="dialog"]')))return;
+    if(event.target instanceof HTMLElement && (event.target.closest("button,input,textarea,select,[contenteditable=true]")))return;
     const key=event.key.toLowerCase();if(["arrowright","arrowleft","arrowup","arrowdown","a","d","w","s"].includes(key)){event.preventDefault();keys.add(key);}
   };
-  const keyup=(event:KeyboardEvent)=>{const key=event.key.toLowerCase();if(keys.has(key)){keys.delete(key);target=x;}};
-  const blur=()=>{keys.clear();target=x;};
+  const keyup=(event:KeyboardEvent)=>{const key=event.key.toLowerCase();if(keys.has(key)){keys.delete(key);target={x,z};}};
+  const blur=()=>{keys.clear();target={x,z};};
   window.addEventListener("keydown",keydown);window.addEventListener("keyup",keyup);window.addEventListener("blur",blur);
   const visibility=()=>{if(document.hidden)blur();previous=performance.now();};document.addEventListener("visibilitychange",visibility);
   const raycaster=new THREE.Raycaster(), pointer=new THREE.Vector2(), floor=new THREE.Plane(new THREE.Vector3(0,1,0),-.1);
   const pointerdown=(event:PointerEvent)=>{
     if(event.button!==0)return;const rect=renderer.domElement.getBoundingClientRect();pointer.set((event.clientX-rect.left)/rect.width*2-1,-(event.clientY-rect.top)/rect.height*2+1);
-    raycaster.setFromCamera(pointer,camera);const hit=new THREE.Vector3();if(raycaster.ray.intersectPlane(floor,hit))target=clamp(hit.x,1.3,30.2);
+    raycaster.setFromCamera(pointer,camera);const hit=new THREE.Vector3();if(raycaster.ray.intersectPlane(floor,hit))target={x:clamp(hit.x,-.8,32),z:clamp(hit.z,-4.3,4.2)};
     host.focus({preventScroll:true});
   };
   renderer.domElement.addEventListener("pointerdown",pointerdown);
@@ -239,17 +275,28 @@ export function createCampus(host: HTMLDivElement, onChange: (state: CampusState
   function frame(now:number) {
     if(!running)return;raf=requestAnimationFrame(frame);const dt=Math.min((now-previous)/1000,.05);previous=now;
     if(!visible||document.hidden||paused)return;
-    const time=now/1000;
-    const direction=Number(keys.has("arrowright")||keys.has("d")||keys.has("arrowup")||keys.has("w"))-Number(keys.has("arrowleft")||keys.has("a")||keys.has("arrowdown")||keys.has("s"));
-    if(direction)target=clamp(x+direction*2,1.3,30.2);
-    const delta=clamp(target-x,-dt*3.5,dt*3.5),moving=Math.abs(delta)>.0001;
-    x+=delta;if(moving)facing=delta>0?1:-1;
-    player.root.position.x=x;player.root.rotation.y=THREE.MathUtils.damp(player.root.rotation.y,facing===1?.14:-.35,9,dt);
+    elapsed+=dt;const time=elapsed;
+    const dx=Number(keys.has("arrowright")||keys.has("d"))-Number(keys.has("arrowleft")||keys.has("a"));
+    const dz=Number(keys.has("arrowdown")||keys.has("s"))-Number(keys.has("arrowup")||keys.has("w"));
+    if(keys.size)target={x:clamp(x+dx,-.8,32),z:clamp(z+dz,-4.3,4.2)};
+    const next=moveOnCampus({x,z},{x:target.x-x,z:target.z-z},dt);
+    const deltaX=next.x-x,deltaZ=next.z-z,moving=Math.hypot(deltaX,deltaZ)>.0001;
+    x=next.x;z=next.z;
+    player.root.position.set(x,.13,z);
+    if(moving) {
+      const facing=Math.atan2(deltaX,deltaZ);
+      player.root.rotation.y+=Math.atan2(Math.sin(facing-player.root.rotation.y),Math.cos(facing-player.root.rotation.y))*(1-Math.exp(-9*dt));
+    }
     const walk=moving?Math.sin(time*13):0;player.body.position.y=moving?Math.abs(walk)*.07:reduced.matches?0:Math.sin(time*2)*.013;
     player.legs[0].rotation.x=walk*.55;player.legs[1].rotation.x=-walk*.55;player.arms[0].rotation.x=-walk*.16;player.arms[1].rotation.x=walk*.16;
     friend.arms[1].rotation.z=reduced.matches?2.1:2.1+Math.sin(time*3)*.4;
-    if(!reduced.matches){cat.rotation.y=Math.sin(time*.6)*.09;cat.position.y=.18+Math.sin(time*2)*.009;}
-    for(const pad of pads) if(!pad.active&&Math.abs(x-pad.x)<.34){
+    const catMoving=!reduced.matches&&time%17<11, dogMoving=!reduced.matches&&time%14<9;
+    if(catMoving)catProgress+=dt*.035;if(dogMoving)dogProgress+=dt*.05;
+    animateAnimal(cat,catRoute,catProgress,catMoving,time,{x,z});
+    animateAnimal(dog,dogRoute,dogProgress,dogMoving,time,{x,z});
+    host.dataset.cat=`${cat.root.position.x.toFixed(2)},${cat.root.position.z.toFixed(2)}`;
+    host.dataset.dog=`${dog.root.position.x.toFixed(2)},${dog.root.position.z.toFixed(2)}`;
+    for(const pad of pads) if(!pad.active&&distance({x,z},{x:pad.x,z:2.25})<.53){
       pad.active=true;
       const color=pad.correct?"#55d99a":"#f27379";
       pad.ring.material=mat(color,true);pad.face.material=mat(color,true);
@@ -257,29 +304,32 @@ export function createCampus(host: HTMLDivElement, onChange: (state: CampusState
     }
     readerGlow.intensity=pads.some(p=>p.active)?1.6:0;
     const answers=pads.filter(p=>p.active).length,correct=pads.filter(p=>p.active&&p.correct).length,wrong=answers-correct;
-    if(answers>=5 && player.cover.canvas.dataset.scanned!==String(answers)){
+    if(answers===pads.length && player.cover.canvas.dataset.scanned!==String(answers)){
       const {ctx,canvas,texture}=player.cover;canvas.dataset.scanned=String(answers);ctx.fillStyle="#3b83b6";ctx.fillRect(0,0,canvas.width,canvas.height);
       ctx.fillStyle="white";ctx.textAlign="center";ctx.font="800 110px Arial";ctx.fillText("SONUÇ",384,canvas.height*.3);ctx.fillText("FÖYÜ",384,canvas.height*.58);
       ctx.font="600 55px Arial";ctx.fillText(`${correct} doğru · ${wrong} yanlış`,384,canvas.height*.85);texture.needsUpdate=true;
     }
     host.dataset.results=pads.map(p=>p.active?(p.correct?"green":"red"):"pending").join(",");
 
-    const stage=x<10?0:x<20?1:x<27?2:3;
-    if(x>=13.2)arrival=1;
+    const nearStop=nearbyStop({x,z});
+    if(nearStop!==null)stage=nearStop;
+    if(nearStop===1)arrival=1;
     if(arrival&&participants<1250){
       flowTime+=dt;
       for(const path of paths){
-        const before=Math.floor((flowTime-dt)*.7+path.phase),after=Math.floor(flowTime*.7+path.phase);
-        const progress=(flowTime*.7+path.phase)%1;
-        path.line.visible=flowTime>=path.phase*1.4;path.spark.visible=path.line.visible&&!reduced.matches;path.spark.position.copy(path.curve.getPoint(progress));
+        const delay=path.phase*1.4, duration=1.4;
+        const before=Math.floor(Math.max(0,flowTime-dt-delay)/duration),after=Math.floor(Math.max(0,flowTime-delay)/duration);
+        const progress=(Math.max(0,flowTime-delay)/duration)%1;
+        path.line.visible=flowTime>=delay;path.spark.visible=path.line.visible&&!reduced.matches;path.spark.position.copy(path.curve.getPoint(progress));
         if(after>before)participants=Math.min(1250,participants+25);
       }
     }else if(participants>=1250){for(const path of paths){path.line.visible=true;path.spark.visible=false;}}
     cities.forEach((city,i)=>{const active=arrival&&flowTime>=i*.14;city.material=mat(active?GOLD:"#7896a8",!!active);city.scale.setScalar(active&&!reduced.matches?1+Math.sin(time*4+i)*.22:1);});
     cameraX=THREE.MathUtils.damp(cameraX,clamp(x+2.2,4.9,28),3.6,dt);
-    camera.position.set(cameraX-3.5,9.5,13);camera.lookAt(cameraX,.65,.3);
+    cameraZ=THREE.MathUtils.damp(cameraZ,z-1.5,3.6,dt);
+    camera.position.set(cameraX-3.5,9.5,cameraZ+12.7);camera.lookAt(cameraX,.65,cameraZ);
     sun.position.x=cameraX-5;sun.target.position.x=cameraX;sun.target.updateMatrixWorld();
-    if(now-lastEmit>90){lastEmit=now;updateScreen(participants);const state={x,stage,answers,participants,moving,correct,wrong,total:pads.length};onChange(state);host.dataset.x=x.toFixed(2);host.dataset.stage=String(stage);host.dataset.answers=String(answers);host.dataset.participants=String(participants);}
+    if(now-lastEmit>90){lastEmit=now;updateScreen(participants);const state={x,z,nearStop,stage,answers,participants,moving,correct,wrong,total:pads.length};onChange(state);host.dataset.x=x.toFixed(2);host.dataset.z=z.toFixed(2);host.dataset.nearStop=String(nearStop);host.dataset.stage=String(stage);host.dataset.answers=String(answers);host.dataset.participants=String(participants);}
     renderer.render(scene,camera);
   }
   raf=requestAnimationFrame(frame);
@@ -290,7 +340,7 @@ export function createCampus(host: HTMLDivElement, onChange: (state: CampusState
       window.removeEventListener("keydown",keydown);window.removeEventListener("keyup",keyup);window.removeEventListener("blur",blur);document.removeEventListener("visibilitychange",visibility);renderer.domElement.removeEventListener("pointerdown",pointerdown);
       const geometries=new Set<THREE.BufferGeometry>(),allMaterials=new Set<THREE.Material>();
       scene.traverse(object=>{if(object instanceof THREE.Mesh||object instanceof THREE.Line){geometries.add(object.geometry);const m=object.material;(Array.isArray(m)?m:[m]).forEach(v=>allMaterials.add(v));}});
-      geometries.forEach(g=>g.dispose());allMaterials.forEach(m=>m.dispose());materials.forEach(m=>m.dispose());textures.forEach(t=>t.dispose());renderer.dispose();renderer.forceContextLoss();renderer.domElement.remove();
+      geometries.forEach(g=>g.dispose());allMaterials.forEach(m=>m.dispose());materials.forEach(m=>m.dispose());textures.forEach(t=>t.dispose());sun.shadow.map?.dispose();renderer.renderLists.dispose();renderer.dispose();renderer.forceContextLoss();renderer.domElement.remove();
     }
   };
 }

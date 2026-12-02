@@ -1,11 +1,12 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import { createPortal } from "react-dom";
 import type { CampusState } from "./k-campus-scene";
 import "./k-campus.css";
 import KGuide from "./k-guide";
 
-const initial: CampusState = { x: 1.7, stage: 0, answers: 0, participants: 0, moving: false, correct: 0, wrong: 0, total: 15 };
+const initial: CampusState = { x: 1.7, z: 2.25, nearStop: null, stage: 0, answers: 0, participants: 0, moving: false, correct: 0, wrong: 0, total: 15 };
 const phrases = ["Sınavı okutunca ne oluyor? Gel, göstereyim!", "KurumsalSınav nasıl çalışıyor? Birlikte bakalım!", "Bir sınav Türkiye geneli sonuca nasıl dönüşüyor?", "KurumsalSınav’ın farkını görmek ister misin?"];
 const stops = ["Optik Okuma", "Türkiye Geneli", "Sonuç Aktarımı", "Öğrenci Karnesi"];
 
@@ -19,6 +20,7 @@ export default function KDemo() {
   const [retry, setRetry] = useState(0);
   const [state, setState] = useState<CampusState>(initial);
   const [reportOpen, setReportOpen] = useState(false);
+  const dialog = useRef<HTMLElement>(null);
   const opener = useRef<HTMLButtonElement>(null);
   const stage = useRef<HTMLDivElement>(null);
   const reportClose = useRef<HTMLButtonElement>(null);
@@ -57,17 +59,43 @@ export default function KDemo() {
 
   useEffect(() => {
     if (!open) return;
+    const x = window.scrollX, y = window.scrollY;
+    const body = document.body, root = document.documentElement;
+    const style = { position: body.style.position, top: body.style.top, left: body.style.left, width: body.style.width, overflow: body.style.overflow, paddingRight: body.style.paddingRight };
+    const scrollBehavior = root.style.scrollBehavior;
+    const gutter = window.innerWidth - root.clientWidth;
+    body.style.position = "fixed"; body.style.top = `-${y}px`; body.style.left = `-${x}px`;
+    body.style.width = "100%"; body.style.overflow = "hidden";
+    if (gutter) body.style.paddingRight = `${gutter}px`;
+    // The portal is a body child: hide and disable every background surface.
+    const siblings = Array.from(body.children).filter(node => node instanceof HTMLElement && node !== dialog.current) as HTMLElement[];
+    const inert = siblings.map(node => node.inert);
+    siblings.forEach(node => { node.inert = true; });
+    dialog.current?.querySelector<HTMLButtonElement>(".k-campus-close")?.focus({ preventScroll: true });
+    return () => {
+      siblings.forEach((node, i) => { node.inert = inert[i]; });
+      Object.assign(body.style, style);
+      root.style.scrollBehavior = "auto"; window.scrollTo(x, y); root.style.scrollBehavior = scrollBehavior;
+      opener.current?.focus({ preventScroll: true });
+    };
+  }, [open]);
+
+  useEffect(() => {
+    if (!open) return;
     const keydown = (event: KeyboardEvent) => {
       if (event.key === "Escape") {
         event.preventDefault();
         if (reportOpen) { setReportOpen(false); reportButton.current?.focus(); }
         else close();
       }
-      if (reportOpen && event.key === "Tab") {
-        const buttons = reportClose.current?.parentElement?.querySelectorAll<HTMLButtonElement>("button");
-        if (buttons?.length) { const first = buttons[0], last = buttons[buttons.length - 1];
-          if (event.shiftKey && document.activeElement === first) { event.preventDefault(); last.focus(); }
-          else if (!event.shiftKey && document.activeElement === last) { event.preventDefault(); first.focus(); }
+      if (event.key === "Tab") {
+        const controls = Array.from(dialog.current?.querySelectorAll<HTMLElement>('button:not([disabled]), [tabindex="0"]') ?? []);
+        // Game close stays reachable even when the report preview is open.
+        const visible = controls.filter(node => !reportOpen || !node.closest('.k-campus-viewport, .k-campus-story'));
+        if (visible.length) {
+          const first = visible[0], last = visible[visible.length - 1];
+          if (event.shiftKey && (document.activeElement === first || !visible.includes(document.activeElement as HTMLElement))) { event.preventDefault(); last.focus(); }
+          else if (!event.shiftKey && (document.activeElement === last || !visible.includes(document.activeElement as HTMLElement))) { event.preventDefault(); first.focus(); }
         }
       }
     };
@@ -77,49 +105,41 @@ export default function KDemo() {
 
   function close() {
     setOpen(false); setReportOpen(false); setQuestionOpen(false); setReady(false);
-    window.setTimeout(() => opener.current?.focus(), 0);
   }
 
-  if (!open) return (
+  return <>
     <div className="k-home-callout">
-      <button ref={opener} type="button" className="k-callout-control" onClick={() => setOpen(true)} aria-label="Sistemin nasıl çalıştığını gör">
+      <button ref={opener} type="button" className="k-callout-control" onClick={() => setOpen(true)} aria-label="Sistemin nasıl çalıştığını gör" aria-haspopup="dialog" aria-expanded={open}>
         <KGuide talking={talking}/>
         <span key={phrase} className="k-speech">{phrases[phrase]}</span>
       </button>
-      <figure className="real-report-hero">
-        <a href="/home-report.webp?v=2" target="_blank" rel="noreferrer" aria-label="Anonim örnek karneyi büyüt">
-          <img src="/home-report.webp?v=2" width="990" height="1400" alt="Sistemin ürettiği örnek öğrenci karnesi: ders performansı, sıralamalar, cevap ve kazanım analizi" fetchPriority="high"/>
-        </a>
-        <figcaption>Örnek öğrenci karnesi</figcaption>
-      </figure>
     </div>
-  );
-
-  return (
-    <section className="k-campus" aria-label="KurumsalSınav etkileşimli sistem demosu">
+    {open && createPortal(
+    <section ref={dialog} className="k-campus" role="dialog" aria-modal="true" aria-label="KurumsalSınav etkileşimli sistem demosu">
       <header className="k-campus-header">
         <strong>Bir sınavın yolculuğu</strong>
-        <button type="button" className="k-campus-close" onClick={close} aria-label="Animasyonu Kapat">×</button>
+        <button type="button" className="k-campus-close" onClick={close} aria-label="Oyunu kapat">Kapat ×</button>
       </header>
       <div className="k-campus-viewport">
         <div ref={stage} className="k-campus-canvas" tabIndex={0} role="application" aria-label="K karakterini ok tuşları veya WASD ile yürütün. Telefonda gitmek istediğiniz zemine dokunun."/>
         {!ready && <div className="k-campus-loading" role="status">{error ? <><strong>Kampüs açılamadı</strong><span>3D görüntü bu tarayıcıda başlatılamadı.</span><button type="button" onClick={() => setRetry(v => v + 1)}>Yeniden dene</button></> : <><span className="k-campus-loading-logo">K</span><strong>Kampüs hazırlanıyor…</strong></>}</div>}
-        <div className="k-campus-location" aria-live="polite" aria-atomic="true"><span>0{state.stage + 1} / 04</span>{stops[state.stage]}</div>
+        <div className="k-campus-location" aria-live="polite" aria-atomic="true"><span>0{state.stage + 1} / 04</span>{state.nearStop === null ? "Kampüs yolu" : stops[state.stage]}</div>
 
       </div>
       <div className="k-campus-story" aria-live="polite">
-        {state.stage === 0 && <><div><strong>Optik işaretlerin üzerinden yürü.</strong><p>{state.answers >= 5 ? `${state.correct} doğru · ${state.wrong} yanlış · 0 boş. Yoldaki A–E optiklerini takip et!` : `${state.answers} / ${state.total} işaret okundu · İlerlemek için sağa yürü.`}</p></div><span className="k-campus-story-icon" aria-hidden="true">{state.answers}/{state.total}</span></>}
-        {state.stage === 1 && <><div><small>TÜRKİYE GENELİ</small><strong>Şehirler aynı sonuçta buluşuyor.</strong><p>{state.participants ? "Işıklar ulaştıkça örnek katılım artıyor." : "Haritaya doğru yürü, şehirleri uyandır."}</p></div><span className="k-campus-count"><b>{state.participants.toLocaleString("tr-TR")}</b><small>örnek katılım</small></span></>}
-        {state.stage === 2 && <><div><small>SONUÇ AKTARIMI</small><strong>{state.participants < 1250 ? "Sonuçlar güvenle aktarılıyor." : "Her sonuç yerini buldu."}</strong><p>Kurum sırası 3/80 · Türkiye 42/1.250</p></div><span className="k-campus-count"><b>{state.participants.toLocaleString("tr-TR")}</b><small>örnek katılım</small></span></>}
-        {state.stage === 3 && <><div><small>ÖĞRENCİ KARNESİ HAZIR</small><strong>Yolculuk bitti. Sıra gelişimde!</strong><p>Cevaplar, sıralamalar ve kazanım analizi.</p></div><button ref={reportButton} type="button" className="k-campus-report" onClick={() => setReportOpen(true)}>Örnek Karneyi Aç</button></>}
+        {state.nearStop === null && <div><strong>Bir sınavın yolculuğunu keşfet.</strong><p>Optik işaretleri takip et, duraklara yaklaş.</p></div>}
+        {state.nearStop !== null && state.stage === 0 && <><div><strong>Optik işaretlerin üzerinden yürü.</strong><p>{state.answers >= 5 ? `${state.correct} doğru · ${state.wrong} yanlış · 0 boş. Yoldaki A–E optiklerini takip et!` : `${state.answers} / ${state.total} işaret okundu · İlerlemek için sağa yürü.`}</p></div><span className="k-campus-story-icon" aria-hidden="true">{state.answers}/{state.total}</span></>}
+        {state.nearStop !== null && state.stage === 1 && <><div><small>TÜRKİYE GENELİ</small><strong>Şehirler aynı sonuçta buluşuyor.</strong><p>{state.participants ? "Işıklar ulaştıkça örnek katılım artıyor." : "Haritaya doğru yürü, şehirleri uyandır."}</p></div><span className="k-campus-count"><b>{state.participants.toLocaleString("tr-TR")}</b><small>örnek katılım</small></span></>}
+        {state.nearStop !== null && state.stage === 2 && <><div><small>SONUÇ AKTARIMI</small><strong>{state.participants < 1250 ? "Sonuçlar güvenle aktarılıyor." : "Her sonuç yerini buldu."}</strong><p>Kurum sırası 3/80 · Türkiye 42/1.250</p></div><span className="k-campus-count"><b>{state.participants.toLocaleString("tr-TR")}</b><small>örnek katılım</small></span></>}
+        {state.nearStop !== null && state.stage === 3 && <><div><small>ÖĞRENCİ KARNESİ HAZIR</small><strong>Yolculuk bitti. Sıra gelişimde!</strong><p>Cevaplar, sıralamalar ve kazanım analizi.</p></div><button ref={reportButton} type="button" className="k-campus-report" onClick={() => setReportOpen(true)}>Örnek Karneyi Aç</button></>}
       </div>
-      <footer className="k-campus-controls"><span><kbd>←</kbd><kbd>→</kbd> / WASD <span className="k-campus-desktop-hint">ile yürü</span></span><span className="k-campus-touch-hint">Zemine dokun, K yürüsün</span></footer>
-      {reportOpen && <div className="k-campus-report-dialog" role="dialog" aria-modal="true" aria-label="Örnek öğrenci karne önizlemesi">
+      <footer className="k-campus-controls"><span><kbd>↑</kbd><kbd>↓</kbd><kbd>←</kbd><kbd>→</kbd> / WASD <span className="k-campus-desktop-hint">ile yürü</span></span><span className="k-campus-touch-hint">Zemine dokun, K yürüsün</span></footer>
+      {reportOpen && <div className="k-campus-report-dialog" role="region" aria-label="Örnek öğrenci karne önizlemesi">
         <button ref={reportClose} type="button" onClick={() => { setReportOpen(false); reportButton.current?.focus(); }} aria-label="Karne önizlemesini kapat">×</button>
         <div className="k-campus-report-content"><img src="/home-report.webp?v=2" alt="Anonim örnek öğrenci karnesi"/>
         <button className="k-campus-question" type="button" onClick={() => setQuestionOpen(value => !value)} aria-expanded={questionOpen}>Matematik · 12. soruyu incele</button>
         {questionOpen && <div className="k-campus-question-detail"><strong>Matematik · 12. soru</strong><p>Seçilen: D · Doğru: C</p><p>Kazanım: Çarpanlar ve katlar</p></div>}</div>
       </div>}
-    </section>
-  );
+    </section>, document.body)}
+  </>;
 }

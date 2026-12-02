@@ -65,3 +65,7 @@
 [data-theme=dark] .panel-session-gate{background:linear-gradient(130deg,#292139,#382630,#202c40);color:#f3eefb}
 [data-theme=dark] .panel-session-gate .session-greeting{color:#e5d5ff}
 @media(prefers-reduced-motion:reduce){.student-entry-transition,.panel-session-screen,.panel-session-gate{animation:none!important}}
+
+.panel-session-gate .session-welcome{margin-bottom:8px}.panel-session-gate .session-time-greeting{margin:0;color:#67518c;font-size:16px}[data-theme=dark] .panel-session-gate .session-time-greeting{color:#d5c4eb}
+
+.login-session-overlay{position:fixed;inset:0;z-index:1000;overflow:auto}

@@ -1,4 +1,5 @@
 "use client";
+import { afterGreetingPaint, sessionDisplayName } from "../../lib/session-greeting";
 import SessionGate from "../panel/session-gate";
 import TemporaryLogin from "../temporary-login";
 import MfaLogin, {type SecurityLogin} from "../mfa-login";
@@ -37,8 +38,13 @@ export default function LoginPage() {
   const [submitting, setSubmitting] = useState(false);
   const [message, setMessage] = useState("");
   const [verifiedName,setVerifiedName]=useState("");
+  const [destination,setDestination]=useState("");
   const [success, setSuccess] = useState(false);
   const homeHref = "/";
+  useEffect(() => {
+    if (!success || !destination) return;
+    return afterGreetingPaint(() => router.replace(destination));
+  }, [success, destination, router]);
 
   useEffect(()=>{
     const params=new URLSearchParams(location.search);const type=params.get("type")??params.get("role");
@@ -97,10 +103,10 @@ export default function LoginPage() {
       }
       window.sessionStorage.setItem("kurumsal-auth-token", result.token);
       window.sessionStorage.setItem("kurumsal-auth-user", JSON.stringify(result.user));
-      setVerifiedName([result.user.firstName,result.user.lastName].filter(Boolean).join(" "));
+      setVerifiedName(sessionDisplayName(result.user));
       setSuccess(true);
       setMessage("Giriş başarılı. Yönetim paneline yönlendiriliyorsunuz...");
-      router.replace(result.user!.role === "STUDENT" || result.user!.role === "PARENT" ? "/sonuclarim" : "/panel");
+      setDestination(result.user!.role === "STUDENT" || result.user!.role === "PARENT" ? "/sonuclarim" : "/panel");
     } catch (error) {
       setMessage(error instanceof Error?error.message:"Sunucuya bağlanılamadı. Lütfen daha sonra tekrar deneyin.");
       setSubmitting(false);setHumanToken("");setAttempt(n=>n+1);
@@ -143,11 +149,13 @@ export default function LoginPage() {
     }
   }
 
-  if(success&&verifiedName&&!registering)return <main className="panel-session-screen"><SessionGate verified displayName={verifiedName}/></main>;
-  if(mfa)return <main className="auth-page"><header className="auth-header"><Link className="brand" href="/"><span className="brand-mark">K</span>Kurumsal Sınav</Link><ThemeToggle/></header><MfaLogin {...mfa} onCancel={()=>setMfa(null)} onComplete={result=>{sessionStorage.setItem("kurumsal-auth-token",result.token);sessionStorage.setItem("kurumsal-auth-user",JSON.stringify(result.user));setVerifiedName([result.user.firstName,result.user.lastName].filter(Boolean).join(" "));setSuccess(true);setMfa(null);router.replace("/panel");}}/></main>;
+  const transitioning=!registering&&(submitting||success&&!!destination);
+  if(mfa)return <main className="auth-page"><header className="auth-header"><Link className="brand" href="/"><span className="brand-mark">K</span>Kurumsal Sınav</Link><ThemeToggle/></header><MfaLogin {...mfa} onCancel={()=>setMfa(null)} onComplete={result=>{sessionStorage.setItem("kurumsal-auth-token",result.token);sessionStorage.setItem("kurumsal-auth-user",JSON.stringify(result.user));setVerifiedName(sessionDisplayName(result.user));setSuccess(true);setMfa(null);setDestination("/panel");}}/></main>;
 
   return (
-    <main className="auth-page login-page">
+    <>
+    {transitioning&&<div className="panel-session-screen login-session-overlay"><SessionGate verified={success} displayName={success?verifiedName:undefined} message={success?undefined:"Giriş doğrulanıyor…"}/></div>}
+    <main className="auth-page login-page" inert={transitioning} aria-hidden={transitioning||undefined}>
       <div className="login-ambient" aria-hidden="true"><span className="login-ambient-one" /><span className="login-ambient-two" /><span className="login-ambient-three" /></div>
       <header className="auth-header">
         <Link className="brand" href={homeHref}><span className="brand-mark">K</span><span>kurumsal<span className="brand-light">sinav.com</span></span></Link>
@@ -197,5 +205,6 @@ export default function LoginPage() {
       </section>
       <footer className="auth-footer">© 2026 kurumsalsinav.com · <ReleaseMark/> <span>Ölçün. Değerlendirin. Geliştirin.</span></footer>
     </main>
+    </>
   );
 }
