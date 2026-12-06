@@ -1,0 +1,2 @@
+tests/fixtures/v165/7108-anonymous.txt -text -whitespace
+tests/fixtures/v165/7108.fmt -text -whitespace

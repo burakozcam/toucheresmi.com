@@ -11,6 +11,7 @@ export function capabilityAllowed(overrides:unknown,key:string){return !(overrid
 /** Applied in requireAuth on every protected request, after current account/session checks. */
 export function requestCapabilities(method:string,path:string):string[]{
  const p=path.split('?')[0],read=method==='GET';
+ if(p.startsWith('/api/document-catalog'))return ['menu:answer-keys'];
  if(/^\/api\/optical\/(result|exam-analysis|deletion)/.test(p))return [p.includes('re-evaluate')?'menu:reevaluate':p.includes('/edit')?'menu:result-editor':/delete|restore|deletion/.test(p)?'menu:data-delete':'menu:results',...(p.includes('/export')?['results.download']:[]),...(p.includes('/publication')?['results.publish']:[])];
  if(/^\/api\/optical\/(preview|evaluate|suggest-exams|infer-fmt|evaluation-)/.test(p))return ['menu:exam'];
  if(/^\/api\/optical\/convert/.test(p))return ['menu:txt-converter'];

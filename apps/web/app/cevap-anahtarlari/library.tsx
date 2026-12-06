@@ -3,7 +3,7 @@ import {rememberCatalog,restoreCatalog} from "./catalog-return";
 
 
 import ExamCover from "../exam-cover";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { API_URL } from "../../lib/api";
 import { answerKeyPath } from "../../lib/answer-key";
@@ -28,8 +28,15 @@ export type AnswerKeyRecord = {
 
 type AnswerKeyPage = { items?: AnswerKeyRecord[]; totalPages?: number; error?: string };
 
-type Props = { initialItems: AnswerKeyRecord[]; initialPublishers: Publisher[]; initialPages: number; initialError: string; filters: { page: number; publisherId: string; grade: string; search: string } };
-export default function PublicAnswerKeysPage({ initialItems, initialPublishers, initialPages, initialError, filters }: Props) {
+type Props = { initialItems: AnswerKeyRecord[]; initialPublishers: Publisher[]; initialPublishersLoaded: boolean; initialPages: number; initialError: string; filters: { page: number; publisherId: string; grade: string; search: string } };
+function catalogQuery({page,publisherId,grade,search}:Props["filters"]){
+  const query=new URLSearchParams({limit:"30",page:String(page)});
+  if(publisherId)query.set("publisherId",publisherId);
+  if(grade)query.set("grade",grade);
+  if(search.trim())query.set("search",search.trim());
+  return query.toString();
+}
+export default function PublicAnswerKeysPage({ initialItems, initialPublishers, initialPublishersLoaded, initialPages, initialError, filters }: Props) {
   const [publishers, setPublishers] = useState<Publisher[]>(initialPublishers);
   const [items, setItems] = useState<AnswerKeyRecord[]>(initialItems);
   const [publisherId, setPublisherId] = useState(filters.publisherId);
@@ -39,12 +46,15 @@ export default function PublicAnswerKeysPage({ initialItems, initialPublishers, 
   const [page, setPage] = useState(filters.page);
   const [totalPages, setTotalPages] = useState(initialPages);
   const [loadError, setLoadError] = useState(initialError);
+  const displayedQuery = useRef(initialError ? null : catalogQuery(filters));
 
   useEffect(() => {
+    if(initialPublishersLoaded)return;
     let active = true;
+    const controller=new AbortController();
     async function loadPublishers() {
       try {
-        const response = await fetch(`${API_URL}/api/publishers`);
+        const response = await fetch(`${API_URL}/api/publishers`,{signal:controller.signal});
         const result = await response.json() as Publisher[] | { error?: string };
         if (!response.ok || !Array.isArray(result)) {
           throw new Error((result as { error?: string }).error ?? "Yayınevleri yüklenemedi.");
@@ -57,19 +67,22 @@ export default function PublicAnswerKeysPage({ initialItems, initialPublishers, 
       }
     }
     void loadPublishers();
-    return () => { active = false; };
-  }, []);
+    return () => { active = false; controller.abort(); };
+  }, [initialPublishersLoaded]);
 
   useEffect(() => {
     const controller = new AbortController();
-    const query = new URLSearchParams({ limit: "30", page: String(page) });
-    if (publisherId) query.set("publisherId", publisherId);
-    if (grade) query.set("grade", grade);
-    if (search.trim()) query.set("search", search.trim());
+    const query = new URLSearchParams(catalogQuery({page,publisherId,grade,search}));
     const publicQuery = new URLSearchParams(query);
     publicQuery.delete("limit");
     if (page === 1) publicQuery.delete("page");
+    window.dispatchEvent(new CustomEvent("ks-catalog-filters",{detail:{publisherId,grade}}));
     window.history.replaceState(null, "", `/cevap-anahtarlari${publicQuery.size ? `?${publicQuery}` : ""}`);
+    if(displayedQuery.current===query.toString()){
+      setLoading(false);
+      const frame=requestAnimationFrame(()=>restoreCatalog());
+      return()=>{cancelAnimationFrame(frame);controller.abort();};
+    }
     setLoading(true);
     const timer = window.setTimeout(async () => {
       setLoadError("");
@@ -80,6 +93,7 @@ export default function PublicAnswerKeysPage({ initialItems, initialPublishers, 
           throw new Error(result.error ?? "Cevap anahtarı listesi yüklenemedi.");
         }
         setItems(result.items);
+        displayedQuery.current=query.toString();
         setTotalPages(result.totalPages ?? 1);
         requestAnimationFrame(()=>{if(!controller.signal.aborted)restoreCatalog();});
       } catch (error) {
@@ -88,6 +102,7 @@ export default function PublicAnswerKeysPage({ initialItems, initialPublishers, 
             ? "Cevap anahtarı servisine ulaşılamadı. Lütfen daha sonra tekrar deneyin."
             : error instanceof Error ? error.message : "Cevap anahtarı listesi yüklenemedi.");
           setItems([]);
+          displayedQuery.current=null;
         }
       } finally {
         if (!controller.signal.aborted) setLoading(false);
@@ -99,15 +114,15 @@ export default function PublicAnswerKeysPage({ initialItems, initialPublishers, 
     };
   }, [grade, page, publisherId, search]);
 
+  useEffect(()=>{const read=(event?:Event)=>{const value=event instanceof CustomEvent?event.detail:document.querySelector<HTMLInputElement>('[data-catalog-search]')?.value;if(typeof value==='string'){setSearch(value.slice(0,200));if(event)setPage(1);}};read();window.addEventListener('ks-catalog-search',read);return()=>window.removeEventListener('ks-catalog-search',read);},[]);
+
   function updateFilter(update: () => void) {
     update();
     setPage(1);
   }
 
-  return <main className="public-answer-page publication-library">
-<header className="landing-header answer-header"><Link className="brand" href="/"><span className="brand-mark">K</span><span>kurumsalsinav.com</span></Link><nav className="header-actions"><Link href="/">Ana Sayfa</Link><ThemeToggle/><Link className="button button-navy" href="/login">Giriş Yap</Link></nav></header>
-<section className="catalog-heading"><p className="hero-tag">DİJİTAL SINAV KÜTÜPHANESİ</p><h1>Denemeni bul.<br/>Cevaplarını keşfet.</h1><p>Denemenizi bulun; cevap anahtarını, kazanımlarını ve kitapçık bilgilerini inceleyin.</p></section>
-<section className="answer-filter-panel" aria-label="Cevap anahtarı filtreleri"><label>Yayınevi<select aria-label="Yayınevi" value={publisherId} onChange={e=>updateFilter(()=>setPublisherId(e.target.value))}><option value="">Tümü</option>{publishers.map(p=><option key={p.id} value={p.id}>{p.name}</option>)}</select></label><label>Sınıf<select aria-label="Sınıf" value={grade} onChange={e=>updateFilter(()=>setGrade(e.target.value))}><option value="">Tümü</option>{Array.from({length:12},(_,i)=><option key={i} value={i+1}>{i+1}. Sınıf</option>)}</select></label><label className="search-grow">Sınav ara<input type="search" aria-label="Cevap anahtarlarında ara" value={search} maxLength={200} onChange={e=>updateFilter(()=>setSearch(e.target.value))} placeholder="Sınav veya yayınevi adı"/></label></section>
+  return <div className="public-catalog-results">
+<section className="answer-filter-panel" aria-label="Cevap anahtarı filtreleri"><label>Yayınevi<select aria-label="Yayınevi" value={publisherId} onChange={e=>updateFilter(()=>setPublisherId(e.target.value))}><option value="">Tümü</option>{publishers.map(p=><option key={p.id} value={p.id}>{p.name}</option>)}</select></label><label>Sınıf<select aria-label="Sınıf" value={grade} onChange={e=>updateFilter(()=>setGrade(e.target.value))}><option value="">Tümü</option>{Array.from({length:12},(_,i)=><option key={i} value={i+1}>{i+1}. Sınıf</option>)}</select></label></section>
 <section><div className="catalog-section-title"><h2>{publisherId ? `${publishers.find(p=>p.id===publisherId)?.name ?? "Yayınevi"} sınavları` : "Tüm Cevap Anahtarları"}</h2><span aria-live="polite">{loading?'Aranıyor…':`${items.length} sınav · ${page}/${totalPages}`}</span></div>{loadError&&<p className="notice error" role="alert">{loadError}</p>}{!loading&&!loadError&&!items.length&&<p>Bu filtrelere uygun sınav bulunamadı.</p>}<div className="exam-rows" aria-busy={loading}>{items.map(item=>{
  const href=answerKeyPath(item);
  return <article className="exam-row" key={item.id}>
@@ -125,5 +140,5 @@ export default function PublicAnswerKeysPage({ initialItems, initialPublishers, 
  </article>;
 })}</div></section>
 {totalPages>1&&<nav className="answer-pagination" aria-label="Cevap anahtarı sayfaları"><button className="button button-quiet" disabled={page<=1||loading} onClick={()=>setPage(p=>p-1)}>Önceki</button><span>{page}/{totalPages}</span><button className="button button-quiet" disabled={page>=totalPages||loading} onClick={()=>setPage(p=>p+1)}>Sonraki</button></nav>}
-<details className="catalog-request"><summary>Aradığınız sınav bulunmuyor mu?</summary><ContactForm purpose="answer-key"/></details><SiteFooter/></main>;
+<details className="catalog-request"><summary>Aradığınız sınav bulunmuyor mu?</summary><ContactForm purpose="answer-key"/></details></div>;
 }

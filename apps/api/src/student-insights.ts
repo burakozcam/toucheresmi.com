@@ -3,7 +3,7 @@ import {learningVideo} from './learning-videos';
 import {createHash} from 'node:crypto';
 import type {Snapshot} from './optical-review';
 
-export type StudentExam={id:string;name:string;date:string;scale:string;net:number;score:number|null;correct:number;wrong:number;blank:number;questionCount:number;lessons:ReturnType<typeof opticalSummary>[number]['lessons'];wrongQuestions?:{lesson:string;number:number;outcome:string;code:string;grade:number|null;searchUrl:string;videoId?:string;videoEmbedded?:boolean}[];outcomes:{lesson:string;code:string;name:string;correct:number;wrong:number;blank:number;questions:number}[]};
+export type StudentExam={grade?:number|null;id:string;name:string;date:string;scale:string;net:number;score:number|null;correct:number;wrong:number;blank:number;questionCount:number;lessons:ReturnType<typeof opticalSummary>[number]['lessons'];wrongQuestions?:{lesson:string;number:number;outcome:string;code:string;grade:number|null;searchUrl:string;videoId?:string;videoEmbedded?:boolean}[];outcomes:{lesson:string;code:string;name:string;correct:number;wrong:number;blank:number;questions:number}[]};
 /** The caller must resolve an explicit, published grant before calling. No peer data leaves this boundary. */
 export function studentExam(snapshot:Snapshot,studentId:string,id:string,date:Date|string):StudentExam{
  const matches=snapshot.data.students.filter(s=>s.id===studentId);if(matches.length!==1)throw Error('Öğrenci sonucu tekil değil.');
@@ -18,7 +18,7 @@ export function studentExam(snapshot:Snapshot,studentId:string,id:string,date:Da
  const totals=row.lessons.reduce((a,l)=>({correct:a.correct+l.correct,wrong:a.wrong+l.wrong,blank:a.blank+l.blank}),{correct:0,wrong:0,blank:0});
  // Equal length alone cannot establish equal difficulty. Only identical measured content/rules permits a numerical comparison.
  const scale=createHash('sha256').update(JSON.stringify({penalty:snapshot.penalty,grade:snapshot.expectedGrade??null,questions:snapshot.data.questions.map(q=>[q.lesson,q.number,q.answer,q.weight,q.scoreBase,q.multipleMark,q.outcomeCode,q.outcomeName,q.optionCount])})).digest('hex');
- return{id,name:snapshot.keyName,date:new Date(date).toISOString(),scale,net:row.net,score:row.score,...totals,questionCount:totals.correct+totals.wrong+totals.blank,lessons:row.lessons,wrongQuestions,outcomes:[...outcomes.values()]};
+ return{id,grade:snapshot.expectedGrade??null,name:snapshot.keyName,date:new Date(date).toISOString(),scale,net:row.net,score:row.score,...totals,questionCount:totals.correct+totals.wrong+totals.blank,lessons:row.lessons,wrongQuestions,outcomes:[...outcomes.values()]};
 }
 export function welcomeHighlights(exams:{id:string;scale:string;score:number|null;net:number;questionCount:number}[]){
  const [latest]=exams;if(!latest?.scale||latest.score===null)return[];

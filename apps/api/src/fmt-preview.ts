@@ -5,7 +5,7 @@ export function previewFmt(txt:string,input:OpticalLayout){
  inspectTxt(txt);
   const layout=opticalLayoutSchema.parse(input),lines=txt.replace(/^\uFEFF/,"").split(/\r\n|\n|\r/);while(lines.at(-1)==="")lines.pop();
   if(!lines.length||lines.length>TXT_MAX_RECORDS)throw new Error("Örnek TXT 1–5.000 satır içermeli.");
-  const errors:string[]=[],warnings:string[]=[],lengths=new Map<number,number>();let errorCount=0;
+  const errors:string[]=[],warnings:string[]=[],lengths=new Map<number,number>(),seen=new Set<string>();let errorCount=0;
   const fail=(message:string)=>{errorCount++;if(errors.length<30)errors.push(message);};
   const read=(line:string,f?:{start:number;length:number})=>f?line.slice(f.start-1,f.start-1+f.length).trim():"";
   for(const[lineIndex,line]of lines.entries()){
@@ -15,6 +15,9 @@ export function previewFmt(txt:string,input:OpticalLayout){
     for(const literal of rowLayout.literals??[])if(line.slice(literal.start-1,literal.start-1+literal.text.length)!==literal.text)fail(`${label}: ${literal.start}. konumdaki sabit metin eşleşmiyor.`);
     if(!read(line,rowLayout.fields.name))fail(`${label}: ad alanı boş.`);
     if(!read(line,rowLayout.fields.id)&&!read(line,rowLayout.fields.identity))fail(`${label}: öğrenci no ve eşleştirme kimliği boş.`);
+    const no=read(line,rowLayout.fields.id),session=read(line,rowLayout.fields.session),identity=no||read(line,rowLayout.fields.identity),key=identity+'\0'+session;
+    if(seen.has(key))warnings.push(`${label}: aynı numara ve oturum yeniden görülüyor; kayıtları inceleyin.`);seen.add(key);
+    for(const [field,labelText] of [['surname','soyad'],['schoolCode','kurum kodu'],['session','oturum']] as const)if(rowLayout.fields[field]&&!read(line,rowLayout.fields[field]))warnings.push(`${label}: ${labelText} alanı boş; eşleştirme bilgilerini kontrol edin.`);
     const booklet=read(line,rowLayout.fields.booklet).toUpperCase();
     if(!booklet)warnings.push(`${label}: boş kitapçık varsayılan A kabul edildi.`);
     else if(!/^[A-D]$/.test(booklet))fail(`${label}: kitapçık A, B, C veya D olmalı.`);
@@ -22,5 +25,5 @@ export function previewFmt(txt:string,input:OpticalLayout){
   }
   if(!layout.fields.grade)warnings.push("Sınıf alanı tanımlı değil; sınıf uyuşmazlığı kontrolü sınırlı kalır.");
   if(!layout.fields.branch)warnings.push("Şube alanı tanımlı değil; şube listeleri ayrılamaz.");
-  return {canSave:errorCount===0,lineCount:lines.length,errorCount,errors,warnings,lengths:[...lengths].map(([length,count])=>({length,count})),rows:lines.slice(0,5).map((line,i)=>{const rowLayout=recordLayout(layout,line)?.layout??layout;return {line:i+1,fields:Object.fromEntries(Object.entries(rowLayout.fields).filter(([,f])=>f).map(([name,f])=>[name,name==="identity"?(read(line,f)?"•••••• (gizlendi)":""):read(line,f)])),lessons:rowLayout.lessons.map(l=>({name:l.name,answers:line.slice(l.start-1,l.start-1+l.length).replace(/ /g,"·")}))};})};
+  return {canSave:errorCount===0,lineCount:lines.length,errorCount,errors,warnings:warnings.slice(0,30),warningCount:warnings.length,lengths:[...lengths].map(([length,count])=>({length,count})),rows:lines.slice(0,5).map((line,i)=>{const rowLayout=recordLayout(layout,line)?.layout??layout;return {line:i+1,fields:Object.fromEntries(Object.entries(rowLayout.fields).filter(([,f])=>f).map(([name,f])=>[name,name==="identity"?(read(line,f)?"•••••• (gizlendi)":""):read(line,f)])),lessons:rowLayout.lessons.map(l=>({name:l.name,answers:line.slice(l.start-1,l.start-1+l.length).replace(/ /g,"·")}))};})};
 }

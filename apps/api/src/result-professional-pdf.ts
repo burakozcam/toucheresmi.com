@@ -8,7 +8,7 @@ import {resultGrade} from "../lib/result-grade";
 import {reportBenchmarks} from "./report-benchmarks";
 const PDFDocument=require("pdfkit");
 const fmt=(v:unknown)=>typeof v==="number"&&Number.isFinite(v)?v.toLocaleString("tr-TR",{maximumFractionDigits:2}):"-";
-const colors={ink:"#17304c",muted:"#536578",line:"#c8d3df",pale:"#edf3f9",blue:"#3265a8",green:"#187857",red:"#ac3f4c",gold:"#c38b24"};
+const colors={ink:"#17304c",muted:"#536578",line:"#c8d3df",pale:"#edf3f9",blue:"#12375b",green:"#187857",red:"#ac3f4c",gold:"#29a9aa"};
 export function professionalReportPdf(view:any,options:ReportOptions):Promise<Buffer>{return new Promise((resolve,reject)=>{
  const list=options.kind!=="cards",doc=new PDFDocument({size:"A4",layout:list?"landscape":"portrait",margin:24,autoFirstPage:false,info:{Title:view.keyName,Author:"Kurumsal Sınav"}}),chunks:Buffer[]=[];
  doc.on("data",(b:Buffer)=>chunks.push(b));doc.on("end",()=>resolve(Buffer.concat(chunks)));doc.on("error",reject);
@@ -59,7 +59,7 @@ export function professionalReportPdf(view:any,options:ReportOptions):Promise<Bu
  const mean=(members:any[])=>reportBenchmarks([{data:{students:members},summary:view.summary}]).all;
  const scoreMean=(members:any[])=>mean(members).score;
  const general=(grade:string)=>view.benchmarks?.grades?.[grade];
- function legend(items:{name:string;color:string}[],top:number){let x=24;for(const [i,item] of items.entries()){patternedBar(doc,x,top+2,7,7,item.color,i);text(item.name,x+10,top,W/items.length-12,7);x+=W/items.length;}}
+ function legend(items:{name:string;color:string}[],top:number){let x=24;for(const [i,item] of items.entries()){patternedBar(doc,x,top+2,7,7,item.color,i-1);text(item.name,x+10,top,W/items.length-12,7);x+=W/items.length;}}
  function lessonChart(lessons:any[],series:{name:string;color:string;values:(number|null)[]}[]){
   if(lessons.length>8){for(let i=0;i<lessons.length;i+=8)lessonChart(lessons.slice(i,i+8),series.map(s=>({...s,values:s.values.slice(i,i+8)})));return;}
   const cw=W/Math.max(1,lessons.length),labelH=Math.max(9,...lessons.map(l=>height(l.lesson,cw-3,6.5))),h=110+labelH;
@@ -67,11 +67,11 @@ export function professionalReportPdf(view:any,options:ReportOptions):Promise<Bu
   const commonMax=Math.max(1,...lessons.map(l=>view.data.questions.filter((q:any)=>q.lesson===l.lesson&&q.answer!=="X").length));
   doc.moveTo(24,base).lineTo(24+W,base).strokeColor(colors.line).stroke();
   lessons.forEach((l,i)=>{const max=commonMax;const bar=Math.min(13,(cw-12)/series.length);
-   series.forEach((s,j)=>{const net=s.values[i];if(net===null||net===undefined)return;const value=Math.max(-max,Math.min(max,net)),bh=Math.abs(value)/max*chartH,x=27+i*cw+j*(bar+2);patternedBar(doc,x,value>=0?base-bh:base,bar,bh,s.color,j);text(fmt(net),x-2,value>=0?base-bh-9:base+bh+1,bar+5,5.5);});text(l.lesson,24+i*cw,base+19,cw-3,6.5);
+   series.forEach((s,j)=>{const net=s.values[i];if(net===null||net===undefined)return;const value=Math.max(-max,Math.min(max,net)),bh=Math.abs(value)/max*chartH,x=27+i*cw+j*(bar+2);patternedBar(doc,x,value>=0?base-bh:base,bar,bh,s.color,j-1);text(fmt(net),x-2,value>=0?base-bh-9:base+bh+1,bar+5,5.5);});text(l.lesson,24+i*cw,base+19,cw-3,6.5);
   });y=base+19+labelH+6;legend(series,y);y+=17;
  }
- function scoreChart(s:any,school:any,all:any){if(result(s).score===null){text(s.missingLessons?.length?"Eksik oturum nedeniyle puan ve puan sırası hesaplanmadı.":"Katsayı tanımlanmadığı için puan ve puan sırası hesaplanmadı.",24,y,W,8);y+=20;return;}if(y+58>bottom)page();section("PUAN KARŞILAŞTIRMASI · 500 ÜZERİNDEN");const series=[{name:"Öğrenci",value:result(s).score,color:colors.blue},{name:"Okul / kurum",value:school.score,color:colors.gold},...(all?.score!=null?[{name:"Genel katılım",value:all.score,color:colors.green}]:[])],cw=W/series.length;
-  series.forEach((item,i)=>{text(`${item.name}: ${scoreText(item.value)}`,24+i*cw,y,cw-10,7,true);doc.rect(24+i*cw,y+14,cw-12,5).fill(colors.pale);patternedBar(doc,24+i*cw,y+14,(cw-12)*Math.max(0,Math.min(500,item.value??0))/500,5,item.color,i);});y+=31;
+ function scoreChart(s:any,school:any,all:any){if(result(s).score===null){text(s.missingLessons?.length?"Eksik oturum nedeniyle puan ve puan sırası hesaplanmadı.":"Katsayı tanımlanmadığı için puan ve puan sırası hesaplanmadı.",24,y,W,8);y+=20;return;}if(y+58>bottom)page();section("PUAN KARŞILAŞTIRMASI · 500 ÜZERİNDEN");const series=[{name:"Öğrenci",value:result(s).score,color:colors.blue},{name:"Kurum ortalaması",value:school.score,color:colors.gold},...(all?.score!=null?[{name:"Genel katılım",value:all.score,color:colors.green}]:[])],cw=W/series.length;
+  series.forEach((item,i)=>{text(`${item.name}: ${scoreText(item.value)}`,24+i*cw,y,cw-10,7,true);doc.rect(24+i*cw,y+14,cw-12,5).fill(colors.pale);patternedBar(doc,24+i*cw,y+14,(cw-12)*Math.max(0,Math.min(500,item.value??0))/500,5,item.color,i-1);});y+=31;
  }
  function outcomes(s:any){const map=new Map<string,any>();view.data.questions.forEach((q:any,i:number)=>{if(s.missingLessons?.includes(q.lesson)||q.answer==="X"||(!q.outcomeName&&!q.outcomeCode))return;const key=JSON.stringify([q.lesson,q.outcomeCode,q.outcomeName]);const o=map.get(key)??{lesson:q.lesson,name:q.outcomeName||q.outcomeCode,code:q.outcomeCode,count:0,correct:0,wrong:0,blank:0};o.count++;if(q.answer==="H"||s.answers[i]===q.answer)o.correct++;else if(!s.answers[i]||s.answers[i]==="*"&&q.multipleMark==="blank")o.blank++;else o.wrong++;map.set(key,o);});return [...map.values()];}
  function summary(s:any){
@@ -85,7 +85,7 @@ export function professionalReportPdf(view:any,options:ReportOptions):Promise<Bu
   const sumNets=(v:any)=>v?Object.values<number>(v.lessons).reduce((sum,n)=>sum+n,0):null;
   lessonRows.push(["TOPLAM",view.data.questions.length,totals.correct,totals.wrong,totals.blank,fmt(r.net),fmt(100*totals.correct/Math.max(1,totals.correct+totals.wrong+totals.blank)),fmt(sumNets(classMean)),fmt(sumNets(school)),fmt(sumNets(all))]);
   table(["Ders","Soru","D","Y","Boş","Net","Başarı %","Kademe ort.","Okul ort.","Genel ort."],[.22,.07,.055,.055,.06,.09,.09,.12,.12,.12],lessonRows,7.5);
-  lessonChart(r.lessons,[{name:"Öğrenci",color:colors.blue,values:r.lessons.map((l:any)=>l.net)},{name:"Okul / kurum",color:colors.gold,values:r.lessons.map((l:any)=>school.lessons[l.lesson]??null)},...(all?[{name:"Genel katılım",color:colors.green,values:r.lessons.map((l:any)=>all.lessons?.[l.lesson]??null)}]:[])]);
+  lessonChart(r.lessons,[{name:"Öğrenci",color:colors.blue,values:r.lessons.map((l:any)=>l.net)},{name:"Kurum ortalaması",color:colors.gold,values:r.lessons.map((l:any)=>school.lessons[l.lesson]??null)},...(all?[{name:"Genel katılım",color:colors.green,values:r.lessons.map((l:any)=>all.lessons?.[l.lesson]??null)}]:[])]);
   if(s.missingLessons?.length){text(`Eksik oturum / okunamayan dersler: ${s.missingLessons.join(", ")}. Toplam net yalnız mevcut derslerdir; puan hesaplanmadı.`,24,y,W,7);y+=25;}
   if(options.templateId==="summary-card")return;
   scoreChart(s,school,all);

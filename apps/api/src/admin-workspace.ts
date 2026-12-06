@@ -56,8 +56,8 @@ adminWorkspace.get("/summary",async (req:AuthenticatedRequest,res)=>{
       ) counts`,
     prisma.publishedAnswerKey.findFirst({where:{...publicKey,publishedAt:{lte:now}},orderBy:{publishedAt:"desc"},select:{examName:true,publishedAt:true}}),
     prisma.answerKeyImportReceipt.findFirst({orderBy:{createdAt:"desc"},select:{publicationId:true,actorId:true,createdAt:true}}),
-    prisma.$queryRaw<{title:string;time:Date;actor:string}[]>`SELECT COALESCE(p."examName", k.name) AS title,r."createdAt" AS time,COALESCE(d.name,concat_ws(' ',u."firstName",u."lastName")) AS actor
-      FROM "OpticalResult" r JOIN "OpticalKey" k ON k.id=r."keyId" LEFT JOIN "PublishedAnswerKey" p ON p.id=k."publicationId"
+    prisma.$queryRaw<{title:string;time:Date;actor:string;school:string;resultId:string}[]>`SELECT COALESCE(p."examName", k.name) AS title,r."createdAt" AS time,s.name AS school,r.id AS "resultId",COALESCE(d.name,concat_ws(' ',u."firstName",u."lastName")) AS actor
+      FROM "OpticalResult" r JOIN "School" s ON s.id=r."schoolId" JOIN "OpticalKey" k ON k.id=r."keyId" LEFT JOIN "PublishedAnswerKey" p ON p.id=k."publicationId"
       JOIN "User" u ON u.id=r."createdById" LEFT JOIN "Dealer" d ON d.id=u."dealerId"
       WHERE r.snapshot->>'deletedAt' IS NULL ORDER BY r."createdAt" DESC LIMIT 1`,
     prisma.adminNote.findFirst({where:{ownerId:req.user!.id},orderBy:{updatedAt:"desc"},select:{title:true}}),
@@ -74,7 +74,8 @@ adminWorkspace.get("/summary",async (req:AuthenticatedRequest,res)=>{
     prisma.publishedAnswerKey.findUnique({where:{id:receipt.publicationId},select:{examName:true}}),
     prisma.user.findUnique({where:{id:receipt.actorId},...actor})
   ]):[null,null];
-  res.json({metrics:{
+  const [inboxUnread,inboxTotal,matchIssues,lastRoster]=await Promise.all([prisma.contactMessage.count({where:{readAt:null}}),prisma.contactMessage.count(),prisma.portalMatchIssue.count(),prisma.auditLog.findFirst({where:{action:"STUDENT_ROSTER_IMPORT"},orderBy:{createdAt:"desc"},select:{summary:true,createdAt:true,targetId:true}})]);
+  res.json({inbox:{unread:inboxUnread,total:inboxTotal},matchIssues,lastRoster,metrics:{
     support:{period:supportPeriod,total:support},members:{period:membersPeriod,total:members},unpublished:{period:unpublishedUnknown?null:unpublishedPeriod,total:unpublished},
     failures:{period:failures,total:failuresTotal},exams:{period:exams,total:examsTotal},publications:{period:publications,total:publicationsTotal},
     students:{period:students[0].count,total:students[0].total},txt:{period:txt,total:txtTotal}

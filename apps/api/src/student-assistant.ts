@@ -62,6 +62,8 @@ export function recognize(message:string,lessons:string[],context:AssistantConte
  if(/atanmis|sinavim kaldi|kac dakika|suresiz/.test(text))intent='assignment';
  if(/bugun ne calis|nereden basla|hangi konudan basla|unutuyor|nerede ilerle|nasil gidiyor\b/.test(text))intent='study';
  if(curated)intent=curated.intent;
+ // A video request can also contain 'son sınavım'; the action determines the intent.
+ if(!curated&&/\bvideo[a-z]*/.test(text))intent='videos';
  if(/^(bugun ne calisayim|hangi konulari tekrar etmeliyim|hangi konudan baslamaliyim|calisma onerisi al)$/.test(raw))intent='study';
  const previous=!['compare','improved'].includes(intent??'')&&/gecen|onceki/.test(text),follow=!!lesson||previous||/^(peki|o sinav|ikisi)/.test(text);
  const needsContext=!!curated?.followUp&&!context.intent&&!['latest','weather'].includes(intent??'');

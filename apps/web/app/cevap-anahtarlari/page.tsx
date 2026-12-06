@@ -1,3 +1,9 @@
+import {Suspense} from 'react';
+import Link from 'next/link';
+import ThemeToggle from '../theme-toggle';
+import SiteFooter from '../site-footer';
+import CatalogSearch from './search';
+import ListSkeleton from '../list-skeleton';
 import PublicAnswerKeysPage from "./library";
 import type { AnswerKeyRecord, Publisher } from "./library";
 import { API_URL } from "../../lib/api";
@@ -20,11 +26,14 @@ export default async function AnswerKeys({ searchParams }: { searchParams: Param
   const gradeSearch = /^(1[0-2]|[1-9])(?:\s*\.?\s*sınıf)?$/iu.exec(value("search").trim());
   const filters = { page: Number.isSafeInteger(requestedPage) && requestedPage > 0 && requestedPage < 100000 ? requestedPage : 1, publisherId: value("publisherId"), grade: value("grade") || gradeSearch?.[1] || "", search: gradeSearch ? "" : value("search").slice(0, 200) };
   const query = new URLSearchParams({ page: String(filters.page), limit: "30", ...(filters.publisherId ? { publisherId: filters.publisherId } : {}), ...(filters.grade ? { grade: filters.grade } : {}), ...(filters.search ? { search: filters.search } : {}) });
+  return <main className="public-answer-page publication-library"><header className="landing-header answer-header"><Link className="brand" href="/"><span className="brand-mark">K</span><span>kurumsalsinav.com</span></Link><nav className="header-actions"><Link href="/">Ana Sayfa</Link><ThemeToggle/><Link className="button button-navy" href="/login">Giriş Yap</Link></nav></header><section className="catalog-heading"><p className="hero-tag">DİJİTAL SINAV KÜTÜPHANESİ</p><h1>Denemeni bul.<br/>Cevaplarını keşfet.</h1><p>Denemenizi bulun; cevap anahtarını, kazanımlarını ve kitapçık bilgilerini inceleyin.</p></section><CatalogSearch initialSearch={filters.search} publisherId={filters.publisherId} grade={filters.grade}/><Suspense fallback={<section className="catalog-loading"><ListSkeleton label="Sınav ve yayınevi listeleri yükleniyor" rows={5}/></section>}><CatalogContent filters={filters} query={query.toString()}/></Suspense><SiteFooter/></main>;
+}
+async function CatalogContent({filters,query}:{filters:{page:number;publisherId:string;grade:string;search:string};query:string}){
   const [keys, publishers] = await Promise.allSettled([
-    fetch(`${API_URL}/api/answer-keys?${query}`, { cache: "no-store", signal: AbortSignal.timeout(8000) }).then(async (r) => { if (!r.ok) throw new Error("Cevap anahtarları şu anda yüklenemiyor. Lütfen tekrar deneyin."); return r.json() as Promise<{ items: AnswerKeyRecord[]; totalPages: number }>; }),
-    fetch(`${API_URL}/api/publishers`, { cache: "no-store", signal: AbortSignal.timeout(8000) }).then(async (r) => r.ok ? r.json() as Promise<Publisher[]> : []),
+    fetch(`${API_URL}/api/answer-keys?${query}`, { cache: "no-store", signal: AbortSignal.timeout(8000) }).then(async (r) => { if (!r.ok) throw new Error("Cevap anahtarları şu anda yüklenemiyor. Lütfen tekrar deneyin."); const data=await r.json();if(!Array.isArray(data?.items))throw new Error("Cevap anahtarları şu anda yüklenemiyor.");return data as {items:AnswerKeyRecord[];totalPages:number}; }),
+    fetch(`${API_URL}/api/publishers`, { cache: "no-store", signal: AbortSignal.timeout(8000) }).then(async (r) => {if(!r.ok)throw new Error("Yayınevleri yüklenemedi.");const rows=await r.json();if(!Array.isArray(rows))throw new Error("Yayınevleri yüklenemedi.");return rows as Publisher[];}),
   ]);
   const items = keys.status === "fulfilled" && Array.isArray(keys.value.items) ? keys.value.items : [];
   const list = { "@context": "https://schema.org", "@type": "CollectionPage", name: "Deneme Sınavı Cevap Anahtarları", url: `${SITE_URL}/cevap-anahtarlari`, mainEntity: { "@type": "ItemList", itemListElement: items.map((item, index) => ({ "@type": "ListItem", position: (filters.page - 1) * 30 + index + 1, name: `${item.publisher.name} ${item.grade}. Sınıf ${item.examName} Cevap Anahtarı`, url: `${SITE_URL}${answerKeyPath(item)}` })) } };
-  return <><PublicAnswerKeysPage key={JSON.stringify(filters)} initialItems={items} initialPublishers={publishers.status === "fulfilled" && Array.isArray(publishers.value) ? publishers.value : []} initialPages={keys.status === "fulfilled" ? keys.value.totalPages : 1} initialError={keys.status === "rejected" ? "Cevap anahtarları şu anda yüklenemiyor. Lütfen tekrar deneyin." : ""} filters={filters} /><script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(list).replace(/</g, "\\u003c") }} /></>;
+  return <><PublicAnswerKeysPage key={JSON.stringify(filters)} initialItems={items} initialPublishersLoaded={publishers.status === "fulfilled"} initialPublishers={publishers.status === "fulfilled" && Array.isArray(publishers.value) ? publishers.value : []} initialPages={keys.status === "fulfilled" ? keys.value.totalPages : 1} initialError={keys.status === "rejected" ? "Cevap anahtarları şu anda yüklenemiyor. Lütfen tekrar deneyin." : ""} filters={filters} /><script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(list).replace(/</g, "\\u003c") }} /></>;
 }

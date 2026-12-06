@@ -1,3 +1,13 @@
+# v1.6.5 · 2026-12-06 · yerel uygulama
+
+- Sıralı yayınevi/sınav/belge kataloğu, ilk HTML araması, bağımsız ana sayfa bölümleri ve kısa anonim önbellek; oturuma bağlı TXT listesi ve görünür sekmede birleştirilmiş yetki yenilemesi.
+- Özgün TXT adı ve baytlarıyla yetkili indirme; FMT Merkezi, alan seçmeli TXT testi ve ayrı doğrulama durumları.
+- Kurum/dönem/metin numarasıyla e-Sınav öğrenci eşleştirmesi; korunmuş portal ve hesap erişimleri, çelişki incelemesi, yinelenmeyen aktarım ve tarihli atama/PDF paylaşımı.
+- Kompakt öğrenci asistanı ve karne seçimi, ortak kişisel veri içermeyen konu videosu araması, mevcut üç oyun; lacivert öğrenci/taralı turkuaz kurum karşılaştırması.
+- Gerçek Gelen Kutusu, açık dönem/toplam etiketleri, kaynaklı 20 söz, İstanbul tarihli duyurular ve canlı önizleme; doğrulanmış adla giriş geçişi.
+- Kısaltılmış ana sayfa, tek Dosyadan Karneye gösterimi, veri akışı açıklaması, güvenlik sayfası ve sabit Noel Baba müzik vagonu.
+- İki yeni migration yalnız atılabilir yerel DB'de uygulandı. Canlı dağıtım yapılmadı. Kabul kanıtları ve sınırlamalar: [v1.6.5 raporu](docs/v165-release-report.md).
+
 # v1.6.3 · 2026-12-01 · yerel teslim
 
 - Öğrenci panelinde güvenilir sınav sınıfı, taşmayan öğrenci başlığı ve sade Ana Sayfa / Sınavlarım / Oyunlar menüsü. Karne, PDF ve sınav bazlı eksik kazanım/video eylemleri tek sınav akışında; geçerli oturum korunur.

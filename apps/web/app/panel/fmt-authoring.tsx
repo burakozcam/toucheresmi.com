@@ -1,5 +1,7 @@
 "use client";
-import {useRef,useState} from "react";
+import {useMemo,useRef,useState} from "react";
+import FmtTxtInspector from './fmt-txt-inspector';
+import type {OpticalLayout,FmtVerification} from '../../lib/optical';
 import {opticalRequest} from "../../lib/optical-api";
 
 type Range={start:number;length:number};
@@ -13,13 +15,14 @@ const blank=():Layout=>({lineLength:46,fields:{id:{start:1,length:5},name:{start
 function Positions({row,onChange}:{row:Range;onChange:(range:Range)=>void}){
  return <details><summary data-help-id="panel-fmt-authoring-1">TXT konumu · {row.start}–{row.start+row.length-1}</summary><div className="fmt-position">{(["start","length"] as const).map((k,i)=><label key={k}>{i?"Uzunluk":"Başlangıç"}<input data-help-id="panel-fmt-authoring-2" type="number" min={1} value={row[k]||""} onChange={e=>onChange({...row,[k]:Number(e.target.value)})}/></label>)}</div></details>;
 }
-export default function FmtAuthoring({token,onSaved}:{token:string;onSaved:()=>void}){
- const [mode,setMode]=useState("manual"),[layout,setLayout]=useState<Layout>(blank),[name,setName]=useState(""),[grade,setGrade]=useState("");
+export default function FmtAuthoring({token,onSaved,initialMode="manual",initialTemplate}:{token:string;onSaved:(id?:string)=>void;initialMode?:string;initialTemplate?:{name:string;layout:Layout}}){
+ const [mode,setMode]=useState(initialMode),[layout,setLayout]=useState<Layout>(()=>initialTemplate?structuredClone(initialTemplate.layout):blank()),[name,setName]=useState(initialTemplate?initialTemplate.name+" · Kopya":""),[grade,setGrade]=useState("");
  const [source,setSource]=useState<Source|null>(null),[options,setOptions]=useState<Record<string,Candidate[]>>({}),[choices,setChoices]=useState<Record<string,number>>({});
  const [warnings,setWarnings]=useState<string[]>([]),[error,setError]=useState(""),[preview,setPreview]=useState(false),[busy,setBusy]=useState(false);
  const [sample,setSample]=useState("");
+ const [sourceText,setSourceText]=useState(""),[testProof,setTestProof]=useState<FmtVerification>(),[sampleProvided,setSampleProvided]=useState(false);
  const generation=useRef(0);
- function reset(next:string){generation.current++;setSample("");setMode(next);setLayout(blank());setName("");setGrade("");setSource(null);setChoices({});setOptions({});setWarnings([]);setPreview(false);setError("");setBusy(false);}
+ function reset(next:string){generation.current++;setSample("");setMode(next);setLayout(blank());setName("");setGrade("");setSource(null);setSourceText("");setTestProof(undefined);setSampleProvided(false);setChoices({});setOptions({});setWarnings([]);setPreview(false);setError("");setBusy(false);}
  async function inspect(file?:File){
    if(!file)return;
    reset("upload");const version=generation.current;
@@ -30,19 +33,21 @@ export default function FmtAuthoring({token,onSaved}:{token:string;onSaved:()=>v
      const data={kind:ext as Source["kind"],bytes:btoa(Array.from(new Uint8Array(await file.arrayBuffer()),b=>String.fromCharCode(b)).join(""))};
      const report=await opticalRequest(token,"/fmt-authoring/inspect",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(data)});
      if(version!==generation.current)return;
-     setName(file.name.replace(/\.[^.]+$/,""));setSource(data);setLayout(report.layout);setOptions(report.candidates);setWarnings(report.warnings);
+     setSourceText(report.originalFmt??"");setName(file.name.replace(/\.[^.]+$/,""));setSource(data);setLayout(report.layout);setOptions(report.candidates);setWarnings(report.warnings);
    }catch(e){if(version===generation.current)setError((e as Error).message);}
    finally{if(version===generation.current)setBusy(false);}
  }
  function field(key:string,row?:Range){setLayout(old=>{const fields={...old.fields};if(row)fields[key]=row;else delete fields[key];return {...old,fields};});}
  function lesson(index:number,row:Lesson){setLayout(old=>({...old,lessons:old.lessons.map((v,i)=>i===index?row:v)}));}
- const edited:Layout={...layout,fields:{...layout.fields},literals:layout.literals?.filter(l=>!Object.keys(choices).some(key=>layout.fields[key]?.start===l.start))};
+ const edited=useMemo(()=>{const edited:Layout={...layout,fields:{...layout.fields},literals:layout.literals?.filter(l=>!Object.keys(choices).some(key=>layout.fields[key]?.start===l.start))};
  // Some verified readers interpret the second booklet slot as gender. Selecting that slot explicitly reassigns it.
  for(const key of Object.keys(choices))for(const [other,range] of Object.entries(edited.fields)){
    if(other!==key&&options[key]?.some(c=>c.start===range.start)&&edited.fields[key]?.start===range.start&&!options[other]?.length)delete edited.fields[other];
  }
+ return edited;},[layout,choices,options]);
  const unresolved=Object.entries(options).filter(([key,items])=>items.length>1&&choices[key]===undefined);
  function check(){
+   if(sampleProvided&&!testProof)return "Yüklenen TXT testini hatasız tamamlayın veya örnek dosyayı kaldırın.";
    if(name.trim().length<2)return "Şablon adı en az iki karakter olmalı.";
    if(grade&&(!Number.isInteger(Number(grade))||+grade<1||+grade>12))return "Sınıf düzeyi 1–12 arasında olmalı.";
    if(layout.lineLength<20||layout.lineLength>4000)return "TXT satır uzunluğu 20–4000 arasında olmalı.";
@@ -56,11 +61,12 @@ export default function FmtAuthoring({token,onSaved}:{token:string;onSaved:()=>v
    return "";
  }
  async function save(){
+   const issue=check();if(issue){setError(issue);return;}
    setBusy(true);setError("");
-   try{await opticalRequest(token,"/fmt-authoring",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({name,grade:grade?Number(grade):null,layout:edited,source,choices,confirmed:true})});onSaved();}
+   try{const saved=await opticalRequest(token,"/fmt-authoring",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({name,grade:grade?Number(grade):null,layout:edited,source,choices,confirmed:true,verification:testProof})});onSaved(saved.id);}
    catch(e){setError((e as Error).message);}finally{setBusy(false);}
  }
- return <section className="fmt-author"><h2>FMT Ekle</h2><div className="workspace-choices">{[["manual","Elle Oluştur"],["upload",".fmt / .bldm Yükle"]].map(([id,label])=><button data-help-id="panel-fmt-authoring-3" className="workspace-choice" aria-pressed={mode===id} disabled={busy} key={id} onClick={()=>reset(id)}>{label}</button>)}</div>
+ return <section className="fmt-author"><h2>Ekle ve Test Et</h2>{initialTemplate&&<p className="notice">Yerleşimin düzenlenebilir kopyası. Kaynak şablon korunur; yeni yerleşimi TXT ile yeniden test edin. Bu kopya özgün okuyucu dosyası yerine yerleşim olarak kaydedilir.</p>}<div className="workspace-choices">{[["manual","Elle Oluştur"],["upload",".fmt / .bldm Yükle"]].map(([id,label])=><button data-help-id="panel-fmt-authoring-3" className="workspace-choice" aria-pressed={mode===id} disabled={busy} key={id} onClick={()=>reset(id)}>{label}</button>)}</div>
  {mode==="upload"&&<label className="fmt-source">Okuyucu dosyası<input data-help-id="panel-fmt-authoring-4" aria-label="Okuyucu dosyası" type="file" accept=".fmt,.bldm" disabled={busy} onChange={e=>void inspect(e.target.files?.[0])}/></label>}
  {busy&&<p role="status">İşleniyor…</p>}{error&&<p role="alert" className="notice error">{error}</p>}
  {(mode==="manual"||source)&&<>{source&&<p className="notice success">{source.kind.toUpperCase()} dosyası okundu. Ders sırasını ve alanları kontrol edin.</p>}
@@ -69,14 +75,7 @@ export default function FmtAuthoring({token,onSaved}:{token:string;onSaved:()=>v
  {options[key]?.length>1?<label className="fmt-review">Kaynak satırı seçin<select data-help-id="panel-fmt-authoring-9" value={choices[key]??""} onChange={e=>{if(e.target.value==="")return;const index=Number(e.target.value),c=options[key][index];setChoices({...choices,[key]:index});field(key,{start:c.start,length:c.length});}}><option value="">Seçim gerekli</option>{options[key].map((c,i)=><option value={i} key={i}>Satır {c.sourceLine} · {c.name}{c.values.trim() && ` · İzinli değerler: ${c.values}`} · Optik koordinat: {c.coordinates} · Önerilen TXT konumu: {c.start}–{c.start+c.length-1}</option>)}</select></label>:key==="booklet"&&options[key]&&<small>Değerler · {options[key][0].values}</small>}
  {source&&required.includes(key)&&!options[key]?.length&&<small className="notice error">Kaynakta okunamadı. TXT konumunu girin.</small>}{layout.fields[key]?<Positions row={layout.fields[key]} onChange={r=>field(key,r)}/>:required.includes(key)&&!options[key]?.length&&<button data-help-id="panel-fmt-authoring-10" onClick={()=>field(key,{start:1,length:1})}>Eksik alanı ekle</button>}</div>)}</div></fieldset>
  <fieldset disabled={preview||busy}><legend>Dersler</legend><div className="fmt-card-grid">{layout.lessons.map((l,i)=><div className="fmt-entry" key={i}><label>Ders {i+1}<input data-help-id="panel-fmt-authoring-11" value={l.name} onChange={e=>lesson(i,{...l,name:e.target.value})}/></label><Positions row={l} onChange={r=>lesson(i,{...l,...r})}/><button data-help-id="panel-fmt-authoring-12" onClick={()=>setLayout({...layout,lessons:layout.lessons.filter((_,n)=>n!==i)})}>Dersi kaldır</button></div>)}</div><button data-help-id="panel-fmt-authoring-13" className="button button-quiet" onClick={()=>setLayout({...layout,lessons:[...layout.lessons,{name:"",start:layout.lineLength+1,length:1}],lineLength:layout.lineLength+1})}>Ders ekle</button></fieldset>
- <details><summary data-help-id="panel-fmt-authoring-14x">Örnek TXT ile konumları kontrol et</summary><label>Örnek TXT<input data-help-id="panel-fmt-authoring-15x" type="file" accept=".txt" onChange={async e=>{
-   const file=e.target.files?.[0],version=generation.current;setSample("");if(!file)return;
-   try{const bytes=await file.slice(0,32768).arrayBuffer();let text;
-     try{text=new TextDecoder("utf-8",{fatal:true}).decode(bytes);}catch{text=new TextDecoder("windows-1254").decode(bytes);}
-     if(version===generation.current)setSample(text.split(/\r\n|\r|\n/).find(l=>l.trim())??"");
-   }catch{if(version===generation.current)setError("Örnek TXT okunamadı.");}
- }}/></label>{sample&&<div><p>İlk kayıt · {sample.length} karakter</p><p>Öğrenci numarası · {edited.fields.id?sample.slice(edited.fields.id.start-1,edited.fields.id.start-1+edited.fields.id.length):"Alan eksik"}</p>
- {edited.lessons.map((l,i)=><p key={i}>{l.name} · <code>{sample.slice(l.start-1,l.start-1+l.length).replace(/ /g,"·")}</code></p>)}</div>}</details>
+ <FmtTxtInspector token={token} layout={edited as OpticalLayout} originalFmt={sourceText} onTest={(proof,provided)=>{setTestProof(proof);setSampleProvided(provided);}}/>
  {warnings.map(w=><p className="fmt-review" key={w}>{w}</p>)}
  {preview?<div><p className="notice success">Önizleme · {name} · {edited.lessons.length} ders · {edited.lineLength} karakter</p><button data-help-id="panel-fmt-authoring-14" className="button button-quiet" disabled={busy} onClick={()=>setPreview(false)}>Düzenlemeye dön</button> <button data-help-id="panel-fmt-authoring-15" className="button button-navy" disabled={busy} onClick={()=>void save()}>Onayla ve kaydet</button></div>:<button data-help-id="panel-fmt-authoring-16" className="button button-navy" onClick={()=>{const issue=check();setError(issue);setPreview(!issue);}}>Şablonu önizle</button>}</>}</section>;
 }

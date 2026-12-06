@@ -11,7 +11,7 @@ import type { OpticalStudent } from "./optical-core";
 import { decryptIdentity } from "./result-identity";
 const PDFDocument=require("pdfkit");
 export type ReportView=any;
-export type ReportOptions={kind:"cards"|"school"|"classes";order:"score"|"name";hideIdentity:boolean;branch?:string;grade?:string;templateId?:string;studentId?:string;showGeneralParticipation?:boolean;showSchoolParticipation?:boolean;showSiteAddress?:boolean};
+export type ReportOptions={kind:"cards"|"school"|"classes";order:"score"|"name";hideIdentity:boolean;branch?:string;grade?:string;templateId?:string;studentId?:string;showGeneralParticipation?:boolean;showSchoolParticipation?:boolean;showSchoolComparison?:boolean;showSiteAddress?:boolean};
 export function selectedStudents(view:ReportView,options:ReportOptions):OpticalStudent[]{
  if(options.studentId&&view.reportResources?.students){const s=view.reportResources.students.get(options.studentId);return s&&(!options.grade||resultGrade(s.branch)===options.grade)&&(!options.branch||s.branch===options.branch)?[s]:[];}
  const scores=new Map<string,number|null>(view.summary.map((row:any)=>[row.id,row.score]));

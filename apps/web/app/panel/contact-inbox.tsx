@@ -18,9 +18,10 @@ type ContactMessage = {
 
 type InboxResponse = { items: ContactMessage[]; total: number; unreadCount: number; page: number; pageSize: number };
 
-export default function ContactInbox({ token }: { token: string }) {
+export default function ContactInbox({ token,initialUnread=false }: { token: string;initialUnread?:boolean }) {
   const [data, setData] = useState<InboxResponse | null>(null);
   const [page, setPage] = useState(1);
+  const [unreadOnly,setUnreadOnly]=useState(initialUnread);
   const [error, setError] = useState("");
   const [notice, setNotice] = useState("");
   const [revision, setRevision] = useState(0);
@@ -30,7 +31,7 @@ export default function ContactInbox({ token }: { token: string }) {
     async function loadMessages() {
       setError("");
       try {
-        const response = await fetch(`${API_URL}/api/admin/contact-messages?page=${page}&pageSize=25`, {
+        const response = await fetch(`${API_URL}/api/admin/contact-messages?page=${page}&pageSize=25&unreadOnly=${unreadOnly}`, {
           headers: { Authorization: `Bearer ${token}` },
         });
         const result = await response.json() as InboxResponse | { error?: string };
@@ -42,7 +43,7 @@ export default function ContactInbox({ token }: { token: string }) {
     }
     void loadMessages();
     return () => { active = false; };
-  }, [token, page, revision]);
+  }, [token, page, revision,unreadOnly]);
 
   async function setRead(message: ContactMessage, read: boolean) {
     setError("");
@@ -69,7 +70,7 @@ export default function ContactInbox({ token }: { token: string }) {
         <div><p className="hero-tag">İLETİŞİM</p></div>
         <span className="inbox-unread-count">{data?.unreadCount ?? 0} okunmamış</span>
       </header>
-      {error && <p className="notice error" role="alert">{error}</p>}
+      <label className="checkbox-row"><input data-help-id="panel-contact-inbox-1x" type="checkbox" checked={unreadOnly} onChange={e=>{setUnreadOnly(e.target.checked);setPage(1);}}/>Yalnız okunmamış mesajlar</label>{error && <p className="notice error" role="alert">{error}</p>}
       {notice && <p className="notice success" role="status">{notice}</p>}
       {!data ? <p className="empty-state">Mesajlar yükleniyor...</p> : data.items.length === 0 ? (
         <p className="empty-state">Henüz iletişim mesajı yok.</p>

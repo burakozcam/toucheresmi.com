@@ -154,7 +154,7 @@ export default function LoginPage() {
 
   return (
     <>
-    {transitioning&&<div className="panel-session-screen login-session-overlay"><SessionGate verified={success} displayName={success?verifiedName:undefined} message={success?undefined:"Giriş doğrulanıyor…"}/></div>}
+    {transitioning&&<div className="panel-session-screen login-session-overlay"><SessionGate verified={success} displayName={success?verifiedName:undefined} message={success?(selectedType==="dealer"?"Bayi paneli açılıyor…":"Yönetim paneli açılıyor…"):"Oturum bilgileri kontrol ediliyor…"}/></div>}
     <main className="auth-page login-page" inert={transitioning} aria-hidden={transitioning||undefined}>
       <div className="login-ambient" aria-hidden="true"><span className="login-ambient-one" /><span className="login-ambient-two" /><span className="login-ambient-three" /></div>
       <header className="auth-header">

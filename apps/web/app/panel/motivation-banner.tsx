@@ -21,7 +21,7 @@ export default function MotivationBanner({ firstName = "" }: { firstName?: strin
     try{const previous=Number(localStorage.getItem("ks-quote-index")??-1);const next=(Number.isInteger(previous)&&previous>=-1?previous+1:0)%quotes.length;setQuoteIndex(next);localStorage.setItem("ks-quote-index",String(next));}catch{setQuoteIndex(Math.floor(Math.random()*quotes.length));}
   }, []);
   function moveQuote(delta:number){setQuoteIndex(i=>{const next=(i+delta+quotes.length)%quotes.length;try{localStorage.setItem("ks-quote-index",String(next));}catch{}return next;});}
-  useEffect(()=>{if(!visible)return;const timer=window.setInterval(()=>setQuoteIndex(i=>(i+1)%quotes.length),60000);return()=>window.clearInterval(timer);},[visible]);
+  useEffect(()=>{if(!visible)return;const timer=window.setInterval(()=>moveQuote(1),60000);return()=>window.clearInterval(timer);},[visible]);
   const quote = quotes[quoteIndex];
   const date = now ? new Intl.DateTimeFormat("tr-TR", { day: "numeric", month: "long", year: "numeric", timeZone: "Europe/Istanbul" }).format(now) : "";
   const time = now ? new Intl.DateTimeFormat("tr-TR", { hour: "2-digit", minute: "2-digit", hourCycle: "h23", timeZone: "Europe/Istanbul" }).format(now) : "--:--";

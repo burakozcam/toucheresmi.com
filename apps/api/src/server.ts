@@ -1,3 +1,4 @@
+import {documentCatalogRouter} from './catalog-routes';
 import {examVisibilityRouter} from './exam-visibility';
 import {publisherPagesRouter} from "./publisher-pages";
 import {questionSummary} from "./answer-key-summary";
@@ -302,6 +303,7 @@ app.use(scheduleRouter);
 app.use(storeRouter);
 app.use(studentPortalRouter);
 app.use(digitalExamRouter);
+app.use(documentCatalogRouter);
 app.use('/api/exam-analytics',examAnalyticsRouter);
 app.use("/api/admin", publisherTransferRouter);
 

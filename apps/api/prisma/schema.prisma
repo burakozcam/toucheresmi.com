@@ -252,6 +252,7 @@ model OpticalResult {
   key OpticalKey @relation(fields: [keyId], references: [id], onDelete: Restrict)
   createdBy User @relation(fields: [createdById], references: [id], onDelete: Restrict)
   @@index([schoolId, createdAt])
+  @@index([keyId, createdAt])
   @@unique([seriesId, revision])
 }
 
@@ -1102,11 +1103,7 @@ model TemporaryAccess {
   userId String @unique
   note String
   scopes String[]
-  codeHash String? @unique
-  identityKey String?
-  identityHash String?
-  studentName String?
-  disabledAt DateTime?
+  codeHash String @unique
   linkHash String? @unique
   linkUsedAt DateTime?
   expiresAt DateTime
@@ -1121,6 +1118,7 @@ model TemporaryAccess {
 model StudentEnrollment {
   portals StudentPortal[]
   id String @id @default(cuid())
+  academicYear String @default("legacy")
   schoolId String
   userId String @unique
   studentNo String
@@ -1131,15 +1129,16 @@ model StudentEnrollment {
   memberships StudentGroupMember[]
   attempts DigitalAttempt[]
   documentAccess StudentDocumentAccess[]
-  @@unique([schoolId,studentNo])
+  @@unique([schoolId,academicYear,studentNo])
 }
 model StudentGroup {
   id String @id @default(cuid())
+  academicYear String @default("legacy")
   schoolId String
   name String
   school School @relation(fields:[schoolId], references:[id], onDelete:Restrict)
   members StudentGroupMember[]
-  @@unique([schoolId,name])
+  @@unique([schoolId,academicYear,name])
 }
 model StudentGroupMember {
   groupId String
@@ -1150,6 +1149,7 @@ model StudentGroupMember {
 }
 model DigitalExam {
   id String @id @default(cuid())
+  academicYear String @default("legacy")
   schoolId String
   keyId String
   creatorId String
@@ -1160,11 +1160,14 @@ model DigitalExam {
   durationMinutes Int
   allowTimed Boolean @default(true)
   allowUntimed Boolean @default(false)
+  startsAt DateTime?
+  closesAt DateTime?
   createdAt DateTime @default(now())
   school School @relation(fields:[schoolId], references:[id], onDelete:Restrict)
   key OpticalKey @relation(fields:[keyId], references:[id], onDelete:Restrict)
   attempts DigitalAttempt[]
   @@index([schoolId,createdAt])
+  @@index([schoolId,academicYear,createdAt])
 }
 model DigitalAttempt {
   id String @id @default(cuid())
@@ -1186,13 +1189,17 @@ model DigitalAttempt {
 }
 model StudentDocument {
   id String @id @default(cuid())
+  academicYear String @default("legacy")
   schoolId String
+  createdAt DateTime @default(now())
+  audience Json @default("{}")
   fileId String @unique
   school School @relation(fields:[schoolId], references:[id], onDelete:Restrict)
   file ManagedFile @relation(fields:[fileId], references:[id], onDelete:Cascade)
   access StudentDocumentAccess[]
 }
 model StudentDocumentAccess {
+  sharedAt DateTime?
   documentId String
   enrollmentId String
   document StudentDocument @relation(fields:[documentId], references:[id], onDelete:Cascade)

@@ -109,3 +109,8 @@ import "./v160.test";
 import "./v163.test";
 
 import "./v164.test";
+import "./performance.test";
+
+import "./v165.test";
+
+import "./k-campus-navigation.test";

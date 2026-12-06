@@ -1,11 +1,17 @@
-"use client";
-import {useEffect,useState} from "react";
-import dynamic from "next/dynamic";
-import {API_URL} from "../lib/api";
-const BreakGame=dynamic(()=>import("./panel/break-game"),{ssr:false});
-const BlockGame=dynamic(()=>import("./panel/block-game"),{ssr:false});
+'use client';
+import {Component,useEffect,useState,type ReactNode} from 'react';
+import dynamic from 'next/dynamic';
+import {API_URL} from '../lib/api';
+import {startVisiblePolling} from '../lib/visible-polling';
+import UiIcon from './ui-icon';
+const BreakGame=dynamic(()=>import('./panel/break-game'),{ssr:false,loading:()=> <p role="status">Oyun açılıyor…</p>});
+const BlockGame=dynamic(()=>import('./panel/block-game'),{ssr:false,loading:()=> <p role="status">Oyun açılıyor…</p>});
+class GameBoundary extends Component<{children:ReactNode;onRetry:()=>void},{failed:boolean}>{state={failed:false};static getDerivedStateFromError(){return {failed:true};}render(){return this.state.failed?<div role="alert"><p>Oyun açılamadı. Yeniden deneyebilirsin.</p><button className="button button-navy" onClick={this.props.onRetry}>Yeniden dene</button></div>:this.props.children;}}
 export default function StudentArcade({token,account=false,scope}:{token:string;account?:boolean;scope?:{schoolId:string;academicYear?:string}}){
- const [games,setGames]=useState<string[]>([]),[mode,setMode]=useState(""),[error,setError]=useState("");
- useEffect(()=>{const c=new AbortController();const check=async()=>{try{const r=await fetch(API_URL+(scope?"/api/student-portal/games/availability?"+new URLSearchParams({schoolId:scope.schoolId,...(scope.academicYear?{academicYear:scope.academicYear}:{})}):account?"/api/student-games":"/api/student-portal/games"),{headers:scope?{}:{Authorization:"Bearer "+token},signal:c.signal,cache:"no-store"});if(!r.ok)throw Error("Oyun erişimi kapalı.");const result=await r.json();setGames(result.games);setError("");}catch(e){if(!c.signal.aborted){setGames([]);setError((e as Error).message);}}};void check();const timer=setInterval(check,15000);return()=>{c.abort();clearInterval(timer);};},[token,account,scope?.schoolId,scope?.academicYear]);
- return <section><h2>Oyunlar</h2>{error&&<p role="alert">{error}</p>}<div className="studio-actions">{[["bird","Kule Rotası"],["snake","İz Takibi"],["blocks","Blok Atölyesi"]].filter(([id])=>games.includes(id)).map(([id,label])=><button key={id} className="button button-quiet" aria-pressed={mode===id} onClick={()=>setMode(id)}>{label}</button>)}</div>{games.includes(mode)&&(mode==="blocks"?<BlockGame/>:<BreakGame key={mode} initialMode={mode as "bird"|"snake"} hideHeading/>)}</section>;
+ const [games,setGames]=useState<string[]>([]),[mode,setMode]=useState(''),[error,setError]=useState(''),[loading,setLoading]=useState(true),[retry,setRetry]=useState(0);
+ useEffect(()=>{setGames([]);setMode('');setLoading(true);return startVisiblePolling(async signal=>{try{const path=scope?'/api/student-portal/games/availability?'+new URLSearchParams({schoolId:scope.schoolId,...(scope.academicYear?{academicYear:scope.academicYear}:{})}):account?'/api/student-games':'/api/student-portal/games';const r=await fetch(API_URL+path,{headers:scope?{}:{Authorization:'Bearer '+token},signal,cache:'no-store'});if(!r.ok)throw Error('Oyun erişimi kapalı.');const data=await r.json();if(!signal.aborted){setGames(data.games);setError('');}}catch(e){if(!signal.aborted){setGames([]);setError((e as Error).message);}}finally{if(!signal.aborted)setLoading(false);}},{intervalMs:15000});},[token,account,scope?.schoolId,scope?.academicYear,retry]);
+ const list=[{id:'bird',name:'Kule Rotası',icon:'bird',description:'Kulelerin arasından geç; zamanlamanı ve dikkatini dene.'},{id:'snake',name:'İz Takibi',icon:'route',description:'Rotanı planla, izini takip et ve engellere dikkat et.'},{id:'blocks',name:'Blok Atölyesi',icon:'blocks',description:'Parçaları yerleştir; boşlukları ve sıraları birlikte düşün.'}];
+ return <section className="student-arcade"><p>Kısa bir mola ver. Bir oyun seçerek başlayabilirsin.</p>{error&&<p className="notice error" role="alert">{error}<button className="button button-quiet" onClick={()=>setRetry(r=>r+1)}>Yeniden dene</button></p>}{loading&&<p role="status">İzinli oyunlar yükleniyor…</p>}{!loading&&!games.length&&!error&&<p>Kurumun bu dönem için oyun erişimini kapatmış.</p>}
+ {!games.includes(mode)?<div className="student-game-cards">{list.filter(g=>games.includes(g.id)).map((game,i)=><article key={game.id} data-game={game.id}><div className="game-card-art" aria-hidden="true"><UiIcon name={game.icon}/><span>{['01','02','03'][i]}</span></div><h2>{game.name}</h2><p>{game.description}</p><button className="button button-navy" onClick={()=>setMode(game.id)}>Oyna →</button></article>)}</div>:<><button className="button button-quiet" onClick={()=>setMode('')}>← Oyun seçimine dön</button><h2>{list.find(g=>g.id===mode)?.name}</h2><GameBoundary key={mode+retry} onRetry={()=>setRetry(r=>r+1)}>{mode==='blocks'?<BlockGame/>:<BreakGame key={mode} initialMode={mode as 'bird'|'snake'} hideHeading/>}</GameBoundary></>}
+ </section>;
 }

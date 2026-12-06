@@ -10,7 +10,7 @@
     },
     {
       "file": "panel/admin-dashboard.tsx",
-      "controls": 4
+      "controls": 7
     },
     {
       "file": "panel/admin-notes.tsx",
@@ -18,7 +18,7 @@
     },
     {
       "file": "panel/announcements.tsx",
-      "controls": 43
+      "controls": 44
     },
     {
       "file": "panel/answer-archive-file-input.tsx",
@@ -57,6 +57,10 @@
       "controls": 3
     },
     {
+      "file": "panel/catalog-browser.tsx",
+      "controls": 5
+    },
+    {
       "file": "panel/coefficient-choice.tsx",
       "controls": 3
     },
@@ -70,7 +74,7 @@
     },
     {
       "file": "panel/contact-inbox.tsx",
-      "controls": 4
+      "controls": 5
     },
     {
       "file": "panel/cover-editor.tsx",
@@ -106,7 +110,7 @@
     },
     {
       "file": "panel/e-exam-management.tsx",
-      "controls": 32
+      "controls": 44
     },
     {
       "file": "panel/exam-analytics.tsx",
@@ -150,7 +154,7 @@
     },
     {
       "file": "panel/fmt-authoring.tsx",
-      "controls": 18
+      "controls": 16
     },
     {
       "file": "panel/fmt-bulk-upload.tsx",
@@ -182,15 +186,19 @@
     },
     {
       "file": "panel/fmt-sharing.tsx",
-      "controls": 9
+      "controls": 13
     },
     {
       "file": "panel/fmt-suggestions.tsx",
       "controls": 2
     },
     {
+      "file": "panel/fmt-txt-inspector.tsx",
+      "controls": 7
+    },
+    {
       "file": "panel/fmt-workspace.tsx",
-      "controls": 3
+      "controls": 2
     },
     {
       "file": "panel/layout.tsx",
@@ -226,7 +234,7 @@
     },
     {
       "file": "panel/optical-evaluation.tsx",
-      "controls": 19
+      "controls": 20
     },
     {
       "file": "panel/optical-key-editor.tsx",
@@ -374,7 +382,7 @@
     },
     {
       "file": "student-workspace.tsx",
-      "controls": 15
+      "controls": 18
     },
     {
       "file": "image-tools.tsx",
@@ -398,7 +406,7 @@
     },
     {
       "file": "report-type-buttons.tsx",
-      "controls": 1
+      "controls": 3
     },
     {
       "file": "answer-pdf-options.tsx",
@@ -421,6 +429,6 @@
       "controls": 1
     }
   ],
-  "total": 981,
+  "total": 1017,
   "needsLabelReview": []
 }

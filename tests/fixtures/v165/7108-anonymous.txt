@@ -1,0 +1,51 @@
+710870016590000ÇAÐRI     ÖRNEK00   8ASENTETÝK   K AABCDABCDABCDABCDABCDABCDABCDAB          ABCDABCDAB          ABCDABCDAB                                                  
+710870016590000ÇAÐRI     ÖRNEK00   8ASENTETÝK   K A                                                                                ABCDABCDABCDABCDABCDABCDABCDABCDABCDABCD
+710870016590001ÇAÐRI     ÖRNEK01   8ASENTETÝK   K AABCDABCDABCDABCDABCDABCDABCDAB          ABCDABCDAB          ABCDABCDAB                                                  
+7108      90001ÇAÐRI     ÖRNEK01   8ASENTETÝK   K A                                                                                ABCDABCDABCDABCDABCDABCDABCDABCDABCDABCD
+7108      90002ÇAÐRI     ÖRNEK02   8ASENTETÝK   K AABCDABCDABCDABCDABCDABCDABCDAB          ABCDABCDAB          ABCDABCDAB                                                  
+7108      90002ÇAÐRI     ÖRNEK02   8ASENTETÝK   K A                                                                                ABCDABCDABCDABCDABCDABCDABCDABCDABCDABCD
+7108      90003ÇAÐRI     ÖRNEK03   8ASENTETÝK   K AABCDABCDABCDABCDABCDABCDABCDAB          ABCDABCDAB          ABCDABCDAB                                                  
+7108      90003ÇAÐRI     ÖRNEK03   8ASENTETÝK   K A                                                                                ABCDABCDABCDABCDABCDABCDABCDABCDABCDABCD
+7108      90004ÇAÐRI     ÖRNEK04   8ASENTETÝK   K AABCDABCDABCDABCDABCDABCDABCDAB          ABCDABCDAB          ABCDABCDAB                                                  
+7108      90004ÇAÐRI     ÖRNEK04   8ASENTETÝK   K A                                                                                ABCDABCDABCDABCDABCDABCDABCDABCDABCDABCD
+7108      90005ÇAÐRI     ÖRNEK05   8ASENTETÝK   K AABCDABCDABCDABCDABCDABCDABCDAB          ABCDABCDAB          ABCDABCDAB                                                  
+7108      90005ÇAÐRI     ÖRNEK05   8ASENTETÝK   K A                                                                                ABCDABCDABCDABCDABCDABCDABCDABCDABCDABCD
+7108      90006ÇAÐRI     ÖRNEK06   8ASENTETÝK   K1AABCDABCDABCDABCDABCDABCDABCDAB          ABCDABCDAB          ABCDABCDAB                                                  
+7108      90006ÇAÐRI     ÖRNEK06   8A*          K2A                                                                                ABCDABCDABCDABCDABCDABCDABCDABCDABCDABCD
+7108      90007ÇAÐRI     ÖRNEK07   8ASENTETÝK   K1AABCDABCDABCDABCDABCDABCDABCDAB          ABCDABCDAB          ABCDABCDAB                                                  
+7108      90007ÇAÐRI     ÖRNEK07   8ASENTETÝK   K*A                                                                                *BCDABCDABCDABCDABCDABCDABCDABCDABCDABCD
+7108      90008ÇAÐRI     ÖRNEK08   8ASENTETÝK   K1AABCDABCDABCDABCDABCDABCDABCDAB          ABCDABCDAB          ABCDABCDAB                                                  
+7108      90008ÇAÐRI     ÖRNEK08   8ASENTETÝK   K2A                                                                                ABCDABCDABCDABCDABCDABCDABCDABCDABCDABCD
+7108      90009ÇAÐRI     ÖRNEK09   8ASENTETÝK   K1AABCDABCDABCDABCDABCDABCDABCDAB          ABCDABCDAB          ABCDABCDAB                                                  
+7108      90009ÇAÐRI     ÖRNEK09   8ASENTETÝK   K2A                                                                                ABCDABCDABCDABCDABCDABCDABCDABCDABCDABCD
+7108      90010ÇAÐRI     ÖRNEK10   8ASENTETÝK   K1AABCDABCDABCDABCDABCDABCDABCDAB          ABCDABCDAB          ABCDABCDAB                                                  
+7108      90010ÇAÐRI     ÖRNEK10   8ASENTETÝK   K2A                                                                                ABCDABCDABCDABCDABCDABCDABCDABCDABCDABCD
+7108      90011ÇAÐRI     ÖRNEK11   8ASENTETÝK   K1AABCDABCDABCDABCDABCDABCDABCDAB          ABCDABCDAB          ABCDABCDAB                                                  
+7108      90011ÇAÐRI     ÖRNEK11   8ASENTETÝK   K2A                                                                                ABCDABCDABCDABCDABCDABCDABCDABCDABCDABCD
+7108      90012ÇAÐRI     ÖRNEK12   8ASENTETÝK   K1AABCDABCDABCDABCDABCDABCDABCDAB          ABCDABCDAB          ABCDABCDAB                                                  
+7108      90012ÇAÐRI     ÖRNEK12   8ASENTETÝK   K2A                                                                                ABCDABCDABCDABCDABCDABCDABCDABCDABCDABCD
+7108      90013ÇAÐRI     ÖRNEK13   8ASENTETÝK   K1AABCDABCDABCDABCDABCDABCDABCDAB          ABCDABCDAB          ABCDABCDAB                                                  
+7108      90013ÇAÐRI     ÖRNEK13   8ASENTETÝK   K2A                                                                                ABCDABCDABCDABCDABCDABCDABCDABCDABCDABCD
+7108      90014ÇAÐRI     ÖRNEK14   8ASENTETÝK   K1AABCDABCDABCDABCDABCDABCDABCDAB          ABCDABCDAB          ABCDABCDAB                                                  
+7108      90014ÇAÐRI     ÖRNEK14   8ASENTETÝK   K2A                                                                                ABCDABCDABCDABCDABCDABCDABCDABCDABCDABCD
+7108      90015ÇAÐRI     ÖRNEK15   8ASENTETÝK   K1AABCDABCDABCDABCDABCDABCDABCDAB          ABCDABCDAB          ABCDABCDAB                                                  
+7108      90015ÇAÐRI     ÖRNEK15   8ASENTETÝK   K2A                                                                                ABCDABCDABCDABCDABCDABCDABCDABCDABCDABCD
+7108      90016ÇAÐRI     ÖRNEK16   8ASENTETÝK   K1AABCDABCDABCDABCDABCDABCDABCDAB          ABCDABCDAB          ABCDABCDAB                                                  
+7108      90016ÇAÐRI     ÖRNEK16   8ASENTETÝK   K2A                                                                                ABCDABCDABCDABCDABCDABCDABCDABCDABCDABCD
+7108      90017ÇAÐRI     ÖRNEK17   8ASENTETÝK   K1AABCDABCDABCDABCDABCDABCDABCDAB          ABCDABCDAB          ABCDABCDAB                                                  
+7108      90017ÇAÐRI     ÖRNEK17   8ASENTETÝK   K2A                                                                                ABCDABCDABCDABCDABCDABCDABCDABCDABCDABCD
+7108      90018ÇAÐRI     ÖRNEK18   8ASENTETÝK   K1AABCDABCDABCDABCDABCDABCDABCDAB          ABCDABCDAB          ABCDABCDAB                                                  
+7108      90018ÇAÐRI     ÖRNEK18   8ASENTETÝK   K2A                                                                                ABCDABCDABCDABCDABCDABCDABCDABCDABCDABCD
+7108      90019ÇAÐRI     ÖRNEK19   8ASENTETÝK   K1AABCDABCDABCDABCDABCDABCDABCDAB          ABCDABCDAB          ABCDABCDAB                                                  
+7108      90019ÇAÐRI     ÖRNEK19   8ASENTETÝK   K2A                                                                                ABCDABCDABCDABCDABCDABCDABCDABCDABCDABCD
+7108      90020ÇAÐRI     ÖRNEK20   8ASENTETÝK   K1AABCDABCDABCDABCDABCDABCDABCDAB          ABCDABCDAB          ABCDABCDAB                                                  
+7108      90020ÇAÐRI     ÖRNEK20   8ASENTETÝK   K2A                                                                                ABCDABCDABCDABCDABCDABCDABCDABCDABCDABCD
+7108      90021ÇAÐRI     ÖRNEK21   8ASENTETÝK   K1AABCDABCDABCDABCDABCDABCDABCDAB          ABCDABCDAB          ABCDABCDAB                                                  
+7108      90021ÇAÐRI     ÖRNEK21   8ASENTETÝK   K2A                                                                                ABCDABCDABCDABCDABCDABCDABCDABCDABCDABCD
+7108      90022ÇAÐRI     ÖRNEK22   8ASENTETÝK   K1AABCDABCDABCDABCDABCDABCDABCDAB          ABCDABCDAB          ABCDABCDAB                                                  
+7108      90022ÇAÐRI     ÖRNEK22   8ASENTETÝK   K2A                                                                                ABCDABCDABCDABCDABCDABCDABCDABCDABCDABCD
+7108      90023ÇAÐRI     ÖRNEK23   8ASENTETÝK   K1AABCDABCDABCDABCDABCDABCDABCDAB          ABCDABCDAB          ABCDABCDAB                                                  
+7108      90023ÇAÐRI     ÖRNEK23   8ASENTETÝK   K2A                                                                                ABCDABCDABCDABCDABCDABCDABCDABCDABCDABCD
+7108      90024ÇAÐRI     ÖRNEK24   8ASENTETÝK   K1AABCDABCDABCDABCDABCDABCDABCDAB          ABCDABCDAB          ABCDABCDAB                                                  
+7108      90024ÇAÐRI     ÖRNEK24   8ASENTETÝK   K2A                                                                                ABCDABCDABCDABCDABCDABCDABCDABCDABCDABCD
+7108      90025ÇAÐRI               8ASENTETÝK   K1AABCDABCDABCDABCDABCDABCDABCDAB          ABCDABCDAB          ABCDABCDAB                                                  

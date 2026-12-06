@@ -1,3 +1,4 @@
+import {readResultSnapshot} from "./result-snapshot-validation";
 import {studentNotices} from '../lib/student-notices';
 import {studentExam} from './student-insights';
 import {currentAcademicYear} from '../lib/academic-year';
@@ -112,14 +113,14 @@ readerRouter.patch("/reader-accounts/:id",manager,wrap(async(req,res)=>{
   if(!changed.count){res.status(404).json({error:"Hesap bulunamadı veya yetkiniz yok."});return;}res.json({message:"Hesap erişimi kapatıldı. Önceki oturum ve davetler geçersizdir."});
 }));
 readerRouter.get("/my-results",reader,wrap(async(req,res)=>{
-  const access=await prisma.studentResultAccess.findMany({where:{userId:req.user!.id,result:{studentPublished:true,nextRevision:null,school:{active:true}}},select:{id:true,studentNo:true,studentName:true,result:{select:{id:true,createdAt:true,snapshot:true,academicYear:true,key:{select:{publication:{select:{examDate:true}}}}}}},orderBy:{result:{createdAt:"desc"}},take:100});
-  res.json(access.filter(a=>!(a.result.snapshot as any)?.deletedAt).map(a=>({id:a.id,studentNo:a.studentNo,studentName:a.studentName,resultId:a.result.id,createdAt:a.result.createdAt,examName:(a.result.snapshot as unknown as StoredResult).keyName,schoolName:(a.result.snapshot as unknown as StoredResult).schoolName,academicYear:a.result.academicYear,expectedGrade:(a.result.snapshot as unknown as StoredResult).expectedGrade??null,examDate:a.result.key.publication?.examDate??null,summary:(a.result.snapshot as unknown as StoredResult).summary.find(s=>s.id===a.studentNo)})));
+  const access=await prisma.studentResultAccess.findMany({where:{userId:req.user!.id,result:{studentPublished:true,nextRevision:null,school:{active:true}}},select:{id:true,studentNo:true,studentName:true,result:{select:{id:true,createdAt:true,snapshot:true,academicYear:true,key:{select:{publication:{select:{examDate:true,publisher:{select:{id:true,name:true,logo:{select:{updatedAt:true}}}}}}}}}}},orderBy:{result:{createdAt:"desc"}},take:100});
+  res.json(access.map(a=>({...a,result:{...a.result,snapshot:readResultSnapshot(a.result.snapshot)}})).filter(a=>!a.result.snapshot.deletedAt).map(a=>({id:a.id,studentNo:a.studentNo,studentName:a.studentName,resultId:a.result.id,createdAt:a.result.createdAt,examName:(a.result.snapshot as unknown as StoredResult).keyName,schoolName:(a.result.snapshot as unknown as StoredResult).schoolName,academicYear:a.result.academicYear,keyFingerprint:(a.result.snapshot as any).keyFingerprint??null,expectedGrade:(a.result.snapshot as unknown as StoredResult).expectedGrade??null,examDate:a.result.key.publication?.examDate??null,publisher:a.result.key.publication?.publisher?{id:a.result.key.publication.publisher.id,name:a.result.key.publication.publisher.name}:null,logoUpdatedAt:a.result.key.publication?.publisher.logo?.updatedAt??null,summary:(a.result.snapshot as unknown as StoredResult).summary.find(s=>s.id===a.studentNo)})));
 }));
 async function ownExam(req:AuthenticatedRequest){
- const access=await prisma.studentResultAccess.findFirst({where:{id:id(req),userId:req.user!.id,result:{studentPublished:true,nextRevision:null,school:{active:true}}},select:{studentNo:true,result:{select:{schoolId:true,keyId:true,createdAt:true,snapshot:true}}}});
+ const access=await prisma.studentResultAccess.findFirst({where:{id:id(req),userId:req.user!.id,result:{studentPublished:true,nextRevision:null,school:{active:true}}},select:{studentNo:true,result:{select:{schoolId:true,keyId:true,academicYear:true,createdAt:true,snapshot:true}}}});
  if(!access)return null;
- let own;try{own=resultStudent(access.result.snapshot,access.studentNo);}catch{return null;}
- const view=await examView(access.result.schoolId,access.result.keyId,true);if(!view)return null;
+ let own;try{own=resultStudent(readResultSnapshot(access.result.snapshot),access.studentNo);}catch{return null;}
+ const cohort=await prisma.opticalResult.findMany({where:{schoolId:access.result.schoolId,keyId:access.result.keyId,academicYear:access.result.academicYear,studentPublished:true,nextRevision:null},select:{id:true}});const view=await examView(access.result.schoolId,access.result.keyId,true,undefined,new Set(cohort.map(r=>r.id)));if(!view)return null;
  const matches=view.data.students.filter(s=>compatibleStudent(s,own as typeof s));
  return matches.length===1?{view,person:matches[0],createdAt:access.result.createdAt}:null;
 }

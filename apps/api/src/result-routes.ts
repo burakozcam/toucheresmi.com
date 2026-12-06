@@ -26,15 +26,22 @@ const scope=(req:AuthenticatedRequest)=>schoolScope(req.user!);
 const wrap=(fn:(req:AuthenticatedRequest,res:express.Response)=>Promise<void>):express.RequestHandler=>async(req,res,next)=>{try{await fn(req as AuthenticatedRequest,res);}catch(e){if(e instanceof SecurityError){next(e);return;}if(e instanceof z.ZodError){res.status(400).json({error:e.issues[0]?.message});return;}if(e instanceof Error&&!((e as any).code)){res.status(400).json({error:e.message});return;}next(e);}};
 export async function examView(schoolId:string,keyId:string,publishedOnly=false,onStage?:(stage:string,ms:number)=>void,allowedResultIds?:Set<string>){
  let measuredAt=performance.now();const mark=(stage:string)=>{const now=performance.now();onStage?.(stage,now-measuredAt);measuredAt=now;};
- const all=await withResultSnapshots(prisma,await prisma.opticalResult.findMany({where:{keyId,nextRevision:null},omit:{snapshot:true},orderBy:{createdAt:"asc"}}));
+ // Read metadata first: unrelated academic years must not transfer large JSON snapshots.
+ const candidates=await prisma.opticalResult.findMany({where:{keyId,nextRevision:null},omit:{snapshot:true},orderBy:{createdAt:"asc"}});
+ const ownRows=await withResultSnapshots(prisma,candidates.filter(r=>(!allowedResultIds||allowedResultIds.has(r.id))&&r.schoolId===schoolId&&(!publishedOnly||r.studentPublished)));
  mark("resultsAndSnapshots");
- const own=all.filter(r=>(!allowedResultIds||allowedResultIds.has(r.id))&&r.schoolId===schoolId&&!isDeleted(r.snapshot)&&(!publishedOnly||r.studentPublished));
+ const own=ownRows.filter(r=>!isDeleted(r.snapshot));
  const view=aggregateResults(own);if(!view)return null;
  mark("studentPreparation");
  const cohortYears=new Set(own.map(row=>row.academicYear));
+ const snapshots=new Map(ownRows.map(row=>[row.id,row]));
+ const remaining=await withResultSnapshots(prisma,candidates.filter(row=>cohortYears.has(row.academicYear)&&!snapshots.has(row.id)));
+ for(const row of remaining)snapshots.set(row.id,row);
+ const all=candidates.flatMap(row=>{const loaded=snapshots.get(row.id);return loaded&&cohortYears.has(row.academicYear)?[loaded]:[];});
+ mark("cohortSnapshots");
  const grouped=new Map<string,typeof all>();
  for(const row of all){if(!cohortYears.has(row.academicYear)||isDeleted(row.snapshot)||snapshotFingerprint(row.snapshot as any)!==view.keyFingerprint)continue;const rows=grouped.get(row.schoolId)??[];rows.push(row);grouped.set(row.schoolId,rows);}
- const cohorts=[...grouped.values()].map(rows=>aggregateResults(rows)).filter(Boolean) as NonNullable<ReturnType<typeof aggregateResults>>[];
+ const cohorts=[...grouped.values()].map(rows=>rows.length===own.length&&rows.every((row,i)=>row.id===own[i].id)?view:aggregateResults(rows)).filter(Boolean) as NonNullable<ReturnType<typeof aggregateResults>>[];
  const locations=await prisma.school.findMany({where:{id:{in:cohorts.map(c=>c.schoolId)}},select:{id:true,city:true,district:true}});
  mark("cohortsAndLocations");
  const {rankings,generalCount}=resultRankings(view,cohorts,locations);

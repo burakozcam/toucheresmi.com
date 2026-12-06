@@ -1,5 +1,8 @@
 "use client";
 import {evaluationWarnings} from "../../lib/evaluation-warnings";
+import ListSkeleton from '../list-skeleton';
+import {activateViewSession,readSessionView,writeSessionView,clearSessionViews} from '../../lib/session-view-cache';
+import {downloadOpticalFile} from '../../lib/optical-download';
 import UiIcon from "../ui-icon";
 
 import ActionButton from "./action-button";
@@ -12,16 +15,18 @@ import type {OpticalSnapshot} from "../../lib/optical";
 import {compatibleEvaluation} from "../../../api/lib/evaluation-compatibility";
 import FmtGuess from "./fmt-guess";
 import SearchableSelect from "./searchable-select";
-import ExamPicker from "./exam-picker";
+import CatalogBrowser from "./catalog-browser";
 import LocationFields from "../location-fields";
 import SchoolLocationSelect from "./school-location-select";
 const archiveFailure=(e:unknown)=>e instanceof OpticalRequestError&&e.status===404?"TXT arşivi API’de bulunamadı. API ve Web güncellemesini birlikte tamamlayın.":(e as Error).message;
-type ArchivedTxt={id:string;name:string;size:number;createdAt:string;evaluatedAt:string|null;resultId:string|null;uploadedBy:string};
+type ArchivedTxt={id:string;name:string;size:number;createdAt:string;evaluatedAt:string|null;resultId:string|null;uploadedBy:string;sourceAvailable?:boolean};
 export default function OpticalEvaluation({token,onSaved,initialKeyId="",canCreateSchool=false}:{token:string;initialKeyId?:string;screen?:"upload"|"results";onSaved?:(id:string,schoolId:string,keyId:string)=>void;canCreateSchool?:boolean}){
+ activateViewSession(token);
+ const cached=readSessionView<{items:ArchivedTxt[];next:{before:string;beforeId:string}|null}>(token,"txt-archive");
  const catalog=useOpticalCatalog(token);
  const [suggestionsBusy,setSuggestionsBusy]=useState(false);
  const [schoolId,setSchoolId]=useState(""),[templateId,setTemplateId]=useState(""),[keyId,setKeyId]=useState(initialKeyId),[mergeSessions,setMergeSessions]=useState("true");
- const [localFiles,setLocalFiles]=useState<File[]>([]),[archive,setArchive]=useState<ArchivedTxt[]>([]),[selectedIds,setSelectedIds]=useState<string[]>([]),[archiveLoading,setArchiveLoading]=useState(true),[uploading,setUploading]=useState(false),[evaluating,setEvaluating]=useState(false);
+ const [localFiles,setLocalFiles]=useState<File[]>([]),[archive,setArchive]=useState<ArchivedTxt[]>(cached?.items??[]),[selectedIds,setSelectedIds]=useState<string[]>([]),[archiveLoading,setArchiveLoading]=useState(!cached),[uploading,setUploading]=useState(false),[evaluating,setEvaluating]=useState(false);
  const [error,setError]=useState(""),[archiveError,setArchiveError]=useState(""),[notice,setNotice]=useState(""),[snapshot,setSnapshot]=useState<OpticalSnapshot|null>(null);
  const [showSchoolForm,setShowSchoolForm]=useState(false),[schoolName,setSchoolName]=useState(""),[schoolCity,setSchoolCity]=useState(""),[schoolDistrict,setSchoolDistrict]=useState("");
  const [controlled,setControlled]=useState(false);
@@ -31,27 +36,27 @@ export default function OpticalEvaluation({token,onSaved,initialKeyId="",canCrea
  const [completedContext,setCompletedContext]=useState<{schoolId:string;keyId:string}|null>(null);
  const [completionWarnings,setCompletionWarnings]=useState<string[]>([]);
  function showResults(){if(snapshot&&completedContext)onSaved?.(snapshot.id!,completedContext.schoolId,completedContext.keyId);}
- async function deleteFile(id:string){if(!window.confirm(`${archive.find(f=>f.id===id)?.name??"TXT dosyası"} arşiv listesinden kaldırılacak. Mevcut sınav sonucu korunur. Onaylıyor musunuz?`))return;setError("");try{await opticalRequest(token,`/txt-files/${encodeURIComponent(id)}`,{method:"DELETE"});setArchive(rows=>rows.filter(f=>f.id!==id));setSelectedIds(ids=>ids.filter(value=>value!==id));}catch(e){setError((e as Error).message);}}
+ async function deleteFile(id:string){if(!window.confirm(`${archive.find(f=>f.id===id)?.name??"TXT dosyası"} arşiv listesinden kaldırılacak. Mevcut sınav sonucu korunur. Onaylıyor musunuz?`))return;setError("");try{await opticalRequest(token,`/txt-files/${encodeURIComponent(id)}`,{method:"DELETE"});setArchive(rows=>{const items=rows.filter(f=>f.id!==id);writeSessionView(token,"txt-archive",{items,next});return items;});setSelectedIds(ids=>ids.filter(value=>value!==id));}catch(e){setError((e as Error).message);}}
 
  const generation=useRef(0);
- const [next,setNext]=useState<{before:string;beforeId:string}|null>(null);
+ const [next,setNext]=useState<{before:string;beforeId:string}|null>(cached?.next??null);
  const loadArchive=useCallback(async(cursor?:{before:string;beforeId:string})=>{
    const request=++generation.current;
-   setArchiveLoading(true);
+   if(!cursor&&!readSessionView(token,"txt-archive"))setArchiveLoading(true);else if(cursor)setArchiveLoading(true);
    try{
      const params=new URLSearchParams({page:"1",...cursor});
      const {items,next}=await opticalRequest(token,"/txt-files?"+params,{signal:AbortSignal.timeout(12000)});
      if(request!==generation.current)return;
-     setArchive(current=>cursor?[...new Map([...current,...items].map(f=>[f.id,f])).values()]:items);
+     setArchive(current=>{const updated=cursor?[...new Map([...current,...items].map(f=>[f.id,f])).values()]:items;writeSessionView(token,"txt-archive",{items:updated,next});return updated;});
      setNext(next);setArchiveError("");
      if(!cursor)setSelectedIds(ids=>ids.filter(id=>items.some((row:ArchivedTxt)=>row.id===id)));
    }catch(e){if(request===generation.current)setArchiveError(archiveFailure(e));}
    finally{if(request===generation.current)setArchiveLoading(false);}
  },[token]);
- useEffect(()=>{setArchive([]);setNext(null);setSelectedIds([]);void loadArchive();return()=>{generation.current++;};},[loadArchive]);
+ useEffect(()=>{const saved=readSessionView<{items:ArchivedTxt[];next:{before:string;beforeId:string}|null}>(token,"txt-archive");setArchive(saved?.items??[]);setNext(saved?.next??null);setSelectedIds([]);void loadArchive();const clear=()=>{generation.current++;setArchive([]);setNext(null);setSelectedIds([]);setArchiveError("Oturum veya yetki değişti. Bu liste yeniden doğrulanmalıdır.");};window.addEventListener("ks-session-views-cleared",clear);return()=>{generation.current++;window.removeEventListener("ks-session-views-cleared",clear);};},[loadArchive,token]);
  function invalidate(){setSnapshot(null);setError("");setNotice("");}
  function pick(files:File[]){setError("");if(files.length>10||files.some(f=>!f.size||f.size>2*1024*1024||!/\.txt$/i.test(f.name))){setLocalFiles([]);if(input.current)input.current.value="";setError("1–10 adet TXT seçin. Her dosya boş olmayan ve en fazla 2 MB boyutunda olmalı.");return;}setLocalFiles(files);}
- async function storeFiles(files:File[]){if(uploadLock.current)throw Error("Bir TXT yükleme işlemi sürüyor. Tamamlanmasını bekleyin.");uploadLock.current=true;setUploading(true);setError("");try{const cached=files.flatMap(f=>uploadedFiles.current.get(f)??[]);const fresh=files.filter(f=>!uploadedFiles.current.has(f));let saved:ArchivedTxt[]=[];if(fresh.length){const body=new FormData();for(const f of fresh)body.append("files",f);saved=await opticalRequest(token,"/txt-files",{method:"POST",body});if(saved.length!==fresh.length)throw Error("TXT yükleme yanıtı eksik. Dosya listesini yenileyin.");fresh.forEach((f,i)=>uploadedFiles.current.set(f,[saved[i]]));}const all=[...new Map([...cached,...saved].map(f=>[f.id,f])).values()];setArchive(current=>[...new Map([...saved,...current].map(f=>[f.id,f])).values()]);setSelectedIds(all.map(f=>f.id));setLocalFiles(current=>current.filter(f=>!files.includes(f)));if(input.current)input.current.value="";setArchiveError("");setNotice(`${all.length} TXT sunucuya yüklendi ve seçildi.`);}finally{uploadLock.current=false;setUploading(false);}}
+ async function storeFiles(files:File[]){if(uploadLock.current)throw Error("Bir TXT yükleme işlemi sürüyor. Tamamlanmasını bekleyin.");uploadLock.current=true;setUploading(true);setError("");try{const cached=files.flatMap(f=>uploadedFiles.current.get(f)??[]);const fresh=files.filter(f=>!uploadedFiles.current.has(f));let saved:ArchivedTxt[]=[];if(fresh.length){const body=new FormData();for(const f of fresh)body.append("files",f);saved=await opticalRequest(token,"/txt-files",{method:"POST",body});if(saved.length!==fresh.length)throw Error("TXT yükleme yanıtı eksik. Dosya listesini yenileyin.");fresh.forEach((f,i)=>uploadedFiles.current.set(f,[saved[i]]));}const all=[...new Map([...cached,...saved].map(f=>[f.id,f])).values()];setArchive(current=>{const items=[...new Map([...saved,...current].map(f=>[f.id,f])).values()];writeSessionView(token,"txt-archive",{items,next});return items;});setSelectedIds(all.map(f=>f.id));setLocalFiles(current=>current.filter(f=>!files.includes(f)));if(input.current)input.current.value="";setArchiveError("");setNotice(`${all.length} TXT sunucuya yüklendi ve seçildi.`);}finally{uploadLock.current=false;setUploading(false);}}
  async function uploadFiles(){try{await storeFiles(localFiles);}catch(e){setError((e as Error).message);}}
  const template=catalog.templates.find(t=>t.id===templateId),exam=catalog.keys.find(k=>k.id===keyId);
  const incompatible=!!template&&!!exam&&exam.evaluationReady!==false&&!compatibleEvaluation(template,exam);
@@ -78,14 +83,14 @@ export default function OpticalEvaluation({token,onSaved,initialKeyId="",canCrea
    <div className="studio-actions"><ActionButton data-help-id="panel-optical-evaluation-5" intent="manage" className="button button-navy" disabled={!localFiles.length||uploading||evaluating} onClick={()=>void uploadFiles()}>{uploading?"Sunucuya yükleniyor…":"TXT’leri sunucuya yükle"}</ActionButton><ActionButton data-help-id="panel-optical-evaluation-6" intent="manage" className="button button-quiet" disabled={archiveLoading||uploading||evaluating} onClick={()=>void loadArchive()}>Dosya listesini yenile</ActionButton></div>
    {archiveError&&<p className="notice error" role="alert">{archiveError}</p>}
    <h3 className="txt-archive-title">Sunucudaki TXT dosyaları</h3><p className="field-help">Yeşil: değerlendirilmedi · Gri: değerlendirildi. Her ikisi de seçilebilir.</p>
-   <div className="txt-archive-list" aria-label="Sunucudaki TXT dosyaları"><div className="txt-archive-row txt-archive-head"><input data-help-id="panel-optical-evaluation-7" type="checkbox" aria-label="İlk 10 TXT dosyasını seç" disabled={!archive.length||evaluating} checked={archive.length>0&&archive.slice(0,10).every(f=>selectedIds.includes(f.id))} onChange={e=>{invalidate();setSelectedIds(e.target.checked?archive.slice(0,10).map(f=>f.id):[]);}}/><span>Dosya adı / durum</span><span>Yüklenme tarihi</span><span>Sil</span></div>
-   {archiveLoading&&!archive.length&&<p role="status">TXT arşivi yükleniyor…</p>}{!archiveLoading&&!archive.length&&!archiveError&&<p className="exam-file-table-empty">Henüz sunucuya TXT yüklenmedi.</p>}
-   {archive.map(file=><div className={`txt-archive-row ${file.evaluatedAt?"txt-evaluated":"txt-pending"}`} key={file.id}><input data-help-id="panel-optical-evaluation-8" type="checkbox" aria-label={`${file.name} dosyasını seç`} checked={selectedIds.includes(file.id)} disabled={evaluating} onChange={()=>toggle(file.id)}/><span><strong>{file.name} <small className="txt-uploader">· {file.uploadedBy}</small></strong><small>{file.evaluatedAt?"Değerlendirildi":"Değerlendirilmedi"} · {(file.size/1024).toLocaleString("tr-TR",{maximumFractionDigits:1})} KB</small></span><time dateTime={file.createdAt}>{new Date(file.createdAt).toLocaleString("tr-TR",{timeZone:"Europe/Istanbul",dateStyle:"short",timeStyle:"short"})}</time><ActionButton data-help-id="panel-optical-evaluation-9" intent="neutral" loading={evaluating} type="button" className="button button-quiet" aria-label={`${file.name} dosyasını sil`} title="TXT dosyasını sil" disabled={evaluating||uploading} onClick={()=>void deleteFile(file.id)}><UiIcon name="trash"/></ActionButton></div>)}
+   <div className="txt-archive-list" aria-label="Sunucudaki TXT dosyaları"><div className="txt-archive-row txt-archive-head"><input data-help-id="panel-optical-evaluation-7" type="checkbox" aria-label="İlk 10 TXT dosyasını seç" disabled={!archive.length||evaluating} checked={archive.length>0&&archive.slice(0,10).every(f=>selectedIds.includes(f.id))} onChange={e=>{invalidate();setSelectedIds(e.target.checked?archive.slice(0,10).map(f=>f.id):[]);}}/><span>Dosya adı / durum</span><span>Yüklenme tarihi</span><span>İşlemler</span></div>
+   {archiveLoading&&!archive.length&&<ListSkeleton rows={4} label="TXT arşivi yükleniyor"/>}{!archiveLoading&&!archive.length&&!archiveError&&<p className="exam-file-table-empty">Henüz sunucuya TXT yüklenmedi.</p>}
+   {archive.map(file=><div className={`txt-archive-row ${file.evaluatedAt?"txt-evaluated":"txt-pending"}`} key={file.id}><input data-help-id="panel-optical-evaluation-8" type="checkbox" aria-label={`${file.name} dosyasını seç`} checked={selectedIds.includes(file.id)} disabled={evaluating} onChange={()=>toggle(file.id)}/><span><strong>{file.name} <small className="txt-uploader">· {file.uploadedBy}</small></strong><small>{file.evaluatedAt?"Değerlendirildi":"Değerlendirilmedi"} · {(file.size/1024).toLocaleString("tr-TR",{maximumFractionDigits:1})} KB</small></span><time dateTime={file.createdAt}>{new Date(file.createdAt).toLocaleString("tr-TR",{timeZone:"Europe/Istanbul",dateStyle:"short",timeStyle:"short"})}</time><span className="txt-row-actions">{file.sourceAvailable===false?<small>Özgün kaynak bulunamadı</small>:<button data-help-id="panel-optical-evaluation-9x" type="button" className="button button-quiet" disabled={evaluating||uploading} onClick={()=>void downloadOpticalFile(token,`/txt-files/${encodeURIComponent(file.id)}/download`,file.name).catch(e=>setError(e.message))}>TXT İndir</button>}<ActionButton data-help-id="panel-optical-evaluation-9" intent="neutral" loading={evaluating} type="button" className="button button-quiet" aria-label={`${file.name} dosyasını sil`} title="TXT dosyasını sil" disabled={evaluating||uploading} onClick={()=>void deleteFile(file.id)}><UiIcon name="trash"/></ActionButton></span></div>)}
    </div>{next&&<button data-help-id="panel-optical-evaluation-10x" className="button button-quiet" disabled={archiveLoading||uploading||evaluating} onClick={()=>void loadArchive(next)}>10 kayıt daha göster</button>}<p className="field-help">{archive.length} dosya gösteriliyor · {selectedIds.length} dosya işaretli</p>
    {selectedIds.length>10&&<p className="notice error" role="alert">Bir değerlendirmede en fazla 10 dosya seçin.</p>}
   </section>
   <div className="exam-upload-settings"><section className="exam-upload-card"><header className="exam-upload-card-header"><span className="exam-upload-icon" aria-hidden="true">▤</span><div><h2>2. Seçilen dosyaları değerlendirin</h2><p>Sınav, FMT ve kurumu seçip Yükle’ye basın.</p></div></header>
-   <div className="exam-upload-field"><span>Sınav</span><ExamPicker exams={catalog.keys} value={keyId} disabled={evaluating} onChange={id=>{setKeyId(id);invalidate();}}/>{catalog.loading.keys&&<small role="status">Sınav listesi yükleniyor…</small>}</div>
+   <div className="exam-upload-field"><span>Sınav</span><CatalogBrowser token={token} value={keyId} disabled={evaluating} onSelect={key=>{catalog.setKeys(current=>[...current.filter(k=>k.id!==key.id),key]);setKeyId(key.id);invalidate();}}/>{catalog.loading.keys&&<small role="status">Sınav listesi yükleniyor…</small>}</div>
    {exam?.evaluationReady===false&&<p className="notice">{exam.evaluationIssue}</p>}
    <div className="exam-upload-field"><span>FMT</span><SearchableSelect label="FMT Seçiniz" value={templateId} disabled={evaluating} options={catalog.templates.map(t=>({id:t.id,label:t.name,detail:[t.grade?`${t.grade}. sınıf`:"",`${t.layout.lineLength} karakter`].filter(Boolean).join(" · ")}))} placeholder="FMT adı veya sınıf ara…" emptyMessage={catalog.loading.templates?"FMT listesi yükleniyor…":"Seçilebilir FMT bulunamadı."} onChange={id=>{setTemplateId(id);invalidate();}}/></div>
    {incompatible&&<p className="notice" role="status">FMT ile sınavın sınıfı veya soru dağılımı farklı görünüyor. Doğrulanmış diğer kayıt düzenleri denenecek; güvenilir okunamayan dersler değerlendirilmeden bildirilecek.</p>}

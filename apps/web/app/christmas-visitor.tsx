@@ -98,6 +98,7 @@ function Visitor({ onDismiss }: { onDismiss: () => void }) {
     }
     function walk(from: number) {
       if (disposed) return;
+      if(motion.matches){travel?.cancel();actor.style.transform=`translateX(${Math.min(120,limit())}px)`;scene.dataset.paused='true';return;}
       const end = direction === 1 ? limit() : 0;
       scene.dataset.direction = direction === 1 ? "right" : "left";
       travel = actor.animate([{ transform: `translateX(${from}px)` }, { transform: `translateX(${end}px)` }], {
@@ -193,6 +194,10 @@ function Visitor({ onDismiss }: { onDismiss: () => void }) {
     function preference() { clearEffects(); greet.current(false); resize();if(canTrackHead())startHead();else stopHead(); }
     const observer = new ResizeObserver(resize); observer.observe(scene);
     const giftTimer = setInterval(gifts, 10500);
+    // Keep every underlying page control usable as the visitor crosses the viewport.
+    const avoidControls=()=>{const box=actor.getBoundingClientRect();const overlap=[...document.querySelectorAll<HTMLElement>('a,button,input,select,textarea')].some(node=>{if(scene.contains(node))return false;const r=node.getBoundingClientRect();return r.width>0&&r.height>0&&r.bottom>box.top-34&&r.top<box.bottom&&r.right>box.left-10&&r.left<box.right+20;});actor.style.visibility=overlap?'hidden':'';};
+    const controlTimer=setInterval(avoidControls,250);avoidControls();
+
     document.addEventListener("visibilitychange", visibility);
     motion.addEventListener("change", preference);
     mobile.addEventListener("change",preference);
@@ -200,7 +205,7 @@ function Visitor({ onDismiss }: { onDismiss: () => void }) {
     window.addEventListener("pointermove",pointerMove,{passive:true});
     walk(0);
     return () => {
-      disposed = true; clearTimeout(hoverTimer); clearInterval(giftTimer); observer.disconnect();
+      disposed = true; clearTimeout(hoverTimer); clearInterval(giftTimer);clearInterval(controlTimer); observer.disconnect();
       document.removeEventListener("visibilitychange", visibility); motion.removeEventListener("change", preference);
       mobile.removeEventListener("change",preference);finePointer.removeEventListener("change",preference);window.removeEventListener("pointermove",pointerMove);stopHead();
       travel?.cancel(); clearEffects(); fire.current = () => {}; greet.current = () => {};

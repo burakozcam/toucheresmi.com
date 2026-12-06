@@ -1,4 +1,5 @@
 "use client";
+import CatalogBrowser from './catalog-browser';
 import {useOperationGuard} from "../../lib/use-operation-guard";
 import {loadSheetJs} from '../../lib/load-sheetjs';
 import {downloadKeyTemplate} from '../../lib/optical-admin-validation';
@@ -37,7 +38,7 @@ type AnswerKeyRecord = {
   files: AnswerKeyFile[];
 };
 
-export default function AnswerKeyManagement({ token, initialMode="",onEvaluate, readOnly = false, initialPublicationId = "", onAddExam }: { token: string;initialMode?:string;onEvaluate?:(id:string)=>void; readOnly?: boolean; initialPublicationId?: string; onAddExam?: () => void }) {
+function ManagedAnswerKeys({ token, initialMode="",onEvaluate, readOnly = false, initialPublicationId = "", onAddExam }: { token: string;initialMode?:string;onEvaluate?:(id:string)=>void; readOnly?: boolean; initialPublicationId?: string; onAddExam?: () => void }) {
   const visibilityLocks=useRef(new Set<string>());
   const [rowState,setRowState]=useState<Record<string,{busy?:boolean;error?:string}>>({});
   const [publishers, setPublishers] = useState<Publisher[]>([]);
@@ -434,3 +435,5 @@ export default function AnswerKeyManagement({ token, initialMode="",onEvaluate, 
     }
   }
 }
+
+export default function AnswerKeyManagement(props:Parameters<typeof ManagedAnswerKeys>[0]){return props.readOnly?<CatalogBrowser token={props.token} mode="archive"/>:<ManagedAnswerKeys {...props}/>;}

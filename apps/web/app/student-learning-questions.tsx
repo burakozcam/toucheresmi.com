@@ -1,11 +1,9 @@
-"use client";
-import {useRef,useState} from 'react';
+'use client';
 import type {StudentExam} from '../../api/src/student-insights';
+import LearningSearchLink from './learning-search-link';
 type Question=NonNullable<StudentExam['wrongQuestions']>[number];
 export default function StudentLearningQuestions({questions}:{questions:Question[]}){
- const dialog=useRef<HTMLDialogElement>(null),trigger=useRef<HTMLButtonElement|null>(null);const [selected,setSelected]=useState<Question|null>(null);
- const close=()=>{dialog.current?.close();setSelected(null);trigger.current?.focus({preventScroll:true});};
  if(!questions.length)return <p className="learning-video-missing">Bu yayımlanmış sınavda gösterilebilir yanlış soru veya kazanım kaydı yok.</p>;
  const groups=[...new Map(questions.map(q=>[`${q.lesson}\0${q.code}\0${q.outcome}`,{...q,numbers:questions.filter(other=>other.lesson===q.lesson&&other.code===q.code&&other.outcome===q.outcome).map(other=>other.number)}])).values()];
- return <><div className="learning-questions">{[...new Set(questions.map(q=>q.lesson))].map(lesson=><section key={lesson}><h4>{lesson}</h4><ul>{groups.filter(q=>q.lesson===lesson).map(q=><li key={`${q.code}-${q.outcome}`}><span>{q.numbers.join(', ')}. soru{q.numbers.length===1?'':'lar'} · {q.outcome}</span>{q.videoId?(q.videoEmbedded?<button className="button button-quiet" onClick={e=>{trigger.current=e.currentTarget;setSelected(q);dialog.current?.showModal();}}>▶ YouTube’dan İzle</button>:<a href={`https://www.youtube.com/watch?v=${q.videoId}`} target="_blank" rel="noopener noreferrer" referrerPolicy="no-referrer">▶ YouTube’dan İzle</a>):<span className="learning-video-missing">Video henüz eklenmedi</span>}</li>)}</ul></section>)}</div><dialog className="learning-video-dialog" ref={dialog} aria-labelledby="learning-video-title" onCancel={e=>{e.preventDefault();close();}}><button onClick={close} autoFocus className="button button-quiet">Kapat</button><h3 id="learning-video-title">{selected?.lesson} · {selected?.outcome}</h3>{selected?.videoId&&<iframe title="Kazanım konu anlatımı · YouTube" src={`https://www.youtube-nocookie.com/embed/${selected.videoId}?autoplay=0&playsinline=1`} referrerPolicy="strict-origin-when-cross-origin" allow="encrypted-media; picture-in-picture; fullscreen" allowFullScreen/>}<p>Oynatılamıyorsa <a href={selected?.videoId?`https://www.youtube.com/watch?v=${selected.videoId}`:undefined} target="_blank" rel="noopener noreferrer" referrerPolicy="no-referrer">aynı videoyu YouTube’da aç</a>.</p></dialog></>;
+ return <div className="learning-questions">{[...new Set(questions.map(q=>q.lesson))].map(lesson=><section key={lesson}><h4>{lesson}</h4><ul>{groups.filter(q=>q.lesson===lesson).map(q=><li key={`${q.code}-${q.outcome}`}><span>{q.numbers.join(', ')}. soru{q.numbers.length===1?'':'lar'} · {q.outcome}</span><LearningSearchLink grade={q.grade} lesson={q.lesson} outcome={q.outcome}/></li>)}</ul></section>)}</div>;
 }

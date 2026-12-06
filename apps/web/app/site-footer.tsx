@@ -22,7 +22,7 @@ export default function SiteFooter({home=false}:{home?:boolean}) {
         <Link href="/pdf-duzenleyici">PDF ve Belge Araçları</Link>
         <Link href="/contact">İletişim</Link>
         <a href="/contact#contact-form">destek@kurumsalsinav.com</a>
-        <ConsentPreferences/>
+        <a className="footer-maker" href="https://burakweb.com" target="_blank" rel="noopener noreferrer">burakweb.com</a><ConsentPreferences/>
         {home && <a href="/seasonal/music-credit.txt">Noel müziği: Musicphrase</a>}
       </nav>
     </footer>

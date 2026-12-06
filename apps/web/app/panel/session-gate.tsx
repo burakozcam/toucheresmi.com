@@ -13,6 +13,6 @@ export default function SessionGate({verified=false,children,message,displayName
   update();media.addEventListener('change',update);return()=>{if(timer)clearInterval(timer);media.removeEventListener('change',update);};
  },[verified]);
  const greeting=istanbulGreeting();
- const name=displayName?.trim();
- return <div className={`panel-session-gate ${verified?'session-verified':''}`} role={verified?undefined:'status'} aria-live="polite">{name?<div className="session-welcome"><p className="session-greeting">Hoş geldiniz, {name}</p><p className="session-time-greeting">{greeting}!</p></div>:null}<SecurityLock/>{!verified&&<span className="session-demo matrix-code" aria-hidden="true">{code}</span>}<p>{verified?name?'Oturum doğrulandı':message??'Oturum doğrulandı':message??'Oturum kontrol ediliyor…'}</p>{children}</div>;
+ const name=verified?displayName?.trim():undefined;
+ return <div className={`panel-session-gate ${verified?'session-verified':''}`} role={verified?undefined:'status'} aria-live="polite">{name?<div className="session-welcome"><p className="session-greeting">Hoş geldiniz, {name}</p><p className="session-time-greeting">{greeting}!</p></div>:null}<SecurityLock/><span className="session-demo matrix-code" aria-hidden="true">{code}</span><p>{message??(verified?'Panel açılıyor…':'Oturum bilgileri kontrol ediliyor…')}</p>{children}</div>;
 }

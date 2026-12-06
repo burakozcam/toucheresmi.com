@@ -1,3 +1,4 @@
+import {uploadFilename} from './file-names';
 import {SecurityError} from "./security-errors";
 import crypto from "node:crypto";
 import fs from "node:fs";
@@ -23,3 +24,5 @@ export async function readArchivedTxts(user:NonNullable<AuthenticatedRequest["us
 export function evaluatedContext(item:Awaited<ReturnType<typeof readArchivedTxts>>[number],schoolId:string,keyId:string){return [...(item.row.uses??[]).map(use=>use.result),item.row.result].find(result=>result?.schoolId===schoolId&&result?.keyId===keyId);}
 
 export function archiveName(original:string){const base=(original.split(/[\\/]/).at(-1)??"sonuc.txt").replace(/[\x00-\x1f]/g," ").trim().replace(/\.txt$/i,"").trim()||"sonuc";return base.slice(0,196)+".txt";}
+
+export const originalTxtName=(name:string)=>uploadFilename(name).split(/[\\/]/).at(-1)!.replace(/[\x00-\x1f\x7f]/g,"")||"sonuc.txt";

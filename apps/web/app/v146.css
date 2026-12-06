@@ -29,5 +29,3 @@
 @media(prefers-reduced-motion:reduce){.panel-session-gate>.security-lock{animation:none}.panel-session-gate .lock-shackle{transition:none}.session-success-flash{display:none}}
 
 .dashboard .breadcrumbs .access-badge{color:#135b3b;margin:0}:root[data-theme=dark] .dashboard .breadcrumbs .access-badge{color:#9ceac2}.dashboard .breadcrumbs .temporary-remaining{color:var(--muted);margin:0}
-
-.next-generation .home-brand-finale .release-date{color:#b9c9df}

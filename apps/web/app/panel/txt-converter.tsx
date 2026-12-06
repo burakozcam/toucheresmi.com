@@ -11,8 +11,8 @@ type Report={sourceLines:number;outputLines:number;sourceWidth:number;targetWidt
 function lessonName(n:string){const key=n.trim().toLocaleUpperCase("tr-TR");return({"İNKILAP":"SOSYAL","SOSYAL BİLGİLER":"SOSYAL","TARİH":"SOSYAL","DİN KÜLTÜRÜ":"DİN","FEN BİLİMLERİ":"FEN"}as Record<string,string>)[key]??key;}
 function preview(lines:string[],layout?:OpticalLayout){const field=layout?.fields.identity;return lines.map(l=>field?l.slice(0,field.start-1)+"*".repeat(Math.max(0,Math.min(field.length,l.length-field.start+1)))+l.slice(field.start-1+field.length):l).join("\n");}
 function save(blob:Blob,name:string){const url=URL.createObjectURL(blob),a=document.createElement("a");a.href=url;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),30000);}
-export default function TxtConverter({token}:{token:string}){
-  const[templates,setTemplates]=useState<TemplateRecord[]>([]),[sourceId,setSourceId]=useState(""),[targetId,setTargetId]=useState(""),[file,setFile]=useState<File|null>(null),[lessonMap,setLessonMap]=useState<Record<string,string>>({});
+export default function TxtConverter({token,initialSourceId=""}:{token:string;initialSourceId?:string}){
+  const[templates,setTemplates]=useState<TemplateRecord[]>([]),[sourceId,setSourceId]=useState(initialSourceId),[targetId,setTargetId]=useState(""),[file,setFile]=useState<File|null>(null),[lessonMap,setLessonMap]=useState<Record<string,string>>({});
   const[inputEncoding,setInputEncoding]=useState("auto"),[outputEncoding,setOutputEncoding]=useState("windows-1254"),[lineEnding,setLineEnding]=useState("crlf"),[allowLoss,setAllowLoss]=useState(false),[checked,setChecked]=useState(false),[report,setReport]=useState<Report|null>(null),[busy,setBusy]=useState(false),[loading,setLoading]=useState(true),[error,setError]=useState(""),[notice,setNotice]=useState("");
   const source=templates.find(t=>t.id===sourceId),target=templates.find(t=>t.id===targetId);
   function invalidate(){setReport(null);setChecked(false);setAllowLoss(false);setError("");setNotice("");}

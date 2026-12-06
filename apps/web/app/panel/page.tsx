@@ -1,4 +1,5 @@
 "use client";
+import {activateViewSession,updateViewScope,clearSessionViews} from '../../lib/session-view-cache';
 import {currentAcademicYear} from "../../../api/lib/academic-year";
 import SessionGate from './session-gate';
 import {sessionDisplayName} from '../../lib/session-greeting';
@@ -18,7 +19,8 @@ const OwnerArcade=dynamic(()=>import("../owner-arcade"),{loading:()=> <div class
 import ActionButton from "./action-button";
 const DealerManagement=dynamic(()=>import("./dealer-management"),{loading:()=> <div className="panel-loading" role="status" aria-busy="true">Ekran yükleniyor…</div>});
 const DealerActivities=dynamic(()=>import("./dealer-activities"),{loading:()=> <div className="panel-loading" role="status" aria-busy="true">Ekran yükleniyor…</div>});
-import DealerStatus from "./dealer-status";
+import DealerStatus, {type DealerPolicy} from "./dealer-status";
+import {startVisiblePolling} from "../../lib/visible-polling";
 const AccountSecurity=dynamic(()=>import("./account-security"),{loading:()=> <div className="panel-loading" role="status" aria-busy="true">Ekran yükleniyor…</div>});
 const ExamWorkspace=dynamic(()=>import("./exam-workspace"),{loading:()=> <div className="panel-loading" role="status" aria-busy="true">Ekran yükleniyor…</div>});
 const ResultEditor=dynamic(()=>import("./result-editor"),{loading:()=> <div className="panel-loading" role="status" aria-busy="true">Ekran yükleniyor…</div>});
@@ -86,8 +88,8 @@ const pages: Record<Section, { title: string; eyebrow: string; description: stri
  dealers:{title:"Bayiler",eyebrow:"BAYİ YÖNETİMİ",description:"Hesaplar, işlem yetkileri, yayınevi bölgeleri ve günlük öğrenci kotaları.",action:""},
  "dealer-activities":{title:"Bayi Faaliyetleri",eyebrow:"İŞLEM TAKİBİ",description:"Değerlendirme, düzenleme, silme ve rapor işlemlerini inceleyin.",action:""},
  "e-students":{title:"Öğrenciler",eyebrow:"E-SINAV",description:"Excel öğrenci yükleme ve özel gruplar.",action:""},
- "e-exams":{title:"Sınavlar",eyebrow:"E-SINAV",description:"Dijital optik atamaları, süre, teslim ve sonuç yayını.",action:""},
- "e-files":{title:"Dosya Yönetimi",eyebrow:"E-SINAV",description:"Öğrencilere özel PDF erişimleri.",action:""},
+ "e-exams":{title:"Sınav Atamaları",eyebrow:"E-SINAV",description:"Dijital optik atamaları, süre, teslim ve sonuç yayını.",action:""},
+ "e-files":{title:"PDF Paylaşımı",eyebrow:"E-SINAV",description:"Öğrencilere özel PDF erişimleri.",action:""},
  "bulk-exams":{title:"Toplu Sınav Ekle",eyebrow:"SINAV YÖNETİMİ",description:"Excel sütunlarıyla çok sayıda sınav ve cevap anahtarı hazırlayın.",action:""},
  "result-editor":{title:"Sınav Verilerini Düzenle",eyebrow:"SINAV VERİLERİ",description:"Öğrenci ve cevap bilgilerini kontrol ederek yeni sonuç revizyonu oluşturun.",action:""},
  announcements:{title:"Duyurular",eyebrow:"ARAÇLAR",description:"Güncel duyurular ve duyuru geçmişi.",action:""},
@@ -99,16 +101,16 @@ const pages: Record<Section, { title: string; eyebrow: string; description: stri
   "fmt-share": {title:"FMT Paylaş ve İndir",eyebrow:"SÜRELİ FMT PAYLAŞIMI",description:"7108, 8050 ve kayıtlı FMT dosyalarını ayrı ayrı veya birlikte süreli paylaşın.",action:"Paylaş"},
   "share-links": {title:"Paylaşım Bağlantıları",eyebrow:"PAYLAŞIM YÖNETİMİ",description:"FMT, cevap anahtarı PDF ve üyelik bağlantılarını yönetin.",action:"Bağlantıları yönet"},
   "fmt-download": {title:"FMT Paylaş ve İndir",eyebrow:"FMT DOSYALARI",description:"Optik okuma programınız için kayıtlı FMT şablonlarını indirin.",action:"FMT indir"},
-  "txt-converter": {title:"FMT Dönüştürücü",eyebrow:"OPTİK DOSYA ARAÇLARI",description:"TXT dosyanızı kayıtlı kaynak ve hedef FMT yerleşimleri arasında dönüştürün.",action:"FMT dönüştür"},
+  "txt-converter": {title:"FMT Merkezi",eyebrow:"OPTİK DOSYA ARAÇLARI",description:"TXT dosyanızı kayıtlı kaynak ve hedef FMT yerleşimleri arasında dönüştürün.",action:"FMT dönüştür"},
  results: { title: "Sınav Sonuçları", eyebrow: "", description: "Sınavınızı seçin, sonuçları inceleyin ve raporlarınızı indirin.", action: "Sonuç al" },
   exam: { title: "Sınav Değerlendir", eyebrow: "OPTİK DEĞERLENDİRME", description: "TXT dosyanızı FMT ve cevap anahtarıyla değerlendirin; sonuç listesi ve öğrenci karneleri alın.", action: "TXT seç" },
   "data-delete":{title:"Veri Silme",eyebrow:"",description:"TXT değerlendirme kayıtlarını kaldırın veya geri alın.",action:""},
   "test-center": {title:"Test Merkezi",eyebrow:"SALT OKUNUR TEST RAPORU",description:"Gerçek yerel test sonuçları ve çalıştırılmayan kontroller.",action:"Raporu görüntüle"},
   "exam-records": { title: "Sınav ve Cevap Anahtarı Yönetimi", eyebrow: "SINAV YÖNETİMİ", description: "Yayınevine göre sınav kaydı oluşturun, cevap anahtarını ekleyin ve kayıtları sınıf sınıf yönetin.", action: "Sınav ekle" },
   "optical-keys": { title: "Değerlendirme Anahtarları", eyebrow: "CEVAP ANAHTARLARI", description: "Soru cevapları, kitapçık eşleştirmeleri ve kazanımları değerlendirmeye hazırlayın.", action: "Anahtar ekle" },
-  "fmt-upload": { title: "FMT Yönetimi", eyebrow: "", description: "FMT şablonlarını yönetin, ekleyin ve paylaşın.", action: "FMT dosyası seç" },
-  "fmt-edit": { title: "FMT Yönetimi", eyebrow: "", description: "FMT şablonlarını yönetin, ekleyin ve paylaşın.", action: "Şablonları görüntüle" },
-  "fmt-delete": { title: "FMT Yönetimi", eyebrow: "", description: "FMT şablonlarını yönetin, ekleyin ve paylaşın.", action: "Şablonları görüntüle" },
+  "fmt-upload": { title: "FMT Merkezi", eyebrow: "", description: "FMT şablonlarını yönetin, ekleyin ve paylaşın.", action: "FMT dosyası seç" },
+  "fmt-edit": { title: "FMT Merkezi", eyebrow: "", description: "FMT şablonlarını yönetin, ekleyin ve paylaşın.", action: "Şablonları görüntüle" },
+  "fmt-delete": { title: "FMT Merkezi", eyebrow: "", description: "FMT şablonlarını yönetin, ekleyin ve paylaşın.", action: "Şablonları görüntüle" },
   "school-add": { title: "Kurum Yönetimi", eyebrow: "KURUM YÖNETİMİ", description: "Kurum ekleyin, bilgilerini düzenleyin ve durumunu aynı ekranda yönetin.", action: "Yeni kurum ekle" },
   "school-edit": { title: "Kurum Düzenle", eyebrow: "KURUM YÖNETİMİ", description: "Kayıtlı kurum bilgilerini görüntüleyip güncelleyin.", action: "Kurumları görüntüle" },
   "school-delete": { title: "Kurum Durumu", eyebrow: "KURUM YÖNETİMİ", description: "İlişkili sınav ve değerlendirmeler korunarak kurumları pasife alın veya yeniden aktifleştirin.", action: "Kurumları görüntüle" },
@@ -133,12 +135,12 @@ const pages: Record<Section, { title: string; eyebrow: string; description: stri
 
 const groups: { title: string; items: { id: Section; label: string; icon: string }[] }[] = [
   { title: "Sınav Değerlendir", items: [{ id: "exam", label: "Sınav Değerlendir", icon: "⇧" },{ id: "results", label: "Sınav Sonuçları", icon: "▥" },{id:"reevaluate",label:"Tekrar Değerlendir",icon:"refresh"}, { id: "exam-records", label: "Sınav ve Cevap Anahtarı Yönetimi", icon: "＋" },{id:"result-editor",label:"Sınav Verilerini Düzenle",icon:"pencil"},{id:"data-delete",label:"Veri Silme",icon:"⌫"}] },
-  { title: "FMT Yönetimi", items: [{id:"fmt-upload",label:"FMT Yönetimi ve Paylaşım",icon:"sliders"},{id:"txt-converter",label:"FMT Dönüştürücü",icon:"convert"}] },
+  { title: "FMT Merkezi", items: [{id:"fmt-upload",label:"FMT Yönetimi ve Paylaşım",icon:"sliders"},{id:"txt-converter",label:"FMT Dönüştürücü",icon:"convert"}] },
   { title: "Paylaşım Yönetimi", items: [{id:"share-links",label:"Paylaşım Bağlantıları",icon:"share"}] },
   { title: "Kurum Yönetimi", items: [{ id: "school-add", label: "Kurum Yönetimi", icon: "＋" }] },
   { title: "Yayınevleri", items: [{ id: "publishers", label: "Yayınevleri", icon: "▣" }] },
   { title: "Cevap Anahtarları", items: [{ id: "answer-keys", label: "Cevap Anahtarları", icon: "✦" }] },
-  {title:"E-Sınav",items:[{id:"e-students",label:"Öğrenciler",icon:"♙"},{id:"e-exams",label:"Sınavlar",icon:"▣"},{id:"e-files",label:"Dosya Yönetimi",icon:"▣"}]},
+  {title:"E-Sınav",items:[{id:"e-students",label:"Öğrenciler",icon:"♙"},{id:"e-exams",label:"Sınav Atamaları",icon:"▣"},{id:"e-files",label:"PDF Paylaşımı",icon:"▣"}]},
   { title: "Öğrenciler", items: [{ id: "students", label: "Öğrenci / Veli Hesapları", icon: "♙" }] },
   {title:"Mola Alanı",items:[{id:"bird",label:"Kule Rotası",icon:"↗"},{id:"blocks",label:"Blok Atölyesi",icon:"▦"},{id:"snake",label:"İz Takibi",icon:"〰"}]},
   { title: "Araçlar", items: [{id:"announcements",label:"Duyurular",icon:"✦"},{ id: "calendar", label: "Takvim", icon: "▦" }, { id: "rebuilder", label: "Sınav Listesi", icon: "▤" }, { id: "pdf-tools", label: "PDF ve Belge Araçları", icon: "▧" }] },
@@ -155,6 +157,8 @@ export default function PanelPage() {
   const router = useRouter();
   const authCheckStarted = useRef(false);
   const [capabilities,setCapabilities]=useState<Record<string,boolean>|null>(null);
+  const [dealerPolicy,setDealerPolicy]=useState<DealerPolicy|null>(null);
+  const [dealerPolicyError,setDealerPolicyError]=useState("");
   const [savedOpticalId,setSavedOpticalId]=useState<string>();
   const [resultSelection,setResultSelection]=useState<{schoolId:string;keyId:string}>();
   const [answerKeyTargetId,setAnswerKeyTargetId]=useState("");
@@ -177,10 +181,37 @@ export default function PanelPage() {
   const [logoutBusy, setLogoutBusy] = useState(false);
   const [notifications,setNotifications]=useState<Array<{id:string;section:string}>>([]);
   const [clock,setClock]=useState(Date.now());
-  useEffect(()=>{if(!authToken||!authUser)return;let active=true;const check=async()=>{try{const r=await fetch(`${API_URL}/api/account`,{headers:{Authorization:`Bearer ${authToken}`},cache:'no-store'});if(r.status===401){sessionStorage.removeItem('kurumsal-auth-token');sessionStorage.removeItem('kurumsal-auth-user');location.replace('/login?type=temporary');return;}if(!r.ok)return;const user=await r.json();if(active&&user.temporary)setAuthUser(user);}catch{}};
-    if(authUser.role!=='TEMPORARY')return;const timer=setInterval(()=>{setClock(Date.now());void check();},15000);const visible=()=>{if(document.visibilityState==='visible')void check();};window.addEventListener('focus',check);document.addEventListener('visibilitychange',visible);return()=>{active=false;clearInterval(timer);window.removeEventListener('focus',check);document.removeEventListener('visibilitychange',visible);};},[authToken,authUser?.role]);
-  useEffect(()=>{if(!authToken||!authUser||authUser.role==='TEMPORARY')return;let active=true;const refresh=async()=>{try{const r=await fetch(`${API_URL}/api/panel-notifications`,{headers:{Authorization:`Bearer ${authToken}`},cache:'no-store'});if(!r.ok)return;const data=await r.json();if(active)setNotifications(data.notifications);}catch{}};void refresh();const timer=setInterval(refresh,15000);window.addEventListener('ks-notifications-changed',refresh);window.addEventListener('focus',refresh);return()=>{active=false;clearInterval(timer);window.removeEventListener('ks-notifications-changed',refresh);window.removeEventListener('focus',refresh);};},[authToken,authUser?.role]);
-  useEffect(()=>{if(!authToken||authUser?.role!=='DEALER')return;let active=true;const refresh=async()=>{try{const r=await fetch(`${API_URL}/api/dealer-policy`,{headers:{Authorization:`Bearer ${authToken}`},cache:'no-store'});if(r.ok&&active){const d=await r.json();setCapabilities(d.capabilityOverrides??null);const current=canonicalSection(new URLSearchParams(location.search).get('section')??'welcome');if(!capabilityAllowed(d.capabilityOverrides,'menu:'+current))updateSection('welcome');}}catch{}};void refresh();window.addEventListener('focus',refresh);const timer=setInterval(refresh,15000);return()=>{active=false;clearInterval(timer);window.removeEventListener('focus',refresh);};},[authToken,authUser?.role]);
+  useEffect(()=>{
+    if(!authToken||authUser?.role!=='TEMPORARY')return;
+    return startVisiblePolling(async signal=>{
+      setClock(Date.now());
+      const r=await fetch(`${API_URL}/api/account`,{headers:{Authorization:`Bearer ${authToken}`},cache:'no-store',signal});
+      if(signal.aborted)return;
+      if(r.status===401){sessionStorage.removeItem('kurumsal-auth-token');sessionStorage.removeItem('kurumsal-auth-user');location.replace('/login?type=temporary');return;}
+      if(!r.ok)return;
+      const user=await r.json();if(!signal.aborted&&user.temporary)setAuthUser(user);
+    },{intervalMs:15000,immediate:false});
+  },[authToken,authUser?.role]);
+  useEffect(()=>{
+    if(!authToken||!authUser||authUser.role==='TEMPORARY')return;
+    return startVisiblePolling(async signal=>{
+      const r=await fetch(`${API_URL}/api/panel-notifications`,{headers:{Authorization:`Bearer ${authToken}`},cache:'no-store',signal});
+      if(!r.ok)return;
+      const data=await r.json();if(!signal.aborted)setNotifications(data.notifications);
+    },{intervalMs:15000,events:['ks-notifications-changed']});
+  },[authToken,authUser?.role]);
+  useEffect(()=>{
+    if(!authToken||!authorized||(authUser?.role!=='DEALER'&&!dealerExamAccess))return;
+    return startVisiblePolling(async signal=>{
+      try{
+        const r=await fetch(`${API_URL}/api/dealer-policy`,{headers:{Authorization:`Bearer ${authToken}`},cache:'no-store',signal});
+        const d=await r.json();if(!r.ok){if([401,403].includes(r.status))clearSessionViews(authToken);throw Error(d.error??'Bayi yetkileri alınamadı.');}if(signal.aborted)return;
+        updateViewScope(authToken,JSON.stringify({capabilities:d.capabilityOverrides??null,permissions:['canCreateSchool','canEditSchool','canEvaluate','canDeleteResult','canEditResult','canReevaluate','canExport'].map(k=>d[k]),regions:d.regions,restrictedRegions:d.restrictedRegions,limit:d.dailyStudentLimit}));setDealerPolicy(d);setDealerPolicyError('');setCapabilities(d.capabilityOverrides??null);
+        const current=canonicalSection(new URLSearchParams(location.search).get('section')??'welcome');
+        if(!capabilityAllowed(d.capabilityOverrides,'menu:'+current))updateSection('welcome');
+      }catch(e){if(!signal.aborted)setDealerPolicyError((e as Error).message);}
+    },{intervalMs:15000,events:['ks-dealer-usage-changed'],immediate:authUser?.role==='TEMPORARY'});
+  },[authToken,authUser?.role,authorized,dealerExamAccess]);
   const counts=notificationCounts(notifications,id=>canOpenSection(id,authUser?.role||'',false,authUser?.temporary?.scopes));
   const [unreadMessages, setUnreadMessages] = useState(0);
   const [unreadMessageError, setUnreadMessageError] = useState("");
@@ -197,7 +228,7 @@ export default function PanelPage() {
     try { setSessionName(sessionDisplayName(JSON.parse(sessionStorage.getItem("kurumsal-auth-user") || "null"))); } catch { /* No cached display name. */ }
     void fetch(`${API_URL}/api/account`, { headers: { Authorization: `Bearer ${token}` } }).then(async (response) => {
       if (response.status === 401) {
-        window.sessionStorage.removeItem("kurumsal-auth-token");
+        clearSessionViews();window.sessionStorage.removeItem("kurumsal-auth-token");
         window.sessionStorage.removeItem("kurumsal-auth-user");
         if(sessionStorage.getItem('kurumsal-admin-session')){setProfileNotice('Bayi oturumu sonlandı. Kendi panelinize dönebilirsiniz.');return;}
         router.replace("/login");
@@ -206,8 +237,9 @@ export default function PanelPage() {
       if (!response.ok) throw new Error("Hesap bilgileri alınamadı.");
       const account = await response.json() as AuthUser;
       if (account.role === "STUDENT" || account.role === "PARENT") { router.replace("/sonuclarim"); return; }
+      activateViewSession(token);
       setAuthUser(account);
-      let initialCapabilities:Record<string,boolean>|null=null;if(account.role==='DEALER'){const policy=await fetch(`${API_URL}/api/dealer-policy`,{headers:{Authorization:`Bearer ${token}`},cache:'no-store'});if(!policy.ok)throw Error('Bayi yetkileri alınamadı.');const d=await policy.json();initialCapabilities=d.capabilityOverrides??null;setCapabilities(initialCapabilities);}
+      let initialCapabilities:Record<string,boolean>|null=null;if(account.role==='DEALER'||account.temporary?.scopes?.includes('DEALER_EXAMS')){const policy=await fetch(`${API_URL}/api/dealer-policy`,{headers:{Authorization:`Bearer ${token}`},cache:'no-store'});if(!policy.ok)throw Error('Bayi yetkileri alınamadı.');const d=await policy.json();initialCapabilities=d.capabilityOverrides??null;setCapabilities(initialCapabilities);setDealerPolicy(d);updateViewScope(token,JSON.stringify({capabilities:initialCapabilities,permissions:['canCreateSchool','canEditSchool','canEvaluate','canDeleteResult','canEditResult','canReevaluate','canExport'].map(k=>d[k]),regions:d.regions,restrictedRegions:d.restrictedRegions,limit:d.dailyStudentLimit}));}
       const target=canonicalSection(new URLSearchParams(location.search).get('section')??'welcome');
       const next=Object.prototype.hasOwnProperty.call(pages,target)&&canOpenSection(target,account.role,account.canPlayGames,account.temporary?.scopes)&&(account.role!=='DEALER'||capabilityAllowed(initialCapabilities,'menu:'+target))?target as Section:'welcome';
       const url=new URL(location.href);url.searchParams.set('section',next);setViewTarget(url.searchParams.get(next==='exam'?'keyId':'view')??'');updateSection(next);history.replaceState({ksPanelIndex:0},'',url.pathname+url.search);
@@ -219,25 +251,22 @@ export default function PanelPage() {
 
   useEffect(() => {
     if (!authToken || authUser?.role !== "SUPER_ADMIN") return;
-    let active = true;
-    const loadUnreadCount = async () => {
+    return startVisiblePolling(async signal => {
       try {
         const response = await fetch(`${API_URL}/api/admin/contact-messages?pageSize=1`, {
           headers: { Authorization: `Bearer ${authToken}` },
+          signal,
         });
         const result = await response.json() as { unreadCount?: number; error?: string };
         if (!response.ok) throw new Error(result.error ?? "Yeni mesaj sayısı alınamadı.");
-        if (active) {
+        if (!signal.aborted) {
           setUnreadMessages(Number(result.unreadCount) || 0);
           setUnreadMessageError("");
         }
       } catch (error) {
-        if (active) setUnreadMessageError(error instanceof Error ? error.message : "Yeni mesaj sayısı alınamadı.");
+        if (!signal.aborted) setUnreadMessageError(error instanceof Error ? error.message : "Yeni mesaj sayısı alınamadı.");
       }
-    };
-    void loadUnreadCount();
-    const timer = window.setInterval(() => { void loadUnreadCount(); }, 30_000);
-    return () => { active = false; window.clearInterval(timer); };
+    },{intervalMs:30000});
   }, [authToken, authUser?.role]);
 
   useEffect(() => {
@@ -296,7 +325,7 @@ export default function PanelPage() {
     finally { setProfileSaving(false); }
   }
 
-  if (!authorized) return <main className="panel-session-screen"><SessionGate verified={!!authUser} displayName={authUser?sessionDisplayName(authUser):sessionName}>{profileNotice&&<p role="alert">{profileNotice}</p>}{profileNotice&&sessionStorage.getItem("kurumsal-admin-session")&&<button data-help-id="panel-page-1x" className="button button-danger" onClick={()=>void returnToAdmin()}>KENDİ PANELİME DÖN</button>}{profileNotice&&<ActionButton data-help-id="panel-page-1" intent="manage" className="button button-navy" onClick={()=>location.reload()}>Tekrar dene</ActionButton>}</SessionGate></main>;
+  if (!authorized) return <main className="panel-session-screen"><SessionGate message={authUser?(authUser.role==='DEALER'?'Bayi paneli açılıyor…':'Yönetim paneli açılıyor…'):'Oturum bilgileri kontrol ediliyor…'} verified={!!authUser} displayName={authUser?sessionDisplayName(authUser):sessionName}>{profileNotice&&<p role="alert">{profileNotice}</p>}{profileNotice&&sessionStorage.getItem("kurumsal-admin-session")&&<button data-help-id="panel-page-1x" className="button button-danger" onClick={()=>void returnToAdmin()}>KENDİ PANELİME DÖN</button>}{profileNotice&&<ActionButton data-help-id="panel-page-1" intent="manage" className="button button-navy" onClick={()=>location.reload()}>Tekrar dene</ActionButton>}</SessionGate></main>;
   if (authUser?.mustChangePassword) return <PasswordSetup token={authToken} onComplete={(token, user) => { setAuthToken(token); setAuthUser(user); }} />;
   const activePage = pages[section];
   const visibleGroups=groups.map((group,index)=>({...group,index,items:group.items.filter(item=>canOpenSection(item.id,authUser?.role??'',authUser?.canPlayGames,authUser?.temporary?.scopes)).filter(item=>authUser?.role!=='DEALER'||capabilityAllowed(capabilities,'menu:'+canonicalSection(item.id))).filter(item=>!(item.id==='answer-keys'&&authUser?.role==='SUPER_ADMIN'))})).filter(group=>group.items.length);
@@ -347,11 +376,11 @@ export default function PanelPage() {
         <div className="dashboard-content">
           {authUser?.role!=="TEMPORARY"&&<HelpLauncher section={section} title={activePage.title} role={authUser?.role??"DEALER"}/>}
           {profileNotice&&<p className="notice error" role="alert">{profileNotice}</p>}
-          {panelRole==="DEALER"&&<DealerStatus token={authToken}/>}
+          {panelRole==="DEALER"&&<DealerStatus data={dealerPolicy} error={dealerPolicyError} onRefresh={()=>window.dispatchEvent(new Event('ks-dealer-usage-changed'))}/>}
 
           {section==="welcome"&&<><MotivationBanner firstName={profile.firstName}/>{authUser?.role==="DEALER"&&<Announcements token={authToken} compact onNavigate={s=>setSection(s as Section)}/>}</>}
           {!["welcome","bird","snake"].includes(section) && <div className="page-title"><div>{activePage.eyebrow && <p className="hero-tag">{activePage.eyebrow}</p>}<h1>{activePage.title}</h1>{activePage.description && <p>{activePage.description}</p>}</div>{activePage.action&&!["student-codes","announcements","search-history","store","dealers","dealer-activities","result-editor","bulk-exams","test-center", "publisher-logos", "system-center", "blog", "files", "fmt-share", "txt-converter", "students", "fmt-download", "results", "exam", "exam-records", "data-delete", "fmt-upload", "fmt-edit", "fmt-delete", "optical-keys", "account", "calendar", "bird", "snake", "blocks", "exam-schedule", "rebuilder", "pdf-tools", "system-users", "contact-inbox", "audit-logs", "publishers", "publisher-requests", "answer-keys"].includes(section) && <ActionButton data-help-id="panel-page-10" intent="manage" className="button button-navy" onClick={() => document.getElementById("main-action")?.click()}><span><UiIcon name="add"/></span> {activePage.action}</ActionButton>}</div>}
-          {['e-students','e-exams','e-files'].includes(section)?<EExamManagement onNavigate={mode=>setSection(mode==='students'?'e-students':mode==='exams'?'e-exams':'e-files')} onEvaluate={id=>setSection("exam",id)} key={section} token={authToken} role={authUser?.role} mode={section==='e-students'?'students':section==='e-exams'?'exams':'files'}/>:section==='temporary-members'&&authUser?.role==='SUPER_ADMIN'?<TemporaryMembers token={authToken}/>:['support-create','support-mine','support-inbox'].includes(section)?<SupportWorkspace openOnly={viewTarget==="open"} key={section} token={authToken} mode={section==='support-create'?'create':section==='support-inbox'?'inbox':'mine'} onNavigate={id=>setSection(id as Section)}/>:authUser?.role==='TEMPORARY'&&!dealerExamAccess&&section==='fmt-upload'?<TemporaryFmt token={authToken}/>:authUser?.role==='TEMPORARY'&&section==='welcome'?<section className="management-panel"><h2>Geçici erişiminize hoş geldiniz</h2><p>Size tanımlanan araçları sol menüden açabilirsiniz.</p>{dealerExamAccess&&<><button data-help-id="panel-page-temporary-exam" className="button button-navy" onClick={()=>setSection('exam')}>Sınav Yükle</button><button data-help-id="panel-page-temporary-results" className="button button-quiet" onClick={()=>setSection('results')}>Sınav Sonuçları</button></>}{!dealerExamAccess&&authUser.temporary?.scopes.includes('FMT_DEMO')&&<button data-help-id="panel-page-14xx" className="button button-navy" onClick={()=>setSection('fmt-upload')}>FMT Deneme Alanını Aç</button>}{authUser.temporary?.scopes.includes('PDF_TOOLS')&&<button data-help-id="panel-page-15xx" className="button button-quiet" onClick={()=>setSection('pdf-tools')}>PDF Araçlarını Aç</button>}</section>:section === "announcements" && ["SUPER_ADMIN","DEALER"].includes(authUser?.role??"") ? <Announcements initialNew={viewTarget==="new"} token={authToken} admin={authUser?.role==="SUPER_ADMIN"} onNavigate={s=>setSection(s as Section)}/> : section === "search-history" && authUser?.role === "SUPER_ADMIN" ? <SearchHistory token={authToken}/> : section === "student-codes" && ["SUPER_ADMIN","DEALER","SCHOOL_ADMIN"].includes(authUser?.role??"") ? <StudentCodeManagement token={authToken}/> : section === "store" && authUser?.role === "SUPER_ADMIN" ? <StoreManagement token={authToken}/> : section === "dealers" && authUser?.role === "SUPER_ADMIN" ? <DealerManagement token={authToken} onEnterPortal={enterPortal}/> : section === "dealer-activities" && authUser?.role === "SUPER_ADMIN" ? <DealerActivities token={authToken}/> : section==="notes"&&authUser?.role==="SUPER_ADMIN"?<AdminNotes token={authToken}/>:section==="welcome"&&authUser?.role==="SUPER_ADMIN"?<AdminDashboard token={authToken} navigate={setSection}/>:section === "welcome" ? <section className="management-panel panel-welcome"><div className="welcome-cards"><article><h3>Görüş ve öneriler</h3><p>İstek ve geri bildirimlerinizi bize iletin.</p><Link data-help-id="panel-page-12x" href="/contact">İletişime geçin <UiIcon name="arrow"/></Link></article><article><h3>Değerlendirilebilir yayınlar</h3><p>Sistemde bulunan yayınları ve değerlendirme durumlarını görüntüleyin.</p><button data-help-id="panel-page-11" onClick={()=>setSection("publishers")}>Yayınevlerini görüntüle <UiIcon name="arrow"/></button></article><article><h3>Cevap anahtarları</h3><p>Yayımlanmış sınav cevap anahtarlarını inceleyin.</p><Link data-help-id="panel-page-14x" href="/cevap-anahtarlari">Cevap anahtarlarını aç <UiIcon name="arrow"/></Link></article><article><h3>Sınav takvimi</h3><p>Yayınevlerinin sınav tarihlerini ve kapsam bilgilerini inceleyin.</p><Link data-help-id="panel-page-15x" href="/sinav-takvimi">Takvimi aç <UiIcon name="arrow"/></Link></article></div></section> : section === "publisher-logos" && authUser?.role === "SUPER_ADMIN" ? <PublisherLogos token={authToken}/> : section === "test-center" && authUser?.role === "SUPER_ADMIN" ? <TestCenter token={authToken}/> : section === "backup-center" && authUser?.role === "SUPER_ADMIN" ? <BackupCenter/> : section === "export-center" && authUser?.role === "SUPER_ADMIN" ? <ExportCenter token={authToken}/> : section === "system-center" && authUser?.role === "SUPER_ADMIN" ? <SystemCenter token={authToken} initialTab={viewTarget==="errors"?"errors":"overview"}/> : section === "blog" && authUser?.role === "SUPER_ADMIN" ? <BlogManagement token={authToken}/> : section === "files" && authUser?.role === "SUPER_ADMIN" ? <FileManagement token={authToken}/> : section === "share-links" && authUser?.role === "SUPER_ADMIN" ? <ShareLinks token={authToken}/> : section === "bulk-exams" && authUser?.role === "SUPER_ADMIN" ? <ExamWorkspace token={authToken} initialMode="bulk"/> : section === "result-editor" && (panelRole === "SUPER_ADMIN" || panelRole === "DEALER") ? <ResultEditor token={authToken}/> : (section === "fmt-upload" || section === "fmt-share" || section === "fmt-download") && ["SUPER_ADMIN","DEALER"].includes(panelRole??"") ? <FmtWorkspace token={authToken} manage={authUser?.role==="SUPER_ADMIN"}/> : section === "txt-converter" ? <TxtConverter token={authToken} /> : section === "students" && (authUser?.role === "SUPER_ADMIN" || authUser?.role === "DEALER") ? <ReaderAccounts token={authToken} /> : ["fmt-upload", "fmt-edit", "fmt-delete", "optical-keys"].includes(section) && authUser?.role === "SUPER_ADMIN" ? <FmtManager token={authToken} /> : section === "exam" && (panelRole === "SUPER_ADMIN" || panelRole === "DEALER") ? <OpticalEvaluation key={viewTarget} initialKeyId={viewTarget} token={authToken} canCreateSchool={panelRole === "SUPER_ADMIN" || panelRole === "DEALER"} screen="upload" onSaved={(id,schoolId,keyId)=>{window.dispatchEvent(new Event("ks-dealer-usage-changed"));setSavedOpticalId(id);setResultSelection({schoolId,keyId});setSection("results");}} /> : section === "reevaluate" && (panelRole === "SUPER_ADMIN" || panelRole === "DEALER") ? <ReevaluationCenter token={authToken} admin={authUser?.role==='SUPER_ADMIN'}/> : section === "results" && ["SUPER_ADMIN","DEALER","SCHOOL_ADMIN"].includes(panelRole??"") ? authUser?.role === "SCHOOL_ADMIN" ? <ExamAnalytics token={authToken}/> : <ExamResults token={authToken} initialSelection={resultSelection}/> : section === "data-delete" && (panelRole === "SUPER_ADMIN" || panelRole === "DEALER") ? <ResultDeletion token={authToken}/> : section === "exam-schedule" && authUser?.role === "SUPER_ADMIN" ? <ScheduleManagement token={authToken} /> : section === "contact-inbox" && authUser?.role === "SUPER_ADMIN" ? <ContactInbox token={authToken} /> : section === "audit-logs" && authUser?.role === "SUPER_ADMIN" ? <AuditLogManagement token={authToken} onExport={()=>setSection("export-center")}/> : section === "account" ? <section className="account-card">
+          {['e-students','e-exams','e-files'].includes(section)?<EExamManagement key={authToken} onNavigate={mode=>setSection(mode==='students'?'e-students':mode==='exams'?'e-exams':'e-files')} onEvaluate={id=>setSection("exam",id)} initialSchoolId={viewTarget} token={authToken} role={authUser?.role} mode={section==='e-students'?'students':section==='e-exams'?'exams':'files'}/>:section==='temporary-members'&&authUser?.role==='SUPER_ADMIN'?<TemporaryMembers token={authToken}/>:['support-create','support-mine','support-inbox'].includes(section)?<SupportWorkspace openOnly={viewTarget==="open"} key={section} token={authToken} mode={section==='support-create'?'create':section==='support-inbox'?'inbox':'mine'} onNavigate={id=>setSection(id as Section)}/>:authUser?.role==='TEMPORARY'&&!dealerExamAccess&&section==='fmt-upload'?<TemporaryFmt token={authToken}/>:authUser?.role==='TEMPORARY'&&section==='welcome'?<section className="management-panel"><h2>Geçici erişiminize hoş geldiniz</h2><p>Size tanımlanan araçları sol menüden açabilirsiniz.</p>{dealerExamAccess&&<><button data-help-id="panel-page-temporary-exam" className="button button-navy" onClick={()=>setSection('exam')}>Sınav Yükle</button><button data-help-id="panel-page-temporary-results" className="button button-quiet" onClick={()=>setSection('results')}>Sınav Sonuçları</button></>}{!dealerExamAccess&&authUser.temporary?.scopes.includes('FMT_DEMO')&&<button data-help-id="panel-page-14xx" className="button button-navy" onClick={()=>setSection('fmt-upload')}>FMT Deneme Alanını Aç</button>}{authUser.temporary?.scopes.includes('PDF_TOOLS')&&<button data-help-id="panel-page-15xx" className="button button-quiet" onClick={()=>setSection('pdf-tools')}>PDF Araçlarını Aç</button>}</section>:section === "announcements" && ["SUPER_ADMIN","DEALER"].includes(authUser?.role??"") ? <Announcements initialNew={viewTarget==="new"} token={authToken} admin={authUser?.role==="SUPER_ADMIN"} onNavigate={s=>setSection(s as Section)}/> : section === "search-history" && authUser?.role === "SUPER_ADMIN" ? <SearchHistory token={authToken}/> : section === "student-codes" && ["SUPER_ADMIN","DEALER","SCHOOL_ADMIN"].includes(authUser?.role??"") ? <StudentCodeManagement token={authToken}/> : section === "store" && authUser?.role === "SUPER_ADMIN" ? <StoreManagement token={authToken}/> : section === "dealers" && authUser?.role === "SUPER_ADMIN" ? <DealerManagement token={authToken} onEnterPortal={enterPortal}/> : section === "dealer-activities" && authUser?.role === "SUPER_ADMIN" ? <DealerActivities token={authToken}/> : section==="notes"&&authUser?.role==="SUPER_ADMIN"?<AdminNotes token={authToken}/>:section==="welcome"&&authUser?.role==="SUPER_ADMIN"?<AdminDashboard token={authToken} navigate={setSection}/>:section === "welcome" ? <section className="management-panel panel-welcome"><div className="welcome-cards"><article><h3>Görüş ve öneriler</h3><p>İstek ve geri bildirimlerinizi bize iletin.</p><Link data-help-id="panel-page-12x" href="/contact">İletişime geçin <UiIcon name="arrow"/></Link></article><article><h3>Değerlendirilebilir yayınlar</h3><p>Sistemde bulunan yayınları ve değerlendirme durumlarını görüntüleyin.</p><button data-help-id="panel-page-11" onClick={()=>setSection("publishers")}>Yayınevlerini görüntüle <UiIcon name="arrow"/></button></article><article><h3>Cevap anahtarları</h3><p>Yayımlanmış sınav cevap anahtarlarını inceleyin.</p><Link data-help-id="panel-page-14x" href="/cevap-anahtarlari">Cevap anahtarlarını aç <UiIcon name="arrow"/></Link></article><article><h3>Sınav takvimi</h3><p>Yayınevlerinin sınav tarihlerini ve kapsam bilgilerini inceleyin.</p><Link data-help-id="panel-page-15x" href="/sinav-takvimi">Takvimi aç <UiIcon name="arrow"/></Link></article></div></section> : section === "publisher-logos" && authUser?.role === "SUPER_ADMIN" ? <PublisherLogos token={authToken}/> : section === "test-center" && authUser?.role === "SUPER_ADMIN" ? <TestCenter token={authToken}/> : section === "backup-center" && authUser?.role === "SUPER_ADMIN" ? <BackupCenter/> : section === "export-center" && authUser?.role === "SUPER_ADMIN" ? <ExportCenter token={authToken}/> : section === "system-center" && authUser?.role === "SUPER_ADMIN" ? <SystemCenter token={authToken} initialTab={viewTarget==="errors"?"errors":"overview"}/> : section === "blog" && authUser?.role === "SUPER_ADMIN" ? <BlogManagement token={authToken}/> : section === "files" && authUser?.role === "SUPER_ADMIN" ? <FileManagement token={authToken}/> : section === "share-links" && authUser?.role === "SUPER_ADMIN" ? <ShareLinks token={authToken}/> : section === "bulk-exams" && authUser?.role === "SUPER_ADMIN" ? <ExamWorkspace token={authToken} initialMode="bulk"/> : section === "result-editor" && (panelRole === "SUPER_ADMIN" || panelRole === "DEALER") ? <ResultEditor token={authToken}/> : (section === "fmt-upload" || section === "fmt-share" || section === "fmt-download" || section === "txt-converter") && ["SUPER_ADMIN","DEALER"].includes(panelRole??"") ? <FmtWorkspace key={authToken} initialTab={section==="txt-converter"?"convert":"library"} token={authToken} manage={authUser?.role==="SUPER_ADMIN"}/> : section === "txt-converter" ? <TxtConverter token={authToken} /> : section === "students" && (authUser?.role === "SUPER_ADMIN" || authUser?.role === "DEALER") ? <ReaderAccounts token={authToken} /> : ["fmt-upload", "fmt-edit", "fmt-delete", "optical-keys"].includes(section) && authUser?.role === "SUPER_ADMIN" ? <FmtManager token={authToken} /> : section === "exam" && (panelRole === "SUPER_ADMIN" || panelRole === "DEALER") ? <OpticalEvaluation key={viewTarget} initialKeyId={viewTarget} token={authToken} canCreateSchool={panelRole === "SUPER_ADMIN" || panelRole === "DEALER"} screen="upload" onSaved={(id,schoolId,keyId)=>{window.dispatchEvent(new Event("ks-dealer-usage-changed"));setSavedOpticalId(id);setResultSelection({schoolId,keyId});setSection("results");}} /> : section === "reevaluate" && (panelRole === "SUPER_ADMIN" || panelRole === "DEALER") ? <ReevaluationCenter token={authToken} admin={authUser?.role==='SUPER_ADMIN'}/> : section === "results" && ["SUPER_ADMIN","DEALER","SCHOOL_ADMIN"].includes(panelRole??"") ? authUser?.role === "SCHOOL_ADMIN" ? <ExamAnalytics token={authToken}/> : <ExamResults token={authToken} initialSelection={resultSelection}/> : section === "data-delete" && (panelRole === "SUPER_ADMIN" || panelRole === "DEALER") ? <ResultDeletion token={authToken}/> : section === "exam-schedule" && authUser?.role === "SUPER_ADMIN" ? <ScheduleManagement token={authToken} /> : section === "contact-inbox" && authUser?.role === "SUPER_ADMIN" ? <ContactInbox initialUnread={viewTarget==="unread"} token={authToken} /> : section === "audit-logs" && authUser?.role === "SUPER_ADMIN" ? <AuditLogManagement token={authToken} onExport={()=>setSection("export-center")}/> : section === "account" ? <section className="account-card">
             <form className="account-form" onSubmit={saveProfile}>
               <div className="account-avatar">{profile.avatar ? <img src={profile.avatar} alt="Profil fotoğrafı"/> : profile.firstName.slice(0, 1).toUpperCase() || "B"}</div>
               <div className="account-fields"><label>Profil fotoğrafı · PNG / JPEG / WebP<input data-help-id="panel-page-12" type="file" accept="image/png,image/jpeg,image/webp" disabled={profileSaving} onChange={async e=>{const file=e.target.files?.[0];if(file)try{const avatar=await readProfileImage(file);setProfile(v=>({...v,avatar}));setProfileNotice("Fotoğraf hazır; bilgileri kaydederek hesabınıza ekleyin.");}catch(err){setProfileNotice((err as Error).message);}}}/></label>{profile.avatar&&<ActionButton data-help-id="panel-page-13" intent="neutral" type="button" className="button button-quiet" onClick={()=>setProfile({...profile,avatar:null})}>Fotoğrafı kaldır</ActionButton>}

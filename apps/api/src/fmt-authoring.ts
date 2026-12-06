@@ -1,3 +1,4 @@
+import {inspectFmtCoordinates,verificationSchema,checkFmtProof} from './fmt-verification';
 import { z } from "zod";
 import { analyzeFmt,fmtFieldKey,normalizeFmtLabel } from "./fmt-analyze";
 import { decodeOptical, opticalLayoutSchema } from "./optical-core";
@@ -10,7 +11,7 @@ export function fmtScope(user:NonNullable<AuthenticatedRequest["user"]>){
   return {OR:[{ownerDealerId:null},{ownerDealerId:user.dealerId}]};
 }
 
-export const sourceInput=z.object({kind:z.enum(["fmt","bldm"]),bytes:z.string().min(4).max(88000).regex(/^[A-Za-z0-9+/]+={0,2}$/)});
+export const sourceInput=z.object({kind:z.enum(["fmt","bldm"]),bytes:z.string().min(4).max(88000).regex(/^[A-Za-z0-9+/]+={0,2}$/)}).strict().refine(v=>Buffer.from(v.bytes,"base64").length<=65536,"FMT/BLDM en fazla 64 KB olabilir.");
 export function inspectAuthoringSource(source:z.infer<typeof sourceInput>){
   const original=decodeOptical(Buffer.from(source.bytes,"base64"));
   const report=analyzeFmt(original);
@@ -35,19 +36,23 @@ export function inspectAuthoringSource(source:z.infer<typeof sourceInput>){
     if(items.length>1)delete layout.fields[key as keyof typeof layout.fields];
   }
   layout.lessons=lessons;
-  return {kind:source.kind,layout,candidates,warnings:[...warnings,...report.issues,...report.warnings]};
+  return {kind:source.kind,originalFmt:original,layout,candidates,warnings:[...warnings,...report.issues,...report.warnings]};
 }
 
 export const authoredInput=z.object({
   name:z.string().trim().min(2).max(110),grade:z.number().int().min(1).max(12).nullable(),layout:opticalLayoutSchema,
-  source:sourceInput.nullable(),choices:z.record(z.string(),z.number().int().nonnegative()),confirmed:z.literal(true),
+  source:sourceInput.nullable(),choices:z.record(z.string(),z.number().int().nonnegative()),confirmed:z.literal(true),verification:verificationSchema.optional(),
 });
-export function authoredMetadata(input:z.infer<typeof authoredInput>){
-  if(!input.source)return {kind:"manual",userConfirmed:true};
+export function authoredMetadata(input:z.infer<typeof authoredInput>,userId?:string){
+  const original=input.source?decodeOptical(Buffer.from(input.source.bytes,"base64")):"";
+  if(input.verification&&(!userId||!checkFmtProof(userId,original,input.layout,input.verification)))throw new Error("TXT test kanıtı bu şablonla eşleşmiyor. Testi yeniden çalıştırın.");
+  const tested={testedWithTxt:!!input.verification,...(input.verification?{testedAt:new Date().toISOString(),testProof:input.verification.token}: {})};
+  if(!input.source)return {kind:"manual",userConfirmed:true,...tested};
+  const coordinates=inspectFmtCoordinates(original,input.layout);if(!coordinates.valid)throw new Error(coordinates.errors.join(" "));
   const {candidates}=inspectAuthoringSource(input.source);
   for(const [key,options] of Object.entries(candidates)){
     if(options.length>1&&(!options[input.choices[key]]||!input.layout.fields[key as keyof typeof input.layout.fields]))
       throw new Error(`${options[0].name} için kaynak satırı seçin.`);
   }
-  return {kind:input.source.kind,userConfirmed:true,choices:input.choices,bookletValues:candidates.booklet?.[input.choices.booklet??0]?.values??""};
+  return {kind:input.source.kind,userConfirmed:true,...tested,choices:input.choices,bookletValues:candidates.booklet?.[input.choices.booklet??0]?.values??""};
 }
