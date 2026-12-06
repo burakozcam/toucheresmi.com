@@ -5356,6 +5356,32 @@
     "max": "",
     "review": false
   },
+  "panel-file-drop-1": {
+    "id": "panel-file-drop-1",
+    "file": "apps/web/app/panel/file-drop.tsx",
+    "tag": "input",
+    "type": "file",
+    "label": "Dosya seçimi",
+    "options": [],
+    "accept": "",
+    "required": false,
+    "min": "",
+    "max": "",
+    "review": false
+  },
+  "panel-file-drop-2": {
+    "id": "panel-file-drop-2",
+    "file": "apps/web/app/panel/file-drop.tsx",
+    "tag": "button",
+    "type": "button",
+    "label": "Dosyayı kaldır",
+    "options": [],
+    "accept": "",
+    "required": false,
+    "min": "",
+    "max": "",
+    "review": false
+  },
   "panel-file-management-1": {
     "id": "panel-file-management-1",
     "file": "apps/web/app/panel/file-management.tsx",
@@ -5744,19 +5770,6 @@
     "label": "Kayıt işlemi",
     "options": [],
     "accept": "",
-    "required": false,
-    "min": "",
-    "max": "",
-    "review": false
-  },
-  "panel-fmt-authoring-4": {
-    "id": "panel-fmt-authoring-4",
-    "file": "apps/web/app/panel/fmt-authoring.tsx",
-    "tag": "input",
-    "type": "file",
-    "label": "Okuyucu dosyası",
-    "options": [],
-    "accept": ".fmt,.bldm",
     "required": false,
     "min": "",
     "max": "",
@@ -6698,25 +6711,12 @@
     "max": "",
     "review": false
   },
-  "panel-fmt-txt-inspector-1": {
-    "id": "panel-fmt-txt-inspector-1",
-    "file": "apps/web/app/panel/fmt-txt-inspector.tsx",
-    "tag": "input",
-    "type": "file",
-    "label": "Örnek TXT",
-    "options": [],
-    "accept": ".txt",
-    "required": false,
-    "min": "",
-    "max": "",
-    "review": false
-  },
   "panel-fmt-txt-inspector-2": {
     "id": "panel-fmt-txt-inspector-2",
     "file": "apps/web/app/panel/fmt-txt-inspector.tsx",
     "tag": "select",
     "type": "select",
-    "label": "Seçim alanı",
+    "label": "TXT önizleme kodlaması",
     "options": [
       "Otomatik · UTF-8 / Windows-1254",
       "UTF-8",
@@ -6773,6 +6773,19 @@
     "tag": "button",
     "type": "button",
     "label": "Kayıt işlemi",
+    "options": [],
+    "accept": "",
+    "required": false,
+    "min": "",
+    "max": "",
+    "review": false
+  },
+  "panel-fmt-txt-inspector-6x": {
+    "id": "panel-fmt-txt-inspector-6x",
+    "file": "apps/web/app/panel/fmt-txt-inspector.tsx",
+    "tag": "summary",
+    "type": "summary",
+    "label": "Yerel ayrıştırılmış örnekler (ilk 5)",
     "options": [],
     "accept": "",
     "required": false,
@@ -8601,6 +8614,84 @@
     "max": "",
     "review": false
   },
+  "panel-password-operations-1": {
+    "id": "panel-password-operations-1",
+    "file": "apps/web/app/panel/password-operations.tsx",
+    "tag": "input",
+    "type": "search",
+    "label": "Kullanıcı ara",
+    "options": [],
+    "accept": "",
+    "required": false,
+    "min": "",
+    "max": "",
+    "review": false
+  },
+  "panel-password-operations-2": {
+    "id": "panel-password-operations-2",
+    "file": "apps/web/app/panel/password-operations.tsx",
+    "tag": "select",
+    "type": "select",
+    "label": "Seçim alanı",
+    "options": [
+      "Tümü"
+    ],
+    "accept": "",
+    "required": false,
+    "min": "",
+    "max": "",
+    "review": false
+  },
+  "panel-password-operations-3": {
+    "id": "panel-password-operations-3",
+    "file": "apps/web/app/panel/password-operations.tsx",
+    "tag": "select",
+    "type": "select",
+    "label": "Seçim alanı",
+    "options": [
+      "Tümü",
+      "SMTP kabul etti",
+      "Gönderim hatası",
+      "Sonuç bekleniyor"
+    ],
+    "accept": "",
+    "required": false,
+    "min": "",
+    "max": "",
+    "review": false
+  },
+  "panel-password-operations-4": {
+    "id": "panel-password-operations-4",
+    "file": "apps/web/app/panel/password-operations.tsx",
+    "tag": "select",
+    "type": "select",
+    "label": "Seçim alanı",
+    "options": [
+      "Tümü",
+      "Bekliyor",
+      "Kullanıldı",
+      "İptal / deneme sınırı",
+      "Süresi doldu"
+    ],
+    "accept": "",
+    "required": false,
+    "min": "",
+    "max": "",
+    "review": false
+  },
+  "panel-password-operations-5": {
+    "id": "panel-password-operations-5",
+    "file": "apps/web/app/panel/password-operations.tsx",
+    "tag": "button",
+    "type": "button",
+    "label": "Kayıtları yenile",
+    "options": [],
+    "accept": "",
+    "required": false,
+    "min": "",
+    "max": "",
+    "review": false
+  },
   "panel-password-setup-1": {
     "id": "panel-password-setup-1",
     "file": "apps/web/app/panel/password-setup.tsx",
@@ -9688,6 +9779,32 @@
     "max": "",
     "review": false
   },
+  "panel-registration-password-mail": {
+    "id": "panel-registration-password-mail",
+    "file": "apps/web/app/panel/registration-requests.tsx",
+    "tag": "ActionButton",
+    "type": "ActionButton",
+    "label": "Şifre sıfırlama e-postası gönder",
+    "options": [],
+    "accept": "",
+    "required": false,
+    "min": "",
+    "max": "",
+    "review": false
+  },
+  "panel-registration-temporary-mail": {
+    "id": "panel-registration-temporary-mail",
+    "file": "apps/web/app/panel/registration-requests.tsx",
+    "tag": "ActionButton",
+    "type": "ActionButton",
+    "label": "Tek kullanımlık geçici şifre gönder",
+    "options": [],
+    "accept": "",
+    "required": false,
+    "min": "",
+    "max": "",
+    "review": false
+  },
   "panel-registration-requests-10": {
     "id": "panel-registration-requests-10",
     "file": "apps/web/app/panel/registration-requests.tsx",
@@ -9719,7 +9836,7 @@
     "file": "apps/web/app/panel/registration-requests.tsx",
     "tag": "ActionButton",
     "type": "ActionButton",
-    "label": "Şifre Sıfırla",
+    "label": "Elle şifre belirle",
     "options": [],
     "accept": "",
     "required": false,

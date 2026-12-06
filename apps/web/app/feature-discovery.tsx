@@ -1,4 +1,5 @@
 "use client";
+import {useEffect,useState} from 'react';
 import Link from 'next/link';
 import UiIcon from './ui-icon';
 import {useHomeScene,SceneProgress} from './use-home-scene';
@@ -45,8 +46,10 @@ export function ScheduledShareDiscovery(){
 
 /** Compact preview in the existing tools row; no additional tall marketing section. */
 export function PdfDiscovery(){
- const scene=useHomeScene(8400,2),labels=['PDF düzenleme','Dosya ve sayfa işlemleri','Belge tarama'];
+ const [rotation,setRotation]=useState(0),[selected,setSelected]=useState(1);
+ const scene=useHomeScene(3800,2,true),labels=['PDF düzenleme','Dosya ve sayfa işlemleri','Belge tarama'];
+ useEffect(()=>{setRotation(0);setSelected(1)},[scene.replay]);
  return <section ref={scene.root} className="home-pdf-card" aria-label="Birleşik PDF ve Belge Araçları tanıtımı"><Link href="/pdf-duzenleyici"><span>03 / HAZIRLA</span><strong>Belgelerin için<br/> tek çalışma alanı.</strong><small>PDF ve Belge Araçlarını keşfet <UiIcon name="arrow"/></small></Link>
-  <div className="pdf-discovery-preview" data-phase={scene.step}><div className="pdf-discovery-tabs">{labels.map((label,i)=><span key={label} data-active={scene.step===i}>{label}</span>)}</div><p><UiIcon name={['pencil','convert','image'][scene.step]}/>{['Sayfa ekle; eklenen sayfaya metin veya görsel yerleştir.','Birleştir, böl, dönüştür; metin tanıma ve eşleştirmeyi kontrol et.','Kamera veya dosyadan belgeyi kırp, döndür ve indir.'][scene.step]}</p><small>Dosyalar cihazında işlenir.</small><SceneProgress/></div>{scene.controls}
+  <div className="pdf-discovery-preview" data-phase={scene.step}><div className="pdf-discovery-tabs">{labels.map((label,i)=><button type="button" key={label} aria-pressed={scene.step===i} onClick={()=>scene.select(i)}>{label}</button>)}</div><p><UiIcon name={['pencil','convert','image'][scene.step]}/>{['Sayfa ekle; eklenen sayfaya metin veya görsel yerleştir.','Birleştir, böl, dönüştür; metin tanıma ve eşleştirmeyi kontrol et.','Kamera veya dosyadan belgeyi kırp, döndür ve indir.'][scene.step]}</p><div className="demo-tabs">{[1,2,3].map(n=><button key={n} aria-pressed={selected===n} onClick={()=>{scene.select(0);setSelected(n)}}>Sayfa {n}</button>)}<button onClick={()=>{scene.select(0);setRotation(r=>(r+90)%360)}}>Seçili sayfayı döndür</button></div><div className="pdf-paper-toy" style={{transform:`rotate(${rotation}deg)`}}>K · {selected}</div><small>Temsili sayfa {selected}, {rotation}°. Tam araçta dosyalar cihazında işlenir.</small><SceneProgress/></div>{scene.controls}
  </section>;
 }

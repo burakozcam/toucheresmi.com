@@ -1,0 +1,3 @@
+const database='postgresql://ksqa:synthetic-v167-local-only@127.0.0.1:55487/ks_v167';
+if(process.env.DATABASE_URL&&process.env.DATABASE_URL!==database)throw Error('Only the dedicated disposable v167 localhost database is permitted.');
+Object.assign(process.env,{NODE_ENV:'test',DATABASE_URL:database,JWT_SECRET:'v167-synthetic-local-signing-secret-at-least-32',MFA_ENCRYPTION_KEY:'c9'.repeat(32),TXT_STORAGE_KEY:'v167-synthetic-storage-encryption-secret-only',STORAGE_DIR:'/tmp/ks-v167-storage',RECAPTCHA_ENABLED:'false',TURNSTILE_ENABLED:'false',WEB_ORIGIN:'http://localhost:3197',RATE_LIMIT_STORE:'database',ALLOW_REMOTE_DATABASE:'false',SMTP_HOST:'',SMTP_USER:'',SMTP_PASSWORD:'',SMTP_FROM:'support@example.invalid',CONTACT_EMAIL:'support@example.invalid'});

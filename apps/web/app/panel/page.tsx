@@ -193,7 +193,7 @@ export default function PanelPage() {
     },{intervalMs:15000,immediate:false});
   },[authToken,authUser?.role]);
   useEffect(()=>{
-    if(!authToken||!authUser||authUser.role==='TEMPORARY')return;
+    if(!authToken||!authUser||authUser.mustChangePassword||authUser.role==='TEMPORARY')return;
     return startVisiblePolling(async signal=>{
       const r=await fetch(`${API_URL}/api/panel-notifications`,{headers:{Authorization:`Bearer ${authToken}`},cache:'no-store',signal});
       if(!r.ok)return;
@@ -239,6 +239,7 @@ export default function PanelPage() {
       if (account.role === "STUDENT" || account.role === "PARENT") { router.replace("/sonuclarim"); return; }
       activateViewSession(token);
       setAuthUser(account);
+      if(account.mustChangePassword){sessionStorage.setItem("kurumsal-auth-user",JSON.stringify(account));return;}
       let initialCapabilities:Record<string,boolean>|null=null;if(account.role==='DEALER'||account.temporary?.scopes?.includes('DEALER_EXAMS')){const policy=await fetch(`${API_URL}/api/dealer-policy`,{headers:{Authorization:`Bearer ${token}`},cache:'no-store'});if(!policy.ok)throw Error('Bayi yetkileri alınamadı.');const d=await policy.json();initialCapabilities=d.capabilityOverrides??null;setCapabilities(initialCapabilities);setDealerPolicy(d);updateViewScope(token,JSON.stringify({capabilities:initialCapabilities,permissions:['canCreateSchool','canEditSchool','canEvaluate','canDeleteResult','canEditResult','canReevaluate','canExport'].map(k=>d[k]),regions:d.regions,restrictedRegions:d.restrictedRegions,limit:d.dailyStudentLimit}));}
       const target=canonicalSection(new URLSearchParams(location.search).get('section')??'welcome');
       const next=Object.prototype.hasOwnProperty.call(pages,target)&&canOpenSection(target,account.role,account.canPlayGames,account.temporary?.scopes)&&(account.role!=='DEALER'||capabilityAllowed(initialCapabilities,'menu:'+target))?target as Section:'welcome';
@@ -325,8 +326,9 @@ export default function PanelPage() {
     finally { setProfileSaving(false); }
   }
 
+  if (authUser?.mustChangePassword) return <PasswordSetup token={authToken} onComplete={() => location.reload()} />;
   if (!authorized) return <main className="panel-session-screen"><SessionGate message={authUser?(authUser.role==='DEALER'?'Bayi paneli açılıyor…':'Yönetim paneli açılıyor…'):'Oturum bilgileri kontrol ediliyor…'} verified={!!authUser} displayName={authUser?sessionDisplayName(authUser):sessionName}>{profileNotice&&<p role="alert">{profileNotice}</p>}{profileNotice&&sessionStorage.getItem("kurumsal-admin-session")&&<button data-help-id="panel-page-1x" className="button button-danger" onClick={()=>void returnToAdmin()}>KENDİ PANELİME DÖN</button>}{profileNotice&&<ActionButton data-help-id="panel-page-1" intent="manage" className="button button-navy" onClick={()=>location.reload()}>Tekrar dene</ActionButton>}</SessionGate></main>;
-  if (authUser?.mustChangePassword) return <PasswordSetup token={authToken} onComplete={(token, user) => { setAuthToken(token); setAuthUser(user); }} />;
+
   const activePage = pages[section];
   const visibleGroups=groups.map((group,index)=>({...group,index,items:group.items.filter(item=>canOpenSection(item.id,authUser?.role??'',authUser?.canPlayGames,authUser?.temporary?.scopes)).filter(item=>authUser?.role!=='DEALER'||capabilityAllowed(capabilities,'menu:'+canonicalSection(item.id))).filter(item=>!(item.id==='answer-keys'&&authUser?.role==='SUPER_ADMIN'))})).filter(group=>group.items.length);
   const groupIcon=(group:typeof groups[number])=>group.title==='Araçlar'?'tools':group.title==='Destek'?'support':group.title==='Geçici Üyeler'?'key-clock':group.items[0].id;

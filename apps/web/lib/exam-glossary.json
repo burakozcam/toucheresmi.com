@@ -1,0 +1,212 @@
+[
+  {
+    "term": "Net",
+    "id": "net",
+    "description": "Doğru sayısından yanlışların, sınavın belirlediği katsayıya göre düşülmesiyle bulunan özet değerdir. Üç yanlış cezasında D − Y/3, dört yanlış cezasında D − Y/4 kullanılır; bu kurallar bütün sınavlar için ortak değildir. Örneğin 15 doğru ve 3 yanlış, üç yanlış cezasında 14 net eder. Net resmî puanla aynı şey değildir. Soru sayısı, ceza kuralı ve kapsamı farklı iki testin netleri doğrudan eşdeğer sayılmaz. Boş ve eksik oturum ayrımı korunmalıdır."
+  },
+  {
+    "term": "Ham puan",
+    "id": "ham-puan",
+    "description": "Standartlaştırma yapılmadan önce cevapların belirli bir kuralla sayısallaştırılmış değeridir. Her zaman yalnız doğru sayısı anlamına gelmez: Bir sınav yanlış cezası uygulanmış değeri de ham puan olarak adlandırabilir. 2026 LGS kılavuzu alt testte doğru sayısından yanlışların üçte birini çıkarır. Bu nedenle rapordaki tanımı okumak gerekir. Ham puan sonradan ortalama, standart sapma ve ağırlıklarla dönüştürülebilir. Farklı sınavların aynı adlı sütunlarının aynı hesapla üretildiği varsayılmamalıdır."
+  },
+  {
+    "term": "Standart puan",
+    "id": "standart-puan",
+    "description": "Bir başlangıç puanının, tanımlanmış bir grubun dağılımı kullanılarak ortak ölçeğe dönüştürülmesiyle elde edilir. Öğrencinin yalnız kaç soru yaptığına değil, ilgili dağılımdaki konumuna da bağlı olabilir. Temsili T = 50 + 10z dönüşümünde z bir ise T 60 olur; bu örnek resmî sınav puanı değildir. Hangi grubun ve formülün kullanıldığı açıklanmalıdır. Farklı testlerde aynı ham değer farklı standart puan verebilir. Eksik veri ve sıfır standart sapma ayrıca ele alınır."
+  },
+  {
+    "term": "Z puanı",
+    "id": "z-puani",
+    "description": "Bir değerin ortalamadan uzaklığını standart sapma biriminde gösterir: z = (x − ortalama) / standart sapma. Örneğin x 16, ortalama 12 ve standart sapma 4 ise z 1 olur. Pozitif işaret ortalamanın üstünü, negatif işaret altını anlatır. Z puanı doğru yüzdesi veya öğrencinin değişmez özelliği değildir; belirli bir grup ve uygulamaya aittir. Standart sapma sıfır olduğunda bu bölme yapılamaz. Kullanılan dağılımın kapsamı raporda belirtilmelidir."
+  },
+  {
+    "term": "Ortalama",
+    "id": "ortalama",
+    "description": "Bir sayı grubunun toplamının gözlem sayısına bölünmesiyle elde edilen merkez ölçüsüdür. 10, 12 ve 14 için aritmetik ortalama 12’dir. Sınav raporunda hangi öğrencilerin, hangi dersin ve hangi geçerli kayıtların hesaba katıldığı açık olmalıdır. Aykırı derecede yüksek veya düşük değerler ortalamayı etkileyebilir. Eksik oturumu sıfır gibi katmak sonucu değiştirebilir. Bu nedenle ortalamayı katılım sayısı ve dağılım bilgisiyle birlikte okumak, tek başına bir hedef sayı gibi kullanmaktan daha açıklayıcıdır."
+  },
+  {
+    "term": "Medyan",
+    "id": "medyan",
+    "description": "Küçükten büyüğe sıralanan değerlerin ortasındaki değerdir. Gözlem sayısı çiftse ortadaki iki değerin ortalaması alınır. 5, 10, 12, 14 ve 40 dizisinin medyanı 12’dir; aritmetik ortalaması ise 16,2 olur. Bu fark, uç değerlerin merkez ölçülerini farklı etkileyebildiğini gösterir. Medyan bir öğrencinin sırası veya başarı yüzdesi değildir. Dağılımı özetlerken ortalamayı tamamlayabilir. Hangi geçerli kayıtların kullanıldığı ve eksik verinin nasıl ele alındığı yine açıklanmalıdır."
+  },
+  {
+    "term": "Standart sapma",
+    "id": "standart-sapma",
+    "description": "Değerlerin ortalama çevresinde ne kadar yayıldığını özetleyen ölçüdür. Aynı ortalamaya sahip iki sınıftan birinde sonuçlar birbirine yakın, diğerinde çok dağınık olabilir; standart sapma bu farkı görmeye yardımcı olur. Örneklem ve tüm kitle için kullanılan hesapların paydaları farklı olabileceğinden yöntem belirtilmelidir. Tek başına yüksek veya düşük olması iyi öğretim anlamına gelmez. Standartlaştırmada kullanılan değerin sıfır olması özel durumdur. Katılım sayısı, ölçülen kapsam ve dağılım şekliyle birlikte yorumlanmalıdır."
+  },
+  {
+    "term": "Yüzdelik dilim",
+    "id": "yuzdelik-dilim",
+    "description": "Öğrencinin tanımlanmış katılımcı grubundaki göreli konumunu yüzdelik bir ölçekte anlatır. Hesap yöntemi, eşit puanlar ve yön sınavın açıklamasından öğrenilmelidir. Bazı yerleştirme raporlarında daha küçük değer daha öndeki konumu gösterir; bunu bütün yüzdelik tanımlarına otomatik genellememek gerekir. Yüzdelik dilim başarı yüzdesi değildir: Soruların yüzde 80’ini doğru yapmak ilk yüzde 20’de olmayı garanti etmez. Kurum içi bir dilim de Türkiye geneli dilim gibi sunulmamalıdır. Karşılaştırma grubunun büyüklüğü önemlidir."
+  },
+  {
+    "term": "Başarı yüzdesi",
+    "id": "basari-yuzdesi",
+    "description": "Tanımı belirtilmiş bir başarı miktarının uygun toplam içindeki oranını yüzdeyle gösterir. Yirmi geçerli sorunun on dördünü doğru yapmak yüzde 70 doğru oranıdır. Bazı raporlar net oranını veya kazanılan puanı kullanır; bu yüzden başlıkla birlikte formül okunmalıdır. Yüzdelik dilim ve sıralamadan farklıdır. Öğrenci yüzde 70, kurum yüzde 60 ise fark 10 yüzde puandır. İptal soru ve eksik oturum paydası açıklanmalıdır. Farklı güçlükteki testler yalnız bu oranla eşdeğer kabul edilmez."
+  },
+  {
+    "term": "Sıralama",
+    "id": "siralama",
+    "description": "Öğrencilerin belirli bir göstergeye göre karşılaştırma grubundaki yerini ifade eder. Puan, net veya başka bir ölçü kullanılmış olabilir; yöntemin adı görünmelidir. Eşit değerlere aynı sıra verilip verilmediği de önemlidir. Üçüncülük, on kişilik sınıfta ve bin kişilik grupta aynı kapsamı anlatmaz. Kurum, şube ve genel sıralama ayrı tutulmalıdır. Eksik veriyle oluşmuş sonuçları karşılaştırmaya katmak sıralamayı etkileyebilir. Bir öğrencinin öğrenme düzeyi veya çabası hakkında tek sıradan kesin hüküm kurulamaz."
+  },
+  {
+    "term": "Katılım sayısı",
+    "id": "katilim-sayisi",
+    "description": "Bir sonuç veya analizin hangi sayıda geçerli öğrenci kaydına dayandığını gösterir. Dosyadaki satır sayısı her zaman öğrenci sayısı değildir; aynı öğrencinin farklı oturum satırları bulunabilir. Kurum, sınıf ve genel katılımın kapsamları farklıdır. Geçersiz, silinmiş veya eksik kayıtların nasıl ele alındığı açıklanmalıdır. Özellikle küçük gruplarda tek öğrencinin cevabı oranları belirgin değiştirebilir. Ortalamayı, sıralamayı ve madde analizini yorumlarken katılım sayısına birlikte bakmak, yüzdelerin taşıdığı belirsizliği daha iyi anlamayı sağlar."
+  },
+  {
+    "term": "Ağırlık katsayısı",
+    "id": "agirlik-katsayisi",
+    "description": "Bir dersin, testin veya sorunun toplam sonuca katkısını belirleyen çarpandır. Katsayısı iki olan bir bileşenin katkısı, aynı başlangıç değeri ve hesap düzeninde katsayısı bir olana göre iki kat olabilir. Fakat standartlaştırma ve başka dönüşümler varsa sonuç bu basit örnekle sınırlı değildir. Resmî sınav katsayıları ilgili yıl kılavuzundan öğrenilir. Katsayısı bilinmeyen bir alana tahmini değer koyarak resmî puan üretilemez. Kurumun yerel deneme ölçeği kullanılıyorsa bunun resmî sonuçtan farkı açıkça belirtilmelidir."
+  },
+  {
+    "term": "Test",
+    "id": "test",
+    "description": "Belirli kazanım veya beceriler hakkında bilgi toplamak için bir araya getirilmiş soru ya da görevler bütünüdür. Günlük dilde bütün sınav için kullanılabilir; resmî belgede ise sınavın belirli alt bölümünü ifade edebilir. Türkçe ve matematik testlerinin kapsamı, soru sayısı ve puanlama kuralları farklı olabilir. Bir testin sonucu öğrencinin bütün yeterliklerini kapsamaz. Karşılaştırma yaparken aynı adı taşıyan testlerin gerçekten benzer kapsamı ölçüp ölçmediği incelenmelidir. Amaç, uygulama koşulları ve geçerli katılımcılar yorumun parçasıdır."
+  },
+  {
+    "term": "Madde",
+    "id": "madde",
+    "description": "Ölçme ve değerlendirmede öğrenciye sunulan tek bir soru veya görev birimidir. Çoktan seçmeli bir maddede kök, seçenekler, anahtar ve çeldiriciler bulunabilir. Maddenin hangi kazanımı ölçtüğü, kullanılan dil ve puanlama kuralı önemlidir. Bir sorunun güçlük ya da ayırt edicilik değeri, o uygulamadaki cevaplardan hesaplanır; değişmez kalite etiketi değildir. Anahtar hatası veya belirsiz ifade sayısal dağılımı bozabilir. Madde analizi, soru içeriğinin uzman incelemesiyle birlikte yapılmalıdır; tek maddeyle öğrenciye ilişkin kesin karar verilmemelidir."
+  },
+  {
+    "term": "Kazanım",
+    "id": "kazanim",
+    "description": "Öğrencinin öğrenme süreci sonunda gösterebilmesi beklenen bilgi, beceri veya davranışı tanımlayan hedef ifadesidir. Bir sorunun belirli kazanımla ilişkilendirilmesi, yanlışın hangi çalışma alanına işaret edebileceğini görmeye yardımcı olur. Ancak tek bir soru o kazanımın bütünü hakkında yeterli kanıt olmayabilir. Aynı kazanımı farklı bağlamlarda ölçen birden fazla gözlem daha açıklayıcıdır. Karneye yazılan kazanım adı gerçek soru eşleşmesine dayanmalıdır. Eksik veya genel etiket, öğrencinin bütün konuyu bilmediği anlamına çevrilmemelidir. Tekrar önerisi somut örneklerle desteklenebilir."
+  },
+  {
+    "term": "Soru dağılımı",
+    "id": "soru-dagilimi",
+    "description": "Bir sınavdaki soruların ders, konu, kazanım, soru türü veya başka bir sınıflamaya göre nasıl paylaşıldığını gösterir. Toplam neti yorumlarken kapsam farkını anlamaya yardımcı olur. Örneğin bir denemede ağırlığı artan konu, önceki sonuçla karşılaştırmayı etkileyebilir. FMT alanındaki cevap kapasitesi gerçek soru dağılımı değildir; yirmi karakterlik alanın tamamı her sınavda kullanılmayabilir. Dağılım güncel cevap anahtarı ve sınav tanımından doğrulanmalıdır. Aynı ders adının bulunması iki testin eşdeğer olduğu anlamına gelmez."
+  },
+  {
+    "term": "Madde analizi",
+    "id": "madde-analizi",
+    "description": "Sorulara verilen cevapların dağılımını inceleyerek soru ve öğretim hakkında bilgi toplama sürecidir. Doğru oranı, kullanılan ayırt edicilik yöntemi, seçenek sıklıkları ve boşlar birlikte değerlendirilebilir. Önce kitapçık eşleştirmesi, anahtar sürümü ve geçerli katılımcılar doğrulanmalıdır. Sayısal bulgu soru içeriğinin yerini tutmaz. Düşük doğru oranı konu eksiği kadar belirsiz ifade veya teknik eşleşme sorununa da bağlı olabilir. Analizin amacı yalnız soruyu elemek değil, gerekçeli düzeltme ve yeniden uygulama kararı vermektir. Küçük örneklemin sınırları açık yazılmalıdır."
+  },
+  {
+    "term": "Güçlük indeksi",
+    "id": "gucluk-indeksi",
+    "description": "Klasik doğru oranı tanımında p, soruyu doğru cevaplayanların geçerli katılımcılara oranıdır. Yüz öğrenciden altmışı doğruysa p = 0,60 olur. Bu tanımla yüksek değer daha kolay soruyu gösterir; terimin adına bakarak yönü ters yorumlamamak gerekir. Yanlış oranı veya başka bir modelin parametresini kullanan raporlar farklı anlam taşıyabilir. Kolay soru otomatik olarak kötü soru değildir; amaç temel kazanımın öğrenildiğini görmek olabilir. Tanım, payda, boşların işlenmesi ve katılım sayısı birlikte açıklanmalıdır. Tek eşik bütün testlere taşınmamalıdır."
+  },
+  {
+    "term": "Ayırt edicilik indeksi",
+    "id": "ayirt-edicilik-indeksi",
+    "description": "Maddenin, belirli bir ölçüte göre farklı performans gruplarını ne kadar ayırabildiğini anlatan istatistikler için kullanılır. Üst-alt doğru oranı farkı ile madde-toplam korelasyonu farklı yöntemlerdir; eşikleri birbirine taşınmaz. Üst grupta yüzde 80, alt grupta yüzde 30 doğru varsa fark yöntemiyle D = 0,50 olur. Negatif değer anahtar, ifade ve kapsam incelemesi gerektirir; doğrudan öğrenci kusuru sayılmaz. Grup seçimi, örneklem büyüklüğü ve ölçülen beceriler yorumu etkiler. Hesap adı raporda açıkça belirtilmelidir."
+  },
+  {
+    "term": "Alt grup",
+    "id": "alt-grup",
+    "description": "Madde analizinde toplam test sonucuna göre belirlenen daha düşük performans kesimidir. Hangi oranın kullanıldığı yönteme bağlıdır; alt yüzde 27, alt üçte bir veya başka bir kesim seçilebilir. Üst grupla fark hesabında grupların büyüklükleri ve seçim kuralı açıklanır. Alt grup, öğrencinin değişmez kimliği veya eğitim değeri değildir; belirli uygulamadaki göreli konumudur. Bu grubun seçenek dağılımı yaygın yanlış düşünceleri incelemeye yardımcı olabilir. Küçük grupta tek cevap oranları belirgin değiştirebilir; kesin etiketler üretmekten kaçınılmalıdır."
+  },
+  {
+    "term": "Üst grup",
+    "id": "ust-grup",
+    "description": "Madde analizinde toplam test sonucunun daha yüksek olduğu kesimi ifade eder. Seçim oranı ve eşit puanların ele alınışı yöntem açıklamasında bulunmalıdır. Üst grubun doğru oranı alt grupla karşılaştırılarak bir ayırt edicilik farkı hesaplanabilir; bu işlem bütün analiz yöntemleriyle aynı değildir. Üst grupta bir yanlış seçeneğin yoğun tercih edilmesi soru veya anahtar incelemesini gerektirebilir. Grupta olmak bütün kazanımlarda eksiksiz yeterlik anlamına gelmez. Öğrenciyi kalıcı başarı etiketiyle tanımlamak yerine belirli testteki karşılaştırma amacıyla kullanılmalıdır."
+  },
+  {
+    "term": "Çeldirici",
+    "id": "celdirici",
+    "description": "Çoktan seçmeli bir sorunun doğru anahtar dışındaki seçenekleridir. Hedef kazanımla ilişkili yaygın bir yanlış düşünceyi temsil edebilirler. Çok seçilen yanlış seçenek her zaman iyi hazırlanmış değildir; belirsiz ifade veya anahtar sorunu da yüksek tercih üretebilir. Hiç seçilmeyen seçenek ise küçük örneklem nedeniyle gözlenmemiş olabilir. Çeldiricinin niteliği yalnız sıklıkla değil, öğrenciyi hangi gerekçeyle yönlendirdiğiyle değerlendirilir. Seçenekleri incelemek öğretim geri bildirimini zenginleştirir. Amaç öğrenciyi dil tuzağına düşürmek değil, ilgili bilgiyi anlaşılır biçimde ölçmektir."
+  },
+  {
+    "term": "Çeldirici analizi",
+    "id": "celdirici-analizi",
+    "description": "Yanlış seçeneklerin ve boşların seçilme sıklıklarını, gerektiğinde performans gruplarıyla birlikte incelemektir. Kitapçıklar arasında seçenek harflerinin aynı içeriği taşıdığı doğrulanmadan frekanslar birleştirilmemelidir. Alt grupta yoğunlaşan bir seçenek beklenen yanılgıyı, üst gruptaki yoğun tercih ise belirsizlik veya anahtar sorununu düşündürebilir. Bunlar inceleme başlangıcıdır, kesin neden değildir. Öğrencilerin çözüm gerekçelerini dinlemek sayısal tabloyu tamamlar. Analiz sonunda hangi ifadenin düzeltileceği veya hangi kazanımın yeniden öğretileceği somutlaştırılabilir. Revizyon sonrası yeni uygulama ayrı izlenmelidir."
+  },
+  {
+    "term": "Anahtar hatası",
+    "id": "anahtar-hatasi",
+    "description": "Doğru kabul edilen seçeneğin soru içeriğiyle uyuşmaması veya kitapçığa yanlış eşlenmesi durumudur. Olağandışı seçenek dağılımı inceleme ihtiyacını gösterebilir, fakat hatayı tek başına kanıtlamaz. Soru uzman incelemesiyle çözülmeli, kitapçık ve revizyon bilgisi doğrulanmalıdır. Düzeltme gerekiyorsa güncel anahtar kayıtla ilişkilendirilip sonuçlar uygun süreçte yeniden değerlendirilir. Eski sonucu sessizce aynı kalmış gibi sunmak izlenebilirliği bozar. Resmî sınavda anahtar düzeltmesi ve iptal işleminin yöntemi ilgili kurumun güncel kararına bağlıdır; bütün sınavlara tek yöntem genellenmez."
+  },
+  {
+    "term": "Cevap anahtarı",
+    "id": "cevap-anahtari",
+    "description": "Soruların doğru kabul edilen cevaplarını ve gerektiğinde kitapçık, ders veya soru eşleşmelerini tanımlar. Sınav adı, sınıf, oturum ve soru sayısıyla uyumlu olması gerekir. Benzer adlı iki denemenin anahtarları birbirinin yerine kullanılamaz. Anahtar sonradan düzeltilmişse sürüm veya güncelleme bilgisi korunmalıdır. FMT şablonu cevap anahtarı değildir; hangi metin alanının okunacağını belirlemekle doğru cevabı tanımlamak farklı işlerdir. Değerlendirme öncesi birkaç örneğin kaynak üzerinden kontrolü yararlıdır. İptal ve çoklu kabul durumları açık kural olarak işlenmelidir."
+  },
+  {
+    "term": "Kitapçık türü",
+    "id": "kitapcik-turu",
+    "description": "Aynı sınavın soru veya seçenek sıraları farklılaştırılmış formunu belirtir. A ve B gibi işaretler kullanılabilir; bunların anlamı sınav tanımından öğrenilir. Öğrencinin doğru cevapları yanlış kitapçık anahtarıyla karşılaştırılırsa sonuç ciddi biçimde bozulabilir. Farklı kitapçıklarda aynı soru numarası aynı içeriği taşımayabilir. Madde analizinde ortak soru kimliğine doğru dönüşüm gerekir. Kodlama alanı boş veya belirsizse tahminle kesinleştirilmemelidir. Kitapçık türü kaynak form, TXT alanı ve seçili sınav anahtarı arasında kontrol edilmesi gereken temel eşleşmelerden biridir."
+  },
+  {
+    "term": "İptal soru",
+    "id": "iptal-soru",
+    "description": "Yetkili karar veya sınav yönergesi doğrultusunda normal değerlendirmeden farklı işlenen sorudur. Değerlendirme dışı bırakma, puan değerini yeniden belirleme veya başka uygulamalar sınavın kuralına bağlıdır. İptali bütün sınavlarda herkese doğru kabul etmek gibi evrensel bir kural yoktur. Anahtar düzeltmesi de iptalle aynı işlem değildir. Karne ve hesaplarda hangi yöntemin kullanıldığı açık görünmelidir. Geçerli soru sayısının değişmesi başarı oranının paydasını etkileyebilir. Geçmiş sonuçları karşılaştırırken karar tarihi ve yeniden değerlendirme sürümü korunmalıdır. Resmî sınav için kurum duyurusu esas alınır."
+  },
+  {
+    "term": "Yanlış cevap cezası",
+    "id": "yanlis-cevap-cezasi",
+    "description": "Net veya ham değer hesaplanırken her yanlış cevabın ne kadar düşüleceğini belirleyen kuraldır. Dört yanlış cezasında yanlış başına 1/4, üç yanlış cezasında 1/3 düşülür. Bazı sınavlarda ceza yoktur. Seçenek sayısından gerçek sınav kuralı otomatik çıkarılamaz; ilgili yılın kılavuzu veya deneme yönergesi okunmalıdır. Boş cevabın işlenişi ayrıca belirtilir. Bu ceza yanlışın nedenini açıklamaz: Bilgi eksiği, işlem ve kodlama hataları aynı sayıya yansıyabilir. Öğrenme planı için cevapların nedenleri ayrıca incelenmelidir."
+  },
+  {
+    "term": "Beklenen değer",
+    "id": "beklenen-deger",
+    "description": "Olası sonuçların, olasılıklarıyla ağırlıklandırılmış ortalamasıdır. Doğru katkısı 1, yanlış cezası c ve doğru olasılığı p ise basit cevap kararında beklenen net p − c(1 − p) olur. Bu hesap tek sorunun sonucunu önceden söylemez; çok sayıda benzer kararın teorik ortalamasını anlatır. Olasılık tahmini hatalıysa hesap da kararın gerçeğini yansıtmayabilir. Sürenin başka sorulara etkisi ayrıca düşünülmelidir. Herkes için kesin işaretle veya boş bırak tavsiyesi üretmez. Varsayımları görünür kılan bir karar aracıdır."
+  },
+  {
+    "term": "Şans başarısı",
+    "id": "sans-basarisi",
+    "description": "Soruyla ilgili bilgi kullanmadan tahmin ederek elde edilebilecek doğru katkısını ifade eder. Bir doğru cevabı olan beş eşit olasılıklı seçenekte rastgele doğru olasılığı 1/5’tir. Bu, her beş cevapta mutlaka bir doğru geleceği anlamına gelmez. Şans düzeltmesi bu teorik katkıyla ilişkili olabilir; gerçek sınavın kuralını yine yönerge belirler. Bilgiyle seçenek elemek tamamen rastgele modelden farklıdır. Seçeneklerin eşit çekicilikte olmaması da varsayımı etkiler. Öğrencinin öğrenmesini yalnız tahmin olasılığıyla açıklamak uygun değildir."
+  },
+  {
+    "term": "Optik form",
+    "id": "optik-form",
+    "description": "Öğrenci bilgileri ve cevap işaretlerinin belirlenmiş alanlara kodlandığı kâğıt veya düzenlenmiş cevap formudur. Kitapçık, öğrenci numarası, sınıf ve ders alanları formdan forma değişebilir. Okuyucu ve form tanımının birbiriyle uyumlu olması gerekir. İşaretlerin netliği, silme izleri ve hizalama okumayı etkileyebilir. Form üzerindeki alanların anlamı yönergeden öğrenilmelidir; tahmini kodlama yapılmaz. Doğru çözümün doğru satıra geçirilmesi ayrı bir kontrol gerektirir. Gerçek öğrenci formu kişisel veri içerdiğinden yalnız yetkili iş akışında incelenmelidir."
+  },
+  {
+    "term": "Optik okuyucu",
+    "id": "optik-okuyucu",
+    "description": "Önceden tanımlanmış form konumlarındaki işaretleri algılayarak bir cevap kaydına dönüştüren cihaz veya ilgili okuma düzenidir. Optik işaret tanıma, serbest el yazısını anlamaya çalışan OCR veya HTR ile aynı değildir. Okuma kalitesi cihaz, ayar, kâğıt ve işaretleme koşullarına bağlıdır. Çıktının doğru görünmesi uygun kitapçıkla değerlendirildiğini kendiliğinden kanıtlamaz. Belirsiz veya çoklu işaretler incelemeye ayrılabilir. Yazılımın şablon ve anahtar kontrolü fiziksel cihaz yönergesini tamamlar; onun yerine geçmez. Bütün okuyucu biçimleri için kendiliğinden uyumluluk varsayılmaz."
+  },
+  {
+    "term": "Optik kodlama",
+    "id": "optik-kodlama",
+    "description": "Öğrenci ve cevap bilgilerinin formdaki belirli balon veya alanlara yönergeye uygun işaretlenmesidir. Soru çözmekle cevabı doğru satıra aktarmak farklı işlemlerdir. Soru soru veya küçük gruplarla kodlama yöntemleri denemelerde hız ve hata açısından karşılaştırılabilir. Kitapçık ve kimlik alanlarının doğru doldurulması da aynı zincirin parçasıdır. Boş bırakılan sorular satır kaydırma riskini artırabilir; numara eşleştirmesi yararlıdır. Kullanılacak kalem, silme ve sınav bitişi kurallarında resmî yönerge esas alınır. Yazılımın her kodlama hatasını otomatik düzelteceği varsayılmaz."
+  },
+  {
+    "term": "TXT cevap dosyası",
+    "id": "txt-cevap-dosyasi",
+    "description": "Okuyucudan alınan öğrenci ve cevap kayıtlarını metin olarak taşıyan kaynak dosyadır. Sabit genişlikli akışta alanların konumunu boşluklar da belirler; trim işlemi anlamı değiştirebilir. Türkçe Windows-1254 ve UTF-8 gibi kodlamalar karıştırılmamalıdır. CRLF satır sonları ve özgün dosya baytları korunarak kaynağa geri dönülebilmelidir. Satır sayısı her zaman öğrenci sayısı değildir; farklı oturumlar ayrı satır taşıyabilir. TXT cevap anahtarı değildir. Önizleme sınırlı ve yetkili olmalı, kişisel içerik analitik veya harici servislere gönderilmemelidir."
+  },
+  {
+    "term": "FMT şablonu",
+    "id": "fmt-sablonu",
+    "description": "Optik okuyucu tanımı ve sabit genişlikli cevap alanlarının yorumlanması için kullanılan yerleşim bilgisidir. Öğrenci, kitapçık ve ders alanlarının başlangıç ve uzunlukları kontrol edilir. Alan kapasitesi sınavdaki gerçek soru sayısıyla aynı olmak zorunda değildir. Şablonun okunması, TXT ile test edilmesi ve gerçek değerlendirmede doğrulanması ayrı durumlardır. Alan veya kodlama değişikliği önceki test kanıtını geçersiz kılabilir. Desteklenmeyen bir yapıyı yalnız dosya uzantısına bakarak başarılı saymak doğru değildir. Genel parser davranışı ve kaynak dosya ilişkisi korunmalıdır."
+  },
+  {
+    "term": "Çoklu işaretleme",
+    "id": "coklu-isaretleme",
+    "description": "Tek cevap beklenen bir sorunun alanında birden fazla seçeneğin işaretli veya okuyucu tarafından işaretli algılanmasıdır. Silinmemiş eski iz veya hatalı kodlama buna yol açabilir. Nasıl değerlendirileceği sınav ve okuyucu kuralına bağlıdır; yazılım keyfî biçimde bir seçeneği doğru varsaymamalıdır. Kaynak form ve TXT işareti birlikte incelenebilir. Çoklu işaret boş cevapla aynı durum olmayabilir. Önizlemede kullanılan sembolün anlamı açıklanmalı, özgün baytlar korunmalıdır. Öğrencinin bilgi eksiği hakkında bu teknik durumdan doğrudan sonuç çıkarılamaz."
+  },
+  {
+    "term": "Boş cevap",
+    "id": "bos-cevap",
+    "description": "Bir soruya geçerli cevap oluşmamış durumdur. Soruyu hiç görmemek, çözüme başlayamamak veya bilinçli olarak boş bırakmak aynı kayda yol açabilir; nedenini yalnız sayıdan öğrenemeyiz. Boşun nete etkisi sınav yönergesinden kontrol edilir. Eksik oturum verisi bütün soruların boş olduğu anlamına gelmez. Çalışma planında boşları süre, konu ve karar nedenleriyle ayırmak yararlıdır. Optik aktarımda boş satırın yerini korumak kaydırmayı önler. Karne ve analizde boşlar yanlış seçenek sıklıklarından ayrı gösterilmelidir."
+  },
+  {
+    "term": "Oturum",
+    "id": "oturum",
+    "description": "Sınavın belirli zaman aralığında veya belirli bölüm için yapılan uygulamasıdır. Aynı öğrencinin sözel ve sayısal gibi farklı oturum kayıtları bulunabilir. Bu satırlar doğrudan ayrı öğrenci sayılmamalıdır. Sonuç birleştirmede kurum, dönem ve tam metin öğrenci kimliği gibi sınırlar doğrulanır. Oturum yokluğu sıfır başarı olarak yorumlanmaz; eksik veri açık gösterilir. Başlangıç, bitiş ve süre kuralları gerçek uygulamayı belirler. E-Sınav atamalarında da yalnız ad benzerliğine bakarak geçmiş farklı oturum veya dönem kayıtları birleştirilmemelidir."
+  },
+  {
+    "term": "Akademik yıl",
+    "id": "akademik-yil",
+    "description": "Öğrenci, sınıf, grup ve sınav kayıtlarının ait olduğu eğitim dönemini tanımlayan kapsam bilgisidir. 2026–2027 gibi gösterilebilir. Aynı kurumda aynı numara farklı yıllarda başka öğrenciye ait olabilir; bu nedenle eşleştirmede dönem sınırı önemlidir. Geçmiş kaydın yılı bilinmiyorsa tahminle güncel döneme taşımak kimlik çelişkisi doğurabilir. Sonuç, e-Sınav ataması ve PDF paylaşımının hangi döneme ait olduğu korunmalıdır. Dönem değişimi geçmiş erişimleri veya parolaları kendiliğinden sıfırlama gerekçesi değildir. Aktif yıl ile geçmiş kayıtların listesi ayrı anlamlar taşır."
+  },
+  {
+    "term": "Karne",
+    "id": "karne",
+    "description": "Öğrencinin belirli sınavdaki sonuçlarını, ders dağılımını ve varsa kazanım analizini bir araya getiren rapordur. Net, puan, doğru/yanlış/boş, sıralama ve karşılaştırmalar aynı kavram değildir; başlıkları ayrı okunmalıdır. Eksik oturum ve hesaplanmamış puan açık belirtilmelidir. Kurumun yerel deneme karnesi resmî yerleştirme sonucu olarak sunulmaz. Karne öğrenme kararı için başlangıçtır; tek sonuç öğrencinin bütün kapasitesini açıklamaz. Kişisel sonuç yalnız izin verilen erişimle açılmalı, paylaşımın alıcısı ve zamanı gerçek yetki kurallarıyla denetlenmelidir."
+  },
+  {
+    "term": "Kurum ortalaması",
+    "id": "kurum-ortalamasi",
+    "description": "Tanımlanmış kurum grubundaki geçerli sonuçların belirli göstergeye göre ortalamasıdır. Puan ortalaması, net ortalaması ve ders doğru yüzdesi farklı hesaplar olabilir; rapor hangisini kullandığını söylemelidir. Eksik oturumun sıfır sayılması veya farklı dönemlerin karıştırılması değeri bozabilir. Öğrencinin yüzde 70, kurumun yüzde 60 doğru oranı varsa fark 10 yüzde puandır. Ortalama öğrencinin kişisel hedefini tek başına belirlemez. Katılım sayısı ve kapsamla birlikte okunur. Diğer öğrencilerin ham kişisel kayıtlarını göstermek karşılaştırma için gerekli değildir."
+  },
+  {
+    "term": "Genel katılım ortalaması",
+    "id": "genel-katilim-ortalamasi",
+    "description": "Kurumla sınırlı olmayan, tanımlanmış daha geniş katılımcı grubunun belirli göstergeye göre ortalamasıdır. “Genel” sözcüğü kendiliğinden Türkiye’deki bütün öğrencileri kapsamaz; platformdaki geçerli kayıtlar veya belirli uygulama olabilir. Hangi sınav, dönem ve yayın kapsamının kullanıldığı açıklanmalıdır. Farklı anahtar sürümlerini veya eksik oturumları kontrolsüz birleştirmek karşılaştırmayı etkiler. Öğrenciye yalnız gerekli özet gösterilebilir; başka kurumların ham kayıtları paylaşılmaz. Genel ortalama ile kurum ortalaması aynı ölçek ve yöntemle verilmedikçe doğrudan fark hesaplamak uygun değildir."
+  }
+]

@@ -1,10 +1,4 @@
-"use client";
-import UiIcon from "./ui-icon";
-
-import Link from "next/link";
-import { useEffect,useState } from "react";
-import { API_URL } from "../lib/api";
-export default function BlogPreview(){const [items,setItems]=useState<Array<{id:string;title:string;summary:string;image?:string}>>([]);
- useEffect(()=>{const controller=new AbortController();void fetch(`${API_URL}/api/blog`,{signal:controller.signal}).then(r=>r.ok?r.json():null).then(d=>{if(Array.isArray(d?.items))setItems(d.items.slice(0,3));}).catch(()=>{});return()=>controller.abort();},[]);
- return <section className="blog-section home-blog" aria-labelledby="home-blog-title"><div className="list-header-row"><div><p className="hero-tag">KURUMSAL SINAV’DAN</p><h2 id="home-blog-title">Blogdan son yazılar</h2></div><Link className="button button-quiet" href="/blog">Tüm yazılar <UiIcon name="arrow-right"/></Link></div>{items.length?<div className="blog-grid">{items.map(p=><article className="blog-card" key={p.id}><Link href={`/blog/${p.id}`}>{p.image&&<img src={p.image} className="blog-cover" alt={p.title} loading="lazy"/>}<h3>{p.title}</h3><p>{p.summary}</p><small>Yazıyı oku <UiIcon name="arrow-right"/></small></Link></article>)}</div>:<p>Yeni yazılarımızı blog sayfasından takip edebilirsiniz.</p>}</section>;
-}
+import Link from 'next/link';
+import {getBlogPage} from '../lib/blog-posts';
+import {readingMinutes} from '../lib/reading';
+export default async function BlogPreview(){const {items}=await getBlogPage();return <section className="blog-section home-blog" aria-labelledby="home-blog-title"><div className="list-header-row"><div><p className="hero-tag">KURUMSAL SINAV’DAN</p><h2 id="home-blog-title">Sorularına örnekli yanıtlar.</h2></div><Link href="/blog">Tüm rehberler →</Link></div><div className="blog-grid">{items.slice(0,3).map(p=><article className="blog-card" key={p.id}><Link href={`/blog/${p.id}`}><small>{p.category??'Rehber'} · {p.words===undefined?readingMinutes(p.content):Math.max(1,Math.ceil(p.words/200))} dk</small><h3>{p.title}</h3><p>{p.summary}</p><small>{new Date(p.createdAt).toLocaleDateString('tr-TR',{timeZone:'Europe/Istanbul'})} · Oku →</small></Link></article>)}</div>{!items.length&&<p>Rehberlerimizi <Link href="/blog">blog sayfasından</Link> takip edebilirsin.</p>}</section>}

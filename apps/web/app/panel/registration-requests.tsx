@@ -7,6 +7,7 @@ import PasswordField from "../password-field";
 import { useCallback, useEffect, useState } from "react";
 import type { FormEvent } from "react";
 import AuditLogManagement from "./audit-log-management";
+import PasswordOperations from "./password-operations";
 import CreateUser from "./create-user";
 import { API_URL } from "../../lib/api";
 
@@ -27,6 +28,8 @@ type User = {
   email: string;
   phone: string | null;
   active: boolean;
+  role: string;
+  dealer?:{active:boolean}|null;
   createdAt: string;
   lastLoginAt: string | null;
 };
@@ -44,6 +47,7 @@ type MemberRow = {
 };
 
 export default function RegistrationRequests({ token,pendingOnly=false }: { token: string;pendingOnly?:boolean }) {
+  const [mailRevision,setMailRevision]=useState(0);
   const [activityUser,setActivityUser]=useState<User|null>(null);
   const [humanToken,setHumanToken]=useState("");const [attempt,setAttempt]=useState(0);
   const [registrations, setRegistrations] = useState<Registration[]>([]);
@@ -164,6 +168,12 @@ export default function RegistrationRequests({ token,pendingOnly=false }: { toke
     }
   }
 
+  async function sendPasswordEmail(user:User,kind:"RECOVERY"|"TEMPORARY") {
+    if(!window.confirm(`${user.email} kayıtlı adresine ${kind==="RECOVERY"?"şifre kurtarma kodu":"30 dakika geçerli tek kullanımlık şifre"} gönderilsin mi? Mevcut şifre değiştirilmez.`))return;
+    setPendingId(user.id);setError("");setNotice("");
+    try{const r=await fetch(`${API_URL}/api/admin/users/${encodeURIComponent(user.id)}/password-email`,{method:"POST",headers:{Authorization:`Bearer ${token}`,"Content-Type":"application/json"},body:JSON.stringify({kind})});const d=await r.json();if(!r.ok)throw Error(d.error||"Gönderim tamamlanamadı.");setNotice(d.message);}catch(e){setError(e instanceof Error?e.message:"Sunucuya ulaşılamadı.");}finally{setPendingId("");setMailRevision(v=>v+1);}
+  }
+
   async function resetPassword(event: FormEvent<HTMLFormElement>, userId: string) {
     event.preventDefault();
     setPendingId(userId);
@@ -252,6 +262,7 @@ export default function RegistrationRequests({ token,pendingOnly=false }: { toke
                             <ActionButton data-help-id="panel-registration-requests-8" intent="save" className="button button-navy" onClick={() => void setUserActive(user, true)} disabled={pendingId === user.id}>Onayla</ActionButton>
                             <ActionButton data-help-id="panel-registration-requests-9" intent="danger" className="button button-danger" onClick={() => void deleteUser(user)} disabled={pendingId === user.id}>Sil</ActionButton>
                           </>}
+                          {user.active&&user.role==="DEALER"&&user.dealer?.active&&<><ActionButton data-help-id="panel-registration-password-mail" intent="manage" className="button button-quiet" disabled={!!pendingId} onClick={()=>void sendPasswordEmail(user,"RECOVERY")}>Şifre sıfırlama e-postası gönder</ActionButton><ActionButton data-help-id="panel-registration-temporary-mail" intent="danger" className="button button-quiet" disabled={!!pendingId} onClick={()=>void sendPasswordEmail(user,"TEMPORARY")}>Tek kullanımlık geçici şifre gönder</ActionButton></>}
                           {resetId === user.id ? (
                             <form className="password-reset-form" onSubmit={(event) => void resetPassword(event, user.id)}>
                               <PasswordField name="newPassword" aria-label={`${user.email} için yeni şifre`} newPassword value={newPassword} onChange={event=>setNewPassword(event.target.value)} placeholder="Yeni şifre (15+ karakter)"/>
@@ -259,7 +270,7 @@ export default function RegistrationRequests({ token,pendingOnly=false }: { toke
                               <ActionButton data-help-id="panel-registration-requests-10" intent="save" className="button button-navy" type="submit" disabled={pendingId === user.id || newPassword.length < 15}>Kaydet</ActionButton>
                               <ActionButton data-help-id="panel-registration-requests-11" intent="neutral" className="button button-quiet" type="button" onClick={() => { setResetId(""); setNewPassword(""); }}>İptal</ActionButton>
                             </form>
-                          ) : <ActionButton data-help-id="panel-registration-requests-12" intent="danger" className="button button-quiet" onClick={() => { setResetId(user.id); setNewPassword(""); }} disabled={pendingId === user.id}>Şifre Sıfırla</ActionButton>}
+                          ) : <ActionButton data-help-id="panel-registration-requests-12" intent="danger" className="button button-quiet" onClick={() => { setResetId(user.id); setNewPassword(""); }} disabled={pendingId === user.id}>Elle şifre belirle</ActionButton>}
                         </>}
                       </div>
                     </td>
@@ -270,6 +281,7 @@ export default function RegistrationRequests({ token,pendingOnly=false }: { toke
           </table>
         </div>
       )}
+      <PasswordOperations token={token} refresh={mailRevision}/>
       <p className="registration-security-note">Mevcut şifreler yöneticiye gösterilmez. İlişkili kayıtlar kalıcı silmeyi engellerse kullanıcı erişimini kapatabilirsiniz.</p>
     </section>
   );

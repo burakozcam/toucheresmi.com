@@ -1,3 +1,4 @@
+import {releaseBlogIds,releaseBlogPosts,missingReleasePosts,blogSummary} from "./release-blog";
 import {validateSupportedUpload} from "./upload-security";
 import express from "express";
 import multer from "multer";
@@ -26,8 +27,18 @@ export const contentRouter=express.Router();
 type Handler=(q:AuthenticatedRequest,r:express.Response)=>Promise<unknown>;
 const wrap=(fn:Handler):express.RequestHandler=>async(q,r,n)=>{try{r.setHeader("Cache-Control","private, no-store");r.setHeader("X-Content-Type-Options","nosniff");r.setHeader("Referrer-Policy","no-referrer");await fn(q as AuthenticatedRequest,r);}catch(e){if(e instanceof z.ZodError){r.status(400).json({error:"Alanları ve tarihleri kontrol edin."});return;}if(e instanceof Prisma.PrismaClientKnownRequestError&&["P2003","P2025","P2034"].includes(e.code)){r.status(409).json({error:"Kayıt bulunamadı, eşzamanlı değişti veya klasör boş değil. Listeyi yenileyin."});return;}n(e);}};
 const blogSelect={id:true,title:true,summary:true,image:true,createdAt:true,updatedAt:true} as const;
-contentRouter.get("/api/blog",wrap(async(q,r)=>{const page=Math.max(1,Math.min(10000,Number(q.query.page)||1));const [items,total]=await Promise.all([prisma.blogPost.findMany({where:{published:true},select:blogSelect,orderBy:{createdAt:"desc"},skip:(page-1)*9,take:9}),prisma.blogPost.count({where:{published:true}})]);r.setHeader("Cache-Control","public, max-age=60").json({items,total,page,pages:Math.ceil(total/9)});}));
-contentRouter.get("/api/blog/:id",wrap(async(q,r)=>{const post=await prisma.blogPost.findFirst({where:{id:String(q.params.id),published:true},select:{...blogSelect,content:true}});if(!post){r.status(404).json({error:"Yazı bulunamadı."});return;}r.setHeader("Cache-Control","public, max-age=60").json(post);}));
+contentRouter.get("/api/blog",wrap(async(q,r)=>{
+ const page=Math.max(1,Math.min(10000,Math.floor(Number(q.query.page)||1)));
+ const known=await prisma.blogPost.findMany({where:{id:{in:releaseBlogIds}},select:{id:true}}),bundled=missingReleasePosts(known.map(p=>p.id)),offset=(page-1)*9;
+ const [managed,total]=await Promise.all([prisma.blogPost.findMany({where:{published:true},select:{...blogSelect,content:true},orderBy:[{createdAt:"desc"},{id:"asc"}],skip:Math.max(0,offset-bundled.length),take:Math.max(0,9-Math.max(0,bundled.length-offset))}),prisma.blogPost.count({where:{published:true}})]);
+ const items=[...bundled.slice(offset,offset+9).map(blogSummary),...managed.map(p=>blogSummary({...p,author:"KurumsalSınav Editör Ekibi",category:"Sınav rehberi"}))];
+ r.setHeader("Cache-Control","public, max-age=60").json({items,total:total+bundled.length,page,pages:Math.ceil((total+bundled.length)/9)});
+}));
+contentRouter.get("/api/blog/:id",wrap(async(q,r)=>{
+ const id=String(q.params.id),managed=await prisma.blogPost.findUnique({where:{id},select:{...blogSelect,content:true,published:true}});
+ const post=managed?(managed.published?{...managed,author:"KurumsalSınav Editör Ekibi",category:"Sınav rehberi"}:null):releaseBlogPosts.find(p=>p.id===id);
+ if(!post){r.status(404).json({error:"Yazı bulunamadı."});return;}r.setHeader("Cache-Control","public, max-age=60").json(post);
+}));
 const admin=express.Router();admin.use(requireAuth,requireRole(Role.SUPER_ADMIN));
 async function validateBlogImage(image?:string|null){if(!image)return;const match=image.match(/^data:image\/(png|jpeg|webp);base64,(.*)$/)!;await validateSupportedUpload(Buffer.from(match[2],"base64"),`image.${match[1]}`);}
 const postSchema=z.object({title:z.string().trim().min(3).max(160),summary:z.string().trim().min(10).max(360),content:z.string().trim().min(20).max(50000),image:imageSchema,published:z.boolean()});

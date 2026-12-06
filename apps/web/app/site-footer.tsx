@@ -17,7 +17,7 @@ export default function SiteFooter({home=false}:{home?:boolean}) {
       <nav aria-label="Alt menü">
         <Link href="/cevap-anahtarlari">Cevap Anahtarları</Link>
         <Link href="/sinav-degerlendir">Sınav Değerlendir</Link>
-        <Link href="/sinav-takvimi">Sınav Takvimi</Link>
+        <Link href="/sinav-sozlugu">Sınav Sözlüğü</Link><Link href="/blog">Blog</Link><Link href="/sinav-takvimi">Sınav Takvimi</Link>
         <Link href="/verilerinizin-guvenligi">Verilerinizin Güvenliği</Link>
         <Link href="/pdf-duzenleyici">PDF ve Belge Araçları</Link>
         <Link href="/contact">İletişim</Link>

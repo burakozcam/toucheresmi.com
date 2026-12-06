@@ -145,6 +145,10 @@
       "controls": 11
     },
     {
+      "file": "panel/file-drop.tsx",
+      "controls": 2
+    },
+    {
       "file": "panel/file-management.tsx",
       "controls": 27
     },
@@ -154,7 +158,7 @@
     },
     {
       "file": "panel/fmt-authoring.tsx",
-      "controls": 16
+      "controls": 15
     },
     {
       "file": "panel/fmt-bulk-upload.tsx",
@@ -257,6 +261,10 @@
       "controls": 33
     },
     {
+      "file": "panel/password-operations.tsx",
+      "controls": 5
+    },
+    {
       "file": "panel/password-setup.tsx",
       "controls": 2
     },
@@ -294,7 +302,7 @@
     },
     {
       "file": "panel/registration-requests.tsx",
-      "controls": 12
+      "controls": 14
     },
     {
       "file": "panel/report-preview.tsx",
@@ -429,6 +437,6 @@
       "controls": 1
     }
   ],
-  "total": 1017,
+  "total": 1025,
   "needsLabelReview": []
 }

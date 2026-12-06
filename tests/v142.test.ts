@@ -25,6 +25,6 @@ test('v142 temsil tokenı seçilen bayiyi imzalar; normal oturum temsil iddiası
 test('v142 oturum oluşturma başarısızsa son giriş ve başarı denetimi yazılmaz',async()=>{
  const {prisma}=await import('../apps/api/src/db'),{completePasswordLogin}=await import('../apps/api/src/security-routes');const transaction=prisma.$transaction;
  const user={id:'v142-user',active:true,role:'STUDENT',passwordHash:'synthetic',twoFactorEnabled:false};let loginWrites=0;
- prisma.$transaction=(async(fn:any)=>fn({user:{findUniqueOrThrow:async()=>user,update:async()=>{loginWrites++;}},authSession:{create:async()=>{throw Error('synthetic session storage unavailable');}},auditLog:{create:async()=>{loginWrites++;}}})) as any;
+ prisma.$transaction=(async(fn:any)=>fn({$queryRaw:async()=>[{id:user.id}],user:{findUniqueOrThrow:async()=>user,update:async()=>{loginWrites++;}},authSession:{create:async()=>{throw Error('synthetic session storage unavailable');}},auditLog:{create:async()=>{loginWrites++;}}})) as any;
  try{await assert.rejects(()=>completePasswordLogin(user,{} as any,{json:()=>{throw Error('must not return success');}} as any),/synthetic session storage unavailable/);assert.equal(loginWrites,0);}finally{prisma.$transaction=transaction;}
 });

@@ -53,6 +53,7 @@ enum AnswerKeyFileCategory {
 }
 
 model User {
+  passwordOperations PasswordOperation[]
   adminNotes AdminNote[]
   enrollment StudentEnrollment?
   temporaryAccess TemporaryAccess?
@@ -819,10 +820,37 @@ model AuthSession {
   actorAdminId String?
   trustedDeviceId String?
   parentSessionId String?
+  passwordOperationId String?
   label String
   user User @relation(fields:[userId], references:[id], onDelete:Cascade)
   @@index([userId, revokedAt, expiresAt])
   @@index([parentSessionId])
+}
+
+// Secrets are keyed digests (OTP/grant) or the existing password hash format.
+// SMTP acceptance is independent of use/cancellation; expiry is derived from expiresAt.
+model PasswordOperation {
+  id String @id @default(uuid())
+  userId String
+  kind String
+  channel String
+  actorId String?
+  credentialVersion String
+  secretHash String?
+  grantHash String?
+  grantExpiresAt DateTime?
+  attempts Int @default(0)
+  mailStatus String @default("PENDING")
+  failureCode String?
+  createdAt DateTime @default(now())
+  expiresAt DateTime
+  acceptedAt DateTime?
+  verifiedAt DateTime?
+  usedAt DateTime?
+  cancelledAt DateTime?
+  user User @relation(fields:[userId], references:[id], onDelete:Cascade)
+  @@index([userId, kind, createdAt])
+  @@index([createdAt])
 }
 model TrustedDevice {
   id String @id @default(uuid())

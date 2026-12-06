@@ -1,3 +1,20 @@
+# v1.6.7 — Bayi şifre kurtarma ve markalı e-postalar (yerel)
+
+- Süreli/tek kullanımlık kodla bayi kurtarma; MFA korunur, şifre değişiminde oturum ve cihazlar iptal edilir.
+- Süper admin için kurtarma kodu ve tek kullanımlık geçici şifre gönderimi; filtreli işlem takibi.
+- Ortak SMTP servisi, HTML/düz metin şablonları ve CID marka logosu.
+- Ana sayfada çapraz şeffaf K ve boyuta uygun örnek karne görseli.
+- Additive migration: `20261207010000_v167_password_operations`. Üretime uygulanmadı.
+
+# v1.6.6 · 2026-12-06 · yerel uygulama
+
+- Giriş/MFA geçişinin temel stilleri ortak yüklemeye taşındı; SVG varsayılan ölçüleri, mobil sarma ve doğrulanmış selam panel CSS’sinden bağımsız hale geldi.
+- Ana sayfada seçilebilir TXT→FMT→sınav→karne, örnek asistan/konu/haftalık plan, modül akışları, güvenlik, PDF ve isteğe bağlı açık uçlu tarama demoları. Kullanıcı seçimi otomatik tanıtımı durdurur; görünüm altındaki modüller ihtiyaçla yüklenir.
+- `/kampus`: geniş kare harita, sıralı dört görev, mavi üstü açık 4×4, nitro/zıplama/far/sinyal, 10 bağımsız NPC, yakın konuşma, hayvan kaçınması, mini harita ve erişilebilir metin alternatifi. Ana sayfa gerçek yeni sekme bağlantısı kullanır.
+- FMT/BLDM dosya bırakma, aynı ekranda isteğe bağlı ve kodlamaya duyarlı TXT önizlemesi; kaynak baytları ve yerleşime bağlı test kanıtı korunur.
+- 42 kavramlık Türkçe sınav sözlüğü; mevcut blog akışında 10 tam, özgün ve kaynaklı rehber, gerçek kelime sayısıyla okuma süresi, içindekiler ve makale gövdesine bağlı ilerleme. İsteğe bağlı içerik aktarımı tekrar çalıştırılabilir; mevcut kayıtları ezmez.
+- Kök/API/Web/lockfile/statik etiket 1.6.6. Bağımlılık ve şema değişikliği yok. Commit/push, üretim veritabanı işlemi ve canlı dağıtım yapılmadı. Kabul ve sınırlar: [v1.6.6 raporu](docs/v166-release-report.md).
+
 # v1.6.5 · 2026-12-06 · yerel uygulama
 
 - Sıralı yayınevi/sınav/belge kataloğu, ilk HTML araması, bağımsız ana sayfa bölümleri ve kısa anonim önbellek; oturuma bağlı TXT listesi ve görünür sekmede birleştirilmiş yetki yenilemesi.

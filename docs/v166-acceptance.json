@@ -1,0 +1,451 @@
+{
+  "version": "1.6.6",
+  "status": "local-acceptance-complete",
+  "sourceDigest": "dfaac6552602885d224a84071e7d45b24125adbf339ab3768a909620018da98b",
+  "baseline": "910e9cb",
+  "offline": {
+    "total": 414,
+    "passed": 414,
+    "failed": 0,
+    "skipped": 0,
+    "notRun": 0
+  },
+  "builds": {
+    "api": "passed",
+    "web": "passed",
+    "types": "passed",
+    "prismaValidate": "passed"
+  },
+  "httpGroups": {
+    "main": 14,
+    "extras": 6,
+    "content": 4
+  },
+  "browserConditions": 56,
+  "browser": [
+    {
+      "name": "browser-public",
+      "checks": [
+        "Public interactions, glossary, article progress and no campus resources: 1920px light",
+        "Public interactions, glossary, article progress and no campus resources: 1920px dark",
+        "Public interactions, glossary, article progress and no campus resources: 1366px light",
+        "Public interactions, glossary, article progress and no campus resources: 1366px dark",
+        "Public interactions, glossary, article progress and no campus resources: 390px light",
+        "Public interactions, glossary, article progress and no campus resources: 390px dark",
+        "Public interactions, glossary, article progress and no campus resources: 320px light",
+        "Public interactions, glossary, article progress and no campus resources: 320px dark",
+        "Motion-enabled manual choice survives the whole introduction; replay completes once.",
+        "No observed browser runtime errors."
+      ],
+      "metrics": []
+    },
+    {
+      "name": "browser-demo-access",
+      "checks": [
+        "Touch, keyboard and actual plan drag/drop are equivalent; scanner pauses/resumes/unmounts; no private assistant call or record is created.",
+        "No observed browser runtime errors."
+      ],
+      "metrics": []
+    },
+    {
+      "name": "browser-login-1920",
+      "checks": [
+        "CSS-blocked live login gate dealer normal 1920px light",
+        "CSS-blocked live login gate dealer MFA 1920px light",
+        "CSS-blocked live login gate admin MFA 1920px light",
+        "CSS-blocked live login gate dealer normal 1920px dark",
+        "CSS-blocked live login gate dealer MFA 1920px dark",
+        "CSS-blocked live login gate admin MFA 1920px dark",
+        "No observed browser runtime errors."
+      ],
+      "metrics": []
+    },
+    {
+      "name": "browser-login-1366",
+      "checks": [
+        "CSS-blocked live login gate dealer normal 1366px light",
+        "CSS-blocked live login gate dealer MFA 1366px light",
+        "CSS-blocked live login gate admin MFA 1366px light",
+        "CSS-blocked live login gate dealer normal 1366px dark",
+        "CSS-blocked live login gate dealer MFA 1366px dark",
+        "CSS-blocked live login gate admin MFA 1366px dark",
+        "No observed browser runtime errors."
+      ],
+      "metrics": []
+    },
+    {
+      "name": "browser-login-390",
+      "checks": [
+        "CSS-blocked live login gate dealer normal 390px light",
+        "CSS-blocked live login gate dealer MFA 390px light",
+        "CSS-blocked live login gate admin MFA 390px light",
+        "CSS-blocked live login gate dealer normal 390px dark",
+        "CSS-blocked live login gate dealer MFA 390px dark",
+        "CSS-blocked live login gate admin MFA 390px dark",
+        "No observed browser runtime errors."
+      ],
+      "metrics": []
+    },
+    {
+      "name": "browser-login-320",
+      "checks": [
+        "CSS-blocked live login gate dealer normal 320px light",
+        "CSS-blocked live login gate dealer MFA 320px light",
+        "CSS-blocked live login gate admin MFA 320px light",
+        "CSS-blocked live login gate dealer normal 320px dark",
+        "CSS-blocked live login gate dealer MFA 320px dark",
+        "CSS-blocked live login gate admin MFA 320px dark",
+        "No observed browser runtime errors."
+      ],
+      "metrics": []
+    },
+    {
+      "name": "browser-fmt",
+      "checks": [
+        "FMT real drop/inspect/TXT/encoding/field invalidation 1366px light",
+        "FMT real drop/inspect/TXT/encoding/field invalidation 1366px dark",
+        "FMT real drop/inspect/TXT/encoding/field invalidation 390px light",
+        "FMT real drop/inspect/TXT/encoding/field invalidation 390px dark",
+        "FMT real drop/inspect/TXT/encoding/field invalidation 320px light",
+        "FMT real drop/inspect/TXT/encoding/field invalidation 320px dark",
+        "No observed browser runtime errors."
+      ],
+      "metrics": []
+    },
+    {
+      "name": "browser-campus",
+      "checks": [
+        "Campus four real routes/automatic report/exclusive car actions/reset/remount 1366px",
+        "Campus four real routes/automatic report/exclusive car actions/reset/remount 390px",
+        "No observed browser runtime errors."
+      ],
+      "metrics": []
+    },
+    {
+      "name": "browser-life",
+      "checks": [
+        "NPC pair chat, walking-only anchored dialogue, happy report state and all ten independent journeys/roaming observed.",
+        "WebGL-unavailable reduced-motion mobile view offers accessible text route and retry.",
+        "No observed browser runtime errors."
+      ],
+      "metrics": [
+        {
+          "viewport": 1366,
+          "renderer": "Chromium SwiftShader software WebGL",
+          "medianFrameMs": 83.30000000000018,
+          "p95FrameMs": 533.3000000000002
+        },
+        {
+          "visibilityActuallyHidden": false
+        }
+      ]
+    },
+    {
+      "name": "browser-animals",
+      "checks": [
+        "Cat moves safely away from the player after actual walking proximity.",
+        "Dog moves safely away from the player after actual walking proximity.",
+        "No observed browser runtime errors."
+      ],
+      "metrics": []
+    },
+    {
+      "name": "browser-campus-visual",
+      "checks": [
+        "Campus visual and software WebGL frame sample 1920px light",
+        "Campus visual and software WebGL frame sample 1920px dark",
+        "Campus visual and software WebGL frame sample 1366px light",
+        "Campus visual and software WebGL frame sample 1366px dark",
+        "Campus visual and software WebGL frame sample 390px light",
+        "Campus visual and software WebGL frame sample 390px dark",
+        "Campus visual and software WebGL frame sample 320px light",
+        "Campus visual and software WebGL frame sample 320px dark",
+        "No observed browser runtime errors."
+      ],
+      "metrics": [
+        {
+          "width": 1920,
+          "theme": "light",
+          "motion": "reduce",
+          "quality": "economy",
+          "medianFrameMs": 33.30000000000018,
+          "p95FrameMs": 50.099999999999454
+        },
+        {
+          "width": 1920,
+          "theme": "dark",
+          "motion": "reduce",
+          "quality": "economy",
+          "medianFrameMs": 33.399999999999636,
+          "p95FrameMs": 50
+        },
+        {
+          "width": 1366,
+          "theme": "light",
+          "motion": "reduce",
+          "quality": "economy",
+          "medianFrameMs": 33.30000000000018,
+          "p95FrameMs": 50
+        },
+        {
+          "width": 1366,
+          "theme": "dark",
+          "motion": "reduce",
+          "quality": "economy",
+          "medianFrameMs": 33.30000000000018,
+          "p95FrameMs": 33.40000000000009
+        },
+        {
+          "width": 390,
+          "theme": "light",
+          "motion": "reduce",
+          "quality": "standard",
+          "medianFrameMs": 16.699999999999818,
+          "p95FrameMs": 33.30000000000018
+        },
+        {
+          "width": 390,
+          "theme": "dark",
+          "motion": "reduce",
+          "quality": "economy",
+          "medianFrameMs": 16.699999999999818,
+          "p95FrameMs": 16.700000000000273
+        },
+        {
+          "width": 320,
+          "theme": "light",
+          "motion": "reduce",
+          "quality": "economy",
+          "medianFrameMs": 16.699999999999818,
+          "p95FrameMs": 16.700000000000273
+        },
+        {
+          "width": 320,
+          "theme": "dark",
+          "motion": "reduce",
+          "quality": "standard",
+          "medianFrameMs": 16.699999999999818,
+          "p95FrameMs": 16.699999999999818
+        }
+      ]
+    },
+    {
+      "name": "browser-seo",
+      "checks": [
+        "All ten articles and 42 terms are readable without JS; canonical, JSON-LD, headings, unique sitemap and private noindex agree.",
+        "No observed browser runtime errors."
+      ],
+      "metrics": []
+    },
+    {
+      "name": "browser-visibility",
+      "checks": [
+        "Headless window stays visible; deterministic visibility event pauses simulation and returns without time jump.",
+        "No observed browser runtime errors."
+      ],
+      "metrics": [
+        {
+          "nativeWindowMinimizeHidden": false
+        }
+      ]
+    }
+  ],
+  "visibilityLimitation": "Headless Chromium did not produce native hidden=true; controlled visibilitychange passed.",
+  "content": [
+    {
+      "id": "bos-birakmak-mi-isaretlemek-mi",
+      "words": 909,
+      "minutes": 5
+    },
+    {
+      "id": "neden-dort-yanlis-bir-dogruyu-goturur",
+      "words": 943,
+      "minutes": 5
+    },
+    {
+      "id": "madde-analizi-nasil-yapilir",
+      "words": 907,
+      "minutes": 5
+    },
+    {
+      "id": "optik-form-ve-optik-okuyucu",
+      "words": 957,
+      "minutes": 5
+    },
+    {
+      "id": "lgs-uc-yanlis-bir-dogru",
+      "words": 927,
+      "minutes": 5
+    },
+    {
+      "id": "deneme-sonuclari-nasil-okunur",
+      "words": 958,
+      "minutes": 5
+    },
+    {
+      "id": "optik-kodlamayi-ne-zaman-yapmali",
+      "words": 960,
+      "minutes": 5
+    },
+    {
+      "id": "tyt-zaman-yonetimi",
+      "words": 961,
+      "minutes": 5
+    },
+    {
+      "id": "celdirici-analizi",
+      "words": 955,
+      "minutes": 5
+    },
+    {
+      "id": "ham-puan-net-standart-puan",
+      "words": 962,
+      "minutes": 5
+    }
+  ],
+  "productionActions": false,
+  "commitPush": false,
+  "scripts": [
+    {
+      "name": "v166-browser.cjs",
+      "status": "passed"
+    },
+    {
+      "name": "v166-content.cjs",
+      "status": "passed"
+    },
+    {
+      "name": "v166-env.cjs",
+      "status": "not_run"
+    },
+    {
+      "name": "v166-extras.cjs",
+      "status": "passed"
+    },
+    {
+      "name": "v166-http.cjs",
+      "status": "passed"
+    },
+    {
+      "name": "v166-performance.cjs",
+      "status": "passed"
+    },
+    {
+      "name": "v166-serve.cjs",
+      "status": "not_run"
+    }
+  ],
+  "performance": {
+    "before": {
+      "conditions": {
+        "viewport": "1366x768",
+        "browser": "158.0.8127.36",
+        "network": "local, no throttling, API 40ms",
+        "cpu": "no throttling",
+        "cache": "new context, disabled",
+        "motion": "reduce",
+        "fieldINP": null
+      },
+      "ttfb": {
+        "median": 18.899999998509884,
+        "min": 14.899999998509884,
+        "max": 164.19999999925494
+      },
+      "fcp": {
+        "median": 268,
+        "min": 268,
+        "max": 444
+      },
+      "lcp": {
+        "median": 268,
+        "min": 268,
+        "max": 444
+      },
+      "cls": {
+        "median": 0.0012847469340113056,
+        "min": 0.0010345302129701433,
+        "max": 0.0012847469340113056
+      },
+      "networkBytes": {
+        "median": 559234,
+        "min": 559234,
+        "max": 559844
+      },
+      "interactionFrameMs": {
+        "median": 1.1000000014901161,
+        "min": 1.1000000014901161,
+        "max": 1.199999999254942
+      },
+      "lcpElement": "/home-report.webp?v=2",
+      "initialCanvasCounts": [
+        0,
+        0,
+        0
+      ]
+    },
+    "after": {
+      "conditions": {
+        "viewport": "1366x768",
+        "browser": "158.0.8127.36",
+        "network": "local, no throttling, API 40ms",
+        "cpu": "no throttling",
+        "cache": "new context, disabled",
+        "motion": "reduce",
+        "fieldINP": null
+      },
+      "ttfb": {
+        "median": 20.099999997764826,
+        "min": 15.800000000745058,
+        "max": 181.39999999850988
+      },
+      "fcp": {
+        "median": 300,
+        "min": 280,
+        "max": 604
+      },
+      "lcp": {
+        "median": 300,
+        "min": 280,
+        "max": 604
+      },
+      "cls": {
+        "median": 0.0011433420423688538,
+        "min": 0.0010112674851445677,
+        "max": 0.0011433420423688538
+      },
+      "networkBytes": {
+        "median": 557609,
+        "min": 557609,
+        "max": 559281
+      },
+      "interactionFrameMs": {
+        "median": 1.5,
+        "min": 1.4000000022351742,
+        "max": 1.6000000014901161
+      },
+      "lcpElement": "/home-report.webp?v=2",
+      "initialCanvasCounts": [
+        0,
+        0,
+        0
+      ]
+    }
+  },
+  "staticAssets": [
+    {
+      "root": "apps/web/public",
+      "files": 61,
+      "directories": 7,
+      "failures": []
+    },
+    {
+      "root": "apps/web/.next/static",
+      "files": 141,
+      "directories": 47,
+      "failures": []
+    }
+  ],
+  "gitDiffCheck": "passed",
+  "testServicesStopped": true,
+  "screenshotCount": 134
+}

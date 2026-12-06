@@ -1,12 +1,15 @@
-import UiIcon from "../../ui-icon";
-import Link from "next/link";
-import { notFound } from "next/navigation";
-import type { Metadata } from "next";
-import { cache } from "react";
-import { API_URL } from "../../../lib/api";
-import { SITE_URL } from "../../../config/site";
-import SiteFooter from "../../site-footer";
-export const dynamic="force-dynamic";
-const getPost=cache(async(id:string)=>{const r=await fetch(`${API_URL}/api/blog/${encodeURIComponent(id)}`,{next:{revalidate:60},signal:AbortSignal.timeout(4000)});if(r.status===404)notFound();if(!r.ok)throw new Error("Blog servisine ulaşılamıyor.");return r.json();});
-export async function generateMetadata({params}:{params:Promise<{id:string}>}):Promise<Metadata>{const {id}=await params;try{const p=await getPost(id);return{title:p.title,description:p.summary,alternates:{canonical:`/blog/${id}`},openGraph:{type:"article",title:p.title,description:p.summary,url:`${SITE_URL}/blog/${id}`,publishedTime:p.createdAt,modifiedTime:p.updatedAt}};}catch{return{title:"Blog",robots:{index:false}};}}
-export default async function Post({params}:{params:Promise<{id:string}>}){const {id}=await params;const p=await getPost(id);return <main className="landing"><header className="landing-header"><Link className="brand" href="/">Kurumsal Sınav</Link><Link href="/blog"><UiIcon name="arrow-left"/> Tüm yazılar</Link></header><article className="blog-article"><p className="hero-tag">BLOG · {new Date(p.createdAt).toLocaleDateString("tr-TR",{timeZone:"Europe/Istanbul"})}</p><h1>{p.title}</h1><p className="blog-summary">{p.summary}</p>{p.image&&<img src={p.image} className="blog-cover" alt={p.title}/>}<div className="blog-content">{p.content}</div></article><SiteFooter/></main>;}
+import Link from 'next/link';
+import type {Metadata} from 'next';
+import {cache} from 'react';
+import {notFound} from 'next/navigation';
+import {getBlogPost} from '../../../lib/blog-posts';
+import {readingMinutes} from '../../../lib/reading';
+import {SITE_URL} from '../../../config/site';
+import ArticleContent,{articleHeadings} from '../../article-content';
+import ArticleProgress from '../../article-progress';
+import ThemeToggle from '../../theme-toggle';
+import SiteFooter from '../../site-footer';
+export const dynamic='force-dynamic';
+const get=cache(getBlogPost);
+export async function generateMetadata({params}:{params:Promise<{id:string}>}):Promise<Metadata>{const {id}=await params;let p;try{p=await get(id)}catch{return{title:'Yazı hizmetine ulaşılamıyor',robots:{index:false}}}return p?{title:p.title,description:p.summary,alternates:{canonical:`/blog/${p.id}`},openGraph:{type:'article',title:p.title,description:p.summary,url:`${SITE_URL}/blog/${p.id}`,...(p.contentStatus==='release'?{}:{publishedTime:p.createdAt,modifiedTime:p.updatedAt})}}:{title:'Yazı bulunamadı',robots:{index:false}}}
+export default async function Post({params}:{params:Promise<{id:string}>}){const {id}=await params,p=await get(id);if(!p)notFound();const toc=articleHeadings(p.content),date=(v:string)=>new Date(v).toLocaleDateString('tr-TR',{timeZone:'Europe/Istanbul'}),author=p.author??'KurumsalSınav Editör Ekibi',schema={'@context':'https://schema.org','@type':'BlogPosting',headline:p.title,description:p.summary,author:{'@type':'Organization',name:author},mainEntityOfPage:`${SITE_URL}/blog/${p.id}`,inLanguage:'tr-TR',...(p.contentStatus==='release'?{dateCreated:p.createdAt}:{datePublished:p.createdAt,dateModified:p.updatedAt})};return <main className="landing article-page"><header className="landing-header"><Link className="brand" href="/">Kurumsal Sınav</Link><ThemeToggle/><Link href="/blog">Tüm yazılar →</Link></header><nav aria-label="İçerik yolu"><Link href="/">Ana sayfa</Link> / <Link href="/blog">Blog</Link> / <span>{p.title}</span></nav><article className="blog-article"><header><p className="hero-tag">{p.category??'Sınav rehberi'}</p><h1>{p.title}</h1><p className="article-meta">{author} · {p.contentStatus==='release'?'Yerel içerik hazırlığı':'Yayın'}: <time dateTime={p.createdAt}>{date(p.createdAt)}</time>{p.updatedAt!==p.createdAt&&<> · Güncelleme: <time dateTime={p.updatedAt}>{date(p.updatedAt)}</time></>} · {readingMinutes(p.content)} dk okuma</p><p className="blog-summary">{p.summary}</p></header>{toc.length>1&&<nav className="article-toc" aria-label="İçindekiler"><strong>Bu yazıda</strong><ol>{toc.map(h=><li key={h.id}><a href={'#'+h.id}>{h.title}</a></li>)}</ol></nav>}<div id="article-body" className="blog-content">{p.image&&<img src={p.image} alt="" className="blog-cover"/>}<ArticleContent content={p.content}/></div><aside className="article-related"><h2>Bir sonraki adım</h2><Link href="/sinav-sozlugu">Sınav Sözlüğü’nde kavramları incele →</Link><br/><Link href="/blog">İlgili rehberleri keşfet →</Link></aside></article><script type="application/ld+json" dangerouslySetInnerHTML={{__html:JSON.stringify([schema,{'@context':'https://schema.org','@type':'BreadcrumbList',itemListElement:[{'@type':'ListItem',position:1,name:'Ana sayfa',item:SITE_URL},{'@type':'ListItem',position:2,name:'Blog',item:SITE_URL+'/blog'},{'@type':'ListItem',position:3,name:p.title,item:`${SITE_URL}/blog/${p.id}`}]}]).replace(/</g,'\u003c')}}/><ArticleProgress/><SiteFooter/></main>}

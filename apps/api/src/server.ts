@@ -26,7 +26,7 @@ import {resolveLocation,schoolLocationIdentity} from "../lib/turkey-locations";
 import {validateSupportedUpload,privateStoragePath} from "./upload-security";
 import { securityRouter, completePasswordLogin } from "./security-routes";
 import { dealerRouter } from "./dealer-routes";
-import { issueSession } from "./auth-sessions";
+import { issueSession, assertFreshAdmin } from "./auth-sessions";
 import { dealerPermission, schoolScope as tenantSchoolScope, activity } from "./dealer-policy";
 import { SecurityError } from "./security-errors";
 import sharp from "sharp";
@@ -41,7 +41,9 @@ import { verifyHuman } from "./human-verification";
 import cors from "cors";
 import express from "express";
 import jwt from "jsonwebtoken";
-import nodemailer from "nodemailer";
+import { sendMail } from "./mail-service";
+import { passwordRecoveryRouter } from "./password-recovery-routes";
+import { findTemporaryPassword, lockPasswordUser, invalidateCredentials, passwordChangedNotice } from "./password-recovery";
 import fs from "node:fs";
 import path from "node:path";
 import crypto from "node:crypto";
@@ -337,18 +339,19 @@ app.post("/api/auth/login", async (request, response, next) => {
     const user = await prisma.user.findUnique({
       where: { email: parsed.data.email.toLowerCase() },
     });
+    const temporaryPasswordId = parsed.data.role === "DEALER" ? await findTemporaryPassword(user,parsed.data.password) : null;
     const passwordMatches = user
       ? await verifyPassword(parsed.data.password, user.passwordHash)
       : false;
 
-    if (!user || !user.active || user.role !== parsed.data.role || !passwordMatches) {
+    if (!user || !user.active || user.role !== parsed.data.role || (!passwordMatches && !temporaryPasswordId)) {
       await recordAudit(null, "AUTH_LOGIN_FAILED", "AUTH", null, "Kimlik doğrulama başarısız.");
       response.status(401).json({ error: "E-posta, şifre veya kullanıcı türü hatalı." });
       return;
     }
     await recordAudit(user.id, "AUTH_PASSWORD_VERIFIED", "AUTH", user.id, "Parola doğrulandı; oturum için 2FA / cihaz doğrulaması ayrıca denetlenir.");
 
-    await completePasswordLogin(user,request,response);
+    await completePasswordLogin(user,request,response,temporaryPasswordId||undefined);
   } catch (error) {
     next(error);
   }
@@ -358,7 +361,7 @@ const profileSelect = { dealerId: true, avatar: true, id: true, email: true, fir
 app.get("/api/account", requireAuth, async (request: AuthenticatedRequest, response, next) => {
   try {
     const account=await prisma.user.findUniqueOrThrow({ where: { id: request.user!.id }, select: profileSelect });
-    response.json({...account,...(request.user!.temporary?{temporary:request.user!.temporary}:{}),canPlayGames:ownerGameAccess(account,request.user!.actorAdminId),impersonation:request.user!.actorAdminId?{dealerName:(await prisma.dealer.findUnique({where:{id:request.user!.dealerId!},select:{name:true}}))?.name,expiresAt:(await prisma.authSession.findUniqueOrThrow({where:{id:request.user!.sessionId}})).expiresAt}:null});
+    response.json({...account,...(request.user!.passwordOperationId?{mustChangePassword:true}:{}),...(request.user!.temporary?{temporary:request.user!.temporary}:{}),canPlayGames:ownerGameAccess(account,request.user!.actorAdminId),impersonation:request.user!.actorAdminId?{dealerName:(await prisma.dealer.findUnique({where:{id:request.user!.dealerId!},select:{name:true}}))?.name,expiresAt:(await prisma.authSession.findUniqueOrThrow({where:{id:request.user!.sessionId}})).expiresAt}:null});
   } catch (error) { next(error); }
 });
 const profileSchema = z.object({
@@ -434,16 +437,27 @@ app.patch("/api/account/password", requireAuth, async (request: AuthenticatedReq
   if (!parsed.success) { response.status(400).json({ error: "Yeni şifre 15–128 karakter olmalı; yaygın bir parola olmamalıdır." }); return; }
   try {
     const current = await prisma.user.findUniqueOrThrow({ where: { id: request.user!.id } });
-    if (!await verifyPassword(parsed.data.currentPassword, current.passwordHash)) { response.status(400).json({ error: "Geçerli / geçici şifre hatalı." }); return; }
-    if (await verifyPassword(parsed.data.newPassword, current.passwordHash)) { response.status(400).json({ error: "Yeni şifre önceki şifreden farklı olmalıdır." }); return; }
+    const temporaryOp=request.user!.passwordOperationId?await prisma.passwordOperation.findUnique({where:{id:request.user!.passwordOperationId}}):null;
+    if (!await verifyPassword(parsed.data.currentPassword, temporaryOp?.secretHash||current.passwordHash)) { response.status(400).json({ error: "Geçerli / geçici şifre hatalı." }); return; }
+    if (parsed.data.newPassword===parsed.data.currentPassword || await verifyPassword(parsed.data.newPassword, current.passwordHash)) { response.status(400).json({ error: "Yeni şifre önceki şifreden farklı olmalıdır." }); return; }
     const passwordHash = await hashPassword(parsed.data.newPassword);
-    const result = await prisma.user.updateMany({ where: { id: current.id, passwordHash: current.passwordHash, active: true }, data: { passwordHash, mustChangePassword: false, setupTokenHash: null, setupExpiresAt: null } });
-    if (!result.count) { response.status(409).json({ error: "Hesap değişti. Yeniden giriş yapın." }); return; }
-    await prisma.trustedDevice.updateMany({where:{userId:current.id},data:{revokedAt:new Date()}});
-    await prisma.authSession.updateMany({where:{userId:current.id},data:{revokedAt:new Date()}});
-    await recordAudit(current.id,"PASSWORD_CHANGED","user",current.id,"Şifre ve cihaz izinleri yenilendi.");
-    const oldSession=await prisma.authSession.findUnique({where:{id:request.user!.sessionId}});
-    response.json(await issueSession({...current,passwordHash,mustChangePassword:false},request,{...(oldSession?.mfaVerifiedAt?{mfaVerifiedAt:oldSession.mfaVerifiedAt}:{})}));
+    const result=await prisma.$transaction(async tx=>{
+      await lockPasswordUser(tx,current.id);
+      const user=await tx.user.findUniqueOrThrow({where:{id:current.id}});
+      if(!user.active||user.passwordHash!==current.passwordHash)throw new SecurityError(409,"Hesap değişti. Yeniden giriş yapın.");
+      const oldSession=await tx.authSession.findUniqueOrThrow({where:{id:request.user!.sessionId}});
+      if(oldSession.revokedAt||+oldSession.expiresAt<=Date.now())throw new SecurityError(401,"Oturum sona erdi.");
+      if(oldSession.passwordOperationId){
+        const op=await tx.passwordOperation.findUniqueOrThrow({where:{id:oldSession.passwordOperationId}});
+        if(op.userId!==user.id||!op.usedAt||op.cancelledAt||+op.expiresAt<=Date.now()||!op.secretHash||!await verifyPassword(parsed.data.currentPassword,op.secretHash))throw new SecurityError(401,"Geçici şifre oturumu geçersiz.");
+      }
+      await tx.user.update({where:{id:user.id},data:{passwordHash,mustChangePassword:false,setupTokenHash:null,setupExpiresAt:null}});
+      await invalidateCredentials(tx,user.id);
+      await tx.auditLog.create({data:{actorUserId:user.id,actorName:user.id,action:"PASSWORD_CHANGED",targetType:"User",targetId:user.id,summary:"Şifre, oturumlar ve cihaz izinleri yenilendi."}});
+      return issueSession({...user,passwordHash,mustChangePassword:false},request,{...((oldSession.mfaVerifiedAt||oldSession.trustedDeviceId)?{mfaVerifiedAt:new Date()}: {})},tx);
+    });
+    if(current.role===Role.DEALER)await passwordChangedNotice(current.id,current.email);
+    response.json(result);
   } catch (error) { next(error); }
 });
 
@@ -581,14 +595,7 @@ app.post("/api/contact", optionalAuth, async (request: AuthenticatedRequest, res
     let warning: string | undefined;
     if (env.SMTP_HOST) {
       try {
-        const transport = nodemailer.createTransport({
-          host: env.SMTP_HOST,
-          port: env.SMTP_PORT,
-          secure: env.SMTP_PORT === 465,
-          ...(env.SMTP_USER && env.SMTP_PASSWORD ? { auth: { user: env.SMTP_USER, pass: env.SMTP_PASSWORD } } : {}),
-        });
-        await transport.sendMail({
-          from: env.SMTP_FROM ?? env.SMTP_USER ?? env.CONTACT_EMAIL,
+        await sendMail({
           to: env.CONTACT_EMAIL,
           replyTo: parsed.data.email,
           subject: "Kurumsal Sınav web sitesi iletişim formu",
@@ -779,6 +786,8 @@ app.get(
           email: true,
           phone: true,
           active: true,
+          role: true,
+          dealer: {select:{active:true}},
           createdAt: true,
           lastLoginAt: true,
         },
@@ -873,16 +882,20 @@ app.patch(
       return;
     }
     try {
+      await assertFreshAdmin((request as AuthenticatedRequest).user);
       const passwordHash = await hashPassword(parsed.data.password);
-      const result = await prisma.user.updateMany({
-        where: { id: userId, role: { not: Role.SUPER_ADMIN } },
-        data: { passwordHash, setupTokenHash: null, setupExpiresAt: null },
+      const target=await prisma.$transaction(async tx=>{
+        await lockPasswordUser(tx,userId);
+        const user=await tx.user.findFirst({where:{id:userId,role:{notIn:[Role.SUPER_ADMIN,Role.TEMPORARY]}}});
+        if(!user)throw new SecurityError(404,"Kullanıcı bulunamadı.");
+        await tx.user.update({where:{id:userId},data:{passwordHash,mustChangePassword:true,setupTokenHash:null,setupExpiresAt:null}});
+        await invalidateCredentials(tx,userId);
+        const op=await tx.passwordOperation.create({data:{userId,kind:"MANUAL",channel:"ADMIN",actorId:(request as AuthenticatedRequest).user!.id,credentialVersion:"manual",mailStatus:"NOT_REQUESTED",usedAt:new Date(),expiresAt:new Date()}});
+        await tx.auditLog.create({data:{actorUserId:(request as AuthenticatedRequest).user!.id,actorName:(request as AuthenticatedRequest).user!.id,action:"ADMIN_PASSWORD_CHANGED",targetType:"PasswordOperation",targetId:op.id,summary:"Elle yönetici şifre değişimi; oturum/cihazlar iptal, ilk girişte değişim zorunlu."}});
+        return user;
       });
-      if (result.count === 0) {
-        response.status(404).json({ error: "Kullanıcı bulunamadı." });
-        return;
-      }
-      response.json({ id: userId, message: "Kullanıcı şifresi güncellendi." });
+      if(target.role===Role.DEALER)await passwordChangedNotice(target.id,target.email,(request as AuthenticatedRequest).user!.id);
+      response.json({ id: userId, message: "Kullanıcı şifresi güncellendi; oturumlar kapatıldı ve ilk girişte değişim zorunlu." });
     } catch (error) {
       next(error);
     }
@@ -2084,6 +2097,7 @@ app.delete(
 app.use("/api/zero-error-booklets",(_q,r)=>{r.status(404).json({error:"Sayfa bulunamadı."});});
 app.use(memberActivityRouter);
 app.use(searchHistoryRouter);
+app.use(passwordRecoveryRouter);
 app.use(securityRouter);
 app.use(dealerRouter);
 app.use(answerPdfRouter);

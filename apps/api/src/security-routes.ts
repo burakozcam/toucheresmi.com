@@ -12,6 +12,7 @@ import { SecurityError } from "./security-errors";
 import { base32, encryptMfa, decryptMfa, matchingCounter, recoveryCodes, consumeFactor } from "./mfa-core";
 import { verifyPassword } from "./passwords";
 import { RequestLimiter } from "./rate-limit";
+import { lockPasswordUser, consumeTemporaryPassword } from "./password-recovery";
 const COOKIE = process.env.NODE_ENV === "production" ? "__Secure-ks-trusted" : "ks-trusted";
 const cookieToken = (q: express.Request) => (q.header("cookie") ?? "").split(";").map(v => v.trim()).find(v => v.startsWith(COOKIE + "="))?.slice(COOKIE.length + 1);
 export const trustedCookieOptions = (production=process.env.NODE_ENV === "production") => ({ httpOnly: true, secure: production, sameSite: "strict" as const, path: "/api", maxAge: 30 * 86400_000 });
@@ -23,33 +24,35 @@ const wrap = (fn: Handler): express.RequestHandler => async (q, r, n) => { try {
 const accountFactors = new RequestLimiter(10,5*60_000,10000,"mfa-account");
 async function limitFactor(userId:string){const limit=await accountFactors.checkShared(userId);if(!limit.allowed)throw new SecurityError(429,"Çok sık doğrulama denemesi yapıldı. Beş dakika sonra tekrar deneyin.");}
 const factorInput = z.object({ code: z.string().trim().min(6).max(80) });
-function challenge(user: any, setup: boolean) { return jwt.sign({ purpose: setup ? "MFA_SETUP" : "MFA_LOGIN", role: user.role, credentialVersion: credentialVersion(user.passwordHash), jti: crypto.randomUUID() }, env.JWT_SECRET, { subject: user.id, expiresIn: "5m" }); }
+function challenge(user: any, setup: boolean, passwordOperationId?: string) { return jwt.sign({ purpose: setup ? "MFA_SETUP" : "MFA_LOGIN", role: user.role, ...(passwordOperationId ? {passwordOperationId} : {}), credentialVersion: credentialVersion(user.passwordHash), jti: crypto.randomUUID() }, env.JWT_SECRET, { subject: user.id, expiresIn: "5m" }); }
 async function challengedUser(token: string, purpose: string) {
   let claims: jwt.JwtPayload;
   try { const v = jwt.verify(token, env.JWT_SECRET, { algorithms: ["HS256"] }); if (typeof v === "string" || v.purpose !== purpose || !v.sub) throw Error(); claims = v; } catch { throw new SecurityError(401, "Doğrulama süresi dolmuş. Şifrenizle yeniden giriş yapın."); }
   const user = await prisma.user.findUnique({ where: { id: claims.sub }, include: { dealer: true } });
   if (!user?.active || claims.role !== user.role || claims.credentialVersion !== credentialVersion(user.passwordHash) || user.role === "DEALER" && !user.dealer?.active) throw new SecurityError(401, "Hesap etkin değil veya şifresi değişmiş.");
-  return user;
+  return {...user, ...(typeof claims.passwordOperationId === "string" ? {passwordOperationId:claims.passwordOperationId} : {})};
 }
-async function completedSession(user:any,q:express.Request,options:{trustedDeviceId?:string}={}){
+async function completedSession(user:any,q:express.Request,options:{trustedDeviceId?:string;passwordOperationId?:string}={}){
  return prisma.$transaction(async tx=>{
+  await lockPasswordUser(tx,user.id);
   const current=await tx.user.findUniqueOrThrow({where:{id:user.id}});
   if(!current.active||current.passwordHash!==user.passwordHash||current.role!==user.role||current.twoFactorEnabled!==user.twoFactorEnabled)throw new SecurityError(401,"Hesap değişmiş. Yeniden giriş yapın.");
+  if(options.passwordOperationId){const op=await consumeTemporaryPassword(tx,current,options.passwordOperationId);Object.assign(options,{expiresAt:op.expiresAt});}
   const result=await issueSession(current,q,options,tx);
   await tx.user.update({where:{id:user.id},data:{lastLoginAt:new Date()}});
   await tx.auditLog.create({data:{actorUserId:user.id,actorName:user.id,action:"AUTH_LOGIN_SUCCESS",targetType:"User",targetId:user.id,summary:"Kimlik doğrulama tamamlandı ve oturum oluşturuldu."}});
   return result;
- },{isolationLevel:Prisma.TransactionIsolationLevel.Serializable});
+ },{});
 }
-export async function completePasswordLogin(user: any, q: express.Request, r: express.Response) {
+export async function completePasswordLogin(user: any, q: express.Request, r: express.Response, passwordOperationId?:string) {
   if (user.role === "DEALER") { const dealer = user.dealerId ? await prisma.dealer.findUnique({ where: { id: user.dealerId } }) : null; if (!dealer?.active) throw new SecurityError(401, "Bayi hesabı etkin değil."); }
   if (user.role === "SUPER_ADMIN" && !user.twoFactorEnabled) { r.json({ mfaRequired: true, setupRequired: true, challengeToken: challenge(user, true) }); return; }
   if (user.twoFactorEnabled) {
     const token = cookieToken(q), trusted = token && /^[A-Za-z0-9_-]{43}$/.test(token) ? await prisma.trustedDevice.findUnique({ where: { tokenHash: hash(token) } }) : null;
-    if (!trusted || trusted.userId !== user.id || trusted.revokedAt || +trusted.expiresAt <= Date.now() || trusted.credentialVersion !== credentialVersion(user.passwordHash)) { r.json({ mfaRequired: true, setupRequired: false, challengeToken: challenge(user, false) }); return; }
+    if (passwordOperationId || !trusted || trusted.userId !== user.id || trusted.revokedAt || +trusted.expiresAt <= Date.now() || trusted.credentialVersion !== credentialVersion(user.passwordHash)) { r.json({ mfaRequired: true, setupRequired: false, challengeToken: challenge(user, false, passwordOperationId) }); return; }
     r.json(await completedSession(user,q,{trustedDeviceId:trusted.id}));return;
   }
-  r.json(await completedSession(user,q));
+  r.json(await completedSession(user,q,passwordOperationId?{passwordOperationId}:{}));
 }
 securityRouter.use("/api/security", (_q, r, n) => { r.setHeader("Cache-Control", "private, no-store"); r.setHeader("Referrer-Policy", "no-referrer"); n(); });
 securityRouter.use("/api/security/mfa", new RequestLimiter(12, 10 * 60_000, 10_000, "mfa").middleware());
@@ -57,12 +60,14 @@ securityRouter.post("/api/security/mfa/login", wrap(async (q, r) => {
   const data = factorInput.extend({ challengeToken: z.string().max(2000), trustDevice: z.boolean().default(false) }).parse(q.body), user = await challengedUser(data.challengeToken, "MFA_LOGIN");
   await limitFactor(user.id);
   const result = await prisma.$transaction(async tx => {
+    await lockPasswordUser(tx,user.id);
     const current = await tx.user.findUniqueOrThrow({ where: { id: user.id } }); if (!current.active || current.passwordHash !== user.passwordHash) throw new SecurityError(401, "Hesap değişmiş.");
+    const temporaryOp=user.passwordOperationId?await consumeTemporaryPassword(tx,current,user.passwordOperationId):null;
     await consumeFactor(tx, current, data.code); await tx.user.update({ where: { id: user.id }, data: { lastLoginAt: new Date() } });
     await tx.auditLog.create({ data: { actorUserId: user.id, actorName: user.id, action: "MFA_LOGIN", targetType: "AuthSession" } });
-    return issueSession(current, q, { mfaVerifiedAt: new Date() }, tx);
-  }, { isolationLevel: Prisma.TransactionIsolationLevel.Serializable });
-  if (data.trustDevice) { const token = crypto.randomBytes(32).toString("base64url"); await prisma.trustedDevice.create({ data: { userId: user.id, tokenHash: hash(token), credentialVersion: credentialVersion(user.passwordHash), label: sessionLabel(q), expiresAt: new Date(Date.now() + 30 * 86400_000) } }); r.cookie(COOKIE, token, cookieOptions); }
+    return issueSession(current, q, { mfaVerifiedAt: new Date(), ...(temporaryOp?{passwordOperationId:temporaryOp.id,expiresAt:temporaryOp.expiresAt}:{}) }, tx);
+  });
+  if (data.trustDevice && !user.passwordOperationId) { const token = crypto.randomBytes(32).toString("base64url"); await prisma.trustedDevice.create({ data: { userId: user.id, tokenHash: hash(token), credentialVersion: credentialVersion(user.passwordHash), label: sessionLabel(q), expiresAt: new Date(Date.now() + 30 * 86400_000) } }); r.cookie(COOKIE, token, cookieOptions); }
   r.json(result);
 }));
 // A setup challenge proves a recent password check but grants no application access.

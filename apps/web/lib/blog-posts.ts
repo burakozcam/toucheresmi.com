@@ -1,0 +1,4 @@
+import {API_URL} from './api';
+export type Post={id:string;title:string;summary:string;content:string;words?:number;image?:string|null;createdAt:string;updatedAt:string;category?:string;author?:string;contentStatus?:string};
+export async function getBlogPage(page=1){try{const r=await fetch(`${API_URL}/api/blog?page=${page}`,{next:{revalidate:60},signal:AbortSignal.timeout(2500)});if(!r.ok)throw Error();return await r.json() as {items:Post[];total:number;pages:number;error?:string};}catch{return{items:[] as Post[],total:0,pages:0,error:"Yazı hizmetine şu anda ulaşılamıyor. Lütfen tekrar deneyin."}}}
+export async function getBlogPost(id:string){try{const r=await fetch(`${API_URL}/api/blog/${encodeURIComponent(id)}`,{next:{revalidate:60},signal:AbortSignal.timeout(2500)});if(r.status===404)return null;if(!r.ok)throw Error();return await r.json() as Post}catch{throw new Error('Yazı hizmetine şu anda ulaşılamıyor. Lütfen tekrar deneyin.')}}

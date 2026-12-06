@@ -1,0 +1,227 @@
+{
+  "version": "1.6.7",
+  "status": "local-complete",
+  "sourceDigest": "0e04c63f3d08268bebebb647308d0e4aa2eae6476f2c73777692c0e9ac04bf2a",
+  "units": {
+    "summary": {
+      "total": 419,
+      "passed": 419,
+      "failed": 0,
+      "skipped": 0,
+      "notRun": 0
+    },
+    "fullRun": {
+      "total": 418,
+      "passed": 417,
+      "failed": 1,
+      "skipped": 0,
+      "notRun": 0
+    },
+    "targetedReruns": [
+      {
+        "file": "tests/v142.test.ts",
+        "total": 4,
+        "passed": 4,
+        "failed": 0
+      },
+      {
+        "file": "tests/v167.test.ts",
+        "total": 5,
+        "passed": 5,
+        "failed": 0
+      }
+    ],
+    "method": "Bir genel Node koşumu: 417/418; yeni satır kilidini tanımayan eski test taklidi düzeltildi. İlgili v142 dosyası 4/4, son v167 dosyası 5/5 hedefli doğrulandı. Birleştirilmiş son sonuç 419/419; tam paket tekrar çalıştırılmadı. Gerçek HTTP/DB ve tarayıcı kabulü ayrı betiklerdedir."
+  },
+  "security": {
+    "checks": [
+      "Admin mail actions require direct fresh MFA and active DEALER target; anonymous/dealer/stale/admin/student/inactive rejected",
+      "Public request is indistinguishable for missing/inactive/wrong role, stores keyed OTP, changes neither password nor sessions",
+      "60-second resend limit is persisted and shared across self/admin actions without public account leakage",
+      "Correct code grants only account-bound single-use password change; weak/replayed proof rejected; old sessions/devices revoked; normal new login succeeds",
+      "Admin uses registered email and linked same recovery flow; fifth wrong code invalidates challenge server-side",
+      "Expired OTP rejected; a successfully resent code cancels the previous code and any old reset grant",
+      "Concurrent code verification and concurrent grant completion each allow exactly one success",
+      "SMTP rejection is logged without raw errors, leaves permanent password and active session intact",
+      "Strong temporary password expires from creation, is atomically consumed once, exposes only limited account/change/logout APIs; change revokes old and limited sessions",
+      "Expired temporary password rejected while original permanent password remains usable",
+      "Temporary credential requires MFA; failed MFA does not consume it; competing MFA challenges consume once; no trusted-device shortcut; MFA secret/recovery/requirement preserved",
+      "Self-service recovery also retains MFA secret/recovery codes and returns no panel session",
+      "Legacy manual admin password path requires fresh MFA, audits, revokes sessions and forces first-login change",
+      "Concurrent sends reserve one challenge under the user lock and shared cooldown",
+      "A mail accepted after concurrent password change cannot reactivate its cancelled temporary credential",
+      "Recovery proof becomes invalid if the registered email changes; old recipient cannot reset the updated account",
+      "Shared account rate limiter rejects the seventh request",
+      "Shared IP limiter rejects request 31 across recovery endpoints",
+      "Admin-only filtered history exposes actual SMTP/use/cancel/expiry states and no credential hashes, secrets or raw provider errors",
+      "Missing SMTP produces the same unavailable response for every account and a safe recorded configuration failure"
+    ]
+  },
+  "upgrade": {
+    "checks": [
+      "Existing account hash/role/dealer/MFA preserved",
+      "Existing session remains unrevoked; new optional field null",
+      "Existing trusted device remains unrevoked; no recovery record invented"
+    ]
+  },
+  "browser": {
+    "functionalChecks": [
+      "Desktop dealer link, accessible single-code paste field, focus, resend countdown and bounded layout",
+      "Mobile actual code → mismatch validation → new password success, no automatic session and normal login return",
+      "Existing member row sends to registered address, displays SMTP acceptance/cooldown, and filters real history without secrets",
+      "Admin mail link enters the same code flow directly and removes non-secret challenge metadata from browser URL",
+      "Temporary login reaches limited password screen, saves permanent password, reloads policies and opens normal panel",
+      "Desktop/mobile K has real −18° transform, visible nonnegative layer, 6% opacity, no hit obstruction/overflow; responsive report loads and campus engine stays absent",
+      "Three branded email templates fit mobile DOM, display CID-derived PNG, retain essential text with images hidden and contain no script/tracker"
+    ]
+  },
+  "finalHomeGeometry": {
+    "checks": [
+      "Final full-width navy backdrop, −18° watermark and no horizontal overflow: 1366px",
+      "Final full-width navy backdrop, −18° watermark and no horizontal overflow: 390px"
+    ]
+  },
+  "screenshots": {
+    "attempts": 4,
+    "files": [
+      "recovery-desktop.png",
+      "recovery-mobile.png",
+      "admin-password-actions.png",
+      "home-diagonal-k.png"
+    ],
+    "limit": 4,
+    "postCaptureChange": "Homepage full-bleed background clipping removed; final geometry checked without another capture."
+  },
+  "performance": {
+    "before": {
+      "conditions": {
+        "viewport": "1366x768",
+        "browser": "158.0.8127.36",
+        "network": "local, no throttling, API 40ms",
+        "cpu": "no throttling",
+        "cache": "new context, disabled",
+        "motion": "reduce",
+        "fieldINP": null
+      },
+      "runs": [
+        {
+          "ttfbMs": 181.4,
+          "fcpMs": 604,
+          "lcpMs": 604,
+          "lcpImage": "/home-report.webp",
+          "bytes": 559281,
+          "jsBytes": 190278,
+          "cssBytes": 92920,
+          "requests": 35,
+          "canvas": 0
+        },
+        {
+          "ttfbMs": 20.1,
+          "fcpMs": 280,
+          "lcpMs": 280,
+          "lcpImage": "/home-report.webp",
+          "bytes": 557609,
+          "jsBytes": 190278,
+          "cssBytes": 92920,
+          "requests": 35,
+          "canvas": 0
+        },
+        {
+          "ttfbMs": 15.8,
+          "fcpMs": 300,
+          "lcpMs": 300,
+          "lcpImage": "/home-report.webp",
+          "bytes": 557609,
+          "jsBytes": 190278,
+          "cssBytes": 92920,
+          "requests": 35,
+          "canvas": 0
+        }
+      ],
+      "medianLcpMs": 300,
+      "medianBytes": 557609
+    },
+    "after": {
+      "conditions": {
+        "viewport": "1366x768",
+        "browser": "158.0.8127.36",
+        "network": "local, no throttling, API 40ms",
+        "cpu": "no throttling",
+        "cache": "new context, disabled",
+        "motion": "reduce",
+        "fieldINP": null
+      },
+      "runs": [
+        {
+          "ttfbMs": 181.3,
+          "fcpMs": 452,
+          "lcpMs": 452,
+          "lcpImage": "/home-report-preview.webp",
+          "bytes": 512113,
+          "jsBytes": 190315,
+          "cssBytes": 93325,
+          "requests": 35,
+          "canvas": 0
+        },
+        {
+          "ttfbMs": 16.7,
+          "fcpMs": 216,
+          "lcpMs": 216,
+          "lcpImage": "/home-report-preview.webp",
+          "bytes": 510348,
+          "jsBytes": 190315,
+          "cssBytes": 93325,
+          "requests": 35,
+          "canvas": 0
+        },
+        {
+          "ttfbMs": 15.6,
+          "fcpMs": 212,
+          "lcpMs": 212,
+          "lcpImage": "/home-report-preview.webp",
+          "bytes": 510348,
+          "jsBytes": 190315,
+          "cssBytes": 93325,
+          "requests": 35,
+          "canvas": 0
+        }
+      ],
+      "medianLcpMs": 216,
+      "medianBytes": 510348
+    },
+    "newRunCount": 3,
+    "fieldINP": null
+  },
+  "scripts": [
+    {
+      "name": "v167-security.cjs",
+      "type": "Tarayıcı / entegrasyon",
+      "status": "passed"
+    },
+    {
+      "name": "v167-upgrade.cjs",
+      "type": "Tarayıcı / entegrasyon",
+      "status": "passed"
+    },
+    {
+      "name": "v167-browser.cjs",
+      "type": "Hedefli yerel kabul",
+      "status": "passed"
+    },
+    {
+      "name": "v167-home-geometry.cjs",
+      "type": "Hedefli yerel kabul",
+      "status": "passed"
+    },
+    {
+      "name": "v167-performance.cjs",
+      "type": "Hedefli yerel kabul",
+      "status": "passed"
+    }
+  ],
+  "limits": [
+    "Fake in-process mail transport only; no production SMTP message or inbox-delivery verification",
+    "Local Chromium/PostgreSQL; no physical-device/email-client acceptance",
+    "No commit, push, deployment or production database operation"
+  ]
+}

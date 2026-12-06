@@ -218,3 +218,24 @@ Yeni migration veya paket yükseltmesi yok. Mevcut 26 migration yalnız yeni ge�
 ## v1.6.5 yerel uygulama
 
 Kullanıcının ayrıntılı v1.6.5 görev dosyasına göre mevcut rol/kurum sınırları korunarak uygulandı. Kaynak ve kabul kanıtları docs/v165-release-report.md içinde. Canlıya dağıtım, commit/push ve üretim DB işlemi yok. Kullanıcının başlangıçtaki belge/PDF değişiklikleri korundu. Yeni migration'lar 20261205010000_result_lookup_index ve 20261205020000_v165_year_scoped_roster; deployment öncesi standart yedekli migration süreci gerekir. Belirsiz eski dönemler legacy kalır; toplu kimlik birleştirme yok. TemporaryAccess'teki migration karşılığı olmayan dört yanlış StudentPortal alanı modelden çıkarıldı; gerçek giriş 500 ve FMT önizleme 403 hataları sentetik HTTP ile yeniden üretildi.
+
+
+## v1.6.6 yerel uygulama
+
+- Kaynak başlangıcı `910e9cb` v1.6.5. Kullanıcının belge/PDF değişiklikleri korundu; commit/push/dağıtım yok. Güncel kabul ve sınırlar: `docs/v166-release-report.md`, `docs/v166-acceptance.json`.
+- SessionGate temel CSS kök layout’tan, v160 tema stillerinden önce yüklenir. SecurityLock varsayılan 144×164 SVG ölçüsüne sahiptir; geçişte ortak CSS 110×128 kullanır. Panel CSS’sine ve prefetch’e güvenilmez. Giriş/MFA mantığı korunur.
+- Ana sayfa kampüs motorunu içe aktarmaz. K bağlantısı native `/kampus` yeni sekme bağlantısıdır. `home-deferred.tsx` görünüm altındaki etkileşimleri yakın viewport’ta yükler; açık uçlu demo kapalı details içinde mount edilmez.
+- Kampüs dünya ve durum kuralları `campus-model.ts`, tek render döngüsü `k-campus-scene.ts`, rota arayüzü `/kampus` altındadır. Eski `k-campus-navigation.ts` tarihsel yardımcıdır; yeni haritanın kaynağı değildir. Görevler yakınlığa ve sıraya bağlıdır; NPC’ler oyuncunun karne penceresini tetiklemez.
+- Bloglar mevcut `/api/blog` ve `/blog/[id]` akışına eklendi. `apps/api/src/content/v166-blog.json` yayın paketi içeriğidir; aynı ID’de yönetilen kayıt varsa taslak dahil o kayıt kazanır. `scripts/import-v166-blog.cjs` varsayılan offline dry-run; yalnız açık DATABASE_URL ve `--apply --actor-id` ile ekleme yapar, mevcut ID’leri değiştirmez. Üretimde çalıştırılmadı. Aktarılan kayıtlar mevcut yönetici panelinden düzenlenebilir.
+- Sözlük 42 kavramdır; blog kaynakları 2026 MEB/ÖSYM ve belirtilen ölçme kaynaklarıdır. 2027 kılavuzları varsayılmaz. Okuma süresi gerçek gövdeden 200 kelime/dk; ilerleme yalnız makale gövdesi/viewport hesabıdır.
+- Yeni migration veya npm paketi yok. Test DB’si yalnız `ks-v166-acceptance` / 127.0.0.1:55486 / ks_v166; sentetik sırlar rapora veya görsellere taşınmaz. Son ölçümler ve çalıştırılan betikler kabul raporundan okunmalıdır; fiziksel cihaz veya canlı performans kabulü varsayılmaz.
+
+## v1.6.7 — bayi kurtarma ve güvenlik e-postaları
+
+- Yerel teslim: `docs/v167-release-report.md`, temiz kabul: `docs/v167-acceptance.json`. v1.6.6 bekleyen işleri ve kullanıcı belge/PDF dosyaları korundu; HEAD `910e9cb`, commit/push/deploy yok.
+- Yeni additive migration `20261207010000_v167_password_operations`; yalnız atılabilir localhost55487/ks_v167 üzerinde önceki şemadan sınandı. User/MFA/oturum/cihaz verileri korunur. Üretime uygulanmadı.
+- OTP 10 dk/5 yanlış/60 sn; mevcut MFA anahtarıyla domain-separated HMAC. E-posta/bayi/parola bağlamı değişirse izin geçersiz. Kullanıcı satır kilidi: rezervasyon, doğrulama, tüketim, parola ve oturum iptali aynı bağlamda sıralanır. Asenkron kamusal gönderim talebi SMTP sonucuyla hesap varlığını zamanlama üzerinden ifşa etmez; PENDING/ACCEPTED/FAILED kayıtları gerçek sonuçtur.
+- Geçici parola ayrı scrypt hash, 30 dk ve başarılı MFA dahil tek tüketim; AuthSession.passwordOperationId sunucuda sınırlı API allowlist uygular. Eski kalıcı parola gönderimde değiştirilmez; kalıcı değişimde tüm eski izinler/oturumlar/cihazlar iptal edilir. MFA sırrı/kurtarma kodları silinmez. Elle admin yolu da fresh MFA/audit/zorunlu değişim uygular.
+- Ortak mail-service mevcut SMTP_FROM/SMTP_USER/support ayarlarını kullanır; iletişim formu aynı servis üzerinden gider. HTML/düz metin + gerçek PNG/CID, fixed WEB_ORIGIN; başarı bildirimi parola içermez. SMTP kabulü alıcı teslimi değildir. Yeni anahtar gerekmiyor.
+- Bu görevde toplam 4 görüntü alındı; bütçe tamamen kullanıldı. Önceki görsel matrisleri çalıştırılmadı. Son tam genişlik arka plan düzeltmesi yeniden görüntü alınmadan iki genişlikte DOM ile doğrulandı. Hız için yalnız üç yeni koşum: LCP 452/216/212 ms, ortanca transfer510348 bayt; üretim garantisi değil.
+- Genel birim paketi bir kez 417/418; eski test taklidi satır kilidi için düzeltildi, ilgili dosya4/4 ve son v167 dosyası5/5. Birleşik419 kontrol, gerçek20 HTTP güvenlik grubu, migration3 koruma grubu, hedefli7 tarayıcı grubu, API/Web build/Prisma/static başarılı. Test Merkezi tam koşum ve hedefli tekrarları açık ayrı metadata ile saklar; eski e2e betikleri başarılı sayılmadı.

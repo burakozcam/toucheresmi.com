@@ -1,45 +1,15 @@
-import type { MetadataRoute } from "next";
-import { API_URL } from "../lib/api";
-import { answerKeyPath } from "../lib/answer-key";
-import {publisherPath,type PublisherPage} from "../lib/publisher-pages";
-import { SITE_URL } from "../config/site";
-
-type SitemapAnswerKey = { id: string; publisher: { name: string }; examName: string; grade: number; publishedAt: string; updatedAt:string };
-
-export const dynamic = "force-dynamic";
-
-export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
-  const staticPages: MetadataRoute.Sitemap = [
-    { url: SITE_URL, changeFrequency: "weekly", priority: 1 },
-    { url: `${SITE_URL}/cevap-anahtarlari`, changeFrequency: "daily", priority: 0.9 },
-    { url: `${SITE_URL}/sinav-degerlendir`, changeFrequency: "monthly", priority: 0.9 },
-    { url: `${SITE_URL}/sinav-takvimi`, changeFrequency: "weekly", priority: 0.9 },
-    { url: `${SITE_URL}/calisma-plani`, changeFrequency: "monthly", priority: 0.7 },
-    { url: `${SITE_URL}/pdf-duzenleyici`, changeFrequency: "monthly", priority: 0.7 },
-    { url: `${SITE_URL}/verilerinizin-guvenligi`, changeFrequency: "monthly", priority: 0.4 },
-    { url: `${SITE_URL}/blog`, changeFrequency: "weekly", priority: 0.7 },
-    { url: `${SITE_URL}/contact`, changeFrequency: "monthly", priority: 0.5 },
-  ];
-  let publisherEntries:MetadataRoute.Sitemap=[];
-  try{const r=await fetch(`${API_URL}/api/publisher-pages`,{cache:"no-store",signal:AbortSignal.timeout(8000)});if(r.ok){const rows=await r.json() as PublisherPage[];publisherEntries=rows.map(p=>({url:SITE_URL+publisherPath(p),lastModified:new Date(Math.max(Date.parse(p.updatedAt),Date.parse(p.logoUpdatedAt??p.updatedAt))),changeFrequency:'weekly',priority:.7}));}}catch{}
-  try {
-  const firstResponse = await fetch(`${API_URL}/api/answer-key-index`, { cache: "no-store", signal: AbortSignal.timeout(8000) });
-  if (!firstResponse.ok) throw new Error(`Cevap anahtarı site haritası yüklenemedi (${firstResponse.status}).`);
-  const items = await firstResponse.json() as SitemapAnswerKey[];
-  const entries = items.map((item) => {
-    return {
-      url: `${SITE_URL}${answerKeyPath(item)}`,
-      lastModified: new Date(item.updatedAt),
-      changeFrequency: "monthly" as const,
-      priority: 0.7,
-    };
-  });
-  const blogEntries: MetadataRoute.Sitemap=[];
-  // Bounded traversal; unavailable blog service never hides the rest of the sitemap.
-  try{for(let page=1;page<=100;page++){const r=await fetch(`${API_URL}/api/blog?page=${page}`,{cache:"no-store",signal:AbortSignal.timeout(4000)});if(!r.ok)break;const d=await r.json();for(const p of d.items)blogEntries.push({url:`${SITE_URL}/blog/${p.id}`,lastModified:new Date(p.updatedAt),changeFrequency:"monthly",priority:.6});if(page>=d.pages)break;}}catch{}
-  return [...staticPages, ...publisherEntries, ...entries, ...blogEntries];
-  } catch (error) {
-    console.error("Dinamik site haritası alınamadı", error instanceof Error ? error.message : "Bağlantı hatası");
-    return [...staticPages,...publisherEntries];
-  }
+import type {MetadataRoute} from 'next';
+import {API_URL} from '../lib/api';
+import {answerKeyPath} from '../lib/answer-key';
+import {publisherPath,type PublisherPage} from '../lib/publisher-pages';
+import {SITE_URL} from '../config/site';
+export const dynamic='force-dynamic';
+const date=(value:string)=>Number.isFinite(Date.parse(value))?new Date(value):undefined;
+export default async function sitemap():Promise<MetadataRoute.Sitemap>{
+ const paths=['cevap-anahtarlari','sinav-degerlendir','sinav-takvimi','calisma-plani','pdf-duzenleyici','verilerinizin-guvenligi','blog','sinav-sozlugu','kampus','contact'];
+ const staticPages:MetadataRoute.Sitemap=[{url:SITE_URL,changeFrequency:'weekly',priority:1},...paths.map(p=>({url:`${SITE_URL}/${p}`,changeFrequency:'monthly' as const,priority:.7}))];
+ async function publishers():Promise<MetadataRoute.Sitemap>{try{const r=await fetch(`${API_URL}/api/publisher-pages`,{cache:'no-store',signal:AbortSignal.timeout(4000)});if(!r.ok)return[];const rows=await r.json() as PublisherPage[];return rows.map(p=>({url:SITE_URL+publisherPath(p),lastModified:date(p.logoUpdatedAt&&p.logoUpdatedAt>p.updatedAt?p.logoUpdatedAt:p.updatedAt),changeFrequency:'weekly',priority:.7}))}catch{return[]}}
+ async function keys():Promise<MetadataRoute.Sitemap>{try{const r=await fetch(`${API_URL}/api/answer-key-index`,{cache:'no-store',signal:AbortSignal.timeout(4000)});if(!r.ok)return[];const rows=await r.json();return rows.map((p:any)=>({url:SITE_URL+answerKeyPath(p),lastModified:date(p.updatedAt),changeFrequency:'monthly',priority:.7}))}catch{return[]}}
+ async function blog():Promise<MetadataRoute.Sitemap>{const rows:MetadataRoute.Sitemap=[];try{for(let page=1;page<=100;page++){const r=await fetch(`${API_URL}/api/blog?page=${page}`,{cache:'no-store',signal:AbortSignal.timeout(2500)});if(!r.ok)throw Error();const data=await r.json();for(const p of data.items)rows.push({url:`${SITE_URL}/blog/${p.id}`,lastModified:date(p.updatedAt),changeFrequency:'monthly',priority:.6});if(page>=data.pages)return rows}return rows}catch{return rows}}
+ const [p,k,b]=await Promise.all([publishers(),keys(),blog()]);return [...new Map([...staticPages,...p,...k,...b].map(row=>[row.url,row])).values()];
 }

@@ -3,7 +3,7 @@ import {useId} from 'react';
 /** Geometry and finish are local SVG. Every moving part follows --scene-progress. */
 export default function SecurityLock(){
  const id=useId().replace(/:/g,''),ref=(name:string)=>`url(#${id}-${name})`;
- return <svg className="security-lock" viewBox="0 0 144 164" fill="none" aria-hidden="true" focusable="false">
+ return <svg className="security-lock" viewBox="0 0 144 164" width="144" height="164" fill="none" aria-hidden="true" focusable="false">
   <defs>
    <linearGradient id={`${id}-brass`} x1="27" y1="80" x2="116" y2="145" gradientUnits="userSpaceOnUse"><stop stopColor="#8c5c18"/><stop offset=".18" stopColor="#d7aa4f"/><stop offset=".44" stopColor="#f3d58c"/><stop offset=".65" stopColor="#c38e31"/><stop offset="1" stopColor="#8a5d1f"/></linearGradient>
    <linearGradient id={`${id}-edge`} x1="30" y1="74" x2="112" y2="74" gradientUnits="userSpaceOnUse"><stop stopColor="#79511e"/><stop offset=".28" stopColor="#e9c77b"/><stop offset=".62" stopColor="#a77528"/><stop offset="1" stopColor="#64461f"/></linearGradient>

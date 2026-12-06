@@ -1,0 +1,9 @@
+'use client';
+import {useEffect,useRef,useState} from 'react';
+/** Window protection exists only while the authoring screen is mounted. */
+export default function FileDrop({label,accept,busy,fileName,onPick}:{label:string;accept:string;busy?:boolean;fileName?:string;onPick:(file:File|null)=>void}){
+ const input=useRef<HTMLInputElement>(null),[drag,setDrag]=useState(false),[error,setError]=useState('');
+ useEffect(()=>{const protect=(e:DragEvent)=>{if(e.dataTransfer?.types.includes('Files'))e.preventDefault()};window.addEventListener('dragover',protect);window.addEventListener('drop',protect);return()=>{window.removeEventListener('dragover',protect);window.removeEventListener('drop',protect)}},[]);
+ function select(files:FileList|null){setError('');if(!files?.length)return;if(files.length!==1){setError('Bu alana tek dosya bırakın. Toplu şablon yükleme ayrı işlemdir.');return}onPick(files[0])}
+ return <div className="fmt-drop-zone" data-dragging={drag} aria-busy={busy} onDragEnter={e=>{if(e.dataTransfer.types.includes('Files')){e.preventDefault();setDrag(true)}}} onDragOver={e=>{e.preventDefault();if(!busy)e.dataTransfer.dropEffect='copy'}} onDragLeave={e=>{if(!e.currentTarget.contains(e.relatedTarget as Node))setDrag(false)}} onDrop={e=>{e.preventDefault();setDrag(false);if(!busy)select(e.dataTransfer.files)}}><strong>{label}</strong><span>Dosyanızı buraya bırakın veya seçmek için tıklayın</span><label>{label}<input data-help-id="panel-file-drop-1" ref={input} type="file" aria-label={label} accept={accept} disabled={busy} onChange={e=>select(e.target.files)}/></label>{fileName&&<p>{fileName} <button data-help-id="panel-file-drop-2" type="button" disabled={busy} onClick={()=>{onPick(null);if(input.current)input.current.value=''}}>Dosyayı kaldır</button></p>}{busy&&<p role="status">Dosya işleniyor…</p>}{error&&<p role="alert">{error}</p>}</div>
+}

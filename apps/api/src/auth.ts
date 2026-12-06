@@ -4,11 +4,11 @@ import jwt from "jsonwebtoken";
 import { Role } from "@prisma/client";
 import { env } from "./config";
 import { prisma } from "./db";
-import { credentialVersion } from "./credentials";
+import { credentialVersion, passwordOperationVersion } from "./credentials";
 import { accessIsValid, temporaryPathAllowed } from "./temporary-core";
 export { credentialVersion } from "./credentials";
 export interface AuthenticatedRequest extends Request {
-  user?: { id: string; role: Role; dealerId: string | null; schoolId: string | null; mustChangePassword?: boolean; sessionId?: string; actorAdminId?: string; parentSessionId?: string; temporary?: {id:string;scopes:string[];expiresAt:Date} };
+  user?: { id: string; role: Role; dealerId: string | null; schoolId: string | null; mustChangePassword?: boolean; passwordOperationId?:string; sessionId?: string; actorAdminId?: string; parentSessionId?: string; temporary?: {id:string;scopes:string[];expiresAt:Date} };
 }
 export async function requireAuth(request: AuthenticatedRequest, response: Response, next: NextFunction): Promise<void> {
   const authorization = request.header("authorization"), token = authorization?.startsWith("Bearer ") ? authorization.slice(7) : undefined;
@@ -42,7 +42,11 @@ export async function requireAuth(request: AuthenticatedRequest, response: Respo
         if (!device || device.userId !== actor.id || device.revokedAt || +device.expiresAt <= Date.now() || device.credentialVersion !== parent.credentialVersion) { response.status(401).json({ error: "Temsil oturumunun güvenilir cihaz izni sonlandırıldı." }); return; }
       }
     }
-    request.user = { id: user.id, role: user.role, dealerId: user.dealerId, schoolId: user.schoolId, mustChangePassword: user.mustChangePassword, sessionId: session.id, ...(session.actorAdminId ? { actorAdminId: session.actorAdminId, parentSessionId: session.parentSessionId! } : {}) };
+    if(session.passwordOperationId){
+      const operation=await prisma.passwordOperation.findUnique({where:{id:session.passwordOperationId}});
+      if(!operation||operation.userId!==user.id||operation.kind!=="TEMPORARY"||operation.mailStatus!=="ACCEPTED"||!operation.usedAt||operation.cancelledAt||+operation.expiresAt<=Date.now()||operation.credentialVersion!==passwordOperationVersion(user)){response.status(401).json({error:"Geçici şifre oturumu sona erdi. Normal giriş yapın veya yeni kod isteyin."});return;}
+    }
+    request.user = { id: user.id, role: user.role, dealerId: user.dealerId, schoolId: user.schoolId, mustChangePassword: !!session.passwordOperationId || user.mustChangePassword, ...(session.passwordOperationId?{passwordOperationId:session.passwordOperationId}:{}), sessionId: session.id, ...(session.actorAdminId ? { actorAdminId: session.actorAdminId, parentSessionId: session.parentSessionId! } : {}) };
     const pathname = request.originalUrl?.split("?")[0];
     if (user.role === 'TEMPORARY') {
       const grant = await prisma.temporaryAccess.findUnique({where:{userId:user.id}});
@@ -57,7 +61,7 @@ export async function requireAuth(request: AuthenticatedRequest, response: Respo
       }
     }
     if (session.actorAdminId && pathname?.startsWith("/api/account") && request.method !== "GET") { response.status(403).json({ error: "Temsil oturumunda bayi hesap bilgileri ve şifresi değiştirilemez." }); return; }
-    if (user.mustChangePassword && !(pathname === "/api/account/password" || pathname === "/api/account" && request.method === "GET" || pathname === "/api/security/logout")) { response.status(403).json({ code: "PASSWORD_CHANGE_REQUIRED", error: "Devam etmek için kendi şifrenizi belirlemelisiniz." }); return; }
+    if ((user.mustChangePassword || session.passwordOperationId) && !(pathname === "/api/account/password" || pathname === "/api/account" && request.method === "GET" || pathname === "/api/security/logout")) { response.status(403).json({ code: "PASSWORD_CHANGE_REQUIRED", error: "Devam etmek için kendi şifrenizi belirlemelisiniz." }); return; }
     if(request.user.role==="DEALER"&&requestCapabilities(request.method,pathname??"").some(key=>!capabilityAllowed(user.dealer?.capabilityOverrides,key))){response.status(403).json({error:"Bu menü veya işlem yetkiniz kapatılmış.",code:"DEALER_CAPABILITY_DISABLED"});return;}
     next();
   } catch (error) { next(error); }
