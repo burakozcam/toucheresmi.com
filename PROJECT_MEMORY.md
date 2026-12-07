@@ -239,3 +239,21 @@ Kullanıcının ayrıntılı v1.6.5 görev dosyasına göre mevcut rol/kurum sı
 - Ortak mail-service mevcut SMTP_FROM/SMTP_USER/support ayarlarını kullanır; iletişim formu aynı servis üzerinden gider. HTML/düz metin + gerçek PNG/CID, fixed WEB_ORIGIN; başarı bildirimi parola içermez. SMTP kabulü alıcı teslimi değildir. Yeni anahtar gerekmiyor.
 - Bu görevde toplam 4 görüntü alındı; bütçe tamamen kullanıldı. Önceki görsel matrisleri çalıştırılmadı. Son tam genişlik arka plan düzeltmesi yeniden görüntü alınmadan iki genişlikte DOM ile doğrulandı. Hız için yalnız üç yeni koşum: LCP 452/216/212 ms, ortanca transfer510348 bayt; üretim garantisi değil.
 - Genel birim paketi bir kez 417/418; eski test taklidi satır kilidi için düzeltildi, ilgili dosya4/4 ve son v167 dosyası5/5. Birleşik419 kontrol, gerçek20 HTTP güvenlik grubu, migration3 koruma grubu, hedefli7 tarayıcı grubu, API/Web build/Prisma/static başarılı. Test Merkezi tam koşum ve hedefli tekrarları açık ayrı metadata ile saklar; eski e2e betikleri başarılı sayılmadı.
+
+
+## v1.6.8 — otomatik ana sayfa ve kampüs yayını
+
+- Yerel teslim: `docs/v168-release-report.md` / `docs/v168-acceptance.json`. Kullanıcının önceki belge/PDF değişiklikleri korunur; commit/push/deploy/üretim DB yok.
+- Ana sayfanın üç sahnesi sunucu HTML’i + küçük `home-scene-player` WAAPI zaman çizelgesidir; bir kez, görünürlük/sekme duraklatmalı. Eski form demoları vitrinden kaldırıldı; gerçek araçlar/öğrenci paneli korunur. Yeni CSS yalnız home kapsamındadır. Ortak eski `report-score` sınıfıyla çakışmamak için `story-score` kullanılır.
+- `CampusSettings` mağazadan bağımsızdır; varsayılan/eksik/hata kapalı. Yönetim → Kampüs Yayını; `/api/admin/campus/settings` ve mevcut oturumlu `/preview`. Public no-store durum 5 saniyede denetlenir; kapalı doğrudan rota motor yüklemez, sitemap’te yoktur. Yeni additive migration `20261207020000_v168_campus_publication`, yalnız atılabilir localhost55488 üzerinde doğrulandı. Yeni sır yok.
+- `checkedAccount` yalnız devam eden canlı isteği eşzamanlı effect’lerle paylaşır; kalıcı güven cache’i yok. İlk effect iptali ikinci doğrulamayı engellemez; sonlu timeout ve tekrar vardır. Geri dönüşte account 2→1. MFA/sınırlı parola ve iptal sınırları gerçek akışta geçti. Numeric Server-Timing ve istemci performance ölçüleri kimlik/sır içermez.
+- 8 hedefli birim, 9 gerçek HTTP, 17 Chromium, 5 SEO ve 3 migration koruma grubu geçti. Eski bütün test matrisi yeniden çalıştırılmadı. API/Web son build/tip, validate/static/diff geçti. Tam 2 görüntü / 2 girişim kullanıldı; bu görevin görüntü bütçesi doludur.
+- Giriş ms: soğuk270→265, geri142/130→118/80. Ana sayfa LCP ortanca248→424; aktarım510348→519887: hız iyileşmesi iddia edilmez. Ham kayıtlar test-results/v168; canlı CAPTCHA/hosting/cihaz kabulü açık. Yerel servisler ve ks-v168-acceptance konteyneri durduruldu.
+
+
+### v1.6.8 performans takibi — aynı sürüm
+
+- `docs/v168-performance-followup.json` ve release report son eki günceldir. Eski 248→424 ms üçlüler korunur; eski ham kayıtlarda kaynak requestStart/responseEnd yoktur, kesin tarihsel faz ayrımı çıkarılamaz. Yeni dar probe dış Google Fonts CSS @import’ının render kritik yolunu beklettiğini doğruladı. Aynı font dosyaları/ağırlıkları Türkçe/Latin alt kümeleri ve OFL lisanslarıyla public/fonts altında yerelleştirildi; hero tasarımı korunur. Normal teşhiste render305,7→154,3ms, LCP592→392ms; bu yeni bir üçlü ortanca veya canlı garanti değildir.
+- Panel `checkedAccount` artık `/api/account?panel=1` ister. `panel-access.ts` kritik bayi yetki/bölge bilgisini verir; profil ile paralel okunur. mustChangePassword/parola işlemi oturumuna bu veri verilmez. Ayrıntılı günlük politika/kota panelden sonra yenilenir; ilk frame’i bloklamaz. API ve Web birlikte yeniden derlenmeli; sürüm aynı1.6.8, migration yok.
+- CAPTCHA ve parola POST’u aynı gönderim sonrası15sn bütçesindedir. awaitWithSignal geç sonucu engeller, otomatik credential/MFA tekrarı yok. Canlı uzun beklemenin kök nedeni ölçülmedi; kullanıcıdan F12/HAR/konsol/teknik kayıt istenmeyecek, engel sayılmayacak.
+- Dar doğrulama: 3 mevcut bootstrap +2 yeni deadline unit, 4 HTTP, 4 Chromium; API/Web build, son Web tsc, static/diff geçti. CSS build’de eski align-items:start uyarısı vardır. Yeni screenshot0; önceki2 kare bütçesi dolu kalır. Geniş matris yok. Yerel API/Web ve DB durduruldu; commit/push/deploy yok.

@@ -2,7 +2,7 @@ import {API_URL} from "./api";
 type Config={enabled:boolean;provider?:string;siteKey?:string};
 let configuration:Promise<Config>|undefined;
 export function humanConfig():Promise<Config>{
- return configuration??=(fetch(`${API_URL}/api/auth/human-verification`,{cache:"no-store"}).then(async r=>{if(!r.ok)throw Error("Güvenlik ayarları yüklenemedi. Lütfen yeniden deneyin.");return r.json();}).catch(e=>{configuration=undefined;throw e;}));
+ return configuration??=(fetch(`${API_URL}/api/auth/human-verification`,{cache:"no-store",signal:AbortSignal.timeout(10000)}).then(async r=>{if(!r.ok)throw Error("Güvenlik ayarları yüklenemedi. Lütfen yeniden deneyin.");return r.json();}).catch(e=>{configuration=undefined;throw e;}));
 }
 let loading:Promise<void>|undefined;
 /** Execute only on submit. No form values, identities or result data are sent to Google. */

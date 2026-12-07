@@ -1,0 +1,3 @@
+const database='postgresql://ksqa:synthetic-v168-local-only@127.0.0.1:55488/ks_v168';
+if(process.env.DATABASE_URL&&process.env.DATABASE_URL!==database)throw Error('Only the disposable v168 localhost database is permitted.');
+Object.assign(process.env,{NODE_ENV:'test',DATABASE_URL:database,JWT_SECRET:'v168-synthetic-local-signing-secret-at-least-32',MFA_ENCRYPTION_KEY:'d8'.repeat(32),TXT_STORAGE_KEY:'v168-synthetic-storage-encryption-secret-only',STORAGE_DIR:'/tmp/ks-v168-storage',RECAPTCHA_ENABLED:'false',TURNSTILE_ENABLED:'false',WEB_ORIGIN:'http://localhost:3197',RATE_LIMIT_STORE:'memory',ALLOW_REMOTE_DATABASE:'false',SMTP_HOST:'',SMTP_USER:'',SMTP_PASSWORD:'',SMTP_FROM:'support@example.invalid',CONTACT_EMAIL:'support@example.invalid'});

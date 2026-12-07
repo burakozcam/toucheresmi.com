@@ -1,3 +1,13 @@
+# v1.6.8 — Otomatik ana sayfa, kampüs yayını ve oturum açılışı (yerel)
+
+- Aynı sürüm performans takibi: dış font CSS kritik yolu aynı fontların yerelleştirilmesiyle kaldırıldı. Kritik bayi erişimi account yanıtında, günlük kota arka planda; CAPTCHA/parola gönderimi ortak15sn bütçesinde. Canlı kök neden doğrulanmış sayılmaz. [Dar kabul](docs/v168-performance-followup.json).
+
+- Beğenilen ilk hero korunur; alt bölümde üç kısa, otomatik, görünürlükte duran ürün anlatımı, cam yüzeyler, üç gerçek rehber, kompakt sözlük/footer ve küçük viewport Noel Baba bulunur.
+- Bağımsız Kampüs Yayını süper yönetici ayarı: varsayılan kapalı, DB kalıcılığı/audit, oturumla önizleme, kapalı URL ve sitemap koruması. Additive migration: `20261207020000_v168_campus_publication`.
+- Geri dönüş girişindeki yinelenen account isteği kaldırıldı; canlı doğrulama, gerekli bayi politikası, 4 saniye açıklaması, 15 saniye zaman aşımı ve gerçek tekrar deneme. Parola/MFA ve tek kullanımlık geçici giriş sınırları korunur.
+- Belge/görsel araçları ortak SVG ikonları, yayınevinin kayıtlı açıklaması ve bağlama uygun alt metinler. Gerçek araç motorları korunur.
+- Doğrulama, ölçümler ve iki görüntü: [yerel teslim](docs/v168-release-report.md). Commit/push/canlı dağıtım yok.
+
 # v1.6.7 — Bayi şifre kurtarma ve markalı e-postalar (yerel)
 
 - Süreli/tek kullanımlık kodla bayi kurtarma; MFA korunur, şifre değişiminde oturum ve cihazlar iptal edilir.

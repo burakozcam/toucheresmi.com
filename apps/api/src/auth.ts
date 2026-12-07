@@ -1,4 +1,5 @@
 import type { NextFunction, Request, Response } from "express";
+import {requestSpan} from './request-timing';
 import {capabilityAllowed,requestCapabilities} from "../lib/dealer-capabilities";
 import jwt from "jsonwebtoken";
 import { Role } from "@prisma/client";
@@ -19,6 +20,7 @@ export async function requireAuth(request: AuthenticatedRequest, response: Respo
     if (typeof decoded === "string" || typeof decoded.sub !== "string" || typeof decoded.jti !== "string" || decoded.purpose || !Object.values(Role).includes(decoded.role)) throw Error();
     claims = decoded;
   } catch { response.status(401).json({ error: "Oturum geçersiz veya süresi dolmuş. Yeniden giriş yapın." }); return; }
+  const authDone=requestSpan(request,"session_validation");
   try {
     const [user, session] = await Promise.all([
       prisma.user.findUnique({ where: { id: claims.sub }, include: { dealer: { select: { active: true, capabilityOverrides: true } }, school: { select: { active: true } } } }),
@@ -63,7 +65,7 @@ export async function requireAuth(request: AuthenticatedRequest, response: Respo
     if (session.actorAdminId && pathname?.startsWith("/api/account") && request.method !== "GET") { response.status(403).json({ error: "Temsil oturumunda bayi hesap bilgileri ve şifresi değiştirilemez." }); return; }
     if ((user.mustChangePassword || session.passwordOperationId) && !(pathname === "/api/account/password" || pathname === "/api/account" && request.method === "GET" || pathname === "/api/security/logout")) { response.status(403).json({ code: "PASSWORD_CHANGE_REQUIRED", error: "Devam etmek için kendi şifrenizi belirlemelisiniz." }); return; }
     if(request.user.role==="DEALER"&&requestCapabilities(request.method,pathname??"").some(key=>!capabilityAllowed(user.dealer?.capabilityOverrides,key))){response.status(403).json({error:"Bu menü veya işlem yetkiniz kapatılmış.",code:"DEALER_CAPABILITY_DISABLED"});return;}
-    next();
+    authDone();next();
   } catch (error) { next(error); }
 }
 export function requireRole(role: Role) {

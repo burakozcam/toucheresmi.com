@@ -1272,3 +1272,10 @@ model PortalMatchIssue {
   @@unique([resultId,studentNo])
   @@index([schoolId,academicYear])
 }
+
+// Independent publication switch; absent settings remain closed.
+model CampusSettings {
+  id String @id @default("main")
+  open Boolean @default(false)
+  updatedAt DateTime @updatedAt
+}

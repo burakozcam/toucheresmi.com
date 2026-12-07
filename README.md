@@ -1,4 +1,4 @@
-> Güncel yerel çalışma: **v1.6.7** — [kısa teslim raporu](docs/v167-release-report.md). Canlıya dağıtılmadı.
+> Güncel yerel çalışma: **v1.6.8** — [kısa teslim raporu](docs/v168-release-report.md). Canlıya dağıtılmadı.
 
 > Güncel yerel sürüm: **v1.3.5**. [Sürüm raporu](docs/v135-release-report.md) ve [dağıtım prosedürü](DEPLOYMENT.md). Yeni migration hazırdır; canlıya uygulanmamıştır. Mağaza varsayılan kapalıdır. Öğrenci erişimi akademik yıl ve doğrulanmış sonuç bağlantılarıyla çalışır.
 

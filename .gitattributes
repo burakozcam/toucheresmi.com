@@ -1,2 +1,4 @@
 tests/fixtures/v165/7108-anonymous.txt -text -whitespace
 tests/fixtures/v165/7108.fmt -text -whitespace
+apps/web/public/fonts/DM-Sans-OFL.txt -text -whitespace
+apps/web/public/fonts/Manrope-OFL.txt -text -whitespace

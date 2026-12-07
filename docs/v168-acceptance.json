@@ -1,0 +1,153 @@
+{
+  "version": "1.6.8",
+  "date": "2026-12-07",
+  "scope": "Local only; no commit, push, deployment or production DB operations",
+  "checks": {
+    "unit": {
+      "v167": 5,
+      "v168": 3,
+      "fullSuite": "not_run"
+    },
+    "http": [
+      "Absent campus settings fail closed with no-store",
+      "Anonymous and dealer cannot edit or preview",
+      "Admin preview validates persisted MFA session; malformed settings rejected",
+      "Open persists and audits actor/time independently from store",
+      "Close visible immediately; store remains unchanged",
+      "Database setting failure closes public access",
+      "Forced password permits account but denies panel API",
+      "Revoked session cannot reuse account verification",
+      "Password alone never creates an MFA session"
+    ],
+    "browser": [
+      "Hero/search preserved; three SSR stories and no old demo forms",
+      "Finite scene pauses outside viewport and on hidden event, resumes and hover preserves final state",
+      "All three scenes complete once with consistent 9/2/1 sample data",
+      "Reduced motion shows final states; three real guides with plain summary text",
+      "Santa is a small bottom viewport portal; scroll stable, audio opt-in, modal hiding and dismissal",
+      "390px mobile guide, glossary and footer fit without horizontal overflow",
+      "Closed direct URL and query flag cannot load gameplay; anonymous preview denied",
+      "Publish toggle controls both homepage callout and actual campus; close unmounts engine",
+      "Existing authenticated super admin previews closed campus and sees independent publication switch",
+      "Forced password renders immediately and cannot trigger panel data requests",
+      "Real password plus TOTP MFA reaches usable panel without infinite lock",
+      "Single-use temporary login renders restricted password state, rejects replay, changes password and revokes limited session",
+      "Account error allows a real successful retry",
+      "4-second slow message and finite 15-second timeout preserve safe retry",
+      "Final desktop/mobile report clears replay control; reduced-motion and geometry verified",
+      "All 14 tool cards use SVG; authorized merge and split open from real catalog",
+      "No browser runtime errors in changed flows"
+    ],
+    "seo": [
+      "Sitemap 200/XML, canonical dynamic publisher URLs and closed campus excluded",
+      "Robots sitemap declaration and private-route exclusions",
+      "Publisher unique metadata, canonical and actual description in server HTML",
+      "No invented missing publisher logo; image alt attributes present",
+      "Real new guide, retained technical article and 42-term glossary return indexable HTML"
+    ],
+    "migration": [
+      "Users and password/MFA preserved",
+      "Sessions and trusted devices preserved",
+      "Store remains open; campus absent defaults closed"
+    ],
+    "build": {
+      "api": "passed",
+      "web": "passed with type checking, final clean",
+      "prismaValidate": "passed",
+      "staticFiles": "passed",
+      "diffCheck": "passed"
+    }
+  },
+  "screenshots": {
+    "attempts": 2,
+    "files": [
+      "docs/v168-gorseller/desktop-story.png",
+      "docs/v168-gorseller/mobile-guides.png"
+    ]
+  },
+  "geometry": [
+    {
+      "width": 1366,
+      "documentWidth": 1366,
+      "reportReplayGap": 37.671875,
+      "santa": 46,
+      "ready": true,
+      "noDemoForms": true
+    },
+    {
+      "width": 390,
+      "documentWidth": 390,
+      "reportReplayGap": 10.484375,
+      "santa": 36,
+      "ready": true,
+      "noDemoForms": true
+    }
+  ],
+  "performance": {
+    "home": {
+      "beforeLcpMs": [
+        524,
+        248,
+        248
+      ],
+      "afterLcpMs": [
+        496,
+        264,
+        424
+      ],
+      "beforeMedianBytes": 510348,
+      "afterMedianBytes": 519887,
+      "improved": false,
+      "conditions": {
+        "viewport": "1366x768",
+        "browser": "158.0.8127.36",
+        "network": "local, no throttling, API 40ms",
+        "cpu": "no throttling",
+        "cache": "new context, disabled",
+        "motion": "reduce",
+        "fieldINP": null
+      }
+    },
+    "login": {
+      "beforeUsableMs": [
+        270,
+        142,
+        130
+      ],
+      "afterUsableMs": [
+        265,
+        118,
+        80
+      ],
+      "conditions": [
+        "cold",
+        "return",
+        "return"
+      ],
+      "returnAccountRequests": [
+        2,
+        1
+      ],
+      "captcha": "disabled in disposable real PostgreSQL acceptance; live provider unverified"
+    },
+    "scope": "Initial-delivery historical snapshot; current-source focused attribution is in performanceFollowup."
+  },
+  "limitations": [
+    "No live CAPTCHA/hosting or physical-device acceptance",
+    "No source URL supplied for external crawler observations; representative templates checked",
+    "Previous full file-engine/security/site matrices not rerun"
+  ],
+  "migration": "20261207020000_v168_campus_publication",
+  "services": "Task API/Web stopped; ks-v168-acceptance container stopped",
+  "performanceFollowup": {
+    "source": "docs/v168-performance-followup.json",
+    "version": "1.6.8",
+    "newScreenshots": 0,
+    "liveRootCauseVerified": false,
+    "criticalBootstrapRequests": 1,
+    "sharedLoginDeadlineMs": 15000,
+    "httpGroups": 4,
+    "browserGroups": 4,
+    "newUnitChecks": 2
+  }
+}

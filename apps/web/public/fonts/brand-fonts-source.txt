@@ -1,0 +1,5 @@
+Manrope and DM Sans are the same variable WOFF2 binaries previously served by Google Fonts.
+Downloaded 2026-12-07. Original requests and Unicode subsets: public Google Fonts CSS.
+Manrope v23: xn7gYHE41ni1AdIRggexSg.woff2 (Latin), xn7gYHE41ni1AdIRggmxSuXd.woff2 (Latin extended).
+DM Sans v17: rP2Yp2ywxg089UriI5-g4vlH9VoD8Cmcqbu0-K4.woff2 (Latin), rP2Yp2ywxg089UriI5-g4vlH9VoD8Cmcqbu6-K6h9Q.woff2 (Latin extended).
+Licenses: Manrope-OFL.txt and DM-Sans-OFL.txt. Both families and weight choices are unchanged.

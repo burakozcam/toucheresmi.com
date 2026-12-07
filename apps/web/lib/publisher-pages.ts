@@ -1,4 +1,4 @@
-export type PublisherPage={id:string;name:string;publicSlug:string;updatedAt:string;logoUpdatedAt:string|null};
+export type PublisherPage={id:string;name:string;publicSlug:string;description?:string|null;updatedAt:string;logoUpdatedAt:string|null};
 export function publisherPath(publisher:Pick<PublisherPage,'publicSlug'>){return `/yayinevleri/${encodeURIComponent(publisher.publicSlug)}`;}
 export type PublisherTopic='evaluation'|'pricing'|'general';
 export function publisherContactPath(publisher:Pick<PublisherPage,'name'>,topic:PublisherTopic){return `/contact?${new URLSearchParams({publisher:publisher.name,topic})}#contact-form`;}

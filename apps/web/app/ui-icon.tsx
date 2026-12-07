@@ -1,5 +1,7 @@
+import toolPaths from '../lib/tool-icons.json';
 /** Small local SVG icons: consistent geometry, no icon font or external dependency. */
 const paths:Record<string,string>={
+ ...toolPaths,
  logout:"M10 3H4v18h6M14 8l5 4-5 4M8 12h12",
  menu:"M3 6h18M3 12h18M3 18h18",
  student:"m2 8 10-5 10 5-10 5L2 8Zm4 3v6c4 3 8 3 12 0v-6m4-3v8",
@@ -44,5 +46,5 @@ const paths:Record<string,string>={
  sun:"M12 3V1m0 22v-2M3 12H1m22 0h-2M5 5 3 3m18 18-2-2M5 19l-2 2M21 3l-2 2M17 12a5 5 0 1 1-10 0 5 5 0 0 1 10 0Z",
  moon:"M20 15A9 9 0 0 1 9 4a9 9 0 1 0 11 11Z",
 };
-const aliases:Record<string,string>={'result-editor':'pencil','share-links':'share',exam:"upload",'exam-records':'document','data-delete':'trash','fmt-share':'share','fmt-download':'download','fmt-upload':'sliders','school-add':'school',publishers:'book','answer-keys':'key',students:'users','txt-converter':'convert','exam-schedule':'calendar',blocks:'grid',rebuilder:'list','pdf-tools':'pdf','system-users':'users','test-center':'check','publisher-logos':'image','system-center':'activity',blog:'pencil',files:'folder','contact-inbox':'mail','audit-logs':'list',account:'settings'};
+const aliases:Record<string,string>={campus:'school','result-editor':'pencil','share-links':'share',exam:"upload",'exam-records':'document','data-delete':'trash','fmt-share':'share','fmt-download':'download','fmt-upload':'sliders','school-add':'school',publishers:'book','answer-keys':'key',students:'users','txt-converter':'convert','exam-schedule':'calendar',blocks:'grid',rebuilder:'list','pdf-tools':'pdf','system-users':'users','test-center':'check','publisher-logos':'image','system-center':'activity',blog:'pencil',files:'folder','contact-inbox':'mail','audit-logs':'list',account:'settings'};
 export default function UiIcon({name,className=""}:{name:string;className?:string}){return <svg className={`ui-icon ${className}`} width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" focusable="false"><path d={paths[aliases[name]??name]??paths.grid}/></svg>;}

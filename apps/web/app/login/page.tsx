@@ -1,4 +1,5 @@
 "use client";
+import {awaitWithSignal} from '../../lib/abortable';
 import { afterGreetingPaint, sessionDisplayName } from "../../lib/session-greeting";
 import SessionGate from "../panel/session-gate";
 import TemporaryLogin from "../temporary-login";
@@ -29,7 +30,7 @@ type LoginType = (typeof loginTypes)[number]["id"];
 
 export default function LoginPage() {
   const router=useRouter();
-  useEffect(()=>{router.prefetch('/panel');},[router]);
+
   const [mfa,setMfa]=useState<{challengeToken:string;setupRequired:boolean}|null>(null);
   const [humanToken,setHumanToken]=useState("");
   const [attempt,setAttempt]=useState(0);
@@ -40,6 +41,7 @@ export default function LoginPage() {
   const [verifiedName,setVerifiedName]=useState("");
   const [destination,setDestination]=useState("");
   const [success, setSuccess] = useState(false);
+  useEffect(()=>{if(!submitting)return;const timer=setTimeout(()=>setMessage('Bağlantı bekleniyor. Güvenlik doğrulaması tamamlanınca devam edeceğiz.'),4000);return()=>clearTimeout(timer)},[submitting]);
   const homeHref = "/";
   useEffect(() => {
     if (!success || !destination) return;
@@ -53,14 +55,7 @@ export default function LoginPage() {
     if(type==="temporary"){setSelectedType("temporary");return;}
     const token=sessionStorage.getItem("kurumsal-auth-token");
     if(!token)return;
-    const controller=new AbortController();
-    void fetch(`${API_URL}/api/account`,{headers:{Authorization:`Bearer ${token}`},cache:"no-store",signal:controller.signal}).then(async r=>{
-      if(r.status===401){sessionStorage.removeItem("kurumsal-auth-token");sessionStorage.removeItem("kurumsal-auth-user");return;}
-      if(!r.ok)return;
-      const user=await r.json();sessionStorage.setItem("kurumsal-auth-user",JSON.stringify(user));
-      location.replace(["STUDENT","PARENT"].includes(user.role)?"/sonuclarim":"/panel");
-    }).catch(()=>{});
-    return()=>controller.abort();
+    router.replace('/panel'); // The panel performs the one current server validation.
   },[]);
 
   function selectType(type: LoginType, available: boolean) {
@@ -78,17 +73,24 @@ export default function LoginPage() {
 
     const form = new FormData(event.currentTarget);
     try {
+      const signal=AbortSignal.timeout(15000);
+      performance.mark("ks-login-start");
+      const verifiedHumanToken=await awaitWithSignal(getHumanToken("login",humanToken),signal);
+      signal.throwIfAborted();
+      performance.mark("ks-captcha-ready");performance.measure("ks-captcha", "ks-login-start", "ks-captcha-ready");
       const response = await fetch(`${API_URL}/api/auth/login`, {
+        signal,
         method: "POST",
         credentials: "include",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
-          humanToken:await getHumanToken("login",humanToken),
+          humanToken:verifiedHumanToken,
           email: form.get("email"),
           password: form.get("password"),
           role: selectedType === "admin" ? "SUPER_ADMIN" : selectedType === "student" ? "STUDENT" : selectedType === "parent" ? "PARENT" : "DEALER",
         }),
       });
+      performance.mark("ks-password-response");performance.measure("ks-password-and-session", "ks-captcha-ready", "ks-password-response");
       const result = await response.json() as {
         error?: string;
         mfaRequired?:boolean;setupRequired?:boolean;challengeToken?:string;
@@ -108,7 +110,7 @@ export default function LoginPage() {
       setMessage("Giriş başarılı. Yönetim paneline yönlendiriliyorsunuz...");
       setDestination(result.user!.role === "STUDENT" || result.user!.role === "PARENT" ? "/sonuclarim" : "/panel");
     } catch (error) {
-      setMessage(error instanceof Error?error.message:"Sunucuya bağlanılamadı. Lütfen daha sonra tekrar deneyin.");
+      setMessage(error instanceof Error&&error.name==='TimeoutError'?"Giriş doğrulaması 15 saniyede tamamlanamadı. Yeniden deneyebilirsiniz.":error instanceof Error?error.message:"Sunucuya bağlanılamadı. Lütfen daha sonra tekrar deneyin.");
       setSubmitting(false);setHumanToken("");setAttempt(n=>n+1);
     }
   }

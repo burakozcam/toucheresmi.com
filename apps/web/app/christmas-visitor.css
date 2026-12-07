@@ -40,3 +40,17 @@
 @media(max-width:600px){.christmas-scene{--visitor-width:59px;--visitor-height:37px}.christmas-santa{width:44px;height:44px}.christmas-santa svg{width:25px;height:37px}.christmas-cart{width:35px;height:32px}.christmas-music{left:-10px;bottom:-34px;font-size:17px}.christmas-close{right:-19px;top:-35px}.christmas-notes{left:14px;bottom:28px}.christmas-gift{width:8px;height:8px}.christmas-wind{width:14px}}
 @media(prefers-reduced-motion:reduce){.christmas-scene .christmas-facing *{animation:none!important}.christmas-effects,.christmas-notes{display:none}.christmas-head-front{opacity:1}.christmas-head-side{opacity:0}.christmas-traveler{will-change:auto}}
 @media print{.christmas-scene{display:none}}
+/* Viewport portal: fixed bottom route, with reserved corner controls, never content collision polling. */
+.christmas-scene{--visitor-width:132px;--visitor-height:46px;contain:none}
+.christmas-scene[data-blocked=true]{visibility:hidden}
+.christmas-traveler{left:132px;bottom:calc(7px + env(safe-area-inset-bottom,0px))}
+.christmas-santa{right:30px;width:32px;height:46px;pointer-events:none}
+.christmas-santa svg{width:32px;height:46px}
+.christmas-cart{width:44px;height:40px;left:30px}
+.christmas-music{left:-2px;bottom:0;font-size:16px}
+.christmas-music:before{inset:8px;border-radius:5px}
+.christmas-close{right:-8px;top:0;font-size:18px}
+.christmas-close:before{inset:12px}
+.christmas-body,.christmas-leg,.christmas-arm{animation:none}
+@media(max-width:600px){.christmas-scene{--visitor-width:116px;--visitor-height:36px}.christmas-santa{right:30px;width:25px;height:36px}.christmas-santa svg{width:25px;height:36px}.christmas-cart{left:31px;width:35px;height:32px}.christmas-music{left:-2px;bottom:-4px}.christmas-close{right:-8px;top:-4px}}
+@media(prefers-reduced-motion:reduce){.christmas-traveler{transform:none!important}}

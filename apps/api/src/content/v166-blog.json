@@ -108,5 +108,16 @@
     "updatedAt": "2026-12-06T12:00:00+03:00",
     "author": "KurumsalSınav Editör Ekibi",
     "contentStatus": "release"
+  },
+  {
+    "id": "sonucuna-gore-calisma-plani",
+    "title": "Sonucuna göre hangi konulara çalışmalısın?",
+    "summary": "Yanlış ve boş sorularını konu başlıklarına ayır; kısa tekrarları, örnek soruları ve molaları uygulanabilir bir plana dönüştür.",
+    "category": "Öğrenci rehberi",
+    "author": "KurumsalSınav",
+    "contentStatus": "published",
+    "createdAt": "2026-12-07T12:00:00+03:00",
+    "updatedAt": "2026-12-07T12:00:00+03:00",
+    "content": "Deneme karnesi yalnızca toplam neti gösteren bir sonuç değildir. Bir sonraki çalışmanda nereden başlayacağını düşünmek için de kullanılabilir. Tek denemedeki birkaç soru bütün bir konuyu bilmediğini kanıtlamaz; sonuçları soru çözümün ve önceki denemelerinle birlikte incele.\n\n## Önce kaydı kontrol et\n\nKitapçığın, cevap anahtarın ve işaretlerin doğru eşleştiğinden emin ol. Boş bir soruyu süre yetmediği için mi bıraktın, yoksa çözüm yolunu bulamadın mı? Bu iki durum farklı çalışma ihtiyacı doğurur. İptal edilmiş soruları öğrenme eksiği gibi yorumlama.\n\n## Küçük bir konu listesi oluştur\n\nYanlış ve boş sorularının hangi konuya ait olduğunu yaz. Konu bilgisi karnede yoksa soru kitapçığına dön veya öğretmeninden yardım al. Her hata için kısa bir neden notu ekle: kavramı karıştırdım, işlemde hata yaptım, soruyu yanlış okudum veya süre yetmedi. Sonra aynı nedenin başka sorularda da tekrar edip etmediğine bak.\n\nÖrneğin Türkçede bir paragraf sorusunu yanlış, Matematikte bir işlem sorusunu boş bırakmış olabilirsin. Bu iki kayıt, bütün dersleri baştan çalışmanı gerektirmez. Paragrafta sorunun istediği bilgiyi bulmayı ve işlem sorusunda çözümün hangi adımında durduğunu inceleyerek başlayabilirsin. Bunlar temsili örneklerdir; senin konu listen kendi sorularından çıkmalıdır.\n\n## Bir haftaya sığacak kadar seç\n\nListenin tamamını tek akşama yerleştirme. Tekrarlayan hatalardan veya sonraki konuları anlamanı zorlaştıran bir başlıktan başla. Kısa bir konu tekrarı yap, birkaç örnek soru çöz ve çözümünü kontrol et. Takvime “Matematik çalış” yerine “İşlem adımlarını tekrar et ve üç sorunun çözümünü kontrol et” gibi ne zaman bittiği anlaşılır bir iş yaz.\n\n[Çalışma planında](/calisma-plani) ders bloklarını ve molalarını kendi zamanına göre düzenleyebilirsin. Temsili bir başlangıç, yirmi dakika Türkçe tekrarı, kısa mola ve başka bir günde yirmi dakika Matematik çalışması olabilir. Süreler başarı garantisi veya herkese uygun bir reçete değildir; yorgunluğuna ve ihtiyacına göre değiştir.\n\n## Sonraki denemede yeniden bak\n\nÇalıştığın konudan gelen soruları, soru güçlüğü ve sınav koşullarını da düşünerek incele. Tek bir doğru cevaptan kalıcı öğrenme, tek bir yanlıştan başarısızlık sonucu çıkarma. Hata notunu güncelle; gerekirse çözümünü öğretmeninle konuş. Planın amacı seni sürekli ölçmek değil, bir sonraki çalışmayı somutlaştırmaktır.\n\n[Deneme sonucunu okuma rehberi](/blog/deneme-sonuclari-nasil-okunur) ve [kazanım kavramı](/sinav-sozlugu#kazanim) ile devam edebilirsin. Karnedeki net, puan ve sıralama farklı bilgileri anlatır; çalışma önceliğini yalnız sıralamaya göre belirleme."
   }
 ]

@@ -12,8 +12,9 @@ export default function SiteFooter({home=false}:{home?:boolean}) {
         <span>kurumsal<span className="brand-light">sinav.com</span></span>
       </Link>
       <p>© 2026 Kurumsal Sınav · <ReleaseMark academicYear={home ? "2026–2027" : undefined}/>
-        {home && buildId && <span className="footer-build">Derleme <code>{buildId}</code></span>}
+
       </p>
+      {home && buildId && <details className="footer-build-details"><summary>Derleme ayrıntıları</summary><code>{buildId}</code></details>}
       <nav aria-label="Alt menü">
         <Link href="/cevap-anahtarlari">Cevap Anahtarları</Link>
         <Link href="/sinav-degerlendir">Sınav Değerlendir</Link>

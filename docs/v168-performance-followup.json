@@ -1,0 +1,128 @@
+{
+  "version": "1.6.8",
+  "date": "2026-12-07",
+  "historical": {
+    "beforeLcpMs": [
+      524,
+      248,
+      248
+    ],
+    "afterLcpMs": [
+      496,
+      264,
+      424
+    ],
+    "actualElement": "home-report-preview.webp?v=167",
+    "fcpEqualsLcpInAllSixRuns": true,
+    "imageTransferBytesEachRun": 92751,
+    "originalResourceStartEndRecorded": false,
+    "exactHistoricalLoadVsRenderAttribution": "unavailable; old resource rows contain URL/bytes/type only",
+    "medianBeforeMs": 248,
+    "medianAfterMs": 424,
+    "note": "Historical values retained; not overwritten or relabeled as current-source measurements."
+  },
+  "focusedProbe": {
+    "conditions": "1366x768, reduced motion, new context, cache disabled, real production build, local API 40ms; second run delays only external font CSS by 300ms",
+    "browser": "158.0.8127.36",
+    "baseline": [
+      {
+        "condition": "normal",
+        "fontCssRequests": 1,
+        "lcpMs": 592,
+        "imageUrl": "http://localhost:3197/home-report-preview.webp?v=167",
+        "imageResponseEndMs": 286.3,
+        "phasesMs": {
+          "ttfb": 242.4,
+          "loadDelay": 22,
+          "loadDuration": 21.9,
+          "renderDelay": 305.7
+        }
+      },
+      {
+        "condition": "font-CSS-delayed-300ms",
+        "fontCssRequests": 1,
+        "lcpMs": 596,
+        "imageUrl": "http://localhost:3197/home-report-preview.webp?v=167",
+        "imageResponseEndMs": 53.2,
+        "phasesMs": {
+          "ttfb": 33.6,
+          "loadDelay": 15.5,
+          "loadDuration": 4.1,
+          "renderDelay": 542.8
+        }
+      }
+    ],
+    "fixed": [
+      {
+        "condition": "normal",
+        "fontCssRequests": 0,
+        "lcpMs": 392,
+        "imageUrl": "http://localhost:3197/home-report-preview.webp?v=167",
+        "imageResponseEndMs": 237.7,
+        "phasesMs": {
+          "ttfb": 190.5,
+          "loadDelay": 20.8,
+          "loadDuration": 26.4,
+          "renderDelay": 154.3
+        }
+      },
+      {
+        "condition": "font-CSS-delayed-300ms",
+        "fontCssRequests": 0,
+        "lcpMs": 128,
+        "imageUrl": "http://localhost:3197/home-report-preview.webp?v=167",
+        "imageResponseEndMs": 43.8,
+        "phasesMs": {
+          "ttfb": 27.9,
+          "loadDelay": 12.5,
+          "loadDuration": 3.4,
+          "renderDelay": 84.2
+        }
+      }
+    ],
+    "heroGeometryFontHeadlineAndImageSource": "identical across probe conditions",
+    "attribution": "External render-blocking font CSS was confirmed as an existing critical-path dependency; this does not prove it accounts for the complete historical median change.",
+    "newMedianClaim": null,
+    "fieldGuarantee": false
+  },
+  "login": {
+    "existingEvidence": "Original CAPTCHA-disabled local login records reused. They do not identify the live slow request.",
+    "criticalPathBefore": "GET /api/account, then GET /api/dealer-policy with daily usage",
+    "criticalPathNow": "One authenticated GET /api/account?panel=1 with critical access; daily policy/counters load after panel opens",
+    "security": "Existing requireAuth/session/MFA/role and forced-password guards retained; no client name/token cache treated as proof",
+    "deadline": "One 15s budget covers CAPTCHA wait plus password request, without automatic retry",
+    "liveRootCauseVerified": false,
+    "userDiagnosticsRequired": false,
+    "bootstrapServerTiming": "session_validation;dur=4.55, panel_access;dur=2.79, total;dur=8.51"
+  },
+  "validation": {
+    "targetedExistingUnit": 3,
+    "newDeadlineUnit": 2,
+    "http": [
+      "Verified bootstrap returns critical access without daily usage/counters; standard account remains unchanged",
+      "Critical permissions, region scope and capability overrides match authoritative existing policy",
+      "Forced-password session gets no access policy, admin gets no dealer data, anonymous rejected",
+      "Combined bootstrap still validates persisted session and rejects revocation"
+    ],
+    "browser": [
+      "One authoritative account bootstrap opens panel while policy/counters remain pending",
+      "Required password screen still precedes panel and background requests",
+      "Bootstrap error is closed; manual retry starts exactly one new validation",
+      "Stalled simulated CAPTCHA consumes one 15s budget, sends no credentials, and only manual retry continues"
+    ],
+    "captchaTest": "Simulated provider verifies deadline/control flow only, not real provider latency",
+    "apiBuild": "passed",
+    "webBuild": "passed; existing autoprefixer align-items:start warning surfaced on recompiling shared CSS",
+    "finalWebTypes": "passed after reverting unrelated registration-message edit",
+    "fontGlyphs": "Both original font families cover Turkish glyphs; original discrete weights and Latin/Latin-extended binaries retained",
+    "staticFiles": "passed",
+    "diffCheck": "passed"
+  },
+  "newScreenshots": 0,
+  "earlierScreenshotAttemptsUnchanged": 2,
+  "versionIncrement": false,
+  "migrationRequired": false,
+  "deployRequirement": "API and Web need rebuilding together in the normal release process; not deployed here",
+  "commitPushDeploy": false,
+  "services": "Local test API/Web and disposable DB stopped"
+}

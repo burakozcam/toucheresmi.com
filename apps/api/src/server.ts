@@ -20,6 +20,9 @@ import {searchHistoryRouter} from './search-history';
 import {ownerGameAccess} from './game-access';
 import {digitalExamRouter,startDigitalExamExpiryWorker} from './digital-exams';
 import {studentPortalRouter} from "./student-portal";
+import {panelDealerAccess} from './panel-access';
+import {authTiming,requestSpan} from './request-timing';
+import {campusRouter} from './campus-routes';
 import {storeRouter} from "./store-routes";
 import { publisherTransferRouter } from "./publisher-transfer";
 import {resolveLocation,schoolLocationIdentity} from "../lib/turkey-locations";
@@ -75,7 +78,8 @@ if(env.TRUST_PROXY_CIDRS)app.set("trust proxy",env.TRUST_PROXY_CIDRS.split(",").
 app.use((_q,r,n)=>{r.setHeader("Cache-Control","private, no-store");r.setHeader("X-Content-Type-Options","nosniff");r.setHeader("X-Frame-Options","DENY");r.setHeader("Referrer-Policy","no-referrer");r.setHeader("Content-Security-Policy","default-src 'none'; frame-ancestors 'none'");if(process.env.NODE_ENV==="production")r.setHeader("Strict-Transport-Security","max-age=31536000");n();});
 app.use((q,r,n)=>{if(["POST","PUT","PATCH","DELETE"].includes(q.method)&&q.header("origin")&&q.header("origin")!==env.WEB_ORIGIN){r.status(403).json({error:"İstek kaynağına izin verilmiyor."});return;}n();});
 app.use(systemObserver);
-app.use(cors({ origin: env.WEB_ORIGIN, credentials: true, exposedHeaders: ["Content-Disposition","X-Audit-Archive","X-Audit-Sha256"] }));
+app.use(authTiming);
+app.use(cors({ origin: env.WEB_ORIGIN, credentials: true, exposedHeaders: ["Content-Disposition","X-Audit-Archive","X-Audit-Sha256","Server-Timing"] }));
 app.use("/api/admin/exam-schedule", requireAuth, requireRole(Role.SUPER_ADMIN), express.json({ limit: "20mb" }));
 app.use("/api/optical/templates/bulk-rows", requireAuth, requireRole(Role.SUPER_ADMIN), express.json({ limit: "8mb" }));
 app.use("/api/optical/templates/bulk", requireAuth, requireRole(Role.SUPER_ADMIN), express.json({ limit: "8mb" }));
@@ -302,6 +306,7 @@ function toPublicPublisher(publisher: { id: string; name: string; normalizedName
 }
 
 app.use(scheduleRouter);
+app.use(campusRouter);
 app.use(storeRouter);
 app.use(studentPortalRouter);
 app.use(digitalExamRouter);
@@ -319,7 +324,8 @@ const humanConfig=humanVerificationConfig();
 app.get("/api/auth/human-verification",(_req,res)=>{res.setHeader("Cache-Control","no-store");res.json({enabled:humanConfig.enabled,siteKey:humanConfig.enabled?humanConfig.siteKey:undefined,...(humanConfig.provider?{provider:humanConfig.provider}:{})});});
 for(const [route,action] of [["auth/login","login"],["auth/register","register"],["auth/setup","setup"],["contact","contact"],["applications","register"]])app.use(`/api/${route}`,async(req,res,next)=>{
  if(req.method!=="POST"){next();return;}
- if(!await verifyHuman(req.body?.humanToken,action,humanConfig)){res.status(403).json({error:"Güvenlik doğrulaması tamamlanamadı. Google hizmetine erişimi kontrol edip yeniden deneyin."});return;}if(action==="login"){limitLoginAccount(req,res,next);return;}next();
+ const humanDone=requestSpan(req,"captcha");const humanValid=await verifyHuman(req.body?.humanToken,action,humanConfig);humanDone();
+ if(!humanValid){res.status(403).json({error:"Güvenlik doğrulaması tamamlanamadı. Google hizmetine erişimi kontrol edip yeniden deneyin."});return;}if(action==="login"){limitLoginAccount(req,res,next);return;}next();
 });
 
 app.use(async(req,res,next)=>{
@@ -336,13 +342,16 @@ app.post("/api/auth/login", async (request, response, next) => {
   }
 
   try {
+    const lookupDone=requestSpan(request,"user_lookup");
     const user = await prisma.user.findUnique({
       where: { email: parsed.data.email.toLowerCase() },
-    });
-    const temporaryPasswordId = parsed.data.role === "DEALER" ? await findTemporaryPassword(user,parsed.data.password) : null;
+    });lookupDone();
+    const temporaryDone=requestSpan(request,"temporary_password");
+    const temporaryPasswordId = parsed.data.role === "DEALER" ? await findTemporaryPassword(user,parsed.data.password) : null;temporaryDone();
+    const passwordDone=requestSpan(request,"password");
     const passwordMatches = user
       ? await verifyPassword(parsed.data.password, user.passwordHash)
-      : false;
+      : false;passwordDone();
 
     if (!user || !user.active || user.role !== parsed.data.role || (!passwordMatches && !temporaryPasswordId)) {
       await recordAudit(null, "AUTH_LOGIN_FAILED", "AUTH", null, "Kimlik doğrulama başarısız.");
@@ -360,8 +369,12 @@ app.post("/api/auth/login", async (request, response, next) => {
 const profileSelect = { dealerId: true, avatar: true, id: true, email: true, firstName: true, lastName: true, phone: true, role: true, mustChangePassword: true } as const;
 app.get("/api/account", requireAuth, async (request: AuthenticatedRequest, response, next) => {
   try {
-    const account=await prisma.user.findUniqueOrThrow({ where: { id: request.user!.id }, select: profileSelect });
-    response.json({...account,...(request.user!.passwordOperationId?{mustChangePassword:true}:{}),...(request.user!.temporary?{temporary:request.user!.temporary}:{}),canPlayGames:ownerGameAccess(account,request.user!.actorAdminId),impersonation:request.user!.actorAdminId?{dealerName:(await prisma.dealer.findUnique({where:{id:request.user!.dealerId!},select:{name:true}}))?.name,expiresAt:(await prisma.authSession.findUniqueOrThrow({where:{id:request.user!.sessionId}})).expiresAt}:null});
+    const accessRequest=request.query.panel==='1'&&request.user!.role==='DEALER'&&!request.user!.mustChangePassword
+      ? (async()=>{const done=requestSpan(request,'panel_access');try{return await panelDealerAccess(request.user!)}finally{done()}})()
+      : Promise.resolve(undefined);
+    const [account,access]=await Promise.all([prisma.user.findUniqueOrThrow({where:{id:request.user!.id},select:profileSelect}),accessRequest]);
+    const panelAccess=account.mustChangePassword?undefined:access;
+    response.json({...account,...(panelAccess?{panelAccess}:{}),...(request.user!.passwordOperationId?{mustChangePassword:true}:{}),...(request.user!.temporary?{temporary:request.user!.temporary}:{}),canPlayGames:ownerGameAccess(account,request.user!.actorAdminId),impersonation:request.user!.actorAdminId?{dealerName:(await prisma.dealer.findUnique({where:{id:request.user!.dealerId!},select:{name:true}}))?.name,expiresAt:(await prisma.authSession.findUniqueOrThrow({where:{id:request.user!.sessionId}})).expiresAt}:null});
   } catch (error) { next(error); }
 });
 const profileSchema = z.object({

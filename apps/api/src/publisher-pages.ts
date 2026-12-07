@@ -7,9 +7,9 @@ import {questionSummary} from './answer-key-summary';
 
 export const publisherPagesRouter=express.Router();
 const wrap=(fn:(req:express.Request,res:express.Response)=>Promise<void>):express.RequestHandler=>async(req,res,next)=>{try{res.setHeader('Cache-Control','no-store');await fn(req,res);}catch(e){if(e instanceof z.ZodError){res.status(400).json({error:'Geçerli yayınevi ve sayfa seçin.'});return;}next(e);}};
-const fields={id:true,name:true,publicSlug:true,updatedAt:true,logo:{select:{updatedAt:true,storedName:true}}} as const;
-function publicPublisher(row:{id:string;name:string;publicSlug:string;updatedAt:Date;logo:{updatedAt:Date}|null}){
- return {id:row.id,name:publisherDisplayName(row.name),publicSlug:row.publicSlug,updatedAt:row.updatedAt,logoUpdatedAt:row.logo?.updatedAt??null};
+const fields={id:true,name:true,publicSlug:true,description:true,updatedAt:true,logo:{select:{updatedAt:true,storedName:true}}} as const;
+function publicPublisher(row:{id:string;name:string;publicSlug:string;description:string|null;updatedAt:Date;logo:{updatedAt:Date}|null}){
+ return {id:row.id,name:publisherDisplayName(row.name),publicSlug:row.publicSlug,description:row.description,updatedAt:row.updatedAt,logoUpdatedAt:row.logo?.updatedAt??null};
 }
 publisherPagesRouter.get('/api/publisher-pages',wrap(async(req,res)=>{
  const withLogo=z.enum(['true','false']).optional().parse(req.query.withLogo)==='true';
