@@ -1,0 +1,9 @@
+import {test} from 'node:test';
+import assert from 'node:assert/strict';
+import {appendReply,graphemes,replyIntro} from '../apps/web/lib/student-conversation';
+import {panelGreeting} from '../apps/web/lib/session-greeting';
+import {markPanelPreparation,panelPreparationPending,finishPanelPreparation} from '../apps/web/lib/panel-preparation';
+test('v169 trimmed conversation retains immutable message identities and exactly twelve turns',()=>{const all=Array.from({length:15},(_,i)=>({id:`anonymous-${i}`,question:`Soru ${i}`,reply:{text:`Yanıt ${i}`}}));let history:typeof all=[];for(const message of all)history=appendReply(history,message);assert.deepEqual(history.map(m=>m.id),all.slice(3).map(m=>m.id));assert.equal(history[0],all[3]);assert.equal(new Set(history.map(m=>m.id)).size,12)});
+test('v169 typed intro and remaining blocks are nonoverlapping and graphemes keep Turkish accents together',()=>{const text='İyi çalışmalar. Sonuçların ve videoların burada.';const {intro,rest}=replyIntro(text);assert.equal(intro+rest,text);assert.equal(intro,'İyi çalışmalar. ');assert.equal(graphemes('I\u0307ğüşöç').length,6);assert.equal(graphemes('I\u0307')[0],'I\u0307')});
+test('v169 greetings use Istanbul time and Monday calendar context',()=>{assert.match(panelGreeting(new Date('2026-12-06T22:00:00Z')),/İyi geceler.*İyi haftalar/);assert.match(panelGreeting(new Date('2026-12-07T04:00:00Z')),/Günaydın.*İyi haftalar/);assert.match(panelGreeting(new Date('2026-12-07T16:00:00Z')),/İyi akşamlar/);assert.match(panelGreeting(new Date('2026-12-05T10:00:00Z')),/İyi hafta sonları/)});
+test('v169 preparation hint survives repeated initializer reads and never supplies authorization',()=>{finishPanelPreparation();assert.equal(panelPreparationPending(),false);markPanelPreparation();assert.equal(panelPreparationPending(),true);assert.equal(panelPreparationPending(),true);finishPanelPreparation();assert.equal(panelPreparationPending(),false)});

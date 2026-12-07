@@ -1,0 +1,5 @@
+Campus background music: supplied by the project owner.
+Original file: 51604229-joyful-cartoon-violin-background-563855.mp3
+Copied unchanged. No external licence or authorship claim is made by this project.
+Runtime URL: /campus/audio/background.mp3; loaded only after explicit sound intent.
+Motor and interaction effects: original Web Audio harmonic/noise synthesis.

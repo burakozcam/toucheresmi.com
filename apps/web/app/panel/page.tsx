@@ -1,4 +1,5 @@
 "use client";
+import {panelPreparationPending,finishPanelPreparation} from '../../lib/panel-preparation';
 import {checkedAccount} from '../../lib/session-bootstrap';
 import {activateViewSession,updateViewScope,clearSessionViews} from '../../lib/session-view-cache';
 import {currentAcademicYear} from "../../../api/lib/academic-year";
@@ -161,7 +162,7 @@ export default function PanelPage() {
   const router = useRouter();
   const [authAttempt,setAuthAttempt]=useState(0);
   const [connectionSlow,setConnectionSlow]=useState(false);
-  const [authStage,setAuthStage]=useState("Oturum bilgileri kontrol ediliyor…");
+  const [authStage,setAuthStage]=useState(()=>panelPreparationPending()?"Panel hazırlanıyor…":"Oturum bilgileri kontrol ediliyor…");
   const [capabilities,setCapabilities]=useState<Record<string,boolean>|null>(null);
   const [dealerPolicy,setDealerPolicy]=useState<DealerPolicy|null>(null);
   const [dealerPolicyError,setDealerPolicyError]=useState("");
@@ -233,7 +234,7 @@ export default function PanelPage() {
     const token=window.sessionStorage.getItem('kurumsal-auth-token');
     const cleanup=()=>{active=false;controller.abort();clearTimeout(slow);clearTimeout(deadline)};
     if(!token){clearSessionViews();if(sessionStorage.getItem('kurumsal-admin-session'))setProfileNotice('Bayi oturumu sonlandı. Kendi panelinize dönebilirsiniz.');else router.replace('/login');return cleanup;}
-    setAuthToken(token);setSessionName('');setAuthStage('Oturum bilgileri kontrol ediliyor…');
+    setAuthToken(token);setSessionName('');
     const begun=performance.now();performance.mark('ks-panel-verification-start');
     void (async()=>{
       const account=await checkedAccount(token,controller.signal) as AuthUser;if(!active||controller.signal.aborted)return;
@@ -256,7 +257,7 @@ export default function PanelPage() {
       const url=new URL(location.href);url.searchParams.set('section',next);setViewTarget(url.searchParams.get(next==='exam'?'keyId':'view')??'');updateSection(next);history.replaceState({ksPanelIndex:0},'',url.pathname+url.search);
       setProfile({firstName:account.firstName,lastName:account.lastName,email:account.email,phone:account.phone??'',avatar:account.avatar??null});
       setAuthUser(account);setAuthorized(true);performance.measure('ks-panel-authorized',{start:begun,end:performance.now()});
-    })().catch(error=>{if(!active)return;if(error.status===401){clearSessionViews();sessionStorage.removeItem('kurumsal-auth-token');sessionStorage.removeItem('kurumsal-auth-user');if(!sessionStorage.getItem('kurumsal-admin-session')){router.replace('/login');return;}}setProfileNotice(controller.signal.reason?.name==='TimeoutError'?'Bağlantı 15 saniyede tamamlanamadı. Güvenle tekrar deneyebilirsiniz.':error.message||'Güncel hesap bilgilerine ulaşılamadı. Lütfen tekrar deneyin.');}).finally(()=>{clearTimeout(slow);clearTimeout(deadline);if(active)setConnectionSlow(false)});
+    })().catch(error=>{if(!active)return;if(error.status===401){clearSessionViews();sessionStorage.removeItem('kurumsal-auth-token');sessionStorage.removeItem('kurumsal-auth-user');if(!sessionStorage.getItem('kurumsal-admin-session')){router.replace('/login');return;}}setProfileNotice(controller.signal.reason?.name==='TimeoutError'?'Bağlantı 15 saniyede tamamlanamadı. Güvenle tekrar deneyebilirsiniz.':error.message||'Güncel hesap bilgilerine ulaşılamadı. Lütfen tekrar deneyin.');}).finally(()=>{clearTimeout(slow);clearTimeout(deadline);if(active){setConnectionSlow(false);finishPanelPreparation()}});
     return cleanup;
   }, [router,authAttempt]);
 

@@ -1,5 +1,7 @@
 # Kurumsal Sınav — Proje hafızası
 
+Güncel yerel çalışma: **v1.7.0**, 7 Aralık 2026; `docs/v170-campus-update.md` (önceki sinematik deneme kullanıcı kararıyla kaldırıldı). Önceki 1.6.9 raporu ve yayımlanmamış kodu korunur. Önceki kullanıcı değişiklikleri korundu; commit/push/deploy/üretim DB işlemi yok. Aşağıdaki eski sürüm notları tarihseldir.
+
 Son güncelleme: 23 Kasım 2026 · v1.4.2 yerel çalışma · **READY FOR STAGING**, üretim yayını yapılmadı. Son rapor: `docs/v142-release-report.md`; dağıtım kontrolü: `DEPLOYMENT.md` v1.4.2 bölümü. 1. maddedeki işaretli renk alanı referanssız olduğundan KISMEN; v1.4.1 bağımlılık uyarıları ve canlı ortam kabulü açıktır. Bu dosya sır içermez. Yeni oturumda önce bu dosyayı, `git status` çıktısını ve son sürüm raporunu okuyun.
 
 ## Amaç ve mimari
@@ -257,3 +259,31 @@ Kullanıcının ayrıntılı v1.6.5 görev dosyasına göre mevcut rol/kurum sı
 - Panel `checkedAccount` artık `/api/account?panel=1` ister. `panel-access.ts` kritik bayi yetki/bölge bilgisini verir; profil ile paralel okunur. mustChangePassword/parola işlemi oturumuna bu veri verilmez. Ayrıntılı günlük politika/kota panelden sonra yenilenir; ilk frame’i bloklamaz. API ve Web birlikte yeniden derlenmeli; sürüm aynı1.6.8, migration yok.
 - CAPTCHA ve parola POST’u aynı gönderim sonrası15sn bütçesindedir. awaitWithSignal geç sonucu engeller, otomatik credential/MFA tekrarı yok. Canlı uzun beklemenin kök nedeni ölçülmedi; kullanıcıdan F12/HAR/konsol/teknik kayıt istenmeyecek, engel sayılmayacak.
 - Dar doğrulama: 3 mevcut bootstrap +2 yeni deadline unit, 4 HTTP, 4 Chromium; API/Web build, son Web tsc, static/diff geçti. CSS build’de eski align-items:start uyarısı vardır. Yeni screenshot0; önceki2 kare bütçesi dolu kalır. Geniş matris yok. Yerel API/Web ve DB durduruldu; commit/push/deploy yok.
+
+## v1.6.9 — ana sayfa ve öğrenci asistanı
+
+- Hero/optik/asistan/güvenlik/kurum/yeni sınavlar sırası; ortak mavi cam, CSS değişkenli tek-rAF mürekkep etkisi, daha geçirgen menü. `v169.css` home seçicilerinde `.landing.next-generation` kullanılır: page düzeyindeki `home-campus.css` sonradan yüklendiği için daha düşük öncelik gerçek karne boyutunu eziyordu.
+- `HeroReport` gerçek rasterın 720×1018 koordinatlarında (696,612) öncelik ve (696,555) sıralama satırından SVG oklar çizer; notlar ayrılmış alt alanda, sıralı/tek oynatma/tekrar/reduced-motion. Telefonlar preview kaynağında kalır. Kaynak resim, ilk hero ve küçük Noel Baba korunur.
+- `AssistantSurface` hem gerçek `StudentWorkspace` hem demo için ortaktır. `student-conversation` UUID/12 mesaj/intro-rest/Türkçe grapheme yardımcıları; module-global seen/token kimliği yok. `TypedSentence` yalnız yeni girişi yazar, devam/tablolar sonra görünür. Clear/context/session/unmount abort+generation kullanır; video/son beş sonuç kuralları API'de değişmedi.
+- Login erken hoş geldiniz overlay'i ve afterGreetingPaint beklemesini kullanmaz. `panel-preparation` yalnız 30sn görsel ipucu (kimlik/token/yetki taşımaz); panel yine canlı `checkedAccount` yapar. Kalıcı selam kullanılabilir paneldedir. `panelGreeting` İstanbul saat/gününe göre yönetici/öğrenci selamıdır.
+- Ticari paylaşım yasağı teknik hosting/DB/mail/CAPTCHA/isteğe bağlı kamusal analitik/kullanıcı video aramasıyla karıştırılmaz. Güncel YouTube ikon kılavuzunun 100px minimum yüksekliği nedeniyle kompakt eyleme logo eklenmedi, mevcut yazılı arama bağlantısı korundu.
+- 4 birim ve son üretim build üzerinde 9 hedefli Chromium grubu, API/Web tip/build, static/diff geçti. Son privacy etiket/çizgi ekleri 1440/390 DOM kontrolünden geçti; test stub’ının hatalı üç blog cache kaydı yerelden çıkarıldı. Yeni görüntü0/çekim0. Bir önce/sonra LCP404→1064ms, transfer525174→532805; hız kazancı iddia edilmez. Ham kayıtlar `test-results/v169`. API/Web ve mevcut atılabilir DB durduruldu. Yeni migration/sır/paket yok.
+
+## v1.7.0 — ayrı sinematik Biz Kimiz rotası
+
+- `app/biz-kimiz`: server HTML altı bölüm + yerel statik SVG; `atelier-client` dinamik scene/audio, `timeline` deterministik scrub/foley gate, `atelier-scene` tek demand-render WebGL atölyesi, `atelier-audio` özgün filtrelenmiş noise. Hazırlık gerçek texture/shader işine bağlı, yapay süre/yüzde yok. Reduced/no-JS/no-WebGL/context-loss sade anlatımı korur.
+- Türkiye silueti mevcut kampüs koordinatlarından `lib/turkey-outline` içine alındı, K konturu/yaşam döngüsü yaklaşımı yeniden kullanılır. Eski kampüs motoru/fiziği ve yayını değiştirilmez. `ExploreCampus` final yakınında ve sekmeye dönünce no-store durum kontrol eder; eksik/hata/kapalıda link yok, hedefin kendi kapısı korunur. Özel öğrenci/API oturumu kullanılmaz.
+- Ana sayfadaki `AboutLink` yalnız CSS/SVG; tüm yeni girişlerde `prefetch={false}`. Ağ/bundle kontrolünde engine, audio, ortak Three ve rota özel dosyaları home/hover’da 0. Route dışına çıkış rAF/observer/renderer/material/texture/audio temizler. Ses ilk açık eylemden önce context üretmez; pending açılma seri, en fazla4 kaynak, cooldown/ileri yön/seek/sekme kapısı vardır. Ses sentezdir; işitsel kalite dinlenerek doğrulanmadı.
+- v169 report/hero player/CSS/asistan/login/panel kaynak hash’leri korunur. Eski auth matrisleri yeni çalıştırılmış sayılmaz. Yeni 4 birim ve hedefli rota/ses/fallback/nav kontrolleri, Web tip/build/static/diff geçti. Toplam4 kare/4 girişim (bütçe5), yalnız iki son kare saklandı; galeri/video yok.
+- Performans: her tarafta1 hazırlık +2 ölçülen, sıcak sunucu/soğuk tarayıcı. LCP176/184→192/184ms; aktarım531876→532791/532805bayt. Eski v169 tek soğuk çiftiyle eşdeğer değildir; tarihsel neden kesinleşmedi, hız/sıfır etki iddiası yok. Ham kayıtlar `test-results/v170`. Son küçük rota-özel kampüs/ses koruması ölçümden sonra eklendi; final bundle yalıtımı ayrıca kontrol edildi.
+- Yeni bağımlılık/migration/sır yok; commit/push/merge/deploy/üretim DB/SMTP yok. Yerel görev servisleri durduruldu.
+
+## v1.7.0 yön değişikliği — kampüs ve kullanıcı müziği
+
+- `/biz-kimiz`, about-link ve o denemenin test/görselleri kaldırıldı; v170-release-report tarihsel, güncel not `docs/v170-campus-update.md`. Ortak K/asistan ve v169 hero/login/panel korunur. Sürüm1.7.0; yeni görüntü0, bu görev bütçesi2.
+- `campus-world.ts` bounds ±50, yollar, duraklar, bina/curb ve gerçek gövde ağaç çarpışma alanlarının tek kaynağı; scene/model/minimap aynı config. `campus-model.ts` 2birim grid+heap A*4096 sınırı, yol maliyeti, NPC planı frame başına en fazla1, süpürülen araç-lastik/yaprak izi, cooldown/darbe olayları, kinematik yumuşak araç ve güvenli exit içerir. Eski v166 kampüs regresyonları yeni `campus-world.test.ts` içine taşındı; içerik/öğrenci testleri korunur.
+- `campus-nature.ts` instancing, gövdeye bağlı bend/taç tepki ve sınırlı yaprak pool’u; 220/80 üst sınırı, düşük kalitede100/60. Renderer tek context, oyuncu çevresinde1024 gölge, far180, hızlı sabit açı takip; wheel kamera dönüşü yok. Hint yalnız erişilebilir/önünde/ekranda araçta görünür.
+- `campus-audio.ts` yalnız açık kullanıcı eylemiyle AudioContext kurar. Tek loop MP3 + ayrı music/effects gain, master, kalıcı çift harmonik motor/noise, en fazla4 kısa malzeme efekt kanalı. MP3 `public/campus/audio/background.mp3` 5.122.560bayt kullanıcı dosyasıyla hash eşit; src yalnız enable+active iken atanır. Pause/help/report/hidden susturur; unmount stop/disconnect/close/src temizler. Öznel dinleme yapılmadı.
+- Kapı ve süper admin preview API değişmedi. `npm run preview:campus` loopback API4147 + Next dev3147 başlatır; yalnız sentetik public status açık, üretim guard/env/DB bypass yok. Kontrol URL http://127.0.0.1:3147/kampus; Ctrl+C kendi iki servisini kapatır. Prod test matrisi/DB/SMTP kullanılmaz.
+
+- Son durumda yerel önizleme açık bırakıldı: Web127.0.0.1:3147, sentetik public API127.0.0.1:4147. Gerçek tarayıcıda tek canvas/sessiz başlangıç/binme doğrulandı. Üretim servisleri değildir.

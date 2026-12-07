@@ -12,3 +12,8 @@ export function afterGreetingPaint(navigate: () => void) {
   const first = requestAnimationFrame(() => { second = requestAnimationFrame(navigate); });
   return () => { cancelAnimationFrame(first); cancelAnimationFrame(second); };
 }
+/** Calendar context is Istanbul-based even when the browser is in another timezone. */
+export function panelGreeting(now=new Date()){
+ const weekday=new Intl.DateTimeFormat('en-US',{timeZone:'Europe/Istanbul',weekday:'long'}).format(now);
+ return `${istanbulGreeting(now)}.${weekday==='Monday'?' İyi haftalar!':weekday==='Saturday'||weekday==='Sunday'?' İyi hafta sonları!':''}`;
+}

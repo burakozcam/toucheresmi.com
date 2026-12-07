@@ -1,0 +1,4 @@
+'use client';
+import {useEffect,useState} from 'react';
+import {panelGreeting} from '../lib/session-greeting';
+export default function PanelGreeting(){const [text,setText]=useState('');useEffect(()=>{let timer:ReturnType<typeof setTimeout>;const read=()=>{clearTimeout(timer);setText(panelGreeting());if(document.hidden)return;const parts=new Intl.DateTimeFormat('en-GB',{timeZone:'Europe/Istanbul',hour:'2-digit',minute:'2-digit',second:'2-digit',hourCycle:'h23'}).format(new Date()).split(':').map(Number);const [hour,minute,second]=parts,next=[5,11,18,22,24].find(h=>h>hour)!;timer=setTimeout(read,(next-hour)*3600000-minute*60000-second*1000+50)};read();window.addEventListener('focus',read);document.addEventListener('visibilitychange',read);return()=>{clearTimeout(timer);window.removeEventListener('focus',read);document.removeEventListener('visibilitychange',read)}},[]);return <span className="panel-time-greeting">{text}</span>}

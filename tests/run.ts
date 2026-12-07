@@ -122,3 +122,7 @@ import "./v167.test";
 import "./v168.test";
 
 import "./v168-performance-followup.test";
+
+import "./v169.test";
+
+import "./campus-world.test";

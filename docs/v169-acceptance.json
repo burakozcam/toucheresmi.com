@@ -1,0 +1,141 @@
+{
+  "version": "1.6.9",
+  "date": "2026-12-07",
+  "scope": "local implementation only",
+  "versions": {
+    "root": "1.6.9",
+    "api": "1.6.9",
+    "web": "1.6.9",
+    "lockfile": "1.6.9",
+    "visible": "root manifest"
+  },
+  "verification": {
+    "unit": {
+      "passed": 4,
+      "command": "node --import tsx tests/v169.test.ts"
+    },
+    "browser": {
+      "passedGroups": 9,
+      "checks": [
+        "Exact home section order, preserved hero and one public exam showcase, no live assistant requests",
+        "Report arrows map to actual source-image priority and ranking bands; notes stay outside image; replay works",
+        "Automatic assistant story shares live shell; one rAF material pointer and pause/resume preserve playback",
+        "390px mobile, reduced-motion useful content, equal 3:4 real/default/failed last covers",
+        "Real dealer login moves forward to preparation and authorized persistent welcome, no early greeting or checking regression",
+        "MFA remains mandatory; direct admin welcome and restricted first-password flow preserved",
+        "Real student surface: new reply intro precedes later blocks; old message stays complete and video action links to YouTube",
+        "History trims at 12 stable IDs; clear aborts pending response; unmount/session reload cannot refill a new conversation",
+        "No runtime errors in targeted changed flows"
+      ],
+      "errors": [],
+      "against": "production build before final privacy-only labels/connectors; privacy-only final DOM probe recorded separately",
+      "viewports": [
+        "1440x1000",
+        "390x1000"
+      ],
+      "studentReplyFixtures": "synthetic; real existing API/DB used for dealer/MFA/admin/restricted-password login"
+    },
+    "apiTypeAndBuild": "passed",
+    "webTypeAndBuild": "passed; final rebuild includes privacy labels/connectors",
+    "staticAssets": "passed public and built static",
+    "diffCheck": "passed",
+    "broadMatrixRepeated": false,
+    "finalPrivacyDom": {
+      "passed": true,
+      "viewports": [
+        1440,
+        390
+      ],
+      "checks": [
+        "two verified measure labels",
+        "thin internal connectors",
+        "no record/window/page overflow"
+      ],
+      "note": "Synthetic blog fixture initially returned malformed post data; exactly three local malformed fetch cache entries removed; final probe passed without further application changes"
+    }
+  },
+  "performance": {
+    "runsPerSide": 1,
+    "conditions": {
+      "viewport": "1366x768",
+      "browser": "158.0.8127.36",
+      "network": "local, no throttling, API 40ms",
+      "cpu": "no throttling",
+      "cache": "new context, disabled",
+      "motion": "reduce",
+      "fieldINP": null
+    },
+    "afterConditions": {
+      "viewport": "1366x768",
+      "browser": "158.0.8127.36",
+      "network": "local, no throttling, API 40ms",
+      "cpu": "no throttling",
+      "cache": "new context, disabled",
+      "motion": "reduce",
+      "fieldINP": null
+    },
+    "before": {
+      "ttfbMs": 233.4,
+      "fcpMs": 404,
+      "lcpMs": 404,
+      "lcpSource": "/home-report-preview.webp?v=167",
+      "initialBytes": 525174,
+      "canvas": 0
+    },
+    "after": {
+      "ttfbMs": 478.6,
+      "fcpMs": 1064,
+      "lcpMs": 1064,
+      "lcpSource": "/home-report-preview.webp?v=167",
+      "initialBytes": 532805,
+      "canvas": 0
+    },
+    "improvementProven": false,
+    "limitation": "Single pair; larger report area, higher TTFB and long tasks. No causal or live speed guarantee; no median.",
+    "measuredRevision": "Production build before final two privacy proof labels and thin CSS connectors; not rerun for those small additions"
+  },
+  "screenshots": {
+    "new": 0,
+    "attempts": 0,
+    "maximumAllowed": 2,
+    "video": false,
+    "gallery": false
+  },
+  "youtube": {
+    "logoAdded": false,
+    "reason": "Official icon guideline requires minimum 100px digital height; incompatible with compact video action",
+    "source": "https://brand.youtube/youtube-icon/",
+    "existingTextLinkPreserved": true
+  },
+  "privacy": {
+    "commercialSharingProhibited": [
+      "advertising",
+      "sponsorship",
+      "marketing",
+      "surveys",
+      "third-party commercial analysis"
+    ],
+    "technicalProvidersDisclosed": true,
+    "absoluteNoDataLeavesClaim": false
+  },
+  "safety": {
+    "userChangesPreserved": true,
+    "campusAndStoreAuthorizationUnchanged": true,
+    "captchaMfaAndPasswordRestrictionsPreserved": true,
+    "newMigration": false,
+    "newDependencies": false,
+    "newSecrets": false,
+    "productionDbTouched": false,
+    "commit": false,
+    "push": false,
+    "deployment": false
+  },
+  "evidence": {
+    "report": "docs/v169-release-report.md",
+    "localRaw": "test-results/v169",
+    "browserCommand": "node tests/e2e/v169-browser.cjs",
+    "performanceCommand": "node tests/e2e/v169-performance.cjs before|after",
+    "finalPrivacyRaw": "test-results/v169/privacy-final.json"
+  },
+  "localServicesStopped": true
+}

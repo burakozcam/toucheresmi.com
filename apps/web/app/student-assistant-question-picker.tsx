@@ -1,14 +1,15 @@
 "use client";
 
-import {useRef} from 'react';
+import {useEffect,useRef} from 'react';
 import {studentAssistantQuestionCategories} from '../../api/src/student-assistant-questions';
 
 export default function StudentAssistantQuestionPicker({onSelect}:{onSelect:(question:string)=>void}){
  const dialog=useRef<HTMLDialogElement>(null),trigger=useRef<HTMLButtonElement>(null),selected=useRef(false);
+ const focusFrame=useRef(0);useEffect(()=>()=>cancelAnimationFrame(focusFrame.current),[]);
  function close(){dialog.current?.close();}
  function choose(question:string){
   selected.current=true;onSelect(question);close();
-  requestAnimationFrame(()=>document.querySelector<HTMLInputElement>('.assistant-form input')?.focus());
+  cancelAnimationFrame(focusFrame.current);focusFrame.current=requestAnimationFrame(()=>trigger.current?.closest('.assistant-surface')?.querySelector<HTMLInputElement>('.assistant-form input')?.focus());
  }
  return <>
   <button ref={trigger} type="button" className="student-question-picker-trigger" onClick={()=>{selected.current=false;dialog.current?.showModal();}}>

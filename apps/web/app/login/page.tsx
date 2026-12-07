@@ -1,6 +1,6 @@
 "use client";
 import {awaitWithSignal} from '../../lib/abortable';
-import { afterGreetingPaint, sessionDisplayName } from "../../lib/session-greeting";
+import {markPanelPreparation} from '../../lib/panel-preparation';
 import SessionGate from "../panel/session-gate";
 import TemporaryLogin from "../temporary-login";
 import MfaLogin, {type SecurityLogin} from "../mfa-login";
@@ -38,14 +38,13 @@ export default function LoginPage() {
   const [registering, setRegistering] = useState(false);
   const [submitting, setSubmitting] = useState(false);
   const [message, setMessage] = useState("");
-  const [verifiedName,setVerifiedName]=useState("");
   const [destination,setDestination]=useState("");
   const [success, setSuccess] = useState(false);
   useEffect(()=>{if(!submitting)return;const timer=setTimeout(()=>setMessage('Bağlantı bekleniyor. Güvenlik doğrulaması tamamlanınca devam edeceğiz.'),4000);return()=>clearTimeout(timer)},[submitting]);
   const homeHref = "/";
   useEffect(() => {
     if (!success || !destination) return;
-    return afterGreetingPaint(() => router.replace(destination));
+    if(destination.startsWith('/panel'))markPanelPreparation();router.replace(destination);
   }, [success, destination, router]);
 
   useEffect(()=>{
@@ -55,7 +54,7 @@ export default function LoginPage() {
     if(type==="temporary"){setSelectedType("temporary");return;}
     const token=sessionStorage.getItem("kurumsal-auth-token");
     if(!token)return;
-    router.replace('/panel'); // The panel performs the one current server validation.
+    markPanelPreparation();router.replace('/panel'); // The panel performs the one current server validation.
   },[]);
 
   function selectType(type: LoginType, available: boolean) {
@@ -105,7 +104,6 @@ export default function LoginPage() {
       }
       window.sessionStorage.setItem("kurumsal-auth-token", result.token);
       window.sessionStorage.setItem("kurumsal-auth-user", JSON.stringify(result.user));
-      setVerifiedName(sessionDisplayName(result.user));
       setSuccess(true);
       setMessage("Giriş başarılı. Yönetim paneline yönlendiriliyorsunuz...");
       setDestination(result.user!.role === "STUDENT" || result.user!.role === "PARENT" ? "/sonuclarim" : "/panel");
@@ -152,11 +150,11 @@ export default function LoginPage() {
   }
 
   const transitioning=!registering&&(submitting||success&&!!destination);
-  if(mfa)return <main className="auth-page"><header className="auth-header"><Link className="brand" href="/"><span className="brand-mark">K</span>Kurumsal Sınav</Link><ThemeToggle/></header><MfaLogin {...mfa} onCancel={()=>setMfa(null)} onComplete={result=>{sessionStorage.setItem("kurumsal-auth-token",result.token);sessionStorage.setItem("kurumsal-auth-user",JSON.stringify(result.user));setVerifiedName(sessionDisplayName(result.user));setSuccess(true);setMfa(null);setDestination("/panel");}}/></main>;
+  if(mfa)return <main className="auth-page"><header className="auth-header"><Link className="brand" href="/"><span className="brand-mark">K</span>Kurumsal Sınav</Link><ThemeToggle/></header><MfaLogin {...mfa} onCancel={()=>setMfa(null)} onComplete={result=>{sessionStorage.setItem("kurumsal-auth-token",result.token);sessionStorage.setItem("kurumsal-auth-user",JSON.stringify(result.user));setSuccess(true);setMfa(null);setDestination("/panel");}}/></main>;
 
   return (
     <>
-    {transitioning&&<div className="panel-session-screen login-session-overlay"><SessionGate verified={success} displayName={success?verifiedName:undefined} message={success?(selectedType==="dealer"?"Bayi paneli açılıyor…":"Yönetim paneli açılıyor…"):"Oturum bilgileri kontrol ediliyor…"}/></div>}
+    {transitioning&&<div className="panel-session-screen login-session-overlay"><SessionGate verified={false} message={success?"Panel hazırlanıyor…":"Giriş doğrulanıyor…"}/></div>}
     <main className="auth-page login-page" inert={transitioning} aria-hidden={transitioning||undefined}>
       <div className="login-ambient" aria-hidden="true"><span className="login-ambient-one" /><span className="login-ambient-two" /><span className="login-ambient-three" /></div>
       <header className="auth-header">

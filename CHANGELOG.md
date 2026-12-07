@@ -1,3 +1,27 @@
+# v1.7.0 — yön değişikliği: mevcut kampüs (yerel)
+
+- Kullanıcı kararıyla yayımlanmamış `/biz-kimiz` ve özel kaynakları kaldırıldı; normal 404. Önceki kayıt tarihsel olarak korunur. Ana sayfa 1.6.9 görselleri/asistan/giriş korunur.
+- Ortak 100×100 dünya; geniş yol döngüsü, meydanlar, duraklar/engeller/mini harita; kısıtlı heap A* ile rota, dağıtılmış NPC ve hayvanlar.
+- Yumuşak 4×4 sürüş/teker/koltuk geçişi, güvenli bin/in, projekte F ipucu, kompakt dock ve kontrol/miks paneli. Gövde çarpışmaları, ağaç tepkisi ve mevcut yaprakların lastik/izle fiziksel etkileşimi.
+- Kullanıcı MP3’ü kampüse kopyalandı; yalnız ses açma eyleminde yüklenir. Bağımsız müzik/efekt kanalları, sentetik harmonik motor ve malzeme foley’i, master/pause/gizli sekme/cleanup.
+- Sürüm 1.7.0; yayın kapısı/önizleme yetkisi korunur. Yeni görüntü0/2; commit/push/merge/deploy/üretim DB yok. [Güncel teslim ve yerel önizleme](docs/v170-campus-update.md).
+
+# v1.7.0 — Biz Kimiz sinematik deneyimi (yerel)
+
+- Ayrı `/biz-kimiz`: tek mimari atölyede altı bölümlü doğal kaydırma/kamera; anonim optik, değerlendirme, Türkiye uçuşları, gerçek örnek karne/asistan, güven ve final.
+- Gerçek hazırlığa bağlı K, yeniden deneme/context-loss, mobil ve altı bölümlü sade/reduced-motion/no-JS alternatif. Varsayılan sessiz, kullanıcı eylemiyle başlayan özgün filtrelenmiş-noise foley; seek/cooldown/visibility/cleanup.
+- Ana sayfada küçük CSS/SVG çekim alanı bağlantısı; girişlerde prefetch kapalı. Final kampüs bağlantısı yalnız doğrulanan açık durumda. Mevcut kampüs ve 1.6.9 giriş/asistan/hero kodları korunur.
+- Kök/API/Web/lockfile 1.7.0; yeni paket, migration veya sır yok. Hedefli Web/timeline/rota/ses kontrolleri, 4/5 çekim; ölçüm sınırları ve dinleme yapılmaması [kısa teslimde](docs/v170-release-report.md). Commit/push/deploy yok.
+
+# v1.6.9 — Karne anlatımı ve ortak öğrenci asistanı (yerel)
+
+- Sıra: hero → optikten karneye → asistan → veri güvenliği → kurum → yeni sınavlar. Lacivert/mavi ortak yüzey, ince mürekkep hover etkisi, daha geçirgen kaydırılmış menü; mevcut küçük Noel Baba ve kampüs yönetimi korunur.
+- Gerçek karne layout içinde büyür; kaynak görseldeki kazanım/sıralama alanlarından sırayla çizilen oklar ve yazılan açıklamalar. Son sınav kapağı dahil eşit 3:4 kapaklar ve okunaklı kurum sahnesi.
+- Gerçek asistan ve tanıtım ortak tasarım kullanır. Sabit mesaj kimlikleri, sıralı giriş/devam blokları, temizleme/oturum değişiminde iptal; son beş uygun sonuç ve 12 mesaj sınırı korunur.
+- Erken başarı selamlaması kaldırıldı; canlı yetki kontrolü sırasında panel hazırlanır, selamlama kullanılabilir panelde kalır. Yönetici ve öğrencide İstanbul saatine/gününe göre karşılama.
+- Ticari paylaşım yasağı teknik hizmetlerden ayrılarak açıklanır. YouTube metin bağlantısı korunur; güncel marka ölçü sınırı nedeniyle küçük logo eklenmedi.
+- API/Web tip ve üretim build, 4 birim ve 9 hedefli tarayıcı grubu geçti. Yeni ekran görüntüsü 0; tek önce/sonra ölçümünde hız iyileşmesi kanıtlanmadı. Migration/yeni sır/paket, commit/push/canlı dağıtım yok. [Teslim ve ölçüm sınırları](docs/v169-release-report.md).
+
 # v1.6.8 — Otomatik ana sayfa, kampüs yayını ve oturum açılışı (yerel)
 
 - Aynı sürüm performans takibi: dış font CSS kritik yolu aynı fontların yerelleştirilmesiyle kaldırıldı. Kritik bayi erişimi account yanıtında, günlük kota arka planda; CAPTCHA/parola gönderimi ortak15sn bütçesinde. Canlı kök neden doğrulanmış sayılmaz. [Dar kabul](docs/v168-performance-followup.json).
