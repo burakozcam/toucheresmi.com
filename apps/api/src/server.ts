@@ -46,12 +46,14 @@ import express from "express";
 import jwt from "jsonwebtoken";
 import { sendMail } from "./mail-service";
 import { passwordRecoveryRouter } from "./password-recovery-routes";
+import { memberRegistrationRouter } from "./member-registration";
 import { findTemporaryPassword, lockPasswordUser, invalidateCredentials, passwordChangedNotice } from "./password-recovery";
 import fs from "node:fs";
 import path from "node:path";
 import crypto from "node:crypto";
 import multer from "multer";
 import { AnswerKeyFileCategory, ApplicationType, Prisma, PublisherRequestStatus, RegistrationStatus, Role } from "@prisma/client";
+import { capabilityKeys } from "../lib/dealer-capabilities";
 import { z } from "zod";
 import { env } from "./config";
 import { AuthenticatedRequest, credentialVersion, requireAuth, requireRole } from "./auth";
@@ -120,6 +122,10 @@ const loginAccountLimiter=new RequestLimiter(20,10*60_000);
 const limitLoginAccount:express.RequestHandler=async(req,res,next)=>{try{if(req.method!=="POST"){next();return;}const email=typeof req.body?.email==="string"?req.body.email.trim().toLowerCase():"";if(!email){next();return;}const key=crypto.createHmac("sha256",env.JWT_SECRET).update(email).digest("hex"),limit=await loginAccountLimiter.checkShared(key);if(limit.allowed){next();return;}res.setHeader("Retry-After",limit.retryAfter);res.status(429).json({error:"Çok sık deneme yapıldı. Lütfen biraz bekleyip tekrar deneyin."});}catch{res.status(503).json({error:"Giriş güvenlik sınırı doğrulanamadı."});}};
 app.use("/api/account/password", new RequestLimiter(10, 10 * 60_000).middleware());
 app.use("/api/auth/register", new RequestLimiter(8, 30 * 60_000).middleware());
+app.use("/api/auth/member-registration/request",new RequestLimiter(8,30*60_000,10000,"member-registration-ip").middleware());
+app.use("/api/auth/member-registration/verify",new RequestLimiter(30,30*60_000,10000,"member-registration-verify-ip").middleware());
+app.use("/api/auth/member-registration/complete",new RequestLimiter(10,60*60_000,10000,"member-registration-complete-ip").middleware());
+app.use("/api/auth/member-registration/cancel",new RequestLimiter(30,30*60_000,10000,"member-registration-cancel-ip").middleware());
 app.use("/api/applications", new RequestLimiter(8, 30 * 60_000).middleware());
 app.use("/api/contact", new RequestLimiter(10, 10 * 60_000).middleware());
 
@@ -253,7 +259,7 @@ const upload = multer({
 const loginSchema = z.object({
   email: z.string().email().max(254),
   password: z.string().min(1).max(128),
-  role: z.enum(["SUPER_ADMIN","DEALER","SCHOOL_ADMIN","STUDENT","PARENT"]),
+  role: z.enum(["SUPER_ADMIN","DEALER","MEMBER","SCHOOL_ADMIN","STUDENT","PARENT"]),
 });
 
 const publisherRequestSchema = z.object({
@@ -322,7 +328,7 @@ app.get("/api/health", (_request, response) => {
 
 const humanConfig=humanVerificationConfig();
 app.get("/api/auth/human-verification",(_req,res)=>{res.setHeader("Cache-Control","no-store");res.json({enabled:humanConfig.enabled,siteKey:humanConfig.enabled?humanConfig.siteKey:undefined,...(humanConfig.provider?{provider:humanConfig.provider}:{})});});
-for(const [route,action] of [["auth/login","login"],["auth/register","register"],["auth/setup","setup"],["contact","contact"],["applications","register"]])app.use(`/api/${route}`,async(req,res,next)=>{
+for(const [route,action] of [["auth/login","login"],["auth/register","register"],["auth/member-registration/request","register"],["auth/setup","setup"],["contact","contact"],["applications","register"]])app.use(`/api/${route}`,async(req,res,next)=>{
  if(req.method!=="POST"){next();return;}
  const humanDone=requestSpan(req,"captcha");const humanValid=await verifyHuman(req.body?.humanToken,action,humanConfig);humanDone();
  if(!humanValid){res.status(403).json({error:"Güvenlik doğrulaması tamamlanamadı. Google hizmetine erişimi kontrol edip yeniden deneyin."});return;}if(action==="login"){limitLoginAccount(req,res,next);return;}next();
@@ -366,7 +372,7 @@ app.post("/api/auth/login", async (request, response, next) => {
   }
 });
 
-const profileSelect = { dealerId: true, avatar: true, id: true, email: true, firstName: true, lastName: true, phone: true, role: true, mustChangePassword: true } as const;
+const profileSelect = { dealerId: true, avatar: true, id: true, email: true, firstName: true, lastName: true, phone: true, role: true, emailVerifiedAt:true, mustChangePassword: true } as const;
 app.get("/api/account", requireAuth, async (request: AuthenticatedRequest, response, next) => {
   try {
     const accessRequest=request.query.panel==='1'&&request.user!.role==='DEALER'&&!request.user!.mustChangePassword
@@ -391,6 +397,8 @@ app.patch("/api/account", requireAuth, async (request: AuthenticatedRequest, res
   const parsed = profileSchema.safeParse(request.body);
   if (!parsed.success) { response.status(400).json({ error: "Ad, soyad, e-posta ve telefon bilgilerini kontrol edin." }); return; }
   try {
+    const current=await prisma.user.findUniqueOrThrow({where:{id:request.user!.id},select:{email:true,role:true}});
+    if(current.role===Role.MEMBER&&parsed.data.email!==current.email){response.status(400).json({error:"Üye hesabının e-posta adresi doğrulama gerektirir. Değişiklik için destek ekibine başvurun."});return;}
     const user = await prisma.user.update({ where: { id: request.user!.id }, data: { ...parsed.data, phone: parsed.data.phone || null }, select: profileSelect });
     await recordAudit(user.id, "ACCOUNT_UPDATED", "user", user.id, "Hesap bilgileri güncellendi.");
     response.json(user);
@@ -800,7 +808,9 @@ app.get(
           phone: true,
           active: true,
           role: true,
-          dealer: {select:{active:true}},
+          dealerId:true,
+          formerDealerId:true,
+          dealer: {select:{id:true,name:true,active:true}},
           createdAt: true,
           lastLoginAt: true,
         },
@@ -814,6 +824,60 @@ app.get(
 );
 
 const userStatusSchema = z.object({ active: z.boolean() });
+
+const membershipChangeSchema=z.object({
+  role:z.enum(["DEALER","MEMBER"]),
+  dealerId:z.string().min(1).max(100).optional(),
+  newDealerName:z.string().trim().min(2).max(180).optional(),
+  reason:z.string().trim().max(500).optional(),
+}).strict().superRefine((value,context)=>{
+  if(value.role==="DEALER"&&Boolean(value.dealerId)===Boolean(value.newDealerName))context.addIssue({code:"custom",path:["dealerId"],message:"Bayiye bağlayın veya yeni bayi adı girin."});
+  if(value.role==="MEMBER"&&(value.dealerId||value.newDealerName))context.addIssue({code:"custom",path:["dealerId"],message:"Üye hesabına bayi kapsamı bağlanamaz."});
+});
+
+app.patch("/api/admin/users/:id/membership",requireAuth,requireRole(Role.SUPER_ADMIN),async(request:AuthenticatedRequest,response,next)=>{
+  const parsed=membershipChangeSchema.safeParse(request.body),userId=getRouteParamId(request.params.id);
+  if(!parsed.success||!userId){response.status(400).json({error:"Üyelik türü veya kapsamı geçersiz."});return;}
+  try{
+    await assertFreshAdmin(request.user);
+    const saved=await prisma.$transaction(async tx=>{
+      await assertFreshAdmin(request.user!,tx);
+      await tx.$queryRaw`SELECT "id" FROM "User" WHERE "id"=${userId} FOR UPDATE`;
+      const target=await tx.user.findUnique({where:{id:userId},select:{id:true,role:true,dealerId:true,formerDealerId:true,email:true}});
+      if(!target||target.role!==Role.MEMBER&&target.role!==Role.DEALER)throw new SecurityError(404,"Dönüştürülebilir Üye veya Bayi hesabı bulunamadı.");
+      if(target.id===request.user!.id)throw new SecurityError(403,"Kendi hesabınızın üyelik türünü değiştiremezsiniz.");
+      if(target.role===parsed.data.role)throw new SecurityError(409,"Kullanıcı zaten seçilen üyelik türünde.");
+      let dealerId:string|null=null;
+      if(parsed.data.role==="DEALER"){
+        if(parsed.data.dealerId){
+          const dealer=await tx.dealer.findUnique({where:{id:parsed.data.dealerId},select:{id:true,active:true}});
+          if(!dealer?.active)throw new SecurityError(409,"Yalnızca etkin bir bayiye bağlanabilirsiniz.");
+          dealerId=dealer.id;
+        }else{
+          const overrides=Object.fromEntries(capabilityKeys.map(key=>[key,key==="menu:pdf-tools"||key.startsWith("pdf:")]));
+          const dealer=await tx.dealer.create({data:{
+            name:parsed.data.newDealerName!,
+            active:true,
+            canCreateSchool:false,canEditSchool:false,canEvaluate:false,canDeleteResult:false,canEditResult:false,canReevaluate:false,canExport:false,
+            capabilityOverrides:overrides,
+          },select:{id:true}});
+          dealerId=dealer.id;
+        }
+      }
+      await tx.user.update({where:{id:userId},data:{
+        role:parsed.data.role,dealerId,
+        ...(parsed.data.role==="MEMBER"?{formerDealerId:target.dealerId??target.formerDealerId}:{}),
+      }});
+      await invalidateCredentials(tx,userId);
+      await tx.auditLog.create({data:{
+        actorUserId:request.user!.id,actorName:request.user!.id,action:"USER_MEMBERSHIP_CHANGED",targetType:"User",targetId:userId,
+        summary:JSON.stringify({previousRole:target.role,newRole:parsed.data.role,previousDealerId:target.dealerId,newDealerId:dealerId,reason:parsed.data.reason||null}),
+      }});
+      return tx.user.findUniqueOrThrow({where:{id:userId},select:{id:true,firstName:true,lastName:true,email:true,role:true,dealerId:true,formerDealerId:true,active:true,dealer:{select:{id:true,name:true,active:true}}}});
+    },{isolationLevel:Prisma.TransactionIsolationLevel.Serializable});
+    response.json({user:saved,message:parsed.data.role==="MEMBER"?"Üyelik türü Üye olarak değiştirildi. Mevcut veriler korundu.":"Üyelik türü Bayi olarak değiştirildi. Oturumlar sonlandırıldı."});
+  }catch(error){next(error);}
+});
 
 app.patch(
   "/api/admin/users/:id/status",
@@ -2111,6 +2175,7 @@ app.use("/api/zero-error-booklets",(_q,r)=>{r.status(404).json({error:"Sayfa bul
 app.use(memberActivityRouter);
 app.use(searchHistoryRouter);
 app.use(passwordRecoveryRouter);
+app.use(memberRegistrationRouter);
 app.use(securityRouter);
 app.use(dealerRouter);
 app.use(answerPdfRouter);

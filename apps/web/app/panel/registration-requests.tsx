@@ -3,6 +3,8 @@ import ActionButton from "./action-button";
 import HumanVerification from "../human-verification";
 import {getHumanToken} from "../../lib/human-token";
 import PasswordField from "../password-field";
+import CriticalConfirmation from "./critical-confirmation";
+import Link from "next/link";
 
 import { useCallback, useEffect, useState } from "react";
 import type { FormEvent } from "react";
@@ -29,7 +31,9 @@ type User = {
   phone: string | null;
   active: boolean;
   role: string;
-  dealer?:{active:boolean}|null;
+  dealerId:string|null;
+  formerDealerId:string|null;
+  dealer?:{id:string;name:string;active:boolean}|null;
   createdAt: string;
   lastLoginAt: string | null;
 };
@@ -44,7 +48,9 @@ type MemberRow = {
   status: "PENDING" | "APPROVED" | "REJECTED" | "INACTIVE";
   createdAt: string;
   lastLoginAt?: string | null;
+  role?:string;
 };
+type DealerOption={id:string;name:string;active:boolean;canCreateSchool:boolean;canEditSchool:boolean;canEvaluate:boolean;canDeleteResult:boolean;canEditResult:boolean;canReevaluate:boolean;canExport:boolean;restrictedRegions:boolean;regions?:Array<{publisherId:string|null;city:string|null;district:string|null}>;capabilityOverrides?:Record<string,boolean>|null};
 
 export default function RegistrationRequests({ token,pendingOnly=false }: { token: string;pendingOnly?:boolean }) {
   const [mailRevision,setMailRevision]=useState(0);
@@ -58,6 +64,18 @@ export default function RegistrationRequests({ token,pendingOnly=false }: { toke
   const [newPassword, setNewPassword] = useState("");
   const [error, setError] = useState("");
   const [notice, setNotice] = useState("");
+  const [search,setSearch]=useState("");
+  const [roleFilter,setRoleFilter]=useState("ALL");
+  const [membershipUser,setMembershipUser]=useState<User|null>(null);
+  const [membershipRole,setMembershipRole]=useState<"MEMBER"|"DEALER">("MEMBER");
+  const [dealers,setDealers]=useState<DealerOption[]>([]);
+  const [dealerId,setDealerId]=useState("");
+  const [dealerMode,setDealerMode]=useState<"existing"|"new">("existing");
+  const [newDealerName,setNewDealerName]=useState("");
+  const [dealerDetail,setDealerDetail]=useState<DealerOption|null>(null);
+  const [membershipReason,setMembershipReason]=useState("");
+  const [membershipConfirm,setMembershipConfirm]=useState("");
+  const [membershipMfaRequired,setMembershipMfaRequired]=useState(false);
 
   const loadMembers = useCallback(async () => {
     setLoading(true);
@@ -174,6 +192,51 @@ export default function RegistrationRequests({ token,pendingOnly=false }: { toke
     try{const r=await fetch(`${API_URL}/api/admin/users/${encodeURIComponent(user.id)}/password-email`,{method:"POST",headers:{Authorization:`Bearer ${token}`,"Content-Type":"application/json"},body:JSON.stringify({kind})});const d=await r.json();if(!r.ok)throw Error(d.error||"Gönderim tamamlanamadı.");setNotice(d.message);}catch(e){setError(e instanceof Error?e.message:"Sunucuya ulaşılamadı.");}finally{setPendingId("");setMailRevision(v=>v+1);}
   }
 
+  async function openMembership(user:User){
+    setMembershipUser(user);setMembershipRole(user.role==="MEMBER"?"DEALER":"MEMBER");setDealerId("");setDealerMode("existing");setNewDealerName("");setDealerDetail(null);setMembershipReason("");setMembershipConfirm("");setMembershipMfaRequired(false);setError("");
+    if(user.role!=="MEMBER")return;
+    try{
+      const response=await fetch(`${API_URL}/api/admin/dealer-management/dealers`,{headers:{Authorization:`Bearer ${token}`},cache:"no-store"});
+      const result=await response.json() as DealerOption[]|{error?:string};
+      if(!response.ok||!Array.isArray(result))throw new Error(!Array.isArray(result)?result.error??"Bayi kapsamları yüklenemedi.":"Bayi kapsamları yüklenemedi.");
+      setDealers(result);
+      const previous=result.find(dealer=>dealer.id===user.formerDealerId&&dealer.active);
+      if(previous)setDealerId(previous.id);
+      else if(!result.some(dealer=>dealer.active))setDealerMode("new");
+    }catch(e){setError(e instanceof Error?e.message:"Bayi kapsamları yüklenemedi.");}
+  }
+
+  async function changeMembership(){
+    if(!membershipUser||membershipConfirm!=="ONAYLA")return;
+    setPendingId(membershipUser.id);setError("");setNotice("");setMembershipMfaRequired(false);
+    try{
+      const body=membershipRole==="MEMBER"
+        ?{role:membershipRole,reason:membershipReason}
+        :{role:membershipRole,...(dealerMode==="existing"?{dealerId}:{newDealerName}),reason:membershipReason};
+      const response=await fetch(`${API_URL}/api/admin/users/${encodeURIComponent(membershipUser.id)}/membership`,{
+        method:"PATCH",headers:{Authorization:`Bearer ${token}`,"Content-Type":"application/json"},body:JSON.stringify(body),
+      });
+      const result=await response.json() as {error?:string;code?:string;message?:string};
+      if(!response.ok){
+        if(result.code==="FRESH_MFA_REQUIRED"){setMembershipMfaRequired(true);setError(result.error??"Kritik işlem için yeniden doğrulama gerekiyor.");return;}
+        throw new Error(result.error??"Üyelik türü değiştirilemedi.");
+      }
+      setNotice(result.message??"Üyelik türü güncellendi.");
+      setMembershipUser(null);setMembershipConfirm("");
+      await loadMembers();
+    }catch(e){setError(e instanceof Error?e.message:"Sunucuya bağlanılamadı. Üyelik türü değiştirilemedi.");}
+    finally{setPendingId("");}
+  }
+
+  useEffect(()=>{
+    if(!membershipUser||membershipRole!=="DEALER"||!dealerId){setDealerDetail(null);return;}
+    let active=true;
+    void fetch(`${API_URL}/api/admin/dealer-management/dealers/${encodeURIComponent(dealerId)}`,{headers:{Authorization:`Bearer ${token}`},cache:"no-store"})
+      .then(async response=>{const result=await response.json() as DealerOption|{error?:string};if(!response.ok)throw new Error("error" in result?result.error??"Bayi yetkileri yüklenemedi.":"Bayi yetkileri yüklenemedi.");if(active)setDealerDetail(result as DealerOption);})
+      .catch(e=>{if(active)setError(e instanceof Error?e.message:"Bayi yetkileri yüklenemedi.");});
+    return()=>{active=false;};
+  },[membershipUser,membershipRole,dealerId,token]);
+
   async function resetPassword(event: FormEvent<HTMLFormElement>, userId: string) {
     event.preventDefault();
     setPendingId(userId);
@@ -209,7 +272,10 @@ export default function RegistrationRequests({ token,pendingOnly=false }: { toke
       kind: "user",
       status: user.active ? "APPROVED" : "INACTIVE",
     })),
-  ].filter(row=>!pendingOnly||row.status==="PENDING").sort((first, second) => new Date(second.createdAt).getTime() - new Date(first.createdAt).getTime());
+  ].filter(row=>!pendingOnly||row.status==="PENDING")
+    .filter(row=>!search.trim()||`${row.firstName} ${row.lastName} ${row.email}`.toLocaleLowerCase("tr-TR").includes(search.trim().toLocaleLowerCase("tr-TR")))
+    .filter(row=>roleFilter==="ALL"||roleFilter==="REQUEST"&&row.kind==="request"||row.role===roleFilter)
+    .sort((first, second) => new Date(second.createdAt).getTime() - new Date(first.createdAt).getTime());
   const pendingCount = registrations.filter((registration) => registration.status === "PENDING").length;
   const statusLabels = { PENDING: "Onay bekliyor", APPROVED: "Onaylandı", REJECTED: "Reddedildi", INACTIVE: "Erişimi kapalı" };
 
@@ -230,13 +296,17 @@ export default function RegistrationRequests({ token,pendingOnly=false }: { toke
       {error && <p className="registration-notice registration-error" role="alert">{error}</p>}
       <CreateUser token={token} onCreated={() => void loadMembers()} />
       {notice && <p className="registration-notice registration-success" role="status">{notice}</p>}
+      <div className="member-list-filters">
+        <label>Kullanıcı ara<input data-help-id="panel-membership-search" type="search" value={search} maxLength={254} onChange={event=>setSearch(event.target.value)} placeholder="Ad, soyad veya e-posta"/></label>
+        <label>Üyelik türü<select data-help-id="panel-membership-filter" value={roleFilter} onChange={event=>setRoleFilter(event.target.value)}><option value="ALL">Tüm türler</option><option value="MEMBER">Üye</option><option value="DEALER">Bayi</option><option value="SCHOOL_ADMIN">Kurum yöneticisi</option><option value="STUDENT">Öğrenci</option><option value="PARENT">Veli</option><option value="REQUEST">Bayi başvurusu</option></select></label>
+      </div>
       {loading ? <p className="registration-empty">Üye kayıtları yükleniyor...</p> : rows.length === 0 ? (
-        <p className="registration-empty">Henüz kullanıcı veya üyelik talebi bulunmuyor.</p>
+        <p className="registration-empty">{search||roleFilter!=="ALL"?"Filtrelerle eşleşen kayıt bulunamadı.":"Henüz kullanıcı veya bayi üyelik talebi bulunmuyor."}</p>
       ) : (
         <div className="member-table-wrap">
           <table className="member-table">
             <thead>
-              <tr><th>Ad Soyad</th><th>E-posta</th><th>Kayıt Tarihi</th><th>Son Giriş</th><th>Onay Durumu</th><th>İşlemler</th></tr>
+              <tr><th>Ad Soyad</th><th>E-posta</th><th>Üyelik Türü</th><th>Kayıt Tarihi</th><th>Son Giriş</th><th>Durum</th><th>İşlemler</th></tr>
             </thead>
             <tbody>
               {rows.map((row) => {
@@ -245,6 +315,7 @@ export default function RegistrationRequests({ token,pendingOnly=false }: { toke
                   <tr key={`${row.kind}-${row.id}`}>
                     <td data-label="Ad Soyad"><strong>{row.firstName} {row.lastName}</strong>{row.phone && <small>{row.phone}</small>}</td>
                     <td data-label="E-posta">{row.email}</td>
+                    <td data-label="Üyelik Türü"><span className={`membership-role role-${(row.role??"REQUEST").toLowerCase()}`}>{row.role==="MEMBER"?"Üye":row.role==="DEALER"?"Bayi":row.role==="STUDENT"?"Öğrenci":row.role==="PARENT"?"Veli":row.role==="SCHOOL_ADMIN"?"Kurum yöneticisi":"Bayi başvurusu"}</span>{user?.dealer&&<small>{user.dealer.name} · {user.dealer.active?"Etkin":"Pasif"}</small>}</td>
                     <td data-label="Kayıt Tarihi"><time dateTime={row.createdAt}>{new Date(row.createdAt).toLocaleString("tr-TR")}</time></td>
                     <td data-label="Son Giriş">{row.lastLoginAt?<time dateTime={row.lastLoginAt}>{new Date(row.lastLoginAt).toLocaleString("tr-TR",{timeZone:"Europe/Istanbul",dateStyle:"short",timeStyle:"medium"})}</time>:row.kind==="request"?"—":"Giriş kaydı yok"}</td>
                     <td data-label="Onay Durumu"><span className={`registration-status status-${row.status.toLowerCase()}`}>{statusLabels[row.status]}</span></td>
@@ -255,6 +326,7 @@ export default function RegistrationRequests({ token,pendingOnly=false }: { toke
                           <ActionButton data-help-id="panel-registration-requests-4" intent="danger" className="button button-danger" onClick={() => void decide(row.id, "REJECTED")} disabled={pendingId === row.id}>Reddet</ActionButton>
                         </>}
                         {user && <><ActionButton data-help-id="panel-registration-requests-5" intent="advanced" className="button button-quiet" onClick={()=>setActivityUser(user)}>İşlem kayıtları</ActionButton>
+                          {(user.role==="MEMBER"||user.role==="DEALER")&&<ActionButton data-help-id="panel-membership-change" intent="manage" className="button button-quiet" disabled={!!pendingId} onClick={()=>void openMembership(user)}>Üyelik Türünü Değiştir</ActionButton>}
                           {user.active ? <>
                             <ActionButton data-help-id="panel-registration-requests-6" intent="danger" className="button button-danger" onClick={() => void deleteUser(user)} disabled={pendingId === user.id}>Reddet / Sil</ActionButton>
                             <ActionButton data-help-id="panel-registration-requests-7" intent="danger" className="button button-quiet" onClick={() => void setUserActive(user, false)} disabled={pendingId === user.id}>Erişimi Kapat</ActionButton>
@@ -262,7 +334,7 @@ export default function RegistrationRequests({ token,pendingOnly=false }: { toke
                             <ActionButton data-help-id="panel-registration-requests-8" intent="save" className="button button-navy" onClick={() => void setUserActive(user, true)} disabled={pendingId === user.id}>Onayla</ActionButton>
                             <ActionButton data-help-id="panel-registration-requests-9" intent="danger" className="button button-danger" onClick={() => void deleteUser(user)} disabled={pendingId === user.id}>Sil</ActionButton>
                           </>}
-                          {user.active&&user.role==="DEALER"&&user.dealer?.active&&<><ActionButton data-help-id="panel-registration-password-mail" intent="manage" className="button button-quiet" disabled={!!pendingId} onClick={()=>void sendPasswordEmail(user,"RECOVERY")}>Şifre sıfırlama e-postası gönder</ActionButton><ActionButton data-help-id="panel-registration-temporary-mail" intent="danger" className="button button-quiet" disabled={!!pendingId} onClick={()=>void sendPasswordEmail(user,"TEMPORARY")}>Tek kullanımlık geçici şifre gönder</ActionButton></>}
+                          {user.active&&(user.role==="MEMBER"||user.role==="DEALER"&&user.dealer?.active)&&<><ActionButton data-help-id="panel-registration-password-mail" intent="manage" className="button button-quiet" disabled={!!pendingId} onClick={()=>void sendPasswordEmail(user,"RECOVERY")}>Şifre sıfırlama e-postası gönder</ActionButton>{user.role==="DEALER"&&<ActionButton data-help-id="panel-registration-temporary-mail" intent="danger" className="button button-quiet" disabled={!!pendingId} onClick={()=>void sendPasswordEmail(user,"TEMPORARY")}>Tek kullanımlık geçici şifre gönder</ActionButton>}</>}
                           {resetId === user.id ? (
                             <form className="password-reset-form" onSubmit={(event) => void resetPassword(event, user.id)}>
                               <PasswordField name="newPassword" aria-label={`${user.email} için yeni şifre`} newPassword value={newPassword} onChange={event=>setNewPassword(event.target.value)} placeholder="Yeni şifre (15+ karakter)"/>
@@ -281,6 +353,24 @@ export default function RegistrationRequests({ token,pendingOnly=false }: { toke
           </table>
         </div>
       )}
+      {membershipUser&&<div className="membership-modal-backdrop"><section className="membership-modal" role="dialog" aria-modal="true" aria-labelledby="membership-title">
+        <button data-help-id="panel-membership-close" type="button" className="button button-quiet membership-modal-close" aria-label="Pencereyi kapat" onClick={()=>setMembershipUser(null)}>×</button>
+        <p className="hero-tag">ÜYELİK TÜRÜ</p><h2 id="membership-title">{membershipUser.firstName} {membershipUser.lastName}</h2><p>{membershipUser.email}</p>
+        <p>Mevcut tür: <strong>{membershipUser.role==="MEMBER"?"Üye":"Bayi"}</strong> · Yeni tür: <strong>{membershipRole==="MEMBER"?"Üye":"Bayi"}</strong></p>
+        {membershipRole==="MEMBER"?<p className="notice">Bayi paneline ve sınav işlemlerine erişimi kapanacak; mevcut veriler silinmeyecek.</p>:<div className="membership-dealer-choice">
+          <fieldset><legend>Bayi kapsamı</legend>
+            <label className="membership-choice"><input data-help-id="panel-membership-existing" type="radio" name="dealer-choice" checked={dealerMode==="existing"} onChange={()=>{setDealerMode("existing");setNewDealerName("");}}/>Mevcut bayiye bağla</label>
+            {dealerMode==="existing"&&<label>Etkin bayi<select data-help-id="panel-membership-dealer" required value={dealerId} onChange={event=>setDealerId(event.target.value)}><option value="">Bayi seçin</option>{dealers.filter(dealer=>dealer.active).map(dealer=><option key={dealer.id} value={dealer.id}>{dealer.name} · mevcut yetkiler ve kurum kapsamı korunur</option>)}</select></label>}
+            <label className="membership-choice"><input data-help-id="panel-membership-new" type="radio" name="dealer-choice" checked={dealerMode==="new"} onChange={()=>{setDealerMode("new");setDealerId("");setDealerDetail(null);}}/>Yeni, kısıtlı bayi oluştur</label>
+            {dealerMode==="new"&&<><label>Yeni bayi adı<input data-help-id="panel-membership-new-dealer-name" required maxLength={180} value={newDealerName} onChange={event=>setNewDealerName(event.target.value)}/></label><p className="field-help">Yeni bayi yalnız PDF ve görsel araçlarıyla başlar. Kurum, sınav, sonuç ve dışa aktarma yetkileri kapalıdır; yönetici bunları daha sonra açıkça tanımlayabilir.</p></>}
+          </fieldset>
+          {dealerDetail&&dealerMode==="existing"&&<div className="membership-scope-preview"><strong>{dealerDetail.name} · {dealerDetail.active?"Etkin bayi":"Pasif bayi"}</strong><p>{dealerDetail.canCreateSchool?"Kurum oluşturabilir":"Kurum oluşturamaz"} · {dealerDetail.canEditSchool?"Kurum düzenleyebilir":"Kurum düzenleyemez"} · {dealerDetail.canEvaluate?"Sınav değerlendirebilir":"Sınav değerlendiremez"} · {dealerDetail.canExport?"Dışa aktarım açık":"Dışa aktarım kapalı"}</p><p>{dealerDetail.restrictedRegions?`${dealerDetail.regions?.length??0} tanımlı bölge kuralı`:"Türkiye geneli bölge kapsamı"} · Kurum ve bayi ayarları seçilen bayinin mevcut izinleriyle uygulanır.</p></div>}
+        </div>}
+        <label>İşlem nedeni (isteğe bağlı)<input data-help-id="panel-membership-reason" maxLength={500} value={membershipReason} onChange={event=>setMembershipReason(event.target.value)}/></label>
+        <CriticalConfirmation value={membershipConfirm} onChange={setMembershipConfirm} title="Üyelik türünü değiştir" details={membershipRole==="MEMBER"?"Bayi erişimi kapanacak. İlişkili kurum, sınav ve sonuç verileri korunacak.":"Kullanıcı seçtiğiniz bayi kapsamının mevcut izinlerini alacak."} disabled={!!pendingId}/>
+        {membershipMfaRequired&&<p className="notice error" role="alert">Kritik işlem için güncel yönetici doğrulaması gerekiyor. <Link data-help-id="panel-membership-mfa-link" href="/panel?section=account">Hesap Ayarları’na git ve “Kritik işlem için yeniden doğrula” adımını tamamla.</Link> Ardından bu işlemi yeniden başlatın.</p>}
+        <div className="studio-actions"><ActionButton data-help-id="panel-membership-confirm" intent="save" loading={pendingId===membershipUser.id} className="button button-navy" disabled={!!pendingId||membershipConfirm!=="ONAYLA"||membershipRole==="DEALER"&&(dealerMode==="existing"?!dealerId:!newDealerName.trim())} onClick={()=>void changeMembership()}>{membershipRole==="MEMBER"?"Üyeliği Üye olarak değiştir":"Bayiye yükselt"}</ActionButton><ActionButton data-help-id="panel-membership-cancel" intent="neutral" className="button button-quiet" disabled={!!pendingId} onClick={()=>setMembershipUser(null)}>Vazgeç</ActionButton></div>
+      </section></div>}
       <PasswordOperations token={token} refresh={mailRevision}/>
       <p className="registration-security-note">Mevcut şifreler yöneticiye gösterilmez. İlişkili kayıtlar kalıcı silmeyi engellerse kullanıcı erişimini kapatabilirsiniz.</p>
     </section>

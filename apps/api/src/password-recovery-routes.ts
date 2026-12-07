@@ -9,7 +9,7 @@ import { RequestLimiter } from "./rate-limit";
 import { newPasswordSchema } from "./passwords";
 import { SecurityError } from "./security-errors";
 import { mailConfigured } from "./mail-service";
-import { eligibleDealer, requestPasswordOperation, verifyRecovery, finishRecovery, passwordOperationState, OTP_MS, RESEND_MS, recoveryDigest } from "./password-recovery";
+import { eligiblePasswordRecoveryUser, requestPasswordOperation, verifyRecovery, finishRecovery, passwordOperationState, OTP_MS, RESEND_MS, recoveryDigest } from "./password-recovery";
 export const passwordRecoveryRouter=express.Router();
 const wrap=(fn:(q:AuthenticatedRequest,r:express.Response)=>Promise<void>):express.RequestHandler=>async(q,r,n)=>{try{await fn(q as AuthenticatedRequest,r);}catch(e){if(e instanceof z.ZodError){r.status(400).json({error:"Bilgileri kontrol edin."});return;}n(e);}};
 passwordRecoveryRouter.use(["/api/auth/recovery","/api/admin/password-operations"],(_q,r,n)=>{r.set("Cache-Control","private, no-store");r.set("Referrer-Policy","no-referrer");n();});
@@ -24,7 +24,7 @@ passwordRecoveryRouter.post("/api/auth/recovery/request",wrap(async(q,r)=>{
  const id=crypto.randomUUID();
  // SMTP runs after reservation without delaying this public response: mailbox existence
  // cannot be inferred from provider response times. The durable row records actual outcome.
- if(eligibleDealer(user))void requestPasswordOperation(user!.id,"RECOVERY",undefined,id).catch(async e=>{
+ if(eligiblePasswordRecoveryUser(user))void requestPasswordOperation(user!.id,"RECOVERY",undefined,id).catch(async e=>{
    if(e instanceof SecurityError&&[404,429].includes(e.status))return;
    console.error("Bayi kurtarma gönderim işlemi tamamlanamadı");
    try{await prisma.auditLog.create({data:{actorName:"Bayi kurtarma",action:"PASSWORD_REQUEST_FAILED",targetType:"User",targetId:user!.id,summary:"Kurtarma isteği sunucuda tamamlanamadı; sır içermeyen hata kaydı."}});}catch{}
@@ -32,7 +32,7 @@ passwordRecoveryRouter.post("/api/auth/recovery/request",wrap(async(q,r)=>{
  // A decoy handle and uniform timing/wording conceal account/role/activity/cooldown state.
  await new Promise(resolve=>setTimeout(resolve,Math.max(0,300-(Date.now()-now))));
  if(!mailConfigured()){r.status(503).json({error:"E-posta hizmeti şu anda kullanılamıyor. Lütfen daha sonra tekrar deneyin veya destekle iletişime geçin."});return;}
- r.json({requestId:id,expiresAt:new Date(now+OTP_MS),resendAt:new Date(now+RESEND_MS),message:"Bu adresle kayıtlı etkin bir bayi hesabı varsa kod gönderim talebi alındı. E-postanıza gelen kodla devam edebilirsiniz."});
+ r.json({requestId:id,expiresAt:new Date(now+OTP_MS),resendAt:new Date(now+RESEND_MS),message:"Bu adresle kayıtlı etkin bir bayi veya doğrulanmış üye hesabı varsa kod gönderim talebi alındı. E-postanıza gelen kodla devam edebilirsiniz."});
 }));
 const proof=z.object({requestId:z.string().uuid(),code:z.string().regex(/^\d{6}$/)});
 passwordRecoveryRouter.post("/api/auth/recovery/verify",wrap(async(q,r)=>{const d=proof.parse(q.body),v=await verifyRecovery(d.requestId,d.code);if(!v){r.status(400).json({error:"Kod geçersiz, kullanılmış veya süresi dolmuş. Gerekirse yeni kod isteyin."});return;}r.json(v);}));

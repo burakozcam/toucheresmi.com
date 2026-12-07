@@ -16,6 +16,7 @@ export function recoveryDigest(purpose:string,id:string,value:string) {
 }
 export async function lockPasswordUser(tx:any,id:string) { await tx.$queryRaw`SELECT "id" FROM "User" WHERE "id"=${id} FOR UPDATE`; }
 export const eligibleDealer=(u:any)=>!!(u?.active&&u.role==="DEALER"&&u.dealerId&&u.dealer?.active);
+export const eligiblePasswordRecoveryUser=(u:any)=>!!(u?.active&&(u.role==="MEMBER"&&u.emailVerifiedAt||eligibleDealer(u)));
 export async function cancelPasswordOperations(tx:any,userId:string,except?:string) {
   await tx.passwordOperation.updateMany({where:{userId,cancelledAt:null,...(except?{id:{not:except}}:{})},data:{cancelledAt:new Date(),secretHash:null,grantHash:null}});
 }
@@ -34,20 +35,20 @@ export async function requestPasswordOperation(userId:string,kind:"RECOVERY"|"TE
   const reservation=await prisma.$transaction(async tx=>{
     await lockPasswordUser(tx,userId);
     const user=await tx.user.findUnique({where:{id:userId},include:{dealer:true}});
-    if(!eligibleDealer(user))throw new SecurityError(404,"Etkin bayi hesabı bulunamadı.");
+    if(!eligiblePasswordRecoveryUser(user))throw new SecurityError(404,"Etkin hesap bulunamadı.");
     // A shared cooldown covers both admin actions and self-service, even across API workers.
     const previous=await tx.passwordOperation.findFirst({where:{userId,kind:{in:["RECOVERY","TEMPORARY"]}},orderBy:{createdAt:"desc"}});
     if(previous&&Date.now()-+previous.createdAt<RESEND_MS)throw new SecurityError(429,"Yeni bir gönderim için en az 60 saniye bekleyin.");
     const op=await tx.passwordOperation.create({data:{id,userId,kind,channel:actorId?"ADMIN":"SELF",actorId,secretHash,credentialVersion:passwordOperationVersion(user!),createdAt:generatedAt,expiresAt:new Date(+generatedAt+(kind==="RECOVERY"?OTP_MS:TEMP_MS))}});
     await operationAudit(tx,op,"PASSWORD_MAIL_REQUESTED");
-    return {op,email:user!.email};
+    return {op,email:user!.email,member:user!.role==="MEMBER"};
   });
   let accepted=false;
-  try { await sendPasswordMail(reservation.email,kind,secret,!!actorId,{id,expiresAt:reservation.op.expiresAt});accepted=true; } catch { /* Raw SMTP errors and bodies never enter logs. */ }
+  try { await sendPasswordMail(reservation.email,kind,secret,!!actorId,{id,expiresAt:reservation.op.expiresAt},reservation.member);accepted=true; } catch { /* Raw SMTP errors and bodies never enter logs. */ }
   const usable=await prisma.$transaction(async tx=>{
     await lockPasswordUser(tx,userId);
     const [current,user]=await Promise.all([tx.passwordOperation.findUniqueOrThrow({where:{id}}),tx.user.findUniqueOrThrow({where:{id:userId},include:{dealer:true}})]);
-    const valid=accepted&&!current.cancelledAt&&+current.expiresAt>Date.now()&&eligibleDealer(user)&&current.credentialVersion===passwordOperationVersion(user);
+    const valid=accepted&&!current.cancelledAt&&+current.expiresAt>Date.now()&&eligiblePasswordRecoveryUser(user)&&current.credentialVersion===passwordOperationVersion(user);
     await tx.passwordOperation.update({where:{id},data:{mailStatus:accepted?"ACCEPTED":"FAILED",acceptedAt:accepted?new Date():null,failureCode:accepted?null:mailConfigured()?"SMTP_NOT_ACCEPTED":"NOT_CONFIGURED",...(!valid?{cancelledAt:new Date(),secretHash:null,grantHash:null}:{})}});
     if(valid)await tx.passwordOperation.updateMany({where:{userId,kind,id:{not:id},cancelledAt:null},data:{cancelledAt:new Date(),secretHash:null,grantHash:null}});
     await operationAudit(tx,current,accepted?"PASSWORD_MAIL_ACCEPTED":"PASSWORD_MAIL_FAILED");
@@ -56,7 +57,7 @@ export async function requestPasswordOperation(userId:string,kind:"RECOVERY"|"TE
   return {id,accepted,usable};
 }
 export function liveOperation(op:any,user:any,kind:string) {
-  return eligibleDealer(user)&&op?.userId===user.id&&op.kind===kind&&op.mailStatus==="ACCEPTED"&&!op.cancelledAt&&!op.usedAt&&+op.expiresAt>Date.now()&&op.credentialVersion===passwordOperationVersion(user);
+  return eligiblePasswordRecoveryUser(user)&&op?.userId===user.id&&op.kind===kind&&op.mailStatus==="ACCEPTED"&&!op.cancelledAt&&!op.usedAt&&+op.expiresAt>Date.now()&&op.credentialVersion===passwordOperationVersion(user);
 }
 export async function verifyRecovery(id:string,code:string) {
   const candidate=await prisma.passwordOperation.findUnique({where:{id}});

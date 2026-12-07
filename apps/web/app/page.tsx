@@ -3,7 +3,7 @@ import HeroReport from './hero-report';
 import {displayExamName} from '../lib/display-exam-name';
 import HomeHelp from './home-help';
 import ChristmasVisitor from './christmas-visitor';
-import {OpticalStory,StudentStory,PrivacyStory,InstitutionStory} from './home-scenes';
+import {OpticalStory,StudentStory,PrivacyStory,InstitutionStory,PdfToolsStory} from './home-scenes';
 import glossary from '../lib/exam-glossary.json';
 import {homePublic} from "../lib/home-public-cache";
 
@@ -22,16 +22,17 @@ import ThemeToggle from "./theme-toggle";
 import SiteFooter from "./site-footer";
 import BlogPreview from "./blog-preview";
 import { answerKeyPath } from "../lib/answer-key";
+import { publicPageMetadata } from "../lib/seo";
 import CampusCallout from "./campus-callout";
 import "./home-campus.css";
 import type { AnswerKeyRecord } from "./cevap-anahtarlari/library";
 
 export const dynamic = "force-dynamic";
+const homeTitle = "Deneme Sınavı Cevap Anahtarı ve Sonuçları";
+const homeDescription = "Deneme sınavı cevap anahtarlarını bulun, sınav takvimini inceleyin ve sonucunuzu görüntüleyin. Kurumlar için optik okuma ve değerlendirme araçları.";
 export const metadata: Metadata = {
-  title: { absolute: "KurumsalSınav | Ölçme ve Değerlendirme Sistemi" },
-  description: "Denemeni bul, cevap anahtarlarını incele, sınav sonucunu öğren. Öğrenciler için başarı takibi, kurumlar için profesyonel optik değerlendirme.",
-  alternates: { canonical: "/" },
-  openGraph: { title: "Sınava girdin. Şimdi sıra sonuçlarda!", description: "Cevap anahtarını kontrol et, sınav sonucunu görüntüle.", url: "/" },
+  ...publicPageMetadata({ path: "/", title: homeTitle, description: homeDescription }),
+  title: { absolute: `${homeTitle} | KurumsalSınav` },
 };
 async function StoreLink(){
   const status=await homePublic<{open:boolean}>("/api/store/status");
@@ -51,9 +52,9 @@ export default function Home() {
     <HomeEffects/><ChristmasVisitor/><a className="skip-to-content" href="#sinav-ara">Sınav aramaya geç</a>
     <header className="landing-header"><Link className="brand" href="/" aria-label="Kurumsal Sınav ana sayfa"><span className="brand-mark">K</span><span>kurumsal<span className="brand-light">sinav.com</span></span></Link><nav className="header-actions" aria-label="Ana menü"><Link className="header-link" href="/cevap-anahtarlari">Cevap Anahtarları</Link><Link className="header-link" href="/sinav-takvimi">Sınav Takvimi</Link><a className="header-link" href="#kurumlar">Kurumlar İçin</a><Suspense fallback={null}><StoreLink/></Suspense><ThemeToggle/><TurkishFlag/><Link className="button button-navy" href="/login">Giriş Yap <UiIcon name="arrow"/></Link></nav></header>
     <section className="landing-hero student-hero"><div className="hero-copy"><h1>Sınava girdin.<br />Şimdi sıra<br /><span>sonuçlarda!</span></h1><p className="hero-description">Cevap anahtarını kontrol et, sınav sonucunu görüntüle.</p><HomeSearch/><div className="hero-shortcuts"><Link href="/cevap-anahtarlari">Cevap Anahtarlarını Bul <span><UiIcon name="arrow"/></span></Link><Link href="/sonuclar">Sınav Sonucunu Öğren <span><UiIcon name="arrow"/></span></Link></div></div><CampusCallout/><div className="student-visual"><HeroReport/></div><p className="hero-proof">Kurumun için mi buradasın? <a href="#kurumlar">Çözümlerimizi keşfet <UiIcon name="arrow-right"/></a></p></section>
-    <OpticalStory/><StudentStory/><PrivacyStory/><InstitutionStory/>
+    <section className="home-student-tools" aria-labelledby="student-tools-title"><div className="home-student-tools-heading"><p className="hero-tag">ÖĞRENCİ ARAÇLARI</p><h2 id="student-tools-title">İhtiyacın olan araçlar, tek yerde.</h2><p>Sınav takvimine göz at, sonucunu incele veya PDF ve görsellerini düzenle.</p></div><div className="home-compact-tools"><Link href="/sinav-takvimi"><UiIcon name="calendar"/><strong>Sınav takvimi</strong><span>Bir sonraki denemeni planla →</span></Link><Link href="/sonuclar"><UiIcon name="check"/><strong>Sınav sonucunu öğren</strong><span>Sonuçlarına güvenli şekilde ulaş →</span></Link><Link href="/pdf-duzenleyici"><UiIcon name="pdf"/><strong>PDF ve görsel araçları</strong><span>Dosyalarını düzenle, dönüştür ve hazırla →</span></Link></div></section>
+    <OpticalStory/><StudentStory/><PrivacyStory/><InstitutionStory/><PdfToolsStory/>
 <Suspense fallback={<section className="home-exams" aria-busy="true"><p role="status">Son sınavlar yükleniyor…</p></section>}><RecentExams/></Suspense>
-    <section className="home-compact-tools" aria-label="Öğrenci araçları"><Link href="/sinav-takvimi"><UiIcon name="calendar"/><strong>Sınav takvimi</strong><span>Bir sonraki denemeni planla →</span></Link><Link href="/sinav-degerlendir"><UiIcon name="check"/><strong>Sınav değerlendir</strong><span>Cevaplarından karneni oluştur →</span></Link><Link href="/pdf-duzenleyici"><UiIcon name="pdf"/><strong>PDF ve belge araçları</strong><span>Dosyalarını düzenle, dönüştür →</span></Link></section>
     <details className="home-development"><summary>Açık uçlu değerlendirme · Geliştirme aşamasında</summary><p>Açık uçlu yanıtlar için değerlendirme üzerinde çalışıyoruz. Mevcut sınav araçlarına kurum panelinden ulaşabilirsiniz.</p></details>
     <Suspense fallback={null}><HomePublishers/></Suspense><Suspense fallback={<p>Rehberler yükleniyor…</p>}><BlogPreview/></Suspense>
     <section className="home-glossary-band"><UiIcon name="book"/><div><h2>Sınav kavramlarını anlaşılır öğren</h2><p>Bir sayının neyi anlattığını bil, sonucunu daha rahat oku.</p><div className="glossary-tags"><span>Net</span><span>Yüzdelik</span><span>Kazanım</span></div></div><SketchLink href="/sinav-sozlugu">{glossary.length} kavramı keşfet</SketchLink></section><HomeHelp/><SiteFooter home/>

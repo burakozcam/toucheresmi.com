@@ -1,7 +1,98 @@
-import Link from "next/link";
 import type { Metadata } from "next";
-import PdfEditor from "./editor";
-import ThemeToggle from "../theme-toggle";
+import ToolsDashboard from "../tools-dashboard";
 import SiteFooter from "../site-footer";
-export const metadata: Metadata = { title: "PDF ve Belge Araçları", description: "PDF birleştir, böl, görsele dönüştür. Kamera veya yüklenen evraktan taranmış PDF, PNG, JPEG ve WebP üret. Dosyalar cihazınızda işlenir.", alternates: { canonical: "/pdf-duzenleyici" } };
-export default function PdfEditorPage() { return <main className="public-answer-page"><header className="landing-header"><Link className="brand" href="/"><span className="brand-mark">K</span><span>kurumsalsinav.com</span></Link><nav className="header-actions"><ThemeToggle/><Link className="header-link" href="/">Ana Sayfa</Link></nav></header><section className="answer-page-hero"><p className="hero-tag">DOSYALARIN CİHAZINDA KALIR</p><h1>PDF ve Belge Araçları.</h1><p>Hesabınla giriş yap; dönüştür, birleştir, böl veya kameranla bir belge tara.</p></section><PdfEditor /><SiteFooter /></main>; }
+import { SITE_URL } from "../../config/site";
+import { pdfToolCatalog } from "./tool-catalog";
+
+const pageTitle = "PDF Araçları: Birleştir, Böl ve Dönüştür";
+const pageDescription = "Çevrimiçi PDF birleştirme, bölme ve düzenleme; PDF–Excel ve PDF–görsel dönüşümü, resim kırpma ve boyutlandırma araçları. Kullanım için giriş gerekir.";
+
+export const metadata: Metadata = {
+  title: pageTitle,
+  description: pageDescription,
+  alternates: { canonical: "/pdf-duzenleyici" },
+  openGraph: {
+    type: "website",
+    locale: "tr_TR",
+    siteName: "KurumsalSınav",
+    title: pageTitle,
+    description: pageDescription,
+    url: "/pdf-duzenleyici",
+    images: [{ url: "/opengraph-image", width: 1200, height: 630, alt: "KurumsalSınav PDF ve görsel araçları" }],
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: pageTitle,
+    description: pageDescription,
+    images: ["/opengraph-image"],
+  },
+};
+
+const structuredData = [
+  {
+    "@context": "https://schema.org",
+    "@type": "CollectionPage",
+    name: pageTitle,
+    description: pageDescription,
+    url: `${SITE_URL}/pdf-duzenleyici`,
+    inLanguage: "tr-TR",
+    mainEntity: {
+      "@type": "ItemList",
+      numberOfItems: pdfToolCatalog.length,
+      itemListElement: pdfToolCatalog.map((tool, index) => ({
+        "@type": "ListItem",
+        position: index + 1,
+        item: {
+          "@type": "Thing",
+          name: tool.title,
+          description: tool.seoDescription,
+          url: `${SITE_URL}/pdf-duzenleyici#pdf-tool-${tool.id}`,
+        },
+      })),
+    },
+  },
+  {
+    "@context": "https://schema.org",
+    "@type": "BreadcrumbList",
+    itemListElement: [
+      { "@type": "ListItem", position: 1, name: "Ana sayfa", item: SITE_URL },
+      { "@type": "ListItem", position: 2, name: "PDF araçları", item: `${SITE_URL}/pdf-duzenleyici` },
+    ],
+  },
+];
+
+export default function PdfEditorPage() {
+  return (
+    <div className="public-answer-page">
+      <ToolsDashboard />
+      <section className="pdf-tools-seo" aria-labelledby="pdf-tools-seo-title">
+        <h2 id="pdf-tools-seo-title">PDF, belge ve görsel düzenleme araçları</h2>
+        <p>PDF ve görsel dosyalarınızı tarayıcıda düzenleyin, dönüştürün ve dışa aktarın. Araçları kullanmak için uygun bir hesapla giriş yapmanız gerekir.</p>
+        <div className="pdf-tools-seo-group">
+          <h3>PDF ve belge araçları</h3>
+          <div className="pdf-tools-seo-grid">
+            {pdfToolCatalog.filter((tool) => tool.group === "pdf").map((tool) => (
+              <article id={`pdf-tool-${tool.id}`} key={tool.id}>
+                <h4>{tool.title}</h4>
+                <p>{tool.seoDescription}</p>
+              </article>
+            ))}
+          </div>
+        </div>
+        <div className="pdf-tools-seo-group">
+          <h3>Görsel araçları</h3>
+          <div className="pdf-tools-seo-grid">
+            {pdfToolCatalog.filter((tool) => tool.group === "image").map((tool) => (
+              <article id={`pdf-tool-${tool.id}`} key={tool.id}>
+                <h4>{tool.title}</h4>
+                <p>{tool.seoDescription}</p>
+              </article>
+            ))}
+          </div>
+        </div>
+      </section>
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(structuredData).replace(/</g, "\\u003c") }} />
+      <SiteFooter />
+    </div>
+  );
+}

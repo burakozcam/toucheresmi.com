@@ -46,6 +46,7 @@ const paths:Record<string,string>={
  activity:"M2 12h5l3-8 4 16 3-8h5",
  pencil:"m4 16 12-12 4 4L8 20l-5 1 1-5Zm9-9 4 4",
  folder:"M3 6h7l2 3h9v12H3V6Z",
+ crop:"M6 3v12a3 3 0 0 0 3 3h12M3 6h12a3 3 0 0 1 3 3v12",
  mail:"M3 5h18v14H3V5Zm0 0 9 8 9-8",
  settings:"M9 3h6l1 3 3 1 2 5-2 5-3 1-1 3H9l-1-3-3-1-2-5 2-5 3-1 1-3Zm6 9a3 3 0 1 1-6 0 3 3 0 0 1 6 0Z",
  sun:"M12 3V1m0 22v-2M3 12H1m22 0h-2M5 5 3 3m18 18-2-2M5 19l-2 2M21 3l-2 2M17 12a5 5 0 1 1-10 0 5 5 0 0 1 10 0Z",

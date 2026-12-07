@@ -11,6 +11,7 @@ enum Role {
   TEMPORARY
   SUPER_ADMIN
   DEALER
+  MEMBER
   SCHOOL_ADMIN
   STUDENT
   PARENT
@@ -87,7 +88,9 @@ model User {
   phone        String?
   role         Role
   dealerId     String?
+  formerDealerId String?
   schoolId     String?
+  emailVerifiedAt DateTime?
   active       Boolean  @default(true)
   mustChangePassword Boolean @default(false)
   createdAt    DateTime @default(now())
@@ -125,6 +128,25 @@ model RegistrationRequest {
   @@unique([email, status])
   @@index([status, createdAt])
   pendingSince DateTime @default(now())
+}
+
+model MemberRegistrationChallenge {
+  id                     String   @id
+  email                  String
+  firstName              String
+  lastName               String
+  otpDigest              String
+  expiresAt              DateTime
+  resendAt               DateTime
+  attempts               Int      @default(0)
+  verifiedAt             DateTime?
+  verificationGrantHash  String?
+  consumedAt             DateTime?
+  ipHash                 String
+  createdAt              DateTime @default(now())
+
+  @@index([email, consumedAt, createdAt])
+  @@index([expiresAt])
 }
 
 model Dealer {

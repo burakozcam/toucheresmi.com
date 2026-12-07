@@ -49,3 +49,27 @@ test("yönetici oluşturduğu hesap şifre belirlemeden yönetim uçlarına eri�
     assert.equal((await check("/api/account/password", "PATCH")).allowed, true);
   } finally { prisma.user.findUnique = original; prisma.authSession.findUnique=originalSession; await prisma.$disconnect(); }
 });
+
+test("üye oturumu yalnız kendi hesabına ve araç yetkisine erişir", async () => {
+  const { prisma } = await import("../apps/api/src/db");
+  const { credentialVersion, requireAuth } = await import("../apps/api/src/auth");
+  const {env}=await import("../apps/api/src/config");
+  const passwordHash="member-password-hash";
+  const original=prisma.user.findUnique,originalSession=prisma.authSession.findUnique;
+  prisma.user.findUnique=(async()=>({id:"member-user",role:"MEMBER",active:true,dealerId:null,schoolId:null,emailVerifiedAt:new Date(),passwordHash}))as any;
+  try{
+    prisma.authSession.findUnique=(async()=>({id:"member-session",userId:"member-user",role:"MEMBER",credentialVersion:credentialVersion(passwordHash),expiresAt:new Date(Date.now()+3600000),revokedAt:null}))as any;
+    const token=jwt.sign({jti:"member-session",role:"MEMBER",credentialVersion:credentialVersion(passwordHash)},env.JWT_SECRET,{subject:"member-user",expiresIn:"1h"});
+    const check=async(path:string,method:string)=>{
+      let code=200,allowed=false;
+      const response:any={status(value:number){code=value;return this;},json(){return this;}};
+      await requireAuth({originalUrl:path,method,header:()=>`Bearer ${token}`}as any,response,(error?:unknown)=>{if(error)throw error;allowed=true;});
+      return{code,allowed};
+    };
+    assert.equal((await check("/api/account","GET")).allowed,true);
+    assert.equal((await check("/api/account","PATCH")).allowed,true);
+    assert.equal((await check("/api/tools/authorize?tool=pdf-merge","GET")).allowed,true);
+    assert.deepEqual(await check("/api/exams","GET"),{code:403,allowed:false});
+    assert.deepEqual(await check("/api/tools/authorize","POST"),{code:403,allowed:false});
+  }finally{prisma.user.findUnique=original;prisma.authSession.findUnique=originalSession;await prisma.$disconnect();}
+});

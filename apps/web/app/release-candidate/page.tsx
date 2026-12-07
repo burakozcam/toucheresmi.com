@@ -1,6 +1,14 @@
 import Link from "next/link";
+import type { Metadata } from "next";
 import ReleaseMark from "../release-mark";
 import { SITE_VERSION } from "../../config/site";
+
+export const metadata: Metadata = {
+  title: `Ürün Güncellemesi ${SITE_VERSION}`,
+  description: "Kurumsal Sınav güncellemesindeki sınav yönetimi ve değerlendirme yeniliklerini inceleyin.",
+  alternates: { canonical: "/release-candidate" },
+  robots: { index: false, follow: false, noarchive: true },
+};
 
 // Keep existing bookmarks working after leaving the release candidate phase.
 export default function ReleasePage() {

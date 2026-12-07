@@ -10,14 +10,20 @@ import { API_URL } from "../../lib/api";
 import { SITE_URL } from "../../config/site";
 import { answerKeyPath } from "../../lib/answer-key";
 import type { Metadata } from "next";
+import { publicPageMetadata } from "../../lib/seo";
 
 export const dynamic = "force-dynamic";
 type Params = Promise<Record<string, string | string[] | undefined>>;
+const queryValue = (value: string | string[] | undefined) => Array.isArray(value) ? value[0] ?? "" : value ?? "";
 export async function generateMetadata({ searchParams }: { searchParams: Params }): Promise<Metadata> {
   const params = await searchParams;
-  const page = Number(params.page ?? 1);
-  const filtered = Boolean(params.search || params.grade || params.publisherId);
-  return { title: `${page > 1 ? `Sayfa ${page} · ` : ""}Deneme Sınavı Cevap Anahtarları`, alternates: { canonical: page > 1 && !filtered ? `/cevap-anahtarlari?page=${page}` : "/cevap-anahtarlari" }, ...(filtered ? { robots: { index: false, follow: true } } : {}) };
+  const requestedPage = Number(queryValue(params.page) || 1);
+  const page = Number.isSafeInteger(requestedPage) && requestedPage > 0 && requestedPage < 100000 ? requestedPage : 1;
+  const filtered = ["search", "grade", "publisherId"].some((key) => queryValue(params[key]).trim() !== "");
+  const path = page > 1 && !filtered ? `/cevap-anahtarlari?page=${page}` : "/cevap-anahtarlari";
+  const title = `${page > 1 ? `Sayfa ${page} · ` : ""}Deneme Sınavı Cevap Anahtarları`;
+  const description = "1–12. sınıf deneme sınavı cevap anahtarlarını ve kazanım dosyalarını yayınevi, sınıf ve sınav adına göre inceleyin.";
+  return { ...publicPageMetadata({ path, title, description }), ...(filtered ? { robots: { index: false, follow: true } } : {}) };
 }
 export default async function AnswerKeys({ searchParams }: { searchParams: Params }) {
   const params = await searchParams;

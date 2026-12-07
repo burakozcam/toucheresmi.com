@@ -9,7 +9,14 @@ import { credentialVersion, passwordOperationVersion } from "./credentials";
 import { accessIsValid, temporaryPathAllowed } from "./temporary-core";
 export { credentialVersion } from "./credentials";
 export interface AuthenticatedRequest extends Request {
-  user?: { id: string; role: Role; dealerId: string | null; schoolId: string | null; mustChangePassword?: boolean; passwordOperationId?:string; sessionId?: string; actorAdminId?: string; parentSessionId?: string; temporary?: {id:string;scopes:string[];expiresAt:Date} };
+  user?: { id: string; role: Role; dealerId: string | null; schoolId: string | null; emailVerifiedAt?: Date | null; mustChangePassword?: boolean; passwordOperationId?:string; sessionId?: string; actorAdminId?: string; parentSessionId?: string; temporary?: {id:string;scopes:string[];expiresAt:Date} };
+}
+function memberPathAllowed(method:string,pathname:string){
+  return method==="GET"&&pathname==="/api/account"
+    || method==="PATCH"&&pathname==="/api/account"
+    || method==="PATCH"&&pathname==="/api/account/password"
+    || method==="POST"&&pathname==="/api/security/logout"
+    || method==="GET"&&pathname==="/api/tools/authorize";
 }
 export async function requireAuth(request: AuthenticatedRequest, response: Response, next: NextFunction): Promise<void> {
   const authorization = request.header("authorization"), token = authorization?.startsWith("Bearer ") ? authorization.slice(7) : undefined;
@@ -31,6 +38,7 @@ export async function requireAuth(request: AuthenticatedRequest, response: Respo
       response.status(401).json({ error: "Kullanıcı oturumu artık geçerli değil." }); return;
     }
     if (user.role === "SCHOOL_ADMIN" && (!user.schoolId || !user.school?.active)) { response.status(401).json({ error: "Kurum hesabı artık etkin değil." }); return; }
+    if (user.role === Role.MEMBER && !memberPathAllowed(request.method,request.originalUrl?.split("?")[0]??"")) { response.status(403).json({error:"Üye hesabı yalnızca kendi hesabını ve yetkili PDF/görsel araçlarını kullanabilir."}); return; }
     if (session.trustedDeviceId) {
       const device = await prisma.trustedDevice.findUnique({ where: { id: session.trustedDeviceId } });
       if (!device || device.userId !== user.id || device.revokedAt || +device.expiresAt <= Date.now() || device.credentialVersion !== session.credentialVersion) { response.status(401).json({ error: "Güvenilir cihaz izni sonlandırıldı." }); return; }
@@ -48,7 +56,7 @@ export async function requireAuth(request: AuthenticatedRequest, response: Respo
       const operation=await prisma.passwordOperation.findUnique({where:{id:session.passwordOperationId}});
       if(!operation||operation.userId!==user.id||operation.kind!=="TEMPORARY"||operation.mailStatus!=="ACCEPTED"||!operation.usedAt||operation.cancelledAt||+operation.expiresAt<=Date.now()||operation.credentialVersion!==passwordOperationVersion(user)){response.status(401).json({error:"Geçici şifre oturumu sona erdi. Normal giriş yapın veya yeni kod isteyin."});return;}
     }
-    request.user = { id: user.id, role: user.role, dealerId: user.dealerId, schoolId: user.schoolId, mustChangePassword: !!session.passwordOperationId || user.mustChangePassword, ...(session.passwordOperationId?{passwordOperationId:session.passwordOperationId}:{}), sessionId: session.id, ...(session.actorAdminId ? { actorAdminId: session.actorAdminId, parentSessionId: session.parentSessionId! } : {}) };
+    request.user = { id: user.id, role: user.role, dealerId: user.dealerId, schoolId: user.schoolId, emailVerifiedAt:user.emailVerifiedAt, mustChangePassword: !!session.passwordOperationId || user.mustChangePassword, ...(session.passwordOperationId?{passwordOperationId:session.passwordOperationId}:{}), sessionId: session.id, ...(session.actorAdminId ? { actorAdminId: session.actorAdminId, parentSessionId: session.parentSessionId! } : {}) };
     const pathname = request.originalUrl?.split("?")[0];
     if (user.role === 'TEMPORARY') {
       const grant = await prisma.temporaryAccess.findUnique({where:{userId:user.id}});

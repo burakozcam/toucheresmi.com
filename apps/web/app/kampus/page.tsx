@@ -1,6 +1,6 @@
-import type {Metadata} from 'next';
 import CampusGate from './campus-gate';
 import '../k-campus.css';
 import './campus.css';
-export const metadata:Metadata={title:'K ile Sınav Kampüsü',description:'K ile örnek sınav formunu al, işle, Türkiye sonucunu gör ve karneni aç. Oynanabilir 3B kampüs.',alternates:{canonical:'/kampus'}};
+import { publicPageMetadata } from '../../lib/seo';
+export const metadata = publicPageMetadata({ path: '/kampus', title: 'K ile Sınav Kampüsü', description: 'Örnek sınav formunu çöz, sonuçlarını ve karneni görüntüle. Kurumsal Sınav’ın oynanabilir 3B sınav kampüsünü keşfet.' });
 export default function CampusPage(){return <CampusGate/>}

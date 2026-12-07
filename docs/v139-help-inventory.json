@@ -302,7 +302,7 @@
     },
     {
       "file": "panel/registration-requests.tsx",
-      "controls": 14
+      "controls": 26
     },
     {
       "file": "panel/report-preview.tsx",
@@ -437,6 +437,6 @@
       "controls": 1
     }
   ],
-  "total": 1025,
+  "total": 1037,
   "needsLabelReview": []
 }

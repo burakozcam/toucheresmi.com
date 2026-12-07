@@ -110,11 +110,12 @@ dealerRouter.patch("/api/schools/:id",requireAuth,wrap(async(q,r)=>{
 
 dealerRouter.get('/api/tools/authorize',requireAuth,wrap(async(q,r)=>{
  const tool=String(q.query.tool??'');if(tool&&!pdfToolIds.includes(tool as any))throw new SecurityError(400,'Geçersiz araç.');
- const user=q.user!;if(!['SUPER_ADMIN','DEALER','SCHOOL_ADMIN','TEMPORARY'].includes(user.role))throw new SecurityError(403,'Araç erişimi yok.');
+ const user=q.user!;if(!['SUPER_ADMIN','DEALER','MEMBER','SCHOOL_ADMIN','STUDENT','TEMPORARY'].includes(user.role))throw new SecurityError(403,'Araç erişimi yok.');
+ if(user.role==='MEMBER'&&!user.emailVerifiedAt)throw new SecurityError(403,'Araçlara erişmek için e-posta adresinizi doğrulayın.');
  if(user.role==='TEMPORARY'&&!user.temporary?.scopes.includes('PDF_TOOLS'))throw new SecurityError(403,'Araç erişimi yok.');
  const dealer=user.role==='DEALER'?await prisma.dealer.findUnique({where:{id:user.dealerId!}}):null;
  const overrides=dealer?.capabilityOverrides;
- const allowed=pdfToolIds.filter(id=>capabilityAllowed(overrides,'menu:pdf-tools')&&capabilityAllowed(overrides,'pdf:'+id));
+ const allowed=pdfToolIds.filter(id=>(user.role!=='DEALER'||capabilityAllowed(overrides,'menu:pdf-tools')&&capabilityAllowed(overrides,'pdf:'+id)));
  if(tool&&!allowed.includes(tool as any)||!allowed.length)throw new SecurityError(403,'Bu PDF aracının yetkisi kapatılmış.');
  r.setHeader('Cache-Control','private, no-store');r.json({allowed});
 }));

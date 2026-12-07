@@ -25,3 +25,6 @@ __pycache__/
 
 # Reversible old Next route caches, private to the manual deploy operator.
 .quick-deploy-route-cache/
+
+# Generated PDF QA artifacts
+output/pdf/

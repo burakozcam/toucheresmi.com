@@ -1,6 +1,6 @@
 import {test} from "node:test";
 import assert from "node:assert/strict";
-import {newRecoveryCode,newTemporaryPassword,recoveryDigest,passwordOperationState,eligibleDealer} from "../apps/api/src/password-recovery";
+import {newRecoveryCode,newTemporaryPassword,recoveryDigest,passwordOperationState,eligibleDealer,eligiblePasswordRecoveryUser} from "../apps/api/src/password-recovery";
 import {passwordMail,escapeHtml} from "../apps/api/src/password-mail";
 import {passwordProblem} from "../apps/api/src/passwords";
 import {passwordOperationVersion} from "../apps/api/src/credentials";
@@ -23,5 +23,5 @@ test('v167 recovery binding changes with recipient or dealer while normal sessio
 
 test('v167 operation views distinguish acceptance, consumption, cancellation and derived expiry',()=>{
  const base={kind:'RECOVERY',expiresAt:new Date(Date.now()+60000)};assert.equal(passwordOperationState(base),'BEKLİYOR');assert.equal(passwordOperationState({...base,verifiedAt:new Date()}),'KOD DOĞRULANDI');assert.equal(passwordOperationState({...base,expiresAt:new Date(0)}),'SÜRESİ DOLDU');assert.equal(passwordOperationState({...base,usedAt:new Date()}),'KULLANILDI');assert.equal(passwordOperationState({...base,cancelledAt:new Date(),attempts:5}),'DENEME SINIRI');
- assert(eligibleDealer({active:true,role:'DEALER',dealerId:'d',dealer:{active:true}}));assert(!eligibleDealer({active:true,role:'STUDENT',dealerId:'d',dealer:{active:true}}));assert.equal(analyticsPage('/sifremi-unuttum'),null);
+ assert(eligibleDealer({active:true,role:'DEALER',dealerId:'d',dealer:{active:true}}));assert(!eligibleDealer({active:true,role:'STUDENT',dealerId:'d',dealer:{active:true}}));assert(eligiblePasswordRecoveryUser({active:true,role:'MEMBER',emailVerifiedAt:new Date()}));assert(!eligiblePasswordRecoveryUser({active:true,role:'MEMBER',emailVerifiedAt:null}));assert(!eligiblePasswordRecoveryUser({active:false,role:'MEMBER',emailVerifiedAt:new Date()}));assert.equal(analyticsPage('/sifremi-unuttum'),null);
 });

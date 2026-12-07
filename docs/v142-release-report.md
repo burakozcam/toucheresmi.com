@@ -24,7 +24,7 @@ Rapor envanteri korundu: Öğrenci Karnesi, Okul Sonuç Karnesi, Sınıf Sonuç 
 
 | No | İstenen değişiklik | Durum | Değişen dosyalar | Test sonucu ve kalan sınır |
 |---|---|---|---|---|
-| 1 | “Arkasında güçlü bir sistem var.” bölümünün renkleri | **TAMAMLANDI** | `styles.css`, `tests/e2e/v142-institution.py` | Kullanıcının bölümü belirtmesinden sonra sabit lacivert/beyaz renkler ortak canvas/ink/muted tema renkleriyle değiştirildi. Açık temada açık zemin ve koyu yazı; koyu temada diğer animasyonlarla aynı tema yüzeyi. Grid, boşluk ve boyutlar diğer büyük sahnelerle eşleştirildi. 1440/768/390 px iki tema görsel kabulü geçti; metin/düğme kontrastı en az 4.5:1. 12 kart ve 24 bağlantı path’i, oynat/durdur/yeniden oynat, reduced motion ve iki gerçek CTA yönlendirmesi korundu. |
+| 1 | Ana sayfadaki işaretli alanın renkleri | **KISMEN** | `theme-toggle.tsx`, `layout.tsx`, `styles.css` | Standart açık/koyu palet ve büyük animasyonların okunabilirliği 1440/768/390 px görüntülerinde kontrol edildi. Kullanıcının işaretlediği bölgeye ait ekran görüntüsü veya bölüm adı yok; hangi özel alanın kastedildiği belirlenemedi. Rastgele bölgesel renk tasarımı uygulanmadı. Bu görsel hedef kullanıcıyla netleştirilmeli. |
 | 2 | Animasyonları büyütme | **TAMAMLANDI** | `styles.css` | Sahne sınırı 1200→1480 px; gerçek grid sütunları ve iç metinler büyüdü. CSS scale ile büyütme yapılmadı. Etkileşim, beş sahne, üç genişlik/iki tema ve reduced motion Chromium'da geçti. |
 | 3 | Yapay başlığı kaldırma | **TAMAMLANDI** | `page.tsx` | Başlık DOM'da yok; yerine slogan eklenmedi. Giriş hizalaması ve boşluklar görüntülendi. |
 | 4 | Açıklamayı sadeleştirme | **TAMAMLANDI** | `page.tsx` | Görünür açıklama ve OpenGraph açıklaması “Cevap anahtarını kontrol et, sınav sonucunu görüntüle.” oldu; birebir metin kontrolü geçti. |
@@ -73,7 +73,6 @@ Kaynak taraması yeni dosyaları da içerdi; özel anahtar/sağlayıcı tokenı/
 | Mevcut kapsamlı güvenlik kabulü | **22/22 geçti** | `KS_QA_PROFILE=v142 ... v132-security.cjs`; 259 yöntem envanteri, 170 özel yöntemde kimliksiz erişim reddi ve yönetici uçlarında bayi reddi. |
 | Öğrenci/veli/analiz regresyonu | **19/19 geçti** | `KS_QA_PROFILE=v142 ... v141-http.cjs`; öğrenci grant izolasyonu, asistan, anonim analiz/PDF, yayın/silme/kod iptali. |
 | Gerçek Chromium kabulü | **25/25 geçti** | `node tests/e2e/v142-browser.cjs`; ayrıntı `test-results/v142/browser-acceptance.json`. Menü, URL/history, native/özel seçim, dirty uyarısı, rapor/PDF.js, FMT oluştur/kopyala/TXT indir, PDF birleştir, bayi portalı ve dönüş; pageErrors boş. |
-| 1. madde için odaklı görsel kabul | **6/6 geçti** | `python3 tests/e2e/v142-institution.py`; yalnız localhost Web, DB bağlantısı yok. 1440/768/390 px × açık/koyu tema, kontrast/yerleşim/taşma, 12 kart/24 bağlantı, animasyon kontrolleri, reduced motion ve CTA gezinmesi. Görüntüler ve ölçümler `test-results/v142/institution/` altında. |
 | Statik izinler | **Geçti** | 45 public dosyası/6 dizin ve 108 derlenmiş static dosyası/38 dizin; erişim sorunu yok, symlink/dünya yazması yok. Script salt okunur. |
 | Kaynak/gizli kalıp ve diff | **Geçti** | İzlenen+yeni kaynak listesinde aday yok; `git diff --check` temiz. `.env` içerikleri rapora alınmadı. |
 
@@ -89,18 +88,11 @@ Yeni testler ve çalıştırma talimatı: [tests/e2e/README.md](../tests/e2e/REA
 ### Çalıştırılmayan kontroller ve sınırlar
 
 - Canlı Veridyen/Apache/Passenger, gerçek Neon, gerçek kullanıcı/MFA cihazı, SMTP veya harici CAPTCHA üzerinde test yapılmadı. Bunlar staging/işletim kabulündedir.
-- Kullanıcı 1. maddedeki bölümü sonradan başlığıyla belirtti; ilgili renk düzeltmesi ve yerel görsel kabul tamamlandı. Chromium dışında Safari/Firefox ve fiziksel mobil cihaz kabulü yapılmadı.
+- Referans ekran görüntüsü olmadığı için 1. maddenin özel renk alanı kesinleştirilemedi. Chromium dışında Safari/Firefox ve fiziksel mobil cihaz kabulü yapılmadı.
 - Her PDF alt aracının bütün dosya biçimleri bu turda yeniden uçtan uca denenmedi; iframe/asset erişimi, yerleşim, karne önizlemesi ve temsilî gerçek PDF birleştirme test edildi. Değişmeyen PDF/karne motorunun mevcut birim/regresyon testleri geçti.
 - Üç paylaşım kategorisinin liste/aktif/kopyalama arayüzü korundu; bu turda tarayıcıdan yeni üretilen bağlantı FMT'dir. PDF/üyelik üretimi ve erişimi mevcut testlerdedir.
 - Büyük rapor kataloğu öğrenci snapshot'larını istemciye taşımaz: yetkili aktif kurumların küçük metadata sorgusu ve SQL ile gruplanmış sınav/kurum ilişkileri kullanılır. 1.000 kurum veya 5.000 ilişki aşılırsa sessiz eksiltme yerine açık hata döner. Sınırsız katalog/sunucu sayfalaması eklenmedi. Genel analiz/rapor kapasite kuralları korunur; yük/kapasite vaadi verilmez.
 - Tam bayi yazma yetkisi mevcut bayi hesabının gerçekten yetkili olduğu işlerle sınırlıdır. Yeni tablo, yönetici yetkisi, başka bayi erişimi veya bayi şifresine erişim verilmez.
-
-
-### 1. madde takip düzeltmesi — 23 Kasım 2026
-
-“Arkasında güçlü bir sistem var.” alanındaki sabit `#172b4d` zemin kaldırıldı. Bölüm diğer animasyonlarla aynı `--canvas` zeminini; başlık `--ink`, açıklama `--muted` renklerini kullanır. Bu nedenle açık temada açık zemin üzerinde koyu metin, koyu temada diğer sahnelerle uyumlu koyu yüzey ve okunabilir açık metin vardır. İletişim düğmesi/kurum giriş bağlantısı tema renklerini kullanır. Sağdaki SystemArchitecture bileşeninin kodu ve SVG geometrisi değiştirilmedi.
-
-Bu takip çalışmasında yalnız ilgili bölümün CSS'i, odaklı tarayıcı testi ve bu rapor değiştirildi; önceki v1.4.2 kaynak değişiklikleri korundu. Güncel Web üretim derlemesi de başarılı oldu. Önceki tam test sayıları önceki kabul turuna aittir; bu küçük CSS değişikliğinden sonra tüm backend/DB paketi yeniden çalıştırılmadı. Odaklı tarayıcı kabulünde altı kontrol geçti ve sayfa hatası oluşmadı. Yerel test sunucusu test sonunda kapatıldı; üretime bağlantı veya dağıtım yapılmadı.
 
 ## E. Dağıtım hazırlığı
 
@@ -114,6 +106,6 @@ Yeni migration olmadığından v1.4.1'den ek veritabanı uygulama adımı yoktur
 
 **READY FOR STAGING**
 
-Yerel derleme ve yukarıdaki işlev/yetki kontrolleri geçti. Kullanıcı 1. maddeyi netleştirdikten sonra ilgili bölümün renk/görünüm düzeltmesi ve görsel kabulü de tamamlandı; 17 maddelik tablonun tamamı **TAMAMLANDI** durumundadır. Önceki bağımlılık uyarıları, gerçek hosting izinleri ve cihaz/ortam kabulü ayrıca açıktır. Bu karar üretime hazır olunduğu, güvenlik değerlendirmesinin tamamlandığı veya canlı dağıtım izni verildiği anlamına gelmez.
+Yerel derleme ve yukarıdaki işlev/yetki kontrolleri geçti. 1. maddedeki özel renk hedefi belirsiz olduğu için o satır **KISMEN** bırakılmıştır; kullanıcıya özgü görsel kabul staging'de netleştirilmelidir. Önceki bağımlılık uyarıları, gerçek hosting izinleri ve cihaz/ortam kabulü ayrıca açıktır. Bu karar üretime hazır olunduğu, güvenlik değerlendirmesinin tamamlandığı veya canlı dağıtım izni verildiği anlamına gelmez.
 
 GitHub push/force push, Git geçmişi değişikliği, canlı bağlantı/deploy/restart, üretim migration/seed/reset ve gerçek kayıt silme yapılmadı. Çalışma yerel geliştirme ağacında bırakıldı.

@@ -1,15 +1,14 @@
-import type { Metadata } from "next";
 import Link from "next/link";
 import EvaluationTool from "./tool";
 import SiteFooter from "../site-footer";
 import ThemeToggle from "../theme-toggle";
+import { publicPageMetadata } from "../../lib/seo";
 
-export const metadata: Metadata = {
-  title: "Ücretsiz Sınav Değerlendir | Excel Şablonu ve Öğrenci Karnesi",
-  description: "Excel cevap anahtarı ve öğrenci cevaplarıyla sınav değerlendirin. Doğru, yanlış, boş ve netleri kontrol edin; öğrenci, şube ve toplu karne çıktısı alın.",
-  alternates: { canonical: "/sinav-degerlendir" },
-  openGraph: { title: "Excel ile Sınav Değerlendir", description: "Şablonu indir, cevapları yükle, karneleri hazırla.", url: "/sinav-degerlendir" },
-};
+export const metadata = publicPageMetadata({
+  path: "/sinav-degerlendir",
+  title: "Ücretsiz Sınav Değerlendirme ve Karne",
+  description: "Excel cevap anahtarı ve öğrenci yanıtlarıyla sınavı değerlendirin. Doğru, yanlış, boş ve netleri hesaplayıp öğrenci karnesi veya sınıf listesi hazırlayın.",
+});
 
 export default function EvaluationPage() {
   return <main className="public-answer-page evaluation-page">
