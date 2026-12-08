@@ -9,7 +9,7 @@ export default function StudentAssistantQuestionPicker({onSelect}:{onSelect:(que
  function close(){dialog.current?.close();}
  function choose(question:string){
   selected.current=true;onSelect(question);close();
-  cancelAnimationFrame(focusFrame.current);focusFrame.current=requestAnimationFrame(()=>trigger.current?.closest('.assistant-surface')?.querySelector<HTMLInputElement>('.assistant-form input')?.focus());
+  cancelAnimationFrame(focusFrame.current);focusFrame.current=requestAnimationFrame(()=>trigger.current?.closest('.assistant-surface')?.querySelector<HTMLTextAreaElement>('.assistant-form textarea')?.focus());
  }
  return <>
   <button ref={trigger} type="button" className="student-question-picker-trigger" onClick={()=>{selected.current=false;dialog.current?.showModal();}}>

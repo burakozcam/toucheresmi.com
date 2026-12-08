@@ -1,3 +1,10 @@
+# v1.7.2 — ortak asistan arayüzü ve canlı yayın hazırlığı (yerel)
+
+- v1.7.1 stabilizasyonu `56b65a1` commit'iyle korundu; kaynak/API/Web/lockfile v1.7.2 olarak eşitlendi.
+- Gerçek kullanıcı ve İstanbul saatine göre karşılama; ortak lacivert/mavi yüzey, büyüyen textarea, Enter/Shift+Enter, beklemeyi iptal, güvenli Markdown ve yanıt kopyalama. Mevcut API, yetkiler, sohbet geçmişi ve yeni sohbet davranışı korunur. Desteklenmeyen ek/model seçimi eklenmedi.
+- Mevcut tek Öğrenci Asistanı tanıtımı ortak arayüzle yenilendi. İşaretli sentetik örnek; asistan API isteği yok, sonlu oynatma, görünürlükte duraklama, tekrar ve azaltılmış hareket desteği.
+- Yeni bağımlılık/migration yok. Canlı CAPTCHA takip kodu açık; yayın, yedek, log erişimi ve geri dönüş kapıları [hazırlık planında](docs/v172-live-readiness.md). Canlı yayın yapılmadı. [Testler ve görseller](docs/v172-release-report.md).
+
 # v1.7.0 — yön değişikliği: mevcut kampüs (yerel)
 
 - Kullanıcı kararıyla yayımlanmamış `/biz-kimiz` ve özel kaynakları kaldırıldı; normal 404. Önceki kayıt tarihsel olarak korunur. Ana sayfa 1.6.9 görselleri/asistan/giriş korunur.

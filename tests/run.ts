@@ -128,3 +128,5 @@ import "./v169.test";
 import "./campus-world.test";
 
 import "./stabilization.test";
+
+import "./v172.test";

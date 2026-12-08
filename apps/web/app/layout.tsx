@@ -27,6 +27,7 @@ import './v167.css';
 import './v168.css';
 import './v169.css';
 import './stabilization.css';
+import './assistant-v172.css';
 
 export const metadata: Metadata = {
   verification: {google:process.env.NEXT_PUBLIC_GOOGLE_SITE_VERIFICATION||undefined},

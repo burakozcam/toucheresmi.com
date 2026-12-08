@@ -1,4 +1,4 @@
-> Güncel yerel çalışma: **v1.7.0 — geliştirilmiş kampüs**. [Kısa teslim](docs/v170-campus-update.md). Biz Kimiz denemesi kullanıcı kararıyla kaldırıldı; 1.6.9 ana sayfa/asistan/giriş değişiklikleri korunur. Yerel önizleme: `npm run preview:campus` → http://127.0.0.1:3147/kampus (sentetik API, üretim yayınına dokunmaz).
+> Güncel yerel sürüm: **v1.7.2 — ortak asistan arayüzü ve yayın hazırlığı**. [Teslim raporu](docs/v172-release-report.md) · [Canlı yayın ve geri dönüş planı](docs/v172-live-readiness.md). Kabul edilen stabilizasyon `56b65a1` commit'inde korunur. Canlı yayın için ayrıca kullanıcı onayı gerekir.
 
 > Güncel yerel sürüm: **v1.3.5**. [Sürüm raporu](docs/v135-release-report.md) ve [dağıtım prosedürü](DEPLOYMENT.md). Yeni migration hazırdır; canlıya uygulanmamıştır. Mağaza varsayılan kapalıdır. Öğrenci erişimi akademik yıl ve doğrulanmış sonuç bağlantılarıyla çalışır.
 

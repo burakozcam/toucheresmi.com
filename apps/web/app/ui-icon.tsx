@@ -7,6 +7,7 @@ const paths:Record<string,string>={
  survey:'M5 3h14v18H5V3Zm4 4h6m-7 4h1m3 0h4m-8 4h1m3 0h4m-8 3h8',
 
  ...toolPaths,
+ copy:'M8 8h12v13H8V8Zm8-4H4v13',
  logout:"M10 3H4v18h6M14 8l5 4-5 4M8 12h12",
  menu:"M3 6h18M3 12h18M3 18h18",
  student:"m2 8 10-5 10 5-10 5L2 8Zm4 3v6c4 3 8 3 12 0v-6m4-3v8",

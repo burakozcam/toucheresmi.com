@@ -1,6 +1,6 @@
 # Kurumsal Sınav — Proje hafızası
 
-Güncel yerel çalışma: **v1.7.0**, 7 Aralık 2026; `docs/v170-campus-update.md` (önceki sinematik deneme kullanıcı kararıyla kaldırıldı). Önceki 1.6.9 raporu ve yayımlanmamış kodu korunur. Önceki kullanıcı değişiklikleri korundu; commit/push/deploy/üretim DB işlemi yok. Aşağıdaki eski sürüm notları tarihseldir.
+Güncel yerel çalışma: **v1.7.2**, 8 Aralık 2026. Asistanın metin/API/yetki altyapısı korunarak karşılama, mesaj alanı, kopyalama/durdurma ve ortak ana sayfa tanıtımı yenilendi. Kabul edilen stabilizasyon `56b65a1` commit'inde. [Teslim raporu](docs/v172-release-report.md) ve [yayın/geri dönüş hazırlığı](docs/v172-live-readiness.md). Canlı yayın, push ve canlı DB işlemi yapılmadı; CAPTCHA takip kodu açık. Aşağıdaki eski sürüm notları tarihseldir.
 
 Son güncelleme: 23 Kasım 2026 · v1.4.2 yerel çalışma · **READY FOR STAGING**, üretim yayını yapılmadı. Son rapor: `docs/v142-release-report.md`; dağıtım kontrolü: `DEPLOYMENT.md` v1.4.2 bölümü. 1. maddedeki işaretli renk alanı referanssız olduğundan KISMEN; v1.4.1 bağımlılık uyarıları ve canlı ortam kabulü açıktır. Bu dosya sır içermez. Yeni oturumda önce bu dosyayı, `git status` çıktısını ve son sürüm raporunu okuyun.
 

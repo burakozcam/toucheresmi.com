@@ -6,6 +6,8 @@ import {answerKeyPath} from '../lib/answer-key';
 import type {StudentNotice} from '../../api/lib/student-notices';
 import {TypedSentence} from './student-assistant-greeting';
 import AssistantSurface from './assistant-surface';
+import AssistantComposer from './assistant-composer';
+import AssistantContent from './assistant-content';
 import PanelGreeting from './panel-greeting';
 import {appendReply,messageId,replyIntro,type ConversationMessage} from '../lib/student-conversation';
 import LearningSearchLink from './learning-search-link';
@@ -19,19 +21,20 @@ import type {Insights} from '../../api/src/student-insights';
 import type {AssistantContext} from '../../api/src/student-assistant';
 type Reply={wrongQuestions?:StudentExam['wrongQuestions'];text:string;suggestions?:string[];table?:{label:string;value:string}[];actions?:{kind:'analysis'|'results'|'report'|'exams'|'files';id?:string;label:string}[]};
 const number=(v:number|null)=>v===null?'Hesaplanmadı':v.toLocaleString('tr-TR',{maximumFractionDigits:2});
-type WorkspaceProps={examContextId?:string;displayName?:string;showAnalysisInitially?:boolean;token:string;portal?:boolean;onReport:(id:string)=>void;onResults:()=>void;onNavigate?:(kind:'exams'|'files')=>void;publicWelcome?:{announcements:{id:string;title:string;summary:string;date?:string;updatedAt?:string}[]};onRequirePersonal?:(question?:string)=>void;initialQuestion?:string;onQuestionHandled?:()=>void};
+type WorkspaceProps={role?:string;examContextId?:string;displayName?:string;showAnalysisInitially?:boolean;token:string;portal?:boolean;onReport:(id:string)=>void;onResults:()=>void;onNavigate?:(kind:'exams'|'files')=>void;publicWelcome?:{announcements:{id:string;title:string;summary:string;date?:string;updatedAt?:string}[]};onRequirePersonal?:(question?:string)=>void;initialQuestion?:string;onQuestionHandled?:()=>void};
 export default function StudentWorkspace(props:WorkspaceProps){
  const scope=useRef({token:props.token,portal:props.portal,version:0});
  if(scope.current.token!==props.token||scope.current.portal!==props.portal)scope.current={token:props.token,portal:props.portal,version:scope.current.version+1};
  return <StudentWorkspaceSession key={scope.current.version} {...props}/>;
 }
-function StudentWorkspaceSession({token,portal=false,onReport,onResults,showAnalysisInitially=false,publicWelcome,onRequirePersonal,initialQuestion,onQuestionHandled,onNavigate,displayName,examContextId}:WorkspaceProps){
+function StudentWorkspaceSession({token,portal=false,onReport,onResults,showAnalysisInitially=false,publicWelcome,onRequirePersonal,initialQuestion,onQuestionHandled,onNavigate,displayName,examContextId,role='STUDENT'}:WorkspaceProps){
  const [welcome,setWelcome]=useState<{message:string;highlights:string[];latest:{id:string;date:string}|null;announcements:StudentNotice[]}|null>(null),[insights,setInsights]=useState<Insights|null>(null),[showAnalysis,setShowAnalysis]=useState(false),[chat,setChat]=useState<ConversationMessage<Reply>[]>([]),[message,setMessage]=useState(''),[context,setContext]=useState<AssistantContext>(examContextId?{examId:examContextId}:{}),[busy,setBusy]=useState(false),[error,setError]=useState('');
  const lock=useRef(false),analysis=useRef<HTMLElement>(null),generation=useRef(0),conversation=useRef<HTMLDivElement>(null),followChat=useRef(true),followFrame=useRef(0);
+ const [pendingQuestion,setPendingQuestion]=useState(''),[requestNotice,setRequestNotice]=useState('');
  const [newReply,setNewReply]=useState(false),[activeReply,setActiveReply]=useState<string|null>(null);
  const pendingRequest=useRef<AbortController|null>(null),completed=useRef(new Set<string>());
- function cancelRequest(){generation.current++;pendingRequest.current?.abort();pendingRequest.current=null;lock.current=false;setBusy(false)}
- function clearConversation(){cancelRequest();cancelAnimationFrame(followFrame.current);setChat([]);completed.current.clear();setActiveReply(null);setContext(examContextId?{examId:examContextId}:{});setMessage('');setError('');setNewReply(false)}
+ function cancelRequest(){generation.current++;pendingRequest.current?.abort();pendingRequest.current=null;lock.current=false;setBusy(false);setPendingQuestion('')}
+ function clearConversation(){cancelRequest();cancelAnimationFrame(followFrame.current);setChat([]);completed.current.clear();setActiveReply(null);setContext(examContextId?{examId:examContextId}:{});setMessage('');setError('');setRequestNotice('');setNewReply(false)}
  async function request(kind:'welcome'|'insights'|'assistant',body?:unknown,signal?:AbortSignal){const path=portal?`/api/student-portal/${kind}`:`/api/student-${kind}`,r=await fetch(API_URL+path,{method:body?'POST':'GET',cache:'no-store',signal,headers:{Authorization:`Bearer ${token}`,...(body?{'Content-Type':'application/json'}:{})},...(body?{body:JSON.stringify(body)}:{})});const d=await r.json();if(!r.ok)throw Error(d.error??'İşlem tamamlanamadı.');return d;}
  useEffect(()=>{const c=new AbortController();if(!token){setWelcome({message:'Hoş geldin! Yayımlanmış sonuç özetlerin seni bekliyor.',highlights:[],latest:null,announcements:(publicWelcome?.announcements??[]).map(a=>({...a,kind:'GENERAL' as const,date:a.date??''}))});return;}
  void request('welcome',undefined,c.signal).then(d=>{if(c.signal.aborted)return;try{const key='ks-student-welcome-seen';if(d.latest?.id){if(sessionStorage.getItem(key)===d.latest.id)d.highlights=[];sessionStorage.setItem(key,d.latest.id);}}catch{}setWelcome(d)}).catch(e=>{if(!c.signal.aborted)setError(e.message)});
@@ -40,33 +43,36 @@ function StudentWorkspaceSession({token,portal=false,onReport,onResults,showAnal
  async function openAnalysis(){if(!token){onRequirePersonal?.('Analizim');return;}setShowAnalysis(true);if(insights){analysis.current?.scrollIntoView({block:'start'});return;}if(lock.current)return;lock.current=true;setBusy(true);setError('');const version=generation.current,c=new AbortController();pendingRequest.current=c;try{const d=await request('insights',undefined,c.signal);if(version===generation.current)setInsights(d);}catch(e){if(version===generation.current)setError((e as Error).message);}finally{if(version===generation.current){lock.current=false;setBusy(false);}}}
  useEffect(()=>{if(showAnalysisInitially)void openAnalysis();},[showAnalysisInitially]);
  async function ask(question:string){if(!token){onRequirePersonal?.(question);return;}if(lock.current||!question.trim())return;
- lock.current=true;setBusy(true);setError('');const version=generation.current,c=new AbortController();pendingRequest.current=c;
+ setPendingQuestion(question);setRequestNotice('');lock.current=true;setBusy(true);setError('');const version=generation.current,c=new AbortController();pendingRequest.current=c;
  try{const reply=await request('assistant',{message:question,context},c.signal);if(version!==generation.current||c.signal.aborted)return;
  const history=conversation.current;followChat.current=!history||history.scrollHeight-history.scrollTop-history.clientHeight<48;
  const id=messageId();setActiveReply(id);setChat(current=>{const next=appendReply(current,{id,question,reply});completed.current=new Set([...completed.current].filter(key=>next.some(m=>m.id===key)));return next});
  setContext(reply.context??{});setMessage(current=>current.trim()===question.trim()?'':current);onQuestionHandled?.();
- }catch(e){if(version===generation.current&&!c.signal.aborted)setError((e as Error).message)}finally{if(version===generation.current){lock.current=false;setBusy(false);pendingRequest.current=null}}
+ }catch(e){if(version===generation.current&&!c.signal.aborted)setError((e as Error).message)}finally{if(version===generation.current){lock.current=false;setBusy(false);setPendingQuestion('');pendingRequest.current=null}}
  }
  useEffect(()=>{const history=conversation.current;if(!history||!chat.length)return;if(followChat.current){history.scrollTop=history.scrollHeight;setNewReply(false);}else setNewReply(true);},[chat]);
  useEffect(()=>{if(token&&initialQuestion)void ask(initialQuestion);},[token,initialQuestion]);
  function action(a:NonNullable<Reply['actions']>[number]){if(a.kind==='analysis')void openAnalysis();else if(a.kind==='report'&&a.id)onReport(a.id);else if(a.kind==='exams'||a.kind==='files')onNavigate?.(a.kind);else onResults();}
  return <section className="student-workspace" aria-label="Öğrenci çalışma alanı"><header className="student-workspace-heading"><div><span className="hero-tag">KENDİ SONUÇLARINLA ÇALIŞ</span><h2>{displayName?`Hoş geldin, ${displayName}.`:'Hoş geldin.'}</h2><PanelGreeting/><p>{welcome?.message??'Yayımlanmış sonuçların ve duyuruların kontrol ediliyor…'}</p></div><button className="button button-navy" disabled={busy} onClick={()=>void openAnalysis()} data-help-id="student-analysis-open">Analizim</button></header>
 
- <div className="student-assistant assistant-v169" data-has-conversation={chat.length>0||busy}><AssistantSurface name={displayName}>
+ <div className="student-assistant assistant-v169" data-has-conversation={chat.length>0||busy}><AssistantSurface name={displayName} role={role} conversation={chat.length>0||!!pendingQuestion}>
  <p className="assistant-introduction">Sonuçlarını incele, tekrar konularını ve ilgili konu videolarını bul.</p>
  {(examContextId||welcome?.latest)&&<span className="assistant-context">{examContextId?'Seçili sınav bağlamı':'Son sınavın'}</span>}
  <div className="assistant-quick-actions">{mainQuestions.map((q,i)=><button data-help-id="student-workspace-3" type="button" className="student-quick-option" data-example={i} key={q} disabled={busy} onClick={()=>void ask(q)}>{q}</button>)}</div>
  <details className="assistant-more-questions"><summary data-help-id="student-workspace-3x">Diğer örnek sorular</summary><StudentAssistantQuestionPicker onSelect={setMessage}/></details>
- <div hidden={!chat.length} ref={conversation} className="assistant-conversation" role="log" aria-label="Asistan yanıtları" aria-live="polite" onScroll={e=>{const el=e.currentTarget;followChat.current=el.scrollHeight-el.scrollTop-el.clientHeight<48;if(followChat.current)setNewReply(false)}}>
+ <div hidden={!chat.length&&!pendingQuestion} ref={conversation} className="assistant-conversation" role="log" aria-label="Asistan yanıtları" aria-live="polite" onScroll={e=>{const el=e.currentTarget;followChat.current=el.scrollHeight-el.scrollTop-el.clientHeight<48;if(followChat.current)setNewReply(false)}}>
  {chat.map(c=><article key={c.id} data-message-id={c.id}><p className="assistant-question">{c.question}</p><AssistantReply reply={c.reply} id={c.id} animate={activeReply===c.id&&!completed.current.has(c.id)} onComplete={()=>{completed.current.add(c.id);setActiveReply(current=>current===c.id?null:current);if(followChat.current){cancelAnimationFrame(followFrame.current);followFrame.current=requestAnimationFrame(()=>{const el=conversation.current;if(el)el.scrollTop=el.scrollHeight})}}} onAction={action} onAsk={ask} busy={busy} question={c.question}/></article>)}
+ {pendingQuestion&&<article className="assistant-pending"><p className="assistant-question">{pendingQuestion}</p><p className="assistant-loading" role="status"><span className="assistant-typing-dots" aria-hidden="true"><i/><i/><i/></span> Yanıt hazırlanıyor…</p></article>}
  </div>{newReply&&<button data-help-id="student-workspace-12" type="button" className="assistant-new-reply" onClick={()=>{const el=conversation.current;if(el)el.scrollTop=el.scrollHeight;followChat.current=true;setNewReply(false)}}>Yeni yanıt ↓</button>}
- <form className="assistant-form" onSubmit={e=>{e.preventDefault();void ask(message)}}><label><span className="sr-only">Asistana sorunuz</span><input data-help-id="student-workspace-5" maxLength={500} value={message} onChange={e=>setMessage(e.target.value)} placeholder="Sınavın hakkında bir soru sor…" autoComplete="off"/></label><button data-help-id="student-workspace-6" className="assistant-send" aria-label={busy?'Yanıt hazırlanıyor':'Gönder'} disabled={busy||!message.trim()}><UiIcon name="arrow-right"/></button></form>
+ <AssistantComposer value={message} onChange={setMessage} role={role} busy={busy} onSend={()=>void ask(message)} onStop={()=>{cancelRequest();setRequestNotice('Yanıt bekleme durduruldu. Sorunu düzenleyip yeniden gönderebilirsin.');}}/>
+ {requestNotice&&<p className="assistant-request-notice" role="status">{requestNotice}</p>}
+ {error&&<div role="alert" className="notice error">{error}<button data-help-id="student-workspace-11" type="button" className="button button-quiet" disabled={busy} onClick={()=>void ask(message||mainQuestions[0])}>Tekrar dene</button></div>}
  <p className="field-help">{token?'Sana bağlı, yayımlanmış son beş uygun sonuç · Bu oturumda en fazla 12 soru.':'Kişisel öneriler için kendi sonuç erişiminle giriş yap.'}</p>
- {(chat.length>0||busy)&&<button data-help-id="student-workspace-7" type="button" className="text-link assistant-clear" onClick={clearConversation}>Konuşmayı temizle</button>}
+ {(chat.length>0||busy)&&<button data-help-id="student-workspace-7" type="button" className="text-link assistant-clear" onClick={clearConversation} aria-label="Yeni sohbet başlat" title="Konuşmayı temizle"><UiIcon name="add"/> Yeni sohbet</button>}
  </AssistantSurface></div>
  <StudentNotices notices={welcome?.announcements} onReport={onReport}/>
  {!!welcome?.highlights?.length&&<div className="student-welcome-highlights" role="status">{welcome.highlights.map((text,i)=><p key={i}>{text}</p>)}</div>}
- {busy&&<p role="status" className="assistant-loading">Yanıt hazırlanıyor…</p>}{error&&<div role="alert" className="notice error">{error}<button data-help-id="student-workspace-11" type="button" className="button button-quiet" disabled={busy} onClick={()=>void ask(message||mainQuestions[0])}>Tekrar dene</button></div>}
+
  {showAnalysis&&<section ref={analysis} className="student-insights" aria-label="Analizim"><div className="studio-actions"><h2>Analizim</h2><button data-help-id="student-workspace-8" className="button button-quiet" onClick={()=>setShowAnalysis(false)}>Kapat</button>{!insights&&!busy&&<button data-help-id="student-workspace-9" className="button button-quiet" onClick={()=>void openAnalysis()}>Yeniden dene</button>}</div>{!insights?<p role="status">Analiz verileri hazırlanıyor.</p>:<><p>{insights.evidence.examCount} sınavdaki {insights.evidence.questionCount} değerlendirilen soru. {insights.evidence.from&&new Date(insights.evidence.from).toLocaleDateString('tr-TR')} – {insights.evidence.to&&new Date(insights.evidence.to).toLocaleDateString('tr-TR')} · Sonuç kayıt tarihleri.</p><p className="field-help">{insights.comparisonNote}</p>{!insights.exams.length&&<p>Henüz analiz için yayımlanmış sonuç yok.</p>}
  <div className="student-trends">{[...insights.exams].reverse().map(e=><article key={e.id}><h3>{e.name}</h3><p>{number(e.net)} net · {number(e.score)} puan</p><div className="student-answer-trend" role="img" aria-label={`${e.correct} doğru, ${e.wrong} yanlış, ${e.blank} boş`}>{(['correct','wrong','blank'] as const).map((key,i)=><span key={key} data-state={key} style={{flex:Math.max(.01,e[key])}} title={`${['Doğru','Yanlış','Boş'][i]} ${e[key]}`}/>)}</div><small>D {e.correct} / Y {e.wrong} / B {e.blank}</small><dl>{e.lessons.map(l=><div key={l.lesson}><dt>{l.lesson}</dt><dd>{l.missing?'Oturum yok':number(l.net)+' net'}</dd></div>)}</dl><button data-help-id="student-workspace-10" className="button button-quiet" onClick={()=>onReport(e.id)}>Sonucu aç</button></article>)}</div>
  <StudentNetChart insights={insights}/><h3>Ders netleri · Son beş sınav</h3><div className="table-scroll"><table className="result-table"><thead><tr><th>Ders</th>{[...insights.exams].reverse().map(e=><th key={e.id}>{e.name}</th>)}</tr></thead><tbody>{[...new Set(insights.exams.flatMap(e=>e.lessons.map(l=>l.lesson)))].map(lesson=><tr key={lesson}><th>{lesson}</th>{[...insights.exams].reverse().map(e=>{const l=e.lessons.find(l=>l.lesson===lesson);return <td key={e.id}>{l&&!l.missing?number(l.net):'—'}</td>;})}</tr>)}</tbody></table></div>
@@ -76,12 +82,14 @@ function StudentWorkspaceSession({token,portal=false,onReport,onResults,showAnal
 }
 
 function AssistantReply({reply,id,animate,onComplete,onAction,onAsk,busy,question}:{reply:Reply;id:string;animate:boolean;onComplete:()=>void;onAction:(a:NonNullable<Reply['actions']>[number])=>void;onAsk:(q:string)=>Promise<void>;busy:boolean;question:string}){
- const [ready,setReady]=useState(!animate);const {intro,rest}=replyIntro(reply.text);
+ const [ready,setReady]=useState(!animate),[copyState,setCopyState]=useState('');const {intro}=replyIntro(reply.text);
+ async function copy(){try{await navigator.clipboard.writeText([reply.text,...(reply.table??[]).map(row=>row.label+': '+row.value)].join('\n'));setCopyState('Yanıt kopyalandı.');}catch{setCopyState('Yanıt kopyalanamadı. Metni seçerek kopyalayabilirsin.');}}
  useEffect(()=>{if(!animate)setReady(true)},[animate]);
- return <div className="assistant-answer-block"><p className="assistant-answer"><TypedSentence text={intro} identity={id} animate={animate} onComplete={()=>{setReady(true);onComplete()}}/>{ready&&rest}</p>{ready&&<>
+ return <div className="assistant-answer-block"><div className="assistant-answer" aria-label="Asistan yanıtı">{ready?<AssistantContent text={reply.text}/>:<p><TypedSentence text={intro} identity={id} animate={animate} onComplete={()=>{setReady(true);onComplete()}}/></p>}</div>{ready&&<>
  {reply.wrongQuestions&&<StudentLearningQuestions questions={reply.wrongQuestions}/>}
  {!!reply.table?.length&&<div className="table-scroll"><table className="result-table"><caption>Sonuç karşılaştırması</caption><tbody>{reply.table.map(r=><tr key={r.label}><th>{r.label}</th><td>{r.value}</td></tr>)}</tbody></table></div>}
  <div className="studio-actions">{[...new Set(/^sana ne sorabilirim/i.test(question)?[]:reply.suggestions??[])].filter(q=>!mainQuestions.includes(q)).slice(0,3).map(q=><button data-help-id="student-workspace-4x" className="button button-quiet" key={q} disabled={busy} onClick={()=>void onAsk(q)}>{q}</button>)}{reply.actions?.map((a,j)=><button data-help-id="student-workspace-4" key={j} className="button button-quiet" onClick={()=>onAction(a)}>{a.label}</button>)}</div>
+ <div className="assistant-message-actions"><button data-help-id="student-workspace-copy" type="button" onClick={()=>void copy()} aria-label="Yanıtı kopyala" title="Yanıtı kopyala"><UiIcon name="copy"/><span>Kopyala</span></button>{copyState&&<small role="status">{copyState}</small>}</div>
  </>}</div>;
 }
 

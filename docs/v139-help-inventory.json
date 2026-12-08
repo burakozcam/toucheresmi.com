@@ -57,6 +57,10 @@
       "controls": 3
     },
     {
+      "file": "panel/campus-settings.tsx",
+      "controls": 2
+    },
+    {
       "file": "panel/catalog-browser.tsx",
       "controls": 5
     },
@@ -390,7 +394,11 @@
     },
     {
       "file": "student-workspace.tsx",
-      "controls": 17
+      "controls": 16
+    },
+    {
+      "file": "assistant-composer.tsx",
+      "controls": 3
     },
     {
       "file": "image-tools.tsx",
@@ -437,6 +445,6 @@
       "controls": 1
     }
   ],
-  "total": 1036,
+  "total": 1040,
   "needsLabelReview": []
 }
