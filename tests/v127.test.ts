@@ -69,7 +69,7 @@ test('v127 canlı doğrulama kapatılamaz, yerelde uzak DB engellenir, localhost
  assert.notEqual(run({NODE_ENV:'production',RECAPTCHA_ENABLED:'true'}).status,0);
  assert.equal(run({NODE_ENV:'development'}).status,0);
  assert.notEqual(run({NODE_ENV:'test',DATABASE_URL:'postgresql://test:test@production.invalid/test'}).status,0);
- assert.equal(run({NODE_ENV:'production',RECAPTCHA_ENABLED:'true',RECAPTCHA_SECRET_KEY:'dummy-secret'}).status,0);
+ assert.equal(run({NODE_ENV:'production',RECAPTCHA_ENABLED:'true',RECAPTCHA_SECRET_KEY:'dummy-secret',RECAPTCHA_SITE_KEY:'dummy-public'}).status,0);
 });
 
 test('v127 analytics yalnız izinli sabit yollar; özel URL, kimlik ve paylaşım tokenı dışlanır',()=>{

@@ -4,7 +4,7 @@ import Script from "next/script";
 import {humanConfig} from "../lib/human-token";
 export default function HumanVerification({action,onToken}:{action:string;onToken:(token:string)=>void}){
  const [config,setConfig]=useState<{enabled:boolean;siteKey?:string;provider?:"recaptcha-v2"|"recaptcha-v3"|"turnstile"}|null>(null),[ready,setReady]=useState(false),[error,setError]=useState(""),[theme,setTheme]=useState("light");const container=useRef<HTMLDivElement>(null),callback=useRef(onToken);callback.current=onToken;
- const siteKey=config?.provider==="recaptcha-v2"?(process.env.NEXT_PUBLIC_RECAPTCHA_V2_SITE_KEY||config.siteKey):config?.siteKey;
+ const siteKey=config?.provider==="recaptcha-v2"?(config.siteKey?.trim()||process.env.NEXT_PUBLIC_RECAPTCHA_V2_SITE_KEY?.trim()):config?.siteKey;
  useEffect(()=>{if(config?.enabled&&config.provider!=="recaptcha-v3"&&!siteKey)setError("Güvenlik doğrulamasının site anahtarı eksik. Lütfen yöneticinize bildirin.");},[config,siteKey]);
  useEffect(()=>{const read=()=>setTheme(document.documentElement.dataset.theme==="dark"?"dark":"light");read();const observer=new MutationObserver(read);observer.observe(document.documentElement,{attributes:true,attributeFilter:["data-theme"]});return()=>observer.disconnect();},[]);
  useEffect(()=>{let active=true;humanConfig().then(c=>{if(active)setConfig(c as any);}).catch(e=>{if(active)setError(e.message);});return()=>{active=false;};},[]);

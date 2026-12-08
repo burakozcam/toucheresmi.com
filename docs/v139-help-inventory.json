@@ -390,7 +390,7 @@
     },
     {
       "file": "student-workspace.tsx",
-      "controls": 18
+      "controls": 17
     },
     {
       "file": "image-tools.tsx",
@@ -437,6 +437,6 @@
       "controls": 1
     }
   ],
-  "total": 1037,
+  "total": 1036,
   "needsLabelReview": []
 }

@@ -12332,9 +12332,7 @@
     "tag": "select",
     "type": "select",
     "label": "Bağlı bayi",
-    "options": [
-      "Bayi seçin"
-    ],
+    "options": ["Bayi seçin"],
     "accept": "",
     "required": true,
     "min": "",
@@ -12464,9 +12462,7 @@
     "tag": "select",
     "type": "select",
     "label": "Seçim alanı",
-    "options": [
-      "Bayi seçin"
-    ],
+    "options": ["Bayi seçin"],
     "accept": "",
     "required": true,
     "min": "",
@@ -12732,19 +12728,6 @@
     "tag": "summary",
     "type": "summary",
     "label": "Diğer sorular ve yardımcı bilgiler",
-    "options": [],
-    "accept": "",
-    "required": false,
-    "min": "",
-    "max": "",
-    "review": false
-  },
-  "student-workspace-4xx": {
-    "id": "student-workspace-4xx",
-    "file": "apps/web/app/student-workspace.tsx",
-    "tag": "button",
-    "type": "button",
-    "label": "Yarın hava nasıl?",
     "options": [],
     "accept": "",
     "required": false,

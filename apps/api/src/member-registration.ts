@@ -42,10 +42,10 @@ memberRegistrationRouter.post("/api/auth/member-registration/request",async(q,r,
     if(!limit.allowed){r.setHeader("Retry-After",limit.retryAfter);r.status(429).json({error:"Bu adres için çok sık kod istendi. Daha sonra tekrar deneyin."});return;}
     const now=new Date(),ip=q.ip||q.socket.remoteAddress||"unknown",id=crypto.randomUUID(),code=String(crypto.randomInt(0,1_000_000)).padStart(6,"0");
     const reservation=await prisma.$transaction(async tx=>{
-      await tx.$queryRaw`SELECT pg_advisory_xact_lock(hashtext(${email}))`;
+      await tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtext(${email}))`;
       const current=await tx.memberRegistrationChallenge.findFirst({where:{email,consumedAt:null},orderBy:{createdAt:"desc"}});
       if(current&&+current.resendAt>Date.now())throw new SecurityError(429,"Yeni bir kod için en az 60 saniye bekleyin.");
-      if(current?.verifiedAt)throw new SecurityError(409,"Kod doğrulandı. Şifre adımını tamamlayın veya e-postayı yeniden kontrol edin.");
+      if(current?.verifiedAt&&+current.expiresAt>Date.now()&&Date.now()-+current.verifiedAt<5*60_000)throw new SecurityError(409,"Kod doğrulandı. Şifre adımını tamamlayın veya e-postayı yeniden kontrol edin.");
       await tx.memberRegistrationChallenge.updateMany({where:{email,consumedAt:null},data:{consumedAt:now,otpDigest:"",verificationGrantHash:null}});
       const challenge=await tx.memberRegistrationChallenge.create({data:{
         id,email,firstName,lastName,otpDigest:digest("otp",id,code),expiresAt:new Date(+now+MEMBER_OTP_MS),
@@ -58,7 +58,7 @@ memberRegistrationRouter.post("/api/auth/member-registration/request",async(q,r,
       r.status(503).json({error:mailConfigured()?"Doğrulama e-postası gönderilemedi. Lütfen daha sonra yeniden deneyin.":"E-posta hizmeti şu anda kullanılamıyor. Lütfen daha sonra yeniden deneyin."});
       return;
     }
-    r.status(202).json({challengeId:id,expiresAt:reservation.expiresAt,resendAt:reservation.resendAt,message:"SMTP gönderimi kabul etti; e-postanın gelen kutusuna teslim edildiği doğrulanmış değildir. Gelen kutunu ve gereksiz e-posta klasörünü kontrol et."});
+    r.status(202).json({challengeId:id,expiresAt:reservation.expiresAt,resendAt:reservation.resendAt,message:"Doğrulama kodunu gönderdik. Gelen kutunu ve gereksiz e-posta klasörünü kontrol et."});
   }catch(error){
     if(error instanceof SecurityError){r.status(error.status).json({error:error.message});return;}
     n(error);

@@ -1,3 +1,4 @@
+import {isTransactionConflict} from './transaction-conflicts';
 import {documentCatalogRouter} from './catalog-routes';
 import {examVisibilityRouter} from './exam-visibility';
 import {publisherPagesRouter} from "./publisher-pages";
@@ -40,7 +41,7 @@ import {configuredNewExamProfile} from "./scoring-profile";
 import {presentPublisherNames} from "../lib/publisher-display";
 import {testCenterRouter} from "./test-center";
 import {humanVerificationConfig} from "./captcha-config";
-import { verifyHuman } from "./human-verification";
+import { requireHumanVerification } from "./human-verification-response";
 import cors from "cors";
 import express from "express";
 import jwt from "jsonwebtoken";
@@ -330,13 +331,13 @@ const humanConfig=humanVerificationConfig();
 app.get("/api/auth/human-verification",(_req,res)=>{res.setHeader("Cache-Control","no-store");res.json({enabled:humanConfig.enabled,siteKey:humanConfig.enabled?humanConfig.siteKey:undefined,...(humanConfig.provider?{provider:humanConfig.provider}:{})});});
 for(const [route,action] of [["auth/login","login"],["auth/register","register"],["auth/member-registration/request","register"],["auth/setup","setup"],["contact","contact"],["applications","register"]])app.use(`/api/${route}`,async(req,res,next)=>{
  if(req.method!=="POST"){next();return;}
- const humanDone=requestSpan(req,"captcha");const humanValid=await verifyHuman(req.body?.humanToken,action,humanConfig);humanDone();
- if(!humanValid){res.status(403).json({error:"Güvenlik doğrulaması tamamlanamadı. Google hizmetine erişimi kontrol edip yeniden deneyin."});return;}if(action==="login"){limitLoginAccount(req,res,next);return;}next();
+ const humanDone=requestSpan(req,"captcha");const humanValid=await requireHumanVerification(req,res,action,humanConfig);humanDone();
+ if(!humanValid)return;if(action==="login"){limitLoginAccount(req,res,next);return;}next();
 });
 
 app.use(async(req,res,next)=>{
  if(!["PATCH","POST"].includes(req.method)||!(req.path==="/api/account/password"||/^\/api\/admin\/users\/[^/]+\/password$/.test(req.path))){next();return;}
- if(!await verifyHuman(req.body?.humanToken,"password",humanConfig)){res.status(403).json({error:"Güvenlik doğrulaması tamamlanamadı. Lütfen yeniden deneyin."});return;}next();
+ if(!await requireHumanVerification(req,res,"password",humanConfig))return;next();
 });
 
 app.post("/api/auth/login", async (request, response, next) => {
@@ -2199,7 +2200,7 @@ app.use(
   (error: unknown, _request: express.Request, response: express.Response, _next: express.NextFunction) => {
     if(error instanceof z.ZodError){response.status(400).json({error:"Gönderilen alanlar geçersiz. Formdaki seçimleri ve dosya biçimini kontrol edin.",code:"VALIDATION_ERROR"});return;}
     if(error instanceof SecurityError){response.status(error.status).json({error:error.message,code:error.code});return;}
-    if(error instanceof Prisma.PrismaClientKnownRequestError&&error.code==="P2034"){response.status(409).json({error:"Eşzamanlı işlem nedeniyle kayıt değişti. Önizlemeyi yenileyip tekrar deneyin."});return;}
+    if(isTransactionConflict(error)){response.status(409).json({error:"Eşzamanlı işlem nedeniyle kayıt değişti. Önizlemeyi yenileyip tekrar deneyin."});return;}
     if(error instanceof Prisma.PrismaClientKnownRequestError&&error.code==="P2002"){response.status(409).json({error:"Bu kayıt zaten mevcut veya başka işlemle eşzamanlı oluşturuldu."});return;}
     if ((error as { type?: string })?.type === "entity.too.large") { response.status(413).json({ error: "İstek boyutu sınırı aşıldı. Daha küçük bir dosya veya kayıt grubu gönderin." }); return; }
     if (error instanceof multer.MulterError) {

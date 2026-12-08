@@ -1,0 +1,3 @@
+const database='postgresql://ksqa:local-stabilization-only@127.0.0.1:55489/ks_stabilization';
+if(process.env.DATABASE_URL&&process.env.DATABASE_URL!==database)throw Error('Only the isolated stabilization database is permitted.');
+Object.assign(process.env,{NODE_ENV:'test',DATABASE_URL:database,JWT_SECRET:'stabilization-local-test-secret-at-least-32',MFA_ENCRYPTION_KEY:'e9'.repeat(32),TXT_STORAGE_KEY:'stabilization-local-storage-secret-only',STORAGE_DIR:'/tmp/ks-stabilization-storage',RECAPTCHA_ENABLED:'false',TURNSTILE_ENABLED:'false',WEB_ORIGIN:'http://localhost:3198',RATE_LIMIT_STORE:'memory',ALLOW_REMOTE_DATABASE:'false',SMTP_HOST:'127.0.0.1',SMTP_PORT:'2526',SMTP_USER:'',SMTP_PASSWORD:'',SMTP_FROM:'support@example.invalid',CONTACT_EMAIL:'support@example.invalid'});
