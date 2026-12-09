@@ -1,5 +1,5 @@
 'use strict';
-// Explicit server-side command only. No install, generate, migration, backup or rollback.
+// Explicit server-side command only. No install/generate/migration; paired file recovery is included.
 // Exact locked dependencies and completed migrations/client generation are required.
 const fs = require('node:fs');
 const path = require('node:path');
@@ -7,6 +7,8 @@ const os = require('node:os');
 const { spawnSync } = require('node:child_process');
 const { parseEnv } = require('node:util');
 const { createRequire } = require('node:module');
+const {createHash}=require('node:crypto');
+const sha=file=>createHash('sha256').update(fs.readFileSync(file)).digest('hex');
 
 const SERVER = {
   source: '/home/kurums22/github-deploy',
@@ -103,11 +105,11 @@ function stageSource(c, stage, settings) {
     copySource(path.join(c.web.root, configs[0]), path.join(stage, 'apps/web', configs[0]));
   }
   const configFile = path.join(stage, 'apps/web', configs[0] || 'next.config.ts');
-  if (configs.length && !fs.readFileSync(configFile, 'utf8').includes('KS_LOW_RESOURCE_BUILD')) {
+  if (configs.length) {
     // Wrap only the temporary config; retain all routing functions and live settings.
     const original = `quick-original-${configs[0]}`;
     fs.renameSync(configFile, path.join(path.dirname(configFile), original));
-    fs.writeFileSync(path.join(path.dirname(configFile), 'next.config.ts'), `// @ts-nocheck\nimport original from './${original}';\nexport default async (phase, context) => {\n  const config = await (typeof original === 'function' ? original(phase, context) : original);\n  return { ...config, experimental: { ...config.experimental, cpus: 1, workerThreads: false, memoryBasedWorkersCount: false, webpackBuildWorker: false } };\n};\n`);
+    fs.writeFileSync(path.join(path.dirname(configFile), 'next.config.ts'), `// @ts-nocheck\nimport original from './${original}';\nexport default async (phase, context) => {\n  const config = await (typeof original === 'function' ? original(phase, context) : original);\n  const {releaseHeaders}=require('./scripts/release-headers.cjs');\n  return { ...config, headers:async()=>releaseHeaders(await config.headers?.()??[]), experimental: { ...config.experimental, cpus: 1, workerThreads: false, memoryBasedWorkersCount: false, webpackBuildWorker: false } };\n};\n`);
   }
   // Split Web has its own package.json; change only the disposable build copy.
   const site = path.join(stage, 'apps/web/config/site.ts');
@@ -162,16 +164,22 @@ function databaseReady(c,stage,settings,env,execute) {
 }
 
 function sourceCommitPrefix(source) {
-  const result = spawnSync('git', ['--git-dir', path.join(source, '.git'), 'rev-parse', '--verify', 'HEAD^{commit}'], { cwd: source, encoding: 'utf8' });
-  const hash = result.stdout?.trim();
-  return result.status === 0 && /^(?:[0-9a-f]{40}|[0-9a-f]{64})$/i.test(hash) ? hash.slice(0, 32) : '';
+  return sourceCommitHash(source).slice(0, 32);
 }
 
-function build(c, stage, env, execute, commitPrefix) {
+function sourceCommitHash(source) {
+  const result = spawnSync('git', ['--git-dir', path.join(source, '.git'), 'rev-parse', '--verify', 'HEAD^{commit}'], { cwd: source, encoding: 'utf8' });
+  const hash = result.stdout?.trim();
+  return result.status === 0 && /^(?:[0-9a-f]{40}|[0-9a-f]{64})$/i.test(hash) ? hash : '';
+}
+
+function build(c, stage, env, execute, commitPrefix, commitHash = sourceCommitHash(c.source)) {
   const web = path.join(stage, 'apps/web'), api = path.join(stage, 'apps/api');
   const resolve = (app, file) => createRequire(path.join(app, 'package.json')).resolve(file);
   execute('API TypeScript derlemesi', c.api.node, [resolve(api, 'typescript/bin/tsc'), '-p', 'tsconfig.json'], api, env);
   execute('API statik dosyaları', c.api.node, ['scripts/copy-assets.cjs'], api, env);
+  fs.mkdirSync(path.join(api,'dist/src'),{recursive:true});
+  fs.writeFileSync(path.join(api, 'dist/src/build-info.json'), JSON.stringify({ commit: commitHash || '' }) + '\n', { mode: 0o644 });
   execute('Web OCR/PDF dosyaları', c.web.node, ['scripts/prepare-ocr.cjs'], web, env);
   // Direct Next invocation, without npm install/prebuild/generate hooks.
   execute('Web Next.js derlemesi', c.web.node, [resolve(web, 'next/dist/bin/next'), 'build'], web, {
@@ -180,12 +188,13 @@ function build(c, stage, env, execute, commitPrefix) {
 }
 
 function artifacts(stage) {
-  for (const file of ['apps/api/dist/src/server.js', 'apps/api/dist/lib/pdf-text.cjs', 'apps/api/dist/assets/fonts/LiberationSans-Regular.ttf', 'apps/web/.next/BUILD_ID', 'apps/web/.next/build-manifest.json', 'apps/web/.next/routes-manifest.json', 'apps/web/.next/required-server-files.json', ...PDF_FILES.map(p => 'apps/web/public/' + p)]) {
+  for (const file of ['apps/api/dist/src/server.js', 'apps/api/dist/src/build-info.json', 'apps/api/dist/lib/pdf-text.cjs', 'apps/api/dist/assets/fonts/LiberationSans-Regular.ttf', 'apps/web/.next/BUILD_ID', 'apps/web/.next/build-manifest.json', 'apps/web/.next/routes-manifest.json', 'apps/web/.next/required-server-files.json', ...PDF_FILES.map(p => 'apps/web/public/' + p)]) {
     const stat = exists(path.join(stage, file));
     need(stat?.isFile() && stat.size > 0, `Derleme dosyası eksik/boş: ${file}`);
   }
   for (const dir of ['apps/web/.next/server', 'apps/web/.next/static']) need(exists(path.join(stage, dir))?.isDirectory() && fs.readdirSync(path.join(stage, dir)).length, `Derleme dizini eksik/boş: ${dir}`);
   require('./verify-release.cjs').panelChunks(path.join(stage, 'apps/web/.next'));
+  require('./verify-release.cjs').panelStyles(path.join(stage, 'apps/web/.next'));
 }
 
 // Refuse to write through any destination symlink, especially a private-data link.
@@ -284,39 +293,127 @@ function restart(settings) {
   }
 }
 
-function deploy(c = SERVER, execute = run) {
+function sourceState(source,expected){
+ const git=args=>spawnSync('git',['-C',source,...args],{encoding:'utf8',timeout:5000});
+ const branch=git(['branch','--show-current']),status=git(['status','--porcelain','--untracked-files=normal']);
+ const hash=sourceCommitHash(source);
+ need(branch.status===0&&branch.stdout.trim()==='main','Yayın kaynağı main dalında olmalı.');
+ need(status.status===0&&!status.stdout.trim(),'Yayın kaynağında commit edilmemiş değişiklik var. Sunucuda kodu değiştirmeyin; onaylanan commit ile temiz main kullanın.');
+ need(hash&&(!expected||hash===expected),'Kaynak commit yayın sırasında değişti; yayın durduruldu.');
+ return hash;
+}
+function backupRelease(c,plan,settings,commit){
+ const root=path.join(path.dirname(c.source),'release-backups');destination(root,true);fs.mkdirSync(root,{recursive:true,mode:0o700});
+ const bytes=plan.reduce((n,p)=>n+(exists(p.to)?.size??0),0),stats=fs.statfsSync(root);
+ need(Number(stats.bavail)*Number(stats.bsize)>bytes+1024**3,'Uygulama geri dönüş yedeği için yeterli boş alan yok; en az yedek boyutu + 1 GiB gerekir.');
+ const dir=fs.mkdtempSync(path.join(root,'quick-'));fs.chmodSync(dir,0o700);
+ const files=plan.map(({from,to},i)=>{const stat=exists(to),saved=stat?String(i):null;if(saved){fs.copyFileSync(to,path.join(dir,saved),fs.constants.COPYFILE_EXCL);fs.chmodSync(path.join(dir,saved),0o600);}return{to,saved,original:stat?sha(to):null,mode:stat?.mode&0o777,deployed:sha(from)};});
+ const journal={format:1,createdAt:new Date().toISOString(),commit,roots:{api:c.api.root,web:c.web.root},restart:{api:settings.api.restart,web:settings.web.restart},files};
+ fs.writeFileSync(path.join(dir,'release.json'),JSON.stringify(journal,null,2)+'\n',{mode:0o600});
+ for(const file of files)if(file.saved)need(sha(path.join(dir,file.saved))===file.original,'Geri dönüş yedeği checksum doğrulaması başarısız.');
+ console.log(`API/Web geri dönüş yedeği doğrulandı: ${dir} (${files.length} dosya; storage/nodevenv kopyalanmadı).`);
+ return dir;
+}
+function rollback(c,dir){
+ const root=path.join(path.dirname(c.source),'release-backups');
+ need(path.dirname(path.resolve(dir))===root&&path.basename(dir).startsWith('quick-'),'Yalnız Quick Deploy release yedeği geri yüklenebilir.');
+ destination(dir,true);
+ const journal=json(path.join(dir,'release.json'));
+ need(journal.format===1&&journal.roots.api===c.api.root&&journal.roots.web===c.web.root,'Yedek hedefleri bu sunucuyla eşleşmiyor.');
+ const settings={api:liveSettings(c.api),web:liveSettings(c.web)};
+ let routeCache;
+ if(journal.routeCache){
+  const cache=path.join(c.web.root,'.next/server/route-cache'),saved=path.join(journal.routeCache,'route-cache');
+  need(path.dirname(journal.routeCache)===path.join(c.source,'.quick-deploy-route-cache'),'Geçersiz route cache kaydı.');
+  destination(cache,true);destination(saved,true);destination(path.join(dir,'post-release-route-cache'),true);
+  routeCache={cache,saved};
+ }
+ // Validate every file before the first write. Runtime user files are outside this manifest.
+ for(const file of journal.files){
+  need(path.isAbsolute(file.to)&&file.to===path.resolve(file.to)&&['api','web'].some(name=>inside(c[name].root,file.to)&&!settings[name].protectedPaths.some(p=>inside(p,file.to)))&&!path.relative(['api','web'].map(n=>c[n].root).find(r=>inside(r,file.to)),file.to).split(path.sep).some(n=>PRIVATE.test(n)),'Yedek dosya yolu korunan alanla çakışıyor.');
+  destination(file.to);
+  if(file.saved){need(/^\d+$/.test(file.saved),'Geçersiz yedek dosyası.');destination(path.join(dir,file.saved));need(sha(path.join(dir,file.saved))===file.original,'Yedek checksum hatası.');}
+  const current=exists(file.to)?sha(file.to):null;
+  need(!current||current===file.original||current===file.deployed,`Yayından sonra dosya değişmiş; otomatik üzerine yazılmadı: ${file.to}`);
+ }
+ for(const file of journal.files){
+  if(file.saved){fs.mkdirSync(path.dirname(file.to),{recursive:true});const temp=file.to+'.ks-rollback-'+process.pid;fs.copyFileSync(path.join(dir,file.saved),temp,fs.constants.COPYFILE_EXCL);fs.chmodSync(temp,file.mode);fs.renameSync(temp,file.to);}
+  else if(exists(file.to))fs.unlinkSync(file.to);
+ }
+ if(routeCache&&exists(routeCache.saved)){if(exists(routeCache.cache))fs.renameSync(routeCache.cache,path.join(dir,'post-release-route-cache'));fs.renameSync(routeCache.saved,routeCache.cache);}
+ restart(settings);console.log('Önceki API/Web dosyaları birlikte geri yüklendi. DB, storage, nodevenv ve kullanıcı dosyaları korunur. Önceki sürüm için health check yapın.');
+}
+
+function deploymentPreflight(c, settings) {
+  for (const name of ['api', 'web']) {
+    const app = c[name];
+    let nodeAvailable=false;try{nodeAvailable=fs.statSync(app.node).isFile();}catch{}
+    need(nodeAvailable, `${name}: Node.js çalıştırıcısı bulunamadı: ${app.node}. cPanel Node.js 22 ortamını kontrol edin.`);
+    const version = spawnSync(app.node, ['-p', 'process.versions.node'], { encoding: 'utf8', timeout: 5000 });
+    const major = Number((version.stdout || '').trim().split('.')[0]);
+    need(version.status === 0 && major === 22, `${name}: Node.js 22 gerekli; mevcut sürüm doğrulanamadı. Canlı uygulamaları değiştirmeden cPanel Node.js seçimini kontrol edin.`);
+    const sourceManifest = json(path.join(c.source, 'apps', name, 'package.json'));
+    need(sourceManifest.version, `${name}: kaynak paket sürümü bulunamadı.`);
+  }
+  const spaces=[];
+  for (const [label,root] of [['Staging',os.tmpdir()],['Canlı uygulamalar',c.web.root],['API',c.api.root]]) {
+    const stats=fs.statfsSync(root),free=Number(stats.bavail)*Number(stats.bsize);spaces.push(`${label} ${(free/1024/1024/1024).toFixed(1)} GiB`);
+    need(Number.isFinite(free)&&free>=1024*1024*1024, `${label} diski için en az 1 GiB boş alan gerekli. Alan açıp yeniden deneyin. Canlı dosyalara dokunulmadı.`);
+  }
+  for (const name of ['web', 'api']) need(exists(c[name].root)?.isDirectory(), `${name}: canlı uygulama dizini bulunamadı; cPanel yolunu kontrol edin. Canlı dosyalara dokunulmadı.`);
+  const expected=json(path.join(c.source,'package.json')).version;
+  for(const name of ['web','api']) need(json(path.join(c.source,'apps',name,'package.json')).version===expected,`${name}: uygulama sürümü ana proje sürümüyle eşleşmiyor.`);
+  need(json(path.join(c.source,'package-lock.json')).packages?.['']?.version===expected, 'package-lock sürümü ana proje sürümüyle eşleşmiyor; kilit dosyalarını birlikte güncelleyin.');
+  if(c.source===SERVER.source)sourceState(c.source);
+  console.log(`Ön kontrol başarılı: Node.js 22, API/Web sürümü ${expected}, diskler: ${spaces.join('; ')}.`);
+}
+
+function deploy(c = SERVER, execute = run, afterRestart) {
   const lock = path.join(c.source, '.quick-deploy.lock');
-  let stage, updating = false;
+  let stage, backup, updating = false;
   try { fs.writeFileSync(lock, String(process.pid), { flag: 'wx', mode: 0o600 }); }
-  catch (e) { throw Error(`Yayın kilidi alınamadı: ${lock} (${e.code}). Başka bir yayın veya yarım kalmış işlem olabilir.`); }
+  catch (e) {
+    if(e.code!=='EEXIST')throw Error('Yayın kilidi oluşturulamadı ('+e.code+'). Kaynak dizinin yazma izinlerini ve boş alanını kontrol edin. Canlı dosyalar değiştirilmedi.');
+    let pid='bilinmiyor',active=false;try{const stat=fs.lstatSync(lock);if(stat.isFile()&&!stat.isSymbolicLink()&&stat.size<=32){const value=fs.readFileSync(lock,'utf8').trim();if(/^\d{1,10}$/.test(value)){pid=value;try{process.kill(Number(pid),0);active=true;}catch(error){active=(error.code==='EPERM');}}}}catch{}
+    throw Error(`Aynı anda ikinci yayın engellendi. Kilit PID: ${pid}; çalışan işlem: ${active?'evet':'doğrulanamadı'}. ${active?'İşlemin bitmesini bekleyin.':'Önce sunucuda bu PID’nin çalışmadığını doğrulayın; yalnızca eski kilit olduğu kesinleşirse rm -- '+JSON.stringify(lock)+' ile silip yeniden deneyin.'}`);
+  }
   try {
     const settings = { web: liveSettings(c.web), api: liveSettings(c.api) };
-    const commitPrefix = sourceCommitPrefix(c.source);
+    deploymentPreflight(c, settings);
+    const commitHash = sourceCommitHash(c.source);
+    const commitPrefix = commitHash.slice(0, 32);
     stage = fs.mkdtempSync(path.join(os.tmpdir(), 'ks-quick-deploy-'));
     fs.chmodSync(stage, 0o700);
     const env = stageSource(c, stage, settings);
     lockedDependencies(c);
     databaseReady(c,stage,settings,env,execute);
-    build(c, stage, env, execute, commitPrefix);
+    build(c, stage, env, execute, commitPrefix, commitHash);
     artifacts(stage);
     const plan = transferPlan(c, stage, settings);
     // Recheck immediately before the first live artifact/cache/restart write.
     databaseReady(c,stage,settings,env,execute);
     console.log('\nİki derleme başarılı. Web/API dosyaları aktarılıyor.');
+    backup=backupRelease(c,plan,settings,commitHash);
+    if(c.source===SERVER.source)sourceState(c.source,commitHash);
+    const latest=path.join(path.dirname(c.source),'release-backups/latest-quick.json');destination(latest);fs.writeFileSync(latest,JSON.stringify({backup})+'\n',{mode:0o600});
     updating = true;
-    quarantineRouteCache(c, settings);
+    const cache=quarantineRouteCache(c, settings);
+    if(cache){const journal=json(path.join(backup,'release.json'));journal.routeCache=cache;fs.writeFileSync(path.join(backup,'release.json'),JSON.stringify(journal,null,2)+'\n',{mode:0o600});}
     transfer(plan);
     restart(settings);
-    console.log('Aktarma tamamlandı. Passenger sonraki istekte yeniden başlayacak; canlı doğrulama henüz yapılmadı. API/Web açıldıktan sonra scripts/verify-release.cjs çalıştırın.');
+    if(afterRestart)afterRestart({backup,commit:commitHash,version:json(path.join(c.source,'package.json')).version});
+    console.log(`Geri dönüş kaydı: ${backup}`);
+    return {backup,commit:commitHash};
+
   } catch (e) {
-    throw Error(`${e.message}\n${updating ? 'Aktarma/yeniden başlatma tamamlanamadı; canlı kod kısmen güncellenmiş olabilir. Otomatik rollback yok.' : 'Canlı dosyalar değiştirilmedi.'}`, { cause: e });
+    throw Error(`${e.message}\n${updating ? 'YAYIN KISMEN AKTARILMIŞ OLABİLİR. API/Web sağlıklarını inceleyin. Geri dönüş için quick-publish.cjs rollback komutunu çalıştırın; yedek klasörü aşağıda belirtilmiştir. Otomatik rollback yok.' : 'Canlı dosyalar değiştirilmedi. Yukarıdaki adımı düzeltip aynı komutu yeniden çalıştırın.'}${backup?'\nYedek: '+backup:''}`, { cause: e });
   } finally {
-    if (stage) fs.rmSync(stage, { recursive: true, force: true });
+    try{if(stage)fs.rmSync(stage,{recursive:true,force:true});}catch{console.error('Geçici derleme klasörü temizlenemedi; özel staging alanını operatör kontrol etmeli.');}
     fs.unlinkSync(lock);
   }
 }
 
-module.exports = { SERVER, PDF_FILES, deploy, run, sourceCommitPrefix, stageSource, build, artifacts, liveSettings, lockedDependencies, databaseReady, transferPlan, transfer, quarantineRouteCache, restart };
+module.exports = { SERVER, PDF_FILES, deploy, run, sourceCommitPrefix, sourceCommitHash, deploymentPreflight, sourceState, backupRelease, rollback, stageSource, build, artifacts, liveSettings, lockedDependencies, databaseReady, transferPlan, transfer, quarantineRouteCache, restart };
 if (require.main === module) {
   try {
     need(path.resolve(__dirname, '..') === SERVER.source, `Bu komut yalnız ${SERVER.source} deposunda çalıştırılmalı.`);

@@ -402,11 +402,11 @@
     },
     {
       "file": "image-tools.tsx",
-      "controls": 14
+      "controls": 15
     },
     {
       "file": "pdf-duzenleyici/editor.tsx",
-      "controls": 5
+      "controls": 4
     },
     {
       "file": "pdf-duzenleyici/scanner.tsx",

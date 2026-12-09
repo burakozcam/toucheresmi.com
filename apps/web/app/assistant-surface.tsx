@@ -9,8 +9,8 @@ export default function AssistantSurface({children,name,role='STUDENT',demo=fals
  const presentation=assistantPresentation(name,role,now);
  return <div className={`assistant-surface assistant-v172${demo?' assistant-surface-demo':''}`} data-conversation={conversation}>
   <header className="assistant-surface-heading">
-   <span className="assistant-logo" aria-hidden="true"><svg viewBox="0 0 40 40" fill="none"><path d="M12 9v22M28 9 16 20l12 11M8 20h5" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round"/><path d="m30 4 1 3 3 1-3 1-1 3-1-3-3-1 3-1 1-3Z" fill="currentColor"/></svg></span>
-   <div><span className="assistant-eyebrow">{demo?'ÖRNEK GÖRÜNÜM · CANLI SOHBET DEĞİLDİR':'KURUMSALSINAV · ÖĞRENCİ ASİSTANI'}</span><h3>{presentation.greeting}</h3><p>{presentation.prompt}</p></div>
+   <span className="assistant-logo" aria-hidden="true"><svg viewBox="0 0 40 40" fill="none"><path d="M10 7v26M29 7 14 20l15 13" stroke="currentColor" strokeWidth="4" strokeLinecap="round" strokeLinejoin="round"/><path d="m30 4 1 3 3 1-3 1-1 3-1-3-3-1 3-1 1-3Z" fill="currentColor"/></svg></span>
+   <div><span className="assistant-eyebrow">{demo?'ÖRNEK GÖRÜNÜM · CANLI SOHBET DEĞİLDİR':'KURUMSALSINAV · ÖĞRENCİ ASİSTANI'}</span><h3>{conversation?'Öğrenci Asistanı':presentation.greeting}</h3><p>{presentation.prompt}</p></div>
   </header>{children}
  </div>;
 }

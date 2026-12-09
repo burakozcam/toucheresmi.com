@@ -21,7 +21,7 @@ function fixture(t) {
   const home = fs.mkdtempSync(path.join(os.tmpdir(), 'ks-quick-test-'));
   t.after(() => fs.rmSync(home, { recursive: true, force: true }));
   const c = { source: path.join(home, 'github-deploy') };
-  const lock={packages:{}};
+  const lock={packages:{'':{version:'1.4.3'}}};
   put(path.join(c.source, 'package.json'), '{"version":"1.4.3"}');
   for (const name of ['web', 'api']) {
     const root = path.join(home, name), modules = path.join(home, 'nodevenv', name, '22/lib/node_modules');
@@ -54,6 +54,7 @@ function fixture(t) {
   put(path.join(c.source, 'apps/web/config/site.ts'), 'import manifest from "../../../package.json";\n');
   put(path.join(c.source, 'apps/web/next.config.ts'), 'export default {experimental:process.env.KS_LOW_RESOURCE_BUILD ? {cpus:1}: {}};');
   put(path.join(c.source, 'apps/web/scripts/prepare-ocr.cjs'), '// fixture');
+  put(path.join(c.source,'apps/web/scripts/release-headers.cjs'),'exports.releaseHeaders=rows=>rows;');
   put(path.join(c.source, 'apps/api/scripts/copy-assets.cjs'), '// fixture');
   put(path.join(c.source, 'apps/web/app/interactions.css'), '.card:hover { transform: scale(1.02) }');
   put(path.join(c.web.root, '.next/BUILD_ID'), 'old-web');
@@ -86,8 +87,9 @@ function fixture(t) {
       for (const n of ['build-manifest.json', 'routes-manifest.json', 'required-server-files.json']) put(path.join(cwd, '.next', n), '{}');
       put(path.join(cwd, '.next/server/app/page.js'), 'new server');
       put(path.join(cwd, '.next/static/new.js'), 'new chunk');
-      put(path.join(cwd, '.next/app-build-manifest.json'), JSON.stringify({ pages: { '/panel/page': ['static/chunks/app/panel/page-new.js'] } }));
+      put(path.join(cwd, '.next/app-build-manifest.json'), JSON.stringify({ pages: { '/layout':['static/css/new.css'],'/panel/page': ['static/chunks/app/panel/page-new.js'] } }));
       put(path.join(cwd, '.next/static/chunks/app/panel/page-new.js'), 'new panel chunk');
+      put(path.join(cwd,'.next/static/css/new.css'),'body{color:navy}');
       put(path.join(cwd, '.next/cache/large-cache'), 'do not transfer');
     }
   }
@@ -170,6 +172,10 @@ test('missing build artifact prevents every live write and restart', t => {
   A.throws(() => d.deploy(f.c, (...args) => { f.execute(...args); if (args[0] === 'Web Next.js derlemesi') fs.unlinkSync(path.join(args[3], '.next/BUILD_ID')); }), /Derleme dosyası eksik/);
   A.deepEqual(f.before(), before);
 });
+test('a second deploy is rejected while the release lock exists',t=>{
+  const f=fixture(t),lock=path.join(f.c.source,'.quick-deploy.lock');put(lock,'999999');const before=f.before();
+  A.throws(()=>d.deploy(f.c,f.execute),/Aynı anda ikinci yayın engellendi/);A.deepEqual(f.before(),before);A.equal(f.calls.length,0);
+});
 test('missing PDF asset prevents publication', t => {
   const f = fixture(t), before = f.before();
   A.throws(() => d.deploy(f.c, (...args) => { f.execute(...args); if (args[0] === 'Web Next.js derlemesi') fs.unlinkSync(path.join(args[3], 'public/vendor/pdfjs/pdf.worker.min.mjs')); }), /pdf.worker.min.mjs/);
@@ -248,7 +254,7 @@ test('transfer/restart errors are reported as potentially partial, never as succ
   // Inject a late write failure after preflight by replacing the prepared restart directory.
   const original = fs.utimesSync;
   fs.utimesSync = () => { throw Error('synthetic restart write denied'); };
-  try { A.throws(() => d.deploy(f.c, f.execute), /synthetic restart write denied.*\nAktarma\/yeniden başlatma tamamlanamadı/); }
+  try { A.throws(() => d.deploy(f.c, f.execute), /synthetic restart write denied.*\nYAYIN KISMEN AKTARILMIŞ OLABİLİR/); }
   finally { fs.utimesSync = original; }
 });
 test('actual child process failure is printed and produces a failed command', () => {
@@ -305,4 +311,43 @@ test('failed migration verification blocks builds and every live write',t=>{
 test('migration verification is repeated after builds before any live write',t=>{
  const f=fixture(t),before=f.before();let checks=0;
  A.throws(()=>d.deploy(f.c,(label,...args)=>{if(label==='Migration ve Prisma Client salt okunur kontrolü'&&++checks===2)throw Error('Migration kontrolü değişti');f.execute(label,...args);}),/Migration kontrolü değişti/);A.equal(checks,2);A.deepEqual(f.before(),before);
+});
+
+test('rollback restores the previous pair while preserving current storage, unknown files and nodevenv links',t=>{
+ const f=fixture(t),result=d.deploy(f.c,f.execute);
+ put(path.join(f.c.web.root,'storage/after-release.enc'),'new-user-content');
+ d.rollback(f.c,result.backup);
+ A.equal(read(path.join(f.c.api.root,'dist/src/server.js')),'old-api');
+ A.equal(read(path.join(f.c.web.root,'.next/BUILD_ID')),'old-web');
+ A.equal(read(path.join(f.c.web.root,'storage/after-release.enc')),'new-user-content');
+ A.equal(read(path.join(f.c.web.root,'public/custom-user-file.pdf')),'unknown user PDF');
+ A(fs.lstatSync(path.join(f.c.api.root,'node_modules')).isSymbolicLink());
+ A(!fs.existsSync(path.join(f.c.web.root,'.next/static/new.js')));
+ A(fs.existsSync(path.join(f.c.web.root,'.next/server/route-cache/APP_PAGE/arbitrary-old-hash/panel.html')));
+});
+test('corrupt rollback backup is rejected before any live file is restored',t=>{
+ const f=fixture(t),result=d.deploy(f.c,f.execute),journal=JSON.parse(read(path.join(result.backup,'release.json')));
+ put(path.join(result.backup,journal.files.find(v=>v.saved).saved),'damaged');const before=f.before();
+ A.throws(()=>d.rollback(f.c,result.backup),/checksum/);A.deepEqual(f.before(),before);
+});
+test('release lock covers post-restart verification, and failed verification retains a recovery backup',t=>{
+ const f=fixture(t);let saved;
+ A.throws(()=>d.deploy(f.c,f.execute,info=>{saved=info.backup;A(fs.existsSync(path.join(f.c.source,'.quick-deploy.lock')));throw Error('health check failed');}),/health check failed.*\nYAYIN KISMEN/);
+ A(fs.existsSync(path.join(saved,'release.json')));A(!fs.existsSync(path.join(f.c.source,'.quick-deploy.lock')));
+});
+test('low disk rejects the release before build, backup or live writes',t=>{
+ const f=fixture(t),before=f.before(),original=fs.statfsSync;fs.statfsSync=()=>({bavail:100,bsize:4096});
+ try{A.throws(()=>d.deploy(f.c,f.execute),/en az 1 GiB/);A.deepEqual(f.before(),before);A.equal(f.calls.length,0);}finally{fs.statfsSync=original;}
+});
+
+test('lock errors never print arbitrary file contents or follow a secret symlink',t=>{
+ for(const link of [false,true]){const f=fixture(t),lock=path.join(f.c.source,'.quick-deploy.lock'),secret='SECRET_SHOULD_NEVER_BE_LOGGED';
+  if(link){const target=path.join(f.home,'protected-secret');put(target,secret);fs.symlinkSync(target,lock);}else put(lock,secret);
+  A.throws(()=>d.deploy(f.c,f.execute),e=>!e.message.includes(secret)&&e.message.includes('bilinmiyor'));
+ }
+});
+test('rollback rejects noncanonical destination paths before restoring any file',t=>{
+ const f=fixture(t),result=d.deploy(f.c,f.execute),file=path.join(result.backup,'release.json'),journal=JSON.parse(read(file));
+ journal.files[0].to=f.c.web.root+'/../outside';put(file,JSON.stringify(journal));const before=f.before();
+ A.throws(()=>d.rollback(f.c,result.backup),/korunan alan/);A.deepEqual(f.before(),before);
 });

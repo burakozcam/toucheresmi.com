@@ -1,5 +1,16 @@
 # v1.7.2 — ortak asistan arayüzü ve canlı yayın hazırlığı (yerel)
 
+## v1.7.3 — 10 Aralık 2026 (yerel; canlıya gönderilmedi)
+
+- Öğrenci numara/kod oturumuyla PDF araçlarına erişimdeki giriş döngüsü giderildi; mevcut rol/kurum/portal ve iframe kontrolleri korundu.
+- Quick Deploy temiz main/commit, disk/Node/sürüm kapıları, eşzamanlı kilit, checksum kontrollü API/Web yedeği/geri dönüş ve otomatik JS/CSS/API/DB/Web doğrulamasıyla kısa komuta bağlandı. Gizli DB girişi desteklenir; otomatik migration/install yok.
+- Normal hesap şifre alt sınırı 6, yönetici hesaplarında 15; ortak güçlü şifre göstergesi. Mevcut şifreler değişmez.
+- Asistan/demoda noktasız sade zemin, ortak K simgesi, 820 px hizalama, tek kaydırma alanı, görünür composer, “Düşünüyor…” ve ağ zaman aşımı.
+- Ortak 580 px HTML/text mail; isteğe bağlı yetişkin üye ileti tercihi, imzalı oturumsuz çıkış. Marketing gönderimi hukuki/İYS hazırlığına kadar kapalıdır.
+- Önceki yarım görsel/ses araçları korundu; kaybolan PDF kartları, araç izin eşlemesi, ses blob CSP ve eski çıktı temizliği düzeltildi.
+- Yeni migration/bağımlılık yok. Testler ve doğrulanmamış canlı/posta/hukuki maddeler: [v1.7.3 raporu](docs/v173-release-report.md).
+
+
 - v1.7.1 stabilizasyonu `56b65a1` commit'iyle korundu; kaynak/API/Web/lockfile v1.7.2 olarak eşitlendi.
 - Gerçek kullanıcı ve İstanbul saatine göre karşılama; ortak lacivert/mavi yüzey, büyüyen textarea, Enter/Shift+Enter, beklemeyi iptal, güvenli Markdown ve yanıt kopyalama. Mevcut API, yetkiler, sohbet geçmişi ve yeni sohbet davranışı korunur. Desteklenmeyen ek/model seçimi eklenmedi.
 - Mevcut tek Öğrenci Asistanı tanıtımı ortak arayüzle yenilendi. İşaretli sentetik örnek; asistan API isteği yok, sonlu oynatma, görünürlükte duraklama, tekrar ve azaltılmış hareket desteği.

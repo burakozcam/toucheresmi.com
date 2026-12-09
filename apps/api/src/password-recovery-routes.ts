@@ -6,7 +6,7 @@ import { prisma } from "./db";
 import { requireAuth, requireRole, type AuthenticatedRequest } from "./auth";
 import { assertFreshAdmin } from "./auth-sessions";
 import { RequestLimiter } from "./rate-limit";
-import { newPasswordSchema } from "./passwords";
+import { normalPasswordSchema } from "./passwords";
 import { SecurityError } from "./security-errors";
 import { mailConfigured } from "./mail-service";
 import { eligiblePasswordRecoveryUser, requestPasswordOperation, verifyRecovery, finishRecovery, passwordOperationState, OTP_MS, RESEND_MS, recoveryDigest } from "./password-recovery";
@@ -36,7 +36,7 @@ passwordRecoveryRouter.post("/api/auth/recovery/request",wrap(async(q,r)=>{
 }));
 const proof=z.object({requestId:z.string().uuid(),code:z.string().regex(/^\d{6}$/)});
 passwordRecoveryRouter.post("/api/auth/recovery/verify",wrap(async(q,r)=>{const d=proof.parse(q.body),v=await verifyRecovery(d.requestId,d.code);if(!v){r.status(400).json({error:"Kod geçersiz, kullanılmış veya süresi dolmuş. Gerekirse yeni kod isteyin."});return;}r.json(v);}));
-passwordRecoveryRouter.post("/api/auth/recovery/complete",wrap(async(q,r)=>{const d=z.object({requestId:z.string().uuid(),grant:z.string().regex(/^[A-Za-z0-9_-]{43}$/),newPassword:newPasswordSchema}).parse(q.body);if(!await finishRecovery(d.requestId,d.grant,d.newPassword)){r.status(400).json({error:"Şifre belirleme izni geçersiz veya süresi dolmuş. Yeni kod isteyin."});return;}r.json({message:"Şifreniz değiştirildi. Normal giriş ekranından, varsa iki aşamalı doğrulamanızla giriş yapabilirsiniz."});}));
+passwordRecoveryRouter.post("/api/auth/recovery/complete",wrap(async(q,r)=>{const d=z.object({requestId:z.string().uuid(),grant:z.string().regex(/^[A-Za-z0-9_-]{43}$/),newPassword:normalPasswordSchema}).parse(q.body);if(!await finishRecovery(d.requestId,d.grant,d.newPassword)){r.status(400).json({error:"Şifre belirleme izni geçersiz veya süresi dolmuş. Yeni kod isteyin."});return;}r.json({message:"Şifreniz değiştirildi. Normal giriş ekranından, varsa iki aşamalı doğrulamanızla giriş yapabilirsiniz."});}));
 const adminLimit=new RequestLimiter(20,10*60_000,10000,"admin-password-mail");
 passwordRecoveryRouter.post("/api/admin/users/:id/password-email",requireAuth,requireRole(Role.SUPER_ADMIN),adminLimit.middleware(q=>(q as AuthenticatedRequest).user!.id),wrap(async(q,r)=>{
  await assertFreshAdmin(q.user);

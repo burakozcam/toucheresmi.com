@@ -6,6 +6,7 @@ import {answerKeyPath} from '../lib/answer-key';
 import type {StudentNotice} from '../../api/lib/student-notices';
 import {TypedSentence} from './student-assistant-greeting';
 import AssistantSurface from './assistant-surface';
+import AssistantThinking from './assistant-thinking';
 import AssistantComposer from './assistant-composer';
 import AssistantContent from './assistant-content';
 import PanelGreeting from './panel-greeting';
@@ -35,12 +36,12 @@ function StudentWorkspaceSession({token,portal=false,onReport,onResults,showAnal
  const pendingRequest=useRef<AbortController|null>(null),completed=useRef(new Set<string>());
  function cancelRequest(){generation.current++;pendingRequest.current?.abort();pendingRequest.current=null;lock.current=false;setBusy(false);setPendingQuestion('')}
  function clearConversation(){cancelRequest();cancelAnimationFrame(followFrame.current);setChat([]);completed.current.clear();setActiveReply(null);setContext(examContextId?{examId:examContextId}:{});setMessage('');setError('');setRequestNotice('');setNewReply(false)}
- async function request(kind:'welcome'|'insights'|'assistant',body?:unknown,signal?:AbortSignal){const path=portal?`/api/student-portal/${kind}`:`/api/student-${kind}`,r=await fetch(API_URL+path,{method:body?'POST':'GET',cache:'no-store',signal,headers:{Authorization:`Bearer ${token}`,...(body?{'Content-Type':'application/json'}:{})},...(body?{body:JSON.stringify(body)}:{})});const d=await r.json();if(!r.ok)throw Error(d.error??'İşlem tamamlanamadı.');return d;}
+ async function request(kind:'welcome'|'insights'|'assistant',body?:unknown,signal?:AbortSignal){const path=portal?`/api/student-portal/${kind}`:`/api/student-${kind}`,r=await fetch(API_URL+path,{method:body?'POST':'GET',cache:'no-store',signal:AbortSignal.any([...(signal?[signal]:[]),AbortSignal.timeout(20000)]),headers:{Authorization:`Bearer ${token}`,...(body?{'Content-Type':'application/json'}:{})},...(body?{body:JSON.stringify(body)}:{})});const d=await r.json();if(!r.ok)throw Error(d.error??(r.status===429?'Çok sık istek gönderildi. Bir dakika bekleyip yeniden dene.':'İşlem tamamlanamadı.'));return d;}
  useEffect(()=>{const c=new AbortController();if(!token){setWelcome({message:'Hoş geldin! Yayımlanmış sonuç özetlerin seni bekliyor.',highlights:[],latest:null,announcements:(publicWelcome?.announcements??[]).map(a=>({...a,kind:'GENERAL' as const,date:a.date??''}))});return;}
  void request('welcome',undefined,c.signal).then(d=>{if(c.signal.aborted)return;try{const key='ks-student-welcome-seen';if(d.latest?.id){if(sessionStorage.getItem(key)===d.latest.id)d.highlights=[];sessionStorage.setItem(key,d.latest.id);}}catch{}setWelcome(d)}).catch(e=>{if(!c.signal.aborted)setError(e.message)});
  return()=>{c.abort();generation.current++;pendingRequest.current?.abort();cancelAnimationFrame(followFrame.current)};},[token,portal]);
  useEffect(()=>{cancelRequest();setActiveReply(null);setContext(examContextId?{examId:examContextId}:{});},[examContextId]);
- async function openAnalysis(){if(!token){onRequirePersonal?.('Analizim');return;}setShowAnalysis(true);if(insights){analysis.current?.scrollIntoView({block:'start'});return;}if(lock.current)return;lock.current=true;setBusy(true);setError('');const version=generation.current,c=new AbortController();pendingRequest.current=c;try{const d=await request('insights',undefined,c.signal);if(version===generation.current)setInsights(d);}catch(e){if(version===generation.current)setError((e as Error).message);}finally{if(version===generation.current){lock.current=false;setBusy(false);}}}
+ async function openAnalysis(){if(!token){onRequirePersonal?.('Analizim');return;}setShowAnalysis(true);if(insights){analysis.current?.scrollIntoView({block:'start'});return;}if(lock.current)return;lock.current=true;setBusy(true);setError('');const version=generation.current,c=new AbortController();pendingRequest.current=c;try{const d=await request('insights',undefined,c.signal);if(version===generation.current)setInsights(d);}catch(e){if(version===generation.current)setError(((e as Error).name==='TimeoutError'?'Yanıt zaman aşımına uğradı. Yeniden deneyebilirsin.':(e as Error).message));}finally{if(version===generation.current){lock.current=false;setBusy(false);}}}
  useEffect(()=>{if(showAnalysisInitially)void openAnalysis();},[showAnalysisInitially]);
  async function ask(question:string){if(!token){onRequirePersonal?.(question);return;}if(lock.current||!question.trim())return;
  setPendingQuestion(question);setRequestNotice('');lock.current=true;setBusy(true);setError('');const version=generation.current,c=new AbortController();pendingRequest.current=c;
@@ -48,9 +49,16 @@ function StudentWorkspaceSession({token,portal=false,onReport,onResults,showAnal
  const history=conversation.current;followChat.current=!history||history.scrollHeight-history.scrollTop-history.clientHeight<48;
  const id=messageId();setActiveReply(id);setChat(current=>{const next=appendReply(current,{id,question,reply});completed.current=new Set([...completed.current].filter(key=>next.some(m=>m.id===key)));return next});
  setContext(reply.context??{});setMessage(current=>current.trim()===question.trim()?'':current);onQuestionHandled?.();
- }catch(e){if(version===generation.current&&!c.signal.aborted)setError((e as Error).message)}finally{if(version===generation.current){lock.current=false;setBusy(false);setPendingQuestion('');pendingRequest.current=null}}
+ }catch(e){if(version===generation.current&&!c.signal.aborted)setError(((e as Error).name==='TimeoutError'?'Yanıt zaman aşımına uğradı. Yeniden deneyebilirsin.':(e as Error).message))}finally{if(version===generation.current){lock.current=false;setBusy(false);setPendingQuestion('');pendingRequest.current=null}}
  }
- useEffect(()=>{const history=conversation.current;if(!history||!chat.length)return;if(followChat.current){history.scrollTop=history.scrollHeight;setNewReply(false);}else setNewReply(true);},[chat]);
+ useEffect(()=>{const history=conversation.current;if(!history||!chat.length)return;if(followChat.current){history.scrollTop=history.scrollHeight;setNewReply(false);}else setNewReply(true);},[chat,pendingQuestion]);
+ useEffect(()=>{
+  const history=conversation.current;if(!history)return;
+  const observer=new ResizeObserver(()=>{if(followChat.current){history.scrollTop=history.scrollHeight;}});
+  for(const child of history.children)observer.observe(child);
+  return()=>observer.disconnect();
+ },[chat,pendingQuestion]);
+ useEffect(()=>{const viewport=window.visualViewport;const update=()=>document.documentElement.style.setProperty('--assistant-viewport',`${viewport?.height??window.innerHeight}px`);update();viewport?.addEventListener('resize',update);return()=>{viewport?.removeEventListener('resize',update);document.documentElement.style.removeProperty('--assistant-viewport');};},[]);
  useEffect(()=>{if(token&&initialQuestion)void ask(initialQuestion);},[token,initialQuestion]);
  function action(a:NonNullable<Reply['actions']>[number]){if(a.kind==='analysis')void openAnalysis();else if(a.kind==='report'&&a.id)onReport(a.id);else if(a.kind==='exams'||a.kind==='files')onNavigate?.(a.kind);else onResults();}
  return <section className="student-workspace" aria-label="Öğrenci çalışma alanı"><header className="student-workspace-heading"><div><span className="hero-tag">KENDİ SONUÇLARINLA ÇALIŞ</span><h2>{displayName?`Hoş geldin, ${displayName}.`:'Hoş geldin.'}</h2><PanelGreeting/><p>{welcome?.message??'Yayımlanmış sonuçların ve duyuruların kontrol ediliyor…'}</p></div><button className="button button-navy" disabled={busy} onClick={()=>void openAnalysis()} data-help-id="student-analysis-open">Analizim</button></header>
@@ -62,7 +70,7 @@ function StudentWorkspaceSession({token,portal=false,onReport,onResults,showAnal
  <details className="assistant-more-questions"><summary data-help-id="student-workspace-3x">Diğer örnek sorular</summary><StudentAssistantQuestionPicker onSelect={setMessage}/></details>
  <div hidden={!chat.length&&!pendingQuestion} ref={conversation} className="assistant-conversation" role="log" aria-label="Asistan yanıtları" aria-live="polite" onScroll={e=>{const el=e.currentTarget;followChat.current=el.scrollHeight-el.scrollTop-el.clientHeight<48;if(followChat.current)setNewReply(false)}}>
  {chat.map(c=><article key={c.id} data-message-id={c.id}><p className="assistant-question">{c.question}</p><AssistantReply reply={c.reply} id={c.id} animate={activeReply===c.id&&!completed.current.has(c.id)} onComplete={()=>{completed.current.add(c.id);setActiveReply(current=>current===c.id?null:current);if(followChat.current){cancelAnimationFrame(followFrame.current);followFrame.current=requestAnimationFrame(()=>{const el=conversation.current;if(el)el.scrollTop=el.scrollHeight})}}} onAction={action} onAsk={ask} busy={busy} question={c.question}/></article>)}
- {pendingQuestion&&<article className="assistant-pending"><p className="assistant-question">{pendingQuestion}</p><p className="assistant-loading" role="status"><span className="assistant-typing-dots" aria-hidden="true"><i/><i/><i/></span> Yanıt hazırlanıyor…</p></article>}
+ {pendingQuestion&&<article className="assistant-pending"><p className="assistant-question">{pendingQuestion}</p><p className="assistant-loading"><AssistantThinking/></p></article>}
  </div>{newReply&&<button data-help-id="student-workspace-12" type="button" className="assistant-new-reply" onClick={()=>{const el=conversation.current;if(el)el.scrollTop=el.scrollHeight;followChat.current=true;setNewReply(false)}}>Yeni yanıt ↓</button>}
  <AssistantComposer value={message} onChange={setMessage} role={role} busy={busy} onSend={()=>void ask(message)} onStop={()=>{cancelRequest();setRequestNotice('Yanıt bekleme durduruldu. Sorunu düzenleyip yeniden gönderebilirsin.');}}/>
  {requestNotice&&<p className="assistant-request-notice" role="status">{requestNotice}</p>}

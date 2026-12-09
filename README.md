@@ -1,3 +1,5 @@
+> Güncel yerel sürüm: **v1.7.3 — öğrenci araç erişimi, asistan ve güvenli kısa yayın akışı**. [Teslim raporu, test sınırları ve çalıştırılabilir yayın/geri dönüş komutları](docs/v173-release-report.md). Yeni migration/bağımlılık yok. Yerel çalışma henüz commit/push/canlı yayın yapılmadan hazırlanmıştır. Aşağıdaki eski sürüm bilgileri tarihseldir.
+
 > Güncel yerel sürüm: **v1.7.2 — ortak asistan arayüzü ve yayın hazırlığı**. [Teslim raporu](docs/v172-release-report.md) · [Canlı yayın ve geri dönüş planı](docs/v172-live-readiness.md). Kabul edilen stabilizasyon `56b65a1` commit'inde korunur. Canlı yayın için ayrıca kullanıcı onayı gerekir.
 
 > Güncel yerel sürüm: **v1.3.5**. [Sürüm raporu](docs/v135-release-report.md) ve [dağıtım prosedürü](DEPLOYMENT.md). Yeni migration hazırdır; canlıya uygulanmamıştır. Mağaza varsayılan kapalıdır. Öğrenci erişimi akademik yıl ve doğrulanmış sonuç bağlantılarıyla çalışır.

@@ -28,3 +28,6 @@ __pycache__/
 
 # Generated PDF QA artifacts
 output/pdf/
+
+# Exclusive Quick Deploy operator lock (never release content).
+.quick-deploy.lock

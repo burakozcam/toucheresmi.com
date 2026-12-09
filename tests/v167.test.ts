@@ -15,7 +15,7 @@ test('v167 low-entropy proof is keyed and bound to purpose, operation and exact 
  assert.notEqual(h,recoveryDigest('grant','challenge-a','000123'));assert.notEqual(h,recoveryDigest('otp','challenge-b','000123'));assert.notEqual(h,recoveryDigest('otp','challenge-a','123'));}finally{env.MFA_ENCRYPTION_KEY=saved;}
 });
 test('v167 mail templates include text alternatives, policy, trusted links and escaped secrets without tracking',()=>{
- for(const kind of ['RECOVERY','TEMPORARY','CHANGED'] as const){const m=passwordMail(kind,kind==='CHANGED'?undefined:'000123',true);assert(m.text.includes('kurumsalsinav.com'));assert(m.html.includes('max-width:600px'));assert(m.html.includes('cid:ks-brand'));assert(m.text.includes(kind==='RECOVERY'?'10 dakika':kind==='TEMPORARY'?'30 dakika':'yer almaz'));assert(!/tracking|pixel|<script/i.test(m.html));}
+ for(const kind of ['RECOVERY','TEMPORARY','CHANGED'] as const){const m=passwordMail(kind,kind==='CHANGED'?undefined:'000123',true);assert(m.text.includes('kurumsalsinav.com'));assert(m.html.includes('max-width:580px'));assert(m.html.includes('cid:ks-brand'));assert(m.text.includes(kind==='RECOVERY'?'10 dakika':kind==='TEMPORARY'?'30 dakika':'yer almaz'));assert(!/tracking|pixel|<script/i.test(m.html));}
  const bad=passwordMail('RECOVERY','<img src=x onerror=alert(1)>');assert(!bad.html.includes('<img src=x'));assert(bad.html.includes('&lt;img'));assert.equal(escapeHtml('"<&\''),'&quot;&lt;&amp;&#39;');
  const changed=passwordMail('CHANGED');assert(!changed.text.includes('000123'));assert(!changed.html.includes('font-family:monospace'));
 });

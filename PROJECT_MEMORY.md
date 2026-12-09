@@ -1,5 +1,30 @@
 # Kurumsal Sınav — Proje hafızası
 
+Güncel yerel çalışma: **v1.7.3**, 10 Aralık 2026. Kullanıcının `173` metin belgesi + ek 26. madde; önceki yarım 17 dosya/192 ekleme/54 silme korundu. Portal öğrenci PDF oturumu, yayın/yedek/geri dönüş, rol bazlı şifre, ortak asistan ve e-posta/ileti tercihleri geliştirildi. [Tam rapor ve minimum komutlar](docs/v173-release-report.md). **Commit/push/canlı yayın/canlı DB işlemi yapılmadı.** Aşağıdaki v1.7.2 ve eski notlar tarihseldir.
+
+## Kalıcı canlı ortam — kullanıcının v1.7.2 yayın bildirimi
+
+- cPanel / Metis, Passenger, Node.js 22; repo `burakozcam/toucheresmi.com`, dal `main`.
+- Kaynak `/home/kurums22/github-deploy`; API `/home/kurums22/api`; Web `/home/kurums22/web`.
+- Node: `/home/kurums22/nodevenv/api/22/bin/node` ve `/home/kurums22/nodevenv/web/22/bin/node`.
+- Adresler `https://api.kurumsalsinav.com` ve `https://kurumsalsinav.com`; PostgreSQL/Prisma. DB’nin halen Neon’da olduğu bu çalışmada teyit edilmedi.
+- Ortam cPanel Setup Node.js App üzerinden; canlı API `.env` dosyası yok. cPanel değişkenleri normal terminale otomatik gelmez. `.env` aramak/yazmak yayın ön koşulu değildir. Storage mevcut; gerçek yapılandırma cPanel’de korunmalı.
+- Kullanıcının v1.7.2 yayın commit’i `63492714bdbc17b9e909e83d3f2fa9505e8aa682`; 44 migration doğrulanmış. Önceki yayının `verify-release` başarılı çıktısı kaydedilmemiş.
+- Önceki API/Web/nodevenv/storage yedeği `/home/kurums22/release-backups/pre-v172-20261208-233245`. **DB yedeği alınamamış; pg_dump/pg_restore yok; restore provası yapılmamış.** Bu eksiklik yeni uygulama yedeğiyle kapanmaz. Sırları hafızaya/loga/Git’e yazmayın.
+
+## v1.7.3 devam ve yayın kuralları
+
+- Portal/numara oturumları genel hesap JWT’sinden farklıdır. Araç erişimi `/api/student-portal/tools/authorize` üzerinden mevcut portal kapsamıyla doğrulanır. `ks-tool-kind` yalnız hangi doğrulayıcının kullanılacağını seçer; tek başına yetki vermez. `requireAuth` genel endpoint’lerde portal token kabul etmez.
+- Normal hesap şifresi 6–128; SUPER_ADMIN/SCHOOL_ADMIN 15–128. `apps/api/lib/password-policy.ts` ortak kural/gösterge; güçlü eski `newPasswordSchema` korunur, normal giriş akışları `normalPasswordSchema` kullanır. Rol yazım transaction’ında da kontrol edilir; geçmiş şifreleri değiştirmeyin.
+- Asistan yerel kural motorudur, ücretli LLM çağrısı yok. 30/dakika IP+yol limiter, 500 karakter, son beş sonuç ve 12 mesaj korunur. İstemci isteği 20 saniye; iptal sunucu DB işinin iptali sayılmaz. Tek scroll/820 px, FMT action-spinner “Düşünüyor…”, shared logo/demo. Eski `.student-panel-v158 .assistant-form` önemli marj kuralına dikkat edin.
+- İleti tercihleri mevcut AuditLog’daki `EMAIL_MARKETING_PREFERENCE` iş geçmişiyle saklanır; bu aksiyon retention dışında kalmalı. Varsayılan izin yoktur; opt-in yetişkin beyanıyla. İmzalı çıkış bağlantısı URL fragment’indedir. Marketing gönderim kategorisi hukuki/İYS hazırlığına kadar kodda kapalı; işlemsel mail etkilenmez. Yeni migration/bağımlılık yok.
+- Ortak e-posta şablonu CID tek logo, HTML+text. “Company logo” kaynağı ve Outlook spam nedeni ham gerçek mail/header olmadan kanıtlanmadı. DNS SPF/DKIM ve DMARC p=none var; kayıt değişikliği yapılmadı. Tam hukuki aydınlatma/işletme kimliği ve çocuk/yasal temsilci süreçleri sahibi tarafından tamamlanmalı.
+- Sunucuda siteyi durdurmadan 3 komut: `cd /home/kurums22/github-deploy`, `git pull --ff-only`, `/home/kurums22/nodevenv/web/22/bin/node scripts/quick-publish.cjs`. Gerekirse DATABASE_URL’yi gizli etkileşimli girişle ister; diske yazmaz. Main temizliği, disk/Node/lock/DB kapısı, staging build, API/Web dosya yedeği, restart ve JS/CSS/commit/health doğrulaması dahildir.
+- Quick Deploy `.env`/storage/nodevenv’yi değiştirmez; migration/generate/install/seed/reset otomatik yapmaz. Uygulama yedekleri özel `release-backups/quick-*`; son kayıt `latest-quick.json`. Geri dönüş `quick-publish.cjs rollback`, iki uygulamayı birlikte geri yükler; DB veya kullanıcı dosyalarını restore/silmez. Sıfır kesinti/atomik release garantisi yok.
+- Yerel 449 Node regresyonu ve 54 yayın testi; 8 üyelik/SMTP/MFA + 14 platform/kurum + 6 yeni HTTP grubu geçti. API/Web build, Prisma/44 checksum, yerel release doğrulaması geçti. Son tarayıcı kanıtı `test-results/v173/browser.json`, e-posta HTML görünüm kanıtı `mail-browser.json`; bunlar canlı, gerçek Google CAPTCHA, Gmail/Outlook veya telefon klavyesi kanıtı değildir.
+- Bu hesapta kurulu Playwright: `/home/burak/.cache/codex-runtimes/codex-primary-runtime/dependencies/node/node_modules/playwright`; yeni browser betiği `KS_PLAYWRIGHT_MODULE` alır. Node 22.23.5. İzole test DB yalnız `tests/e2e/stabilization-env.cjs` sözleşmesindeki localhost’tur; canlı bağlantıyı testlere vermeyin.
+- Başlangıçtaki `docs/v149-page-stage.patch` ayrı kullanıcı dosyasıdır; uygulamayın/silmeyin ve bu release’e otomatik eklemeyin.
+
 Güncel yerel çalışma: **v1.7.2**, 8 Aralık 2026. Asistanın metin/API/yetki altyapısı korunarak karşılama, mesaj alanı, kopyalama/durdurma ve ortak ana sayfa tanıtımı yenilendi. Kabul edilen stabilizasyon `56b65a1` commit'inde. [Teslim raporu](docs/v172-release-report.md) ve [yayın/geri dönüş hazırlığı](docs/v172-live-readiness.md). Canlı yayın, push ve canlı DB işlemi yapılmadı; CAPTCHA takip kodu açık. Aşağıdaki eski sürüm notları tarihseldir.
 
 Son güncelleme: 23 Kasım 2026 · v1.4.2 yerel çalışma · **READY FOR STAGING**, üretim yayını yapılmadı. Son rapor: `docs/v142-release-report.md`; dağıtım kontrolü: `DEPLOYMENT.md` v1.4.2 bölümü. 1. maddedeki işaretli renk alanı referanssız olduğundan KISMEN; v1.4.1 bağımlılık uyarıları ve canlı ortam kabulü açıktır. Bu dosya sır içermez. Yeni oturumda önce bu dosyayı, `git status` çıktısını ve son sürüm raporunu okuyun.

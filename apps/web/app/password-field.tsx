@@ -1,8 +1,9 @@
 "use client";
-import {useEffect,useId,useState,type InputHTMLAttributes} from "react";
-type Props=Omit<InputHTMLAttributes<HTMLInputElement>,"type">&{name:string;pending?:boolean;newPassword?:boolean};
-export default function PasswordField({name,pending=false,newPassword=false,required=true,value,onChange,...props}:Props){
- const [show,setShow]=useState(false),[draft,setDraft]=useState(""),id=useId();const current=String(value??draft);
+import React,{useEffect,useId,useState,type InputHTMLAttributes} from "react";
+import {passwordStrength,passwordMinimum} from '../../api/lib/password-policy';
+type Props=Omit<InputHTMLAttributes<HTMLInputElement>,"type">&{name:string;pending?:boolean;newPassword?:boolean;policyRole?:string};
+export default function PasswordField({name,pending=false,newPassword=false,policyRole,required=true,value,onChange,...props}:Props){
+ const [show,setShow]=useState(false),[draft,setDraft]=useState(""),id=useId();const current=String(value??draft),minimum=props.minLength??passwordMinimum(policyRole),strength=passwordStrength(current,minimum);
  const [symbols,setSymbols]=useState("");
  useEffect(()=>{
    if(!pending)return;
@@ -14,5 +15,5 @@ export default function PasswordField({name,pending=false,newPassword=false,requ
    const timer=window.setInterval(()=>{if(++frame<5)tick();else{setSymbols("");clearInterval(timer);}},80);
    return ()=>{clearInterval(timer);setSymbols("");};
  },[pending]);
- return <div className="password-field"><div className="password-input-wrap"><input data-help-id="password-field-1" {...props} id={props.id??id} name={name} readOnly={pending||props.readOnly} type={show&&!pending?"text":"password"} value={current} onChange={e=>{setDraft(e.target.value);onChange?.(e);}} autoComplete={props.autoComplete??(newPassword?"new-password":"current-password")} minLength={newPassword?15:props.minLength} maxLength={128} required={required}/>{pending&&<span aria-hidden="true" className="login-mask"><span>{symbols||"••••••••"}</span> 🔒</span>}<button hidden={pending} data-help-id="password-field-2" type="button" className="password-toggle" aria-label={show?"Şifreyi gizle":"Şifreyi göster"} aria-pressed={show} aria-controls={props.id??id} onClick={()=>setShow(v=>!v)}><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/>{show&&<path d="m3 3 18 18"/>}</svg></button></div>{newPassword&&<small aria-live="polite">{Array.from(current).length>=15?"✓ Uzunluk uygun":"En az 15 karakter; kelimeler ve boşluk kullanabilirsiniz."} Yaygın şifreler kabul edilmez. En fazla 128 karakter.</small>}</div>;
+ return <div className="password-field"><div className="password-input-wrap"><input data-help-id="password-field-1" {...props} id={props.id??id} name={name} readOnly={pending||props.readOnly} type={show&&!pending?"text":"password"} value={current} onChange={e=>{setDraft(e.target.value);onChange?.(e);}} autoComplete={props.autoComplete??(newPassword?"new-password":"current-password")} minLength={newPassword?minimum:props.minLength} maxLength={128} required={required}/>{pending&&<span aria-hidden="true" className="login-mask"><span>{symbols||"••••••••"}</span> 🔒</span>}<button hidden={pending} data-help-id="password-field-2" type="button" className="password-toggle" aria-label={show?"Şifreyi gizle":"Şifreyi göster"} aria-pressed={show} aria-controls={props.id??id} onClick={()=>setShow(v=>!v)}><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/>{show&&<path d="m3 3 18 18"/>}</svg></button></div>{newPassword&&<div className="password-strength" data-level={strength.level} aria-live="polite"><span className="password-strength-track" aria-hidden="true"><i/></span><small>{current?strength.label:`En az ${minimum} karakter kullanın.`} · En fazla 128 karakter. Minimum uzunluk güçlü şifre anlamına gelmez.</small></div>}</div>;
 }

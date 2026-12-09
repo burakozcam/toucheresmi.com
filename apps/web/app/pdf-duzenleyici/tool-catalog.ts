@@ -125,4 +125,22 @@ export const pdfToolCatalog = [
     group: "image",
     seoDescription: "Görselleri belirlediğiniz piksel ölçülerine veya hedef dosya boyutuna göre yeniden boyutlandırın.",
   },
+  {
+    id: "image-blur",
+    title: "Resim Bulanıklaştırıcı",
+    description: "PNG / JPEG / WebP → yüzdeyle ayarlanabilir bulanıklık",
+    icon: "◌",
+    mode: "image",
+    group: "image",
+    seoDescription: "Görselinizin bulanıklık düzeyini yüzdeyle ayarlayın ve yeni dosya olarak indirin.",
+  },
+  {
+    id: "audio-cutter",
+    title: "Müzik Kesici",
+    description: "Ses dosyası → seçtiğiniz bölümü kesip indirin",
+    icon: "♫",
+    mode: "audio",
+    group: "audio",
+    seoDescription: "Ses dosyanızın başlangıç ve bitiş zamanlarını belirleyerek istediğiniz bölümü WAV olarak indirin.",
+  },
 ] as const;

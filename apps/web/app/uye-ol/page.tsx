@@ -12,6 +12,7 @@ type Stage="details"|"code"|"password";
 type Challenge={id:string;email:string;firstName:string;lastName:string;expiresAt:number;resendAt:number};
 
 export default function MemberSignupPage(){
+  const [marketingOptIn,setMarketingOptIn]=useState(false),[adultConfirmed,setAdultConfirmed]=useState(false);
   const [stage,setStage]=useState<Stage>("details"),[firstName,setFirstName]=useState(""),[lastName,setLastName]=useState(""),[email,setEmail]=useState(""),[code,setCode]=useState(""),[grant,setGrant]=useState(""),[challenge,setChallenge]=useState<Challenge|null>(null),[humanToken,setHumanToken]=useState(""),[attempt,setAttempt]=useState(0),[busy,setBusy]=useState(false),[error,setError]=useState(""),[notice,setNotice]=useState(""),[now,setNow]=useState(Date.now());
   const heading=useRef<HTMLHeadingElement>(null);
   useEffect(()=>{const timer=window.setInterval(()=>setNow(Date.now()),1000);return()=>window.clearInterval(timer);},[]);
@@ -47,7 +48,7 @@ export default function MemberSignupPage(){
       }
       const form=new FormData(event.currentTarget),password=String(form.get("password")??""),confirmation=String(form.get("confirmation")??"");
       if(password!==confirmation)throw new Error("Şifreler eşleşmiyor.");
-      const result=await call("complete",{challengeId:challenge.id,grant,password});
+      const result=await call("complete",{challengeId:challenge.id,grant,password,marketingOptIn,adultConfirmed});
       if(!result?.token||!result.user||result.user.role!=="MEMBER")throw new Error("Hesap oluşturuldu ancak oturum başlatılamadı. Giriş ekranından devam edin.");
       sessionStorage.setItem("kurumsal-auth-token",result.token);sessionStorage.setItem("kurumsal-auth-user",JSON.stringify(result.user));location.assign("/araclar");
     }catch(cause){setError(cause instanceof Error?cause.message:"İşlem tamamlanamadı. Yeniden deneyin.");}
@@ -95,7 +96,10 @@ export default function MemberSignupPage(){
         {stage==="password"&&<>
           <label>Yeni şifre<PasswordField name="password" autoComplete="new-password" newPassword required/></label>
           <label>Yeni şifreyi tekrar girin<PasswordField name="confirmation" autoComplete="new-password" newPassword required/></label>
-          <p className="member-signup-countdown">En az 15 karakter kullan; yaygın şifrelerden kaçın.</p>
+          <p className="member-signup-countdown">En az 6 karakter kullan; yaygın şifrelerden kaçın.</p>
+          <p className="field-help">Hesap oluşturarak <Link href="/kullanim-kosullari" target="_blank">Kullanım Koşulları’nı</Link> kabul etmiş olursunuz. Kişisel verilerinizin nasıl işlendiği hakkında <Link href="/verilerinizin-guvenligi#aydinlatma" target="_blank">KVKK ve veri işleme bilgilendirmesini</Link> inceleyebilirsiniz.</p>
+          <label className="checkbox-row"><input data-help-id="member-marketing-choice" type="checkbox" checked={marketingOptIn} onChange={e=>setMarketingOptIn(e.target.checked)}/>KurumsalSınav’ın yenilikleri, duyuruları ve kampanyaları hakkında e-posta almak istiyorum. (İsteğe bağlı)</label>
+          {marketingOptIn&&<label className="checkbox-row"><input data-help-id="member-marketing-adult" type="checkbox" required checked={adultConfirmed} onChange={e=>setAdultConfirmed(e.target.checked)}/>18 yaşını doldurdum. İznimi Hesabım bölümünden geri alabilirim.</label>}
           <button className="button button-navy" disabled={busy}>{busy?"Hesap oluşturuluyor…":"Ücretsiz hesabımı oluştur"}</button>
           <button type="button" className="member-signup-text-button" onClick={async()=>{if(!challenge)return;setBusy(true);setError("");try{await call("cancel",{challengeId:challenge.id});setChallenge(null);setGrant("");setStage("details");}catch(cause){setError(cause instanceof Error?cause.message:"Kayıt iptal edilemedi.");}finally{setBusy(false);}}} disabled={busy}>Baştan başla</button>
         </>}

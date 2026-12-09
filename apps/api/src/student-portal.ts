@@ -1,3 +1,4 @@
+import {pdfToolIds} from '../lib/dealer-capabilities';
 import {reportBenchmarks} from "./report-benchmarks";
 import {studentNotices} from '../lib/student-notices';
 import {numberEntryInput,resolveNumberEntry,issueNumberAccess,authorizedNumberAccess,numberReportId} from './student-number-access';
@@ -216,6 +217,13 @@ export async function portalResults(portal:any):Promise<any[]>{
  if(result.schoolId!==portal.schoolId||result.academicYear&&result.academicYear!==portal.academicYear||!result.studentPublished||isDeleted(result.snapshot)||output.some(row=>row.resultId===result.id))continue;const snapshot=result.snapshot as any;const students=snapshot.data.students.filter((s:any)=>matchesPortalStudent(s,grant.identityKey));if(students.length!==1||portal.identityHash&&students[0].identityHash&&portal.identityHash!==students[0].identityHash)continue;
  const student=students[0],own=privateResult(snapshot,student.id);own.data.students[0].name=maskStudent(student.name);own.summary=own.summary.map((s:any)=>({id:s.id,score:s.score,net:s.net,lessons:s.lessons}));output.push({resultId:result.id,keyId:result.keyId,grantId:grant.id,academicYear:portal.academicYear,examName:snapshot.keyName,createdAt:result.createdAt,report:{...own,outcomes:studentExam(snapshot,student.id,grant.id,result.createdAt).outcomes},snapshot,student,reportSchoolId:result.schoolId,reportKeyId:result.keyId});
  }const dates=await prisma.publishedAnswerKey.findMany({where:{opticalKey:{id:{in:output.map(row=>row.reportKeyId)}}},select:{examDate:true,publisher:{select:{id:true,name:true,logo:{select:{updatedAt:true}}}},opticalKey:{select:{id:true}}}});return output.map(row=>({...row,examDate:dates.find(d=>d.opticalKey?.id===row.reportKeyId)?.examDate??null,publisher:dates.find(d=>d.opticalKey?.id===row.reportKeyId)?.publisher}));}
+// Tool access validates the existing scoped portal capability; it creates no account session.
+publicPortal.get('/tools/authorize',wrap(async(q,r)=>{
+ await authorizedPortal(q,true);
+ const tool=String(q.query.tool??'');
+ if(tool&&!pdfToolIds.includes(tool as any))throw new SecurityError(400,'Geçersiz araç.');
+ r.json({allowed:pdfToolIds});
+}));
 publicPortal.get("/session",wrap(async(q,r)=>{
  const portal=await authorizedPortal(q,false);
  const [school,settings]=await Promise.all([prisma.school.findUniqueOrThrow({where:{id:portal.schoolId},select:{name:true}}),prisma.schoolResultYear.findUnique({where:{schoolId_academicYear:{schoolId:portal.schoolId,academicYear:portal.academicYear}}})]);

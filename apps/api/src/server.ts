@@ -1,3 +1,4 @@
+import {emailPreferencesRouter} from './email-preferences';
 import {isTransactionConflict} from './transaction-conflicts';
 import {documentCatalogRouter} from './catalog-routes';
 import {examVisibilityRouter} from './exam-visibility';
@@ -36,7 +37,7 @@ import { SecurityError } from "./security-errors";
 import sharp from "sharp";
 import {examAuthoringRouter,optimizedCover} from "./exam-authoring";
 import {encryptShareToken} from "./share-security";
-import {hashPassword,verifyPassword,newPasswordSchema} from "./passwords";
+import {hashPassword,verifyPassword,normalPasswordSchema,rolePasswordProblem} from "./passwords";
 import {configuredNewExamProfile} from "./scoring-profile";
 import {presentPublisherNames} from "../lib/publisher-display";
 import {testCenterRouter} from "./test-center";
@@ -322,8 +323,11 @@ app.use('/api/exam-analytics',examAnalyticsRouter);
 app.use("/api/admin", publisherTransferRouter);
 
 app.get("/api/health", (_request, response) => {
+  const buildInfoFile=path.join(__dirname,"build-info.json");
+  let commit="";
+  try { const value=JSON.parse(fs.readFileSync(buildInfoFile,"utf8"));if(typeof value.commit==="string"&&/^[0-9a-f]{40,64}$/i.test(value.commit))commit=value.commit; } catch {}
   response.setHeader("Cache-Control", "no-store");
-  response.json({ status: "ok", version: API_VERSION });
+  return prisma.$transaction(async tx=>{await tx.$executeRaw`SET LOCAL statement_timeout = '3000ms'`;await tx.$queryRaw`SELECT 1`;},{maxWait:3000,timeout:4000}).then(()=>response.json({status:"ok",version:API_VERSION,commit,database:"ok"})).catch(()=>response.status(503).json({status:"unavailable",version:API_VERSION,commit,database:"unavailable"}));
 });
 
 
@@ -433,32 +437,34 @@ app.post("/api/admin/users", requireAuth, requireRole(Role.SUPER_ADMIN), async (
 });
 app.post("/api/auth/setup", async (request, response, next) => {
   response.setHeader("Cache-Control", "no-store");
-  const parsed = z.object({ token: z.string().regex(/^[A-Za-z0-9_-]{43}$/), password: newPasswordSchema }).safeParse(request.body);
-  if (!parsed.success) { response.status(400).json({ error: "Bağlantı veya şifre geçersiz. Şifre en az 15 karakter olmalı ve yaygın bir şifre olmamalıdır." }); return; }
+  const parsed = z.object({ token: z.string().regex(/^[A-Za-z0-9_-]{43}$/), password: normalPasswordSchema }).safeParse(request.body);
+  if (!parsed.success) { response.status(400).json({ error: "Bağlantı veya şifre geçersiz. Şifre en az 6 karakter olmalı; yönetici hesaplarında en az 15 karakter gerekir. Yaygın şifreler kabul edilmez." }); return; }
   try {
     const setupTokenHash = crypto.createHash("sha256").update(parsed.data.token).digest("hex");
-    const passwordHash = await hashPassword(parsed.data.password);
     const user=await prisma.$transaction(async tx=>{
       const candidate=await tx.user.findUnique({where:{setupTokenHash}});
       if(!candidate||!candidate.active||!candidate.mustChangePassword||!candidate.setupExpiresAt||candidate.setupExpiresAt<=new Date())return null;
-      const result=await tx.user.updateMany({where:{id:candidate.id,setupTokenHash,setupExpiresAt:{gt:new Date()},active:true,mustChangePassword:true},data:{passwordHash,mustChangePassword:false,setupTokenHash:null,setupExpiresAt:null}});
+      const issue=rolePasswordProblem(parsed.data.password,candidate.role);if(issue)throw new SecurityError(400,issue);
+      const passwordHash=await hashPassword(parsed.data.password);
+      const result=await tx.user.updateMany({where:{id:candidate.id,setupTokenHash,setupExpiresAt:{gt:new Date()},active:true,mustChangePassword:true,role:candidate.role},data:{passwordHash,mustChangePassword:false,setupTokenHash:null,setupExpiresAt:null}});
       if(result.count)await tx.fmtShare.updateMany({where:{category:"MEMBERSHIP",targetId:candidate.id,tokenHash:setupTokenHash,usedAt:null},data:{usedAt:new Date()}});
       return result.count?candidate:null;
     });
     if(!user){response.status(400).json({error:"Bağlantının süresi dolmuş veya daha önce kullanılmış."});return;}
     await prisma.trustedDevice.updateMany({where:{userId:user.id},data:{revokedAt:new Date()}});
-    await completePasswordLogin({...user,passwordHash,mustChangePassword:false},request,response);
+    await completePasswordLogin(await prisma.user.findUniqueOrThrow({where:{id:user.id}}),request,response);
   } catch (error) { next(error); }
 });
 const ownPasswordSchema = z.object({
   currentPassword: z.string().min(1).max(128),
-  newPassword: newPasswordSchema,
+  newPassword: normalPasswordSchema,
 });
 app.patch("/api/account/password", requireAuth, async (request: AuthenticatedRequest, response, next) => {
   const parsed = ownPasswordSchema.safeParse(request.body);
-  if (!parsed.success) { response.status(400).json({ error: "Yeni şifre 15–128 karakter olmalı; yaygın bir parola olmamalıdır." }); return; }
+  if (!parsed.success) { response.status(400).json({ error: "Yeni şifre 6–128 karakter olmalı; yönetici hesaplarında en az 15 karakter gerekir." }); return; }
   try {
     const current = await prisma.user.findUniqueOrThrow({ where: { id: request.user!.id } });
+    const issue=rolePasswordProblem(parsed.data.newPassword,current.role);if(issue)throw new SecurityError(400,issue);
     const temporaryOp=request.user!.passwordOperationId?await prisma.passwordOperation.findUnique({where:{id:request.user!.passwordOperationId}}):null;
     if (!await verifyPassword(parsed.data.currentPassword, temporaryOp?.secretHash||current.passwordHash)) { response.status(400).json({ error: "Geçerli / geçici şifre hatalı." }); return; }
     if (parsed.data.newPassword===parsed.data.currentPassword || await verifyPassword(parsed.data.newPassword, current.passwordHash)) { response.status(400).json({ error: "Yeni şifre önceki şifreden farklı olmalıdır." }); return; }
@@ -467,6 +473,7 @@ app.patch("/api/account/password", requireAuth, async (request: AuthenticatedReq
       await lockPasswordUser(tx,current.id);
       const user=await tx.user.findUniqueOrThrow({where:{id:current.id}});
       if(!user.active||user.passwordHash!==current.passwordHash)throw new SecurityError(409,"Hesap değişti. Yeniden giriş yapın.");
+      const policyIssue=rolePasswordProblem(parsed.data.newPassword,user.role);if(policyIssue)throw new SecurityError(400,policyIssue);
       const oldSession=await tx.authSession.findUniqueOrThrow({where:{id:request.user!.sessionId}});
       if(oldSession.revokedAt||+oldSession.expiresAt<=Date.now())throw new SecurityError(401,"Oturum sona erdi.");
       if(oldSession.passwordOperationId){
@@ -488,13 +495,13 @@ const registrationSchema = z.object({
   lastName: z.string().trim().min(2).max(80),
   phone: z.string().trim().min(7).max(30),
   email: z.string().trim().email().max(254),
-  password: newPasswordSchema,
+  password: normalPasswordSchema,
 });
 
 app.post("/api/auth/register", async (request, response, next) => {
   const parsed = registrationSchema.safeParse(request.body);
   if (!parsed.success) {
-    response.status(400).json({ error: "Kayıt bilgilerini kontrol edin. Şifre en az 15 karakter olmalı ve yaygın bir şifre olmamalıdır." });
+    response.status(400).json({ error: "Kayıt bilgilerini kontrol edin. Şifre en az 6 karakter olmalı; yönetici hesaplarında en az 15 karakter gerekir. Yaygın şifreler kabul edilmez." });
     return;
   }
 
@@ -945,7 +952,7 @@ app.delete(
 );
 
 const passwordResetSchema = z.object({
-  password: newPasswordSchema,
+  password: normalPasswordSchema,
 });
 
 app.patch(
@@ -956,7 +963,7 @@ app.patch(
     const parsed = passwordResetSchema.safeParse(request.body);
     const userId = getRouteParamId(request.params.id);
     if (!parsed.success || !userId) {
-      response.status(400).json({ error: "Yeni şifre 15–128 karakter olmalı; yaygın bir parola olmamalıdır." });
+      response.status(400).json({ error: "Yeni şifre 6–128 karakter olmalı; yönetici hesaplarında en az 15 karakter gerekir." });
       return;
     }
     try {
@@ -965,6 +972,7 @@ app.patch(
       const target=await prisma.$transaction(async tx=>{
         await lockPasswordUser(tx,userId);
         const user=await tx.user.findFirst({where:{id:userId,role:{notIn:[Role.SUPER_ADMIN,Role.TEMPORARY]}}});
+        if(user){const issue=rolePasswordProblem(parsed.data.password,user.role);if(issue)throw new SecurityError(400,issue);}
         if(!user)throw new SecurityError(404,"Kullanıcı bulunamadı.");
         await tx.user.update({where:{id:userId},data:{passwordHash,mustChangePassword:true,setupTokenHash:null,setupExpiresAt:null}});
         await invalidateCredentials(tx,userId);
@@ -2177,6 +2185,7 @@ app.use(memberActivityRouter);
 app.use(searchHistoryRouter);
 app.use(passwordRecoveryRouter);
 app.use(memberRegistrationRouter);
+app.use(emailPreferencesRouter);
 app.use(securityRouter);
 app.use(dealerRouter);
 app.use(answerPdfRouter);

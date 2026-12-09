@@ -1,10 +1,11 @@
+import {marketingChoice,recordEmailPreference} from './email-preferences';
 import crypto from "node:crypto";
 import express from "express";
 import { Prisma, Role } from "@prisma/client";
 import { z } from "zod";
 import { prisma } from "./db";
 import { env } from "./config";
-import { hashPassword, newPasswordSchema } from "./passwords";
+import { hashPassword, normalPasswordSchema } from "./passwords";
 import { issueSession } from "./auth-sessions";
 import { RequestLimiter } from "./rate-limit";
 import { mailConfigured } from "./mail-service";
@@ -26,11 +27,11 @@ const requestInput=z.object({
   humanToken:z.string().max(16384).optional(),
 }).strict();
 const verifyInput=z.object({challengeId:z.string().uuid(),code:z.string().regex(/^\d{6}$/)}).strict();
-const finishInput=z.object({challengeId:z.string().uuid(),grant:z.string().regex(/^[A-Za-z0-9_-]{43}$/),password:newPasswordSchema}).strict();
+const finishInput=z.object({challengeId:z.string().uuid(),grant:z.string().regex(/^[A-Za-z0-9_-]{43}$/),password:normalPasswordSchema,marketingOptIn:z.boolean().default(false),adultConfirmed:z.boolean().default(false)}).strict().refine(v=>marketingChoice.safeParse({marketingOptIn:v.marketingOptIn,adultConfirmed:v.adultConfirmed}).success,'Tanıtım izni için yetişkinlik beyanı gerekir.');
 
 export const memberRegistrationRouter=express.Router();
 memberRegistrationRouter.use("/api/auth/member-registration",(_q,r,n)=>{r.setHeader("Cache-Control","private, no-store");r.setHeader("Referrer-Policy","no-referrer");n();});
-const cleanupTimer=setInterval(()=>{void prisma.memberRegistrationChallenge.deleteMany({where:{expiresAt:{lt:new Date(Date.now()-24*60*60_000)}}}).catch(error=>{console.error("Member registration challenge cleanup failed",error);});},60*60_000);
+const cleanupTimer=setInterval(()=>{void prisma.memberRegistrationChallenge.deleteMany({where:{expiresAt:{lt:new Date(Date.now()-24*60*60_000)}}}).catch(error=>{console.error("Member registration challenge cleanup failed");});},60*60_000);
 cleanupTimer.unref();
 
 memberRegistrationRouter.post("/api/auth/member-registration/request",async(q,r,n)=>{
@@ -105,7 +106,7 @@ memberRegistrationRouter.post("/api/auth/member-registration/cancel",async(q,r,n
 
 memberRegistrationRouter.post("/api/auth/member-registration/complete",async(q,r,n)=>{
   const parsed=finishInput.safeParse(q.body);
-  if(!parsed.success){r.status(400).json({error:"Kayıt bilgileri veya şifre geçersiz. Şifre en az 15 karakter olmalı ve yaygın bir şifre olmamalıdır."});return;}
+  if(!parsed.success){r.status(400).json({error:"Kayıt bilgileri veya şifre geçersiz. Şifre en az 6 karakter olmalı ve yaygın bir şifre olmamalıdır."});return;}
   const {challengeId,grant,password}=parsed.data;
   try{
     const limit=await finishLimit.checkShared(challengeId);
@@ -125,6 +126,7 @@ memberRegistrationRouter.post("/api/auth/member-registration/complete",async(q,r
       }});
       await tx.user.update({where:{id:user.id},data:{lastLoginAt:now}});
       await tx.auditLog.create({data:{actorName:"Üye kaydı",action:"MEMBER_REGISTERED",targetType:"User",targetId:user.id,summary:"E-posta doğrulamalı Üye hesabı oluşturuldu."}});
+      await recordEmailPreference(tx,user.id,parsed.data.marketingOptIn,'registration',parsed.data.adultConfirmed);
       return issueSession({...user,lastLoginAt:now},q,{},tx);
     },{isolationLevel:Prisma.TransactionIsolationLevel.Serializable});
     r.status(201).json(session);

@@ -338,7 +338,7 @@ export default function PanelPage() {
     finally { setProfileSaving(false); }
   }
 
-  if (authUser?.mustChangePassword) return <PasswordSetup token={authToken} onComplete={() => location.reload()} />;
+  if (authUser?.mustChangePassword) return <PasswordSetup role={authUser?.role} token={authToken} onComplete={() => location.reload()} />;
   if (!authorized) return <main className="panel-session-screen"><SessionGate message={authStage} verified={!!authUser} displayName={authUser?sessionDisplayName(authUser):sessionName}>{connectionSlow&&!profileNotice&&<p role="status">Bağlantı bekleniyor. Oturum güvenliği kontrol ediliyor.</p>}{profileNotice&&<p role="alert">{profileNotice}</p>}{profileNotice&&sessionStorage.getItem("kurumsal-admin-session")&&<button data-help-id="panel-page-1x" className="button button-danger" onClick={()=>void returnToAdmin()}>KENDİ PANELİME DÖN</button>}{profileNotice&&<ActionButton data-help-id="panel-page-1" intent="manage" className="button button-navy" onClick={()=>setAuthAttempt(n=>n+1)}>Tekrar dene</ActionButton>}</SessionGate></main>;
 
   const activePage = pages[section];

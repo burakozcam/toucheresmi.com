@@ -12,7 +12,8 @@ export interface AuthenticatedRequest extends Request {
   user?: { id: string; role: Role; dealerId: string | null; schoolId: string | null; emailVerifiedAt?: Date | null; mustChangePassword?: boolean; passwordOperationId?:string; sessionId?: string; actorAdminId?: string; parentSessionId?: string; temporary?: {id:string;scopes:string[];expiresAt:Date} };
 }
 function memberPathAllowed(method:string,pathname:string){
-  return method==="GET"&&pathname==="/api/account"
+  return ['GET','PATCH'].includes(method)&&pathname==='/api/account/email-preferences'
+    || method==="GET"&&pathname==="/api/account"
     || method==="PATCH"&&pathname==="/api/account"
     || method==="PATCH"&&pathname==="/api/account/password"
     || method==="POST"&&pathname==="/api/security/logout"
