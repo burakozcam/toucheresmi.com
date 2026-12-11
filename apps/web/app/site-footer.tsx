@@ -1,3 +1,4 @@
+import BrandMark from "./brand-mark";
 import ConsentPreferences from "./consent-preferences";
 import ReleaseMark from "./release-mark";
 import Link from "next/link";
@@ -8,7 +9,7 @@ export default function SiteFooter({home=false}:{home?:boolean}) {
   return (
     <footer className={`site-footer ${home?"home-brand-finale":""}`}>
       <Link className="brand" href="/" aria-label="Kurumsal Sınav ana sayfa">
-        <span className="brand-mark">K</span>
+        <BrandMark/>
         <span>kurumsal<span className="brand-light">sinav.com</span></span>
       </Link>
       <p>© 2026 Kurumsal Sınav · <ReleaseMark academicYear={home ? "2026–2027" : undefined}/>

@@ -8,7 +8,7 @@ import {resultGrade} from "../lib/result-grade";
 import {reportBenchmarks} from "./report-benchmarks";
 const PDFDocument=require("pdfkit");
 const fmt=(v:unknown)=>typeof v==="number"&&Number.isFinite(v)?v.toLocaleString("tr-TR",{maximumFractionDigits:2}):"-";
-const colors={ink:"#17304c",muted:"#536578",line:"#c8d3df",pale:"#edf3f9",blue:"#12375b",green:"#187857",red:"#ac3f4c",gold:"#29a9aa"};
+const colors={ink:"#17304c",muted:"#536578",line:"#c8d3df",pale:"#edf3f9",blue:"#12375b",green:"#187857",red:"#ac3f4c",gold:"#d18408"};
 export function professionalReportPdf(view:any,options:ReportOptions):Promise<Buffer>{return new Promise((resolve,reject)=>{
  const list=options.kind!=="cards",doc=new PDFDocument({size:"A4",layout:list?"landscape":"portrait",margin:24,autoFirstPage:false,info:{Title:view.keyName,Author:"Kurumsal Sınav"}}),chunks:Buffer[]=[];
  doc.on("data",(b:Buffer)=>chunks.push(b));doc.on("end",()=>resolve(Buffer.concat(chunks)));doc.on("error",reject);

@@ -1,3 +1,8 @@
+import {publicResponseCache} from './public-response-cache';
+import {keyMetadata,coverPresence,publicKeySummary} from './optical-metadata';
+import {actionItemsRouter} from './action-items';
+import {institutionRouter} from './institution-routes';
+import {homeStatisticsRouter} from './home-statistics-routes';
 import {emailPreferencesRouter} from './email-preferences';
 import {isTransactionConflict} from './transaction-conflicts';
 import {documentCatalogRouter} from './catalog-routes';
@@ -33,7 +38,7 @@ import { securityRouter, completePasswordLogin } from "./security-routes";
 import { dealerRouter } from "./dealer-routes";
 import { issueSession, assertFreshAdmin } from "./auth-sessions";
 import { dealerPermission, schoolScope as tenantSchoolScope, activity } from "./dealer-policy";
-import { SecurityError } from "./security-errors";
+import { databaseUnavailable,SecurityError } from "./security-errors";
 import sharp from "sharp";
 import {examAuthoringRouter,optimizedCover} from "./exam-authoring";
 import {encryptShareToken} from "./share-security";
@@ -91,6 +96,7 @@ app.use("/api/admin/bulk-exams",requireAuth,requireRole(Role.SUPER_ADMIN),expres
 app.use("/api/admin/answer-keys/:id/cover",requireAuth,requireRole(Role.SUPER_ADMIN),express.json({limit:"2mb"}));
 app.use("/api/optical/result-exams/:id",requireAuth,express.json({limit:"6mb"}));
 app.use(express.json({ limit: "1mb" }));
+app.use(publicResponseCache);
 // Audit only stable route templates and record references; no bodies, queries or credentials.
 app.use((request:AuthenticatedRequest,response,next)=>{
  const path=request.path,method=request.method.toUpperCase();
@@ -105,6 +111,7 @@ app.use((request:AuthenticatedRequest,response,next)=>{
  });next();
 });
 
+app.use(institutionRouter);
 app.use(examAuthoringRouter);
 // API responses may contain accounts or student results; CDN caching is never implicit.
 app.use("/api",(_req,res,next)=>{res.setHeader("Cache-Control","private, no-store");next();});
@@ -322,6 +329,8 @@ app.use(documentCatalogRouter);
 app.use('/api/exam-analytics',examAnalyticsRouter);
 app.use("/api/admin", publisherTransferRouter);
 
+app.use(homeStatisticsRouter,actionItemsRouter);
+app.get("/api/live",(_q,r)=>r.json({status:"ok",version:API_VERSION}));
 app.get("/api/health", (_request, response) => {
   const buildInfoFile=path.join(__dirname,"build-info.json");
   let commit="";
@@ -357,12 +366,10 @@ app.post("/api/auth/login", async (request, response, next) => {
     const user = await prisma.user.findUnique({
       where: { email: parsed.data.email.toLowerCase() },
     });lookupDone();
-    const temporaryDone=requestSpan(request,"temporary_password");
-    const temporaryPasswordId = parsed.data.role === "DEALER" ? await findTemporaryPassword(user,parsed.data.password) : null;temporaryDone();
     const passwordDone=requestSpan(request,"password");
-    const passwordMatches = user
-      ? await verifyPassword(parsed.data.password, user.passwordHash)
-      : false;passwordDone();
+    const passwordMatches = user ? await verifyPassword(parsed.data.password,user.passwordHash) : false;passwordDone();
+    const temporaryDone=requestSpan(request,"temporary_password");
+    const temporaryPasswordId = !passwordMatches&&user?.active&&user.role==='DEALER'&&parsed.data.role==='DEALER' ? await findTemporaryPassword(user,parsed.data.password) : null;temporaryDone();
 
     if (!user || !user.active || user.role !== parsed.data.role || (!passwordMatches && !temporaryPasswordId)) {
       await recordAudit(null, "AUTH_LOGIN_FAILED", "AUTH", null, "Kimlik doğrulama başarısız.");
@@ -381,9 +388,9 @@ const profileSelect = { dealerId: true, avatar: true, id: true, email: true, fir
 app.get("/api/account", requireAuth, async (request: AuthenticatedRequest, response, next) => {
   try {
     const accessRequest=request.query.panel==='1'&&request.user!.role==='DEALER'&&!request.user!.mustChangePassword
-      ? (async()=>{const done=requestSpan(request,'panel_access');try{return await panelDealerAccess(request.user!)}finally{done()}})()
+      ? (async()=>{const done=requestSpan(request,'panel_access');try{return response.locals.panelAccess??await panelDealerAccess(request.user!)}finally{done()}})()
       : Promise.resolve(undefined);
-    const [account,access]=await Promise.all([prisma.user.findUniqueOrThrow({where:{id:request.user!.id},select:profileSelect}),accessRequest]);
+    const [account,access]=await Promise.all([Promise.resolve(response.locals.accountProfile),accessRequest]);
     const panelAccess=account.mustChangePassword?undefined:access;
     response.json({...account,...(panelAccess?{panelAccess}:{}),...(request.user!.passwordOperationId?{mustChangePassword:true}:{}),...(request.user!.temporary?{temporary:request.user!.temporary}:{}),canPlayGames:ownerGameAccess(account,request.user!.actorAdminId),impersonation:request.user!.actorAdminId?{dealerName:(await prisma.dealer.findUnique({where:{id:request.user!.dealerId!},select:{name:true}}))?.name,expiresAt:(await prisma.authSession.findUniqueOrThrow({where:{id:request.user!.sessionId}})).expiresAt}:null});
   } catch (error) { next(error); }
@@ -403,6 +410,7 @@ app.patch("/api/account", requireAuth, async (request: AuthenticatedRequest, res
   if (!parsed.success) { response.status(400).json({ error: "Ad, soyad, e-posta ve telefon bilgilerini kontrol edin." }); return; }
   try {
     const current=await prisma.user.findUniqueOrThrow({where:{id:request.user!.id},select:{email:true,role:true}});
+    if(current.role===Role.SCHOOL_ADMIN&&parsed.data.email!==current.email){response.status(403).json({error:'Kurum giriş adresini yalnız yönetici Kurum Hesapları ekranından değiştirebilir. İletişim e-postası ayrı yönetilir.'});return;}
     if(current.role===Role.MEMBER&&parsed.data.email!==current.email){response.status(400).json({error:"Üye hesabının e-posta adresi doğrulama gerektirir. Değişiklik için destek ekibine başvurun."});return;}
     const user = await prisma.user.update({ where: { id: request.user!.id }, data: { ...parsed.data, phone: parsed.data.phone || null }, select: profileSelect });
     await recordAudit(user.id, "ACCOUNT_UPDATED", "user", user.id, "Hesap bilgileri güncellendi.");
@@ -1441,7 +1449,7 @@ app.get(
   "/api/schools",
   requireAuth,
   async (request: AuthenticatedRequest, response, next) => {
-    if (request.user!.role !== Role.SUPER_ADMIN && request.user!.role !== Role.DEALER) {
+    if (request.user!.role !== Role.SUPER_ADMIN && request.user!.role !== Role.DEALER && request.user!.role !== Role.SCHOOL_ADMIN) {
       response.status(403).json({ error: "Kurum listesini görüntüleme yetkiniz yok." });
       return;
     }
@@ -1827,8 +1835,9 @@ app.get("/api/answer-keys", async (request, response, next) => {
     const [items, total] = await Promise.all([
       prisma.publishedAnswerKey.findMany({
         where,
+        omit:{coverImage:true},
         include: {
-          opticalKey: { select: { questions: true } },
+          opticalKey: { select: { id: true } },
           publisher: { select: { id: true, name: true } },
           files: {
             orderBy: { createdAt: "desc" },
@@ -1842,9 +1851,10 @@ app.get("/api/answer-keys", async (request, response, next) => {
       prisma.publishedAnswerKey.count({ where }),
     ]);
 
-    const summaries=items.map(({opticalKey,coverImage,...item})=>({
-      ...item,...questionSummary(opticalKey?.questions),
-      coverImage:coverImage ? `/api/answer-keys/${item.id}/thumbnail` : null,
+    const [metadata,covers]=await Promise.all([keyMetadata(prisma,items.map(i=>i.opticalKey?.id!).filter(Boolean)),coverPresence(prisma,items.map(i=>i.id))]);
+    const summaries=items.map(({opticalKey,...item})=>({
+      ...item,...(publicKeySummary(metadata.get(opticalKey?.id!))??questionSummary((opticalKey as any)?.questions)),
+      coverImage:covers.has(item.id) ? `/api/answer-keys/${item.id}/thumbnail` : null,
     }));
     response.json({ items:summaries, total, page, totalPages: Math.ceil(total / limit) || 1 });
   } catch (error) {
@@ -1859,7 +1869,7 @@ app.get("/api/answer-keys/:id", async (request, response, next) => {
       where: { id: answerKeyId, published: true },
       include: {
         publisher: { select: { id: true, name: true } },
-        opticalKey: {select:{questions:true}},
+        opticalKey: {select:{id:true}},
         files: {
           orderBy: { createdAt: "desc" },
           select: { id: true, category: true, originalFileName: true, mimeType: true, size: true, createdAt: true,generated:true },
@@ -1871,7 +1881,8 @@ app.get("/api/answer-keys/:id", async (request, response, next) => {
       return;
     }
     const {opticalKey,...details}=item;
-    response.json({...details,...questionSummary(opticalKey?.questions)});
+    const metadata=await keyMetadata(prisma,opticalKey?[opticalKey.id]:[]);
+    response.json({...details,...(publicKeySummary(metadata.get(opticalKey?.id!))??questionSummary((opticalKey as any)?.questions))});
   } catch (error) {
     next(error);
   }
@@ -2207,6 +2218,7 @@ app.use("/api", readerRouter);
 
 app.use(
   (error: unknown, _request: express.Request, response: express.Response, _next: express.NextFunction) => {
+    if(databaseUnavailable(error)){response.setHeader('Retry-After','15');response.status(503).json({error:'Veritabanı hizmetine geçici olarak ulaşılamıyor. İşlem doğrulanamadı; yeniden denemeden önce kayıt durumunu kontrol edin.',code:'DATABASE_UNAVAILABLE'});return;}
     if(error instanceof z.ZodError){response.status(400).json({error:"Gönderilen alanlar geçersiz. Formdaki seçimleri ve dosya biçimini kontrol edin.",code:"VALIDATION_ERROR"});return;}
     if(error instanceof SecurityError){response.status(error.status).json({error:error.message,code:error.code});return;}
     if(isTransactionConflict(error)){response.status(409).json({error:"Eşzamanlı işlem nedeniyle kayıt değişti. Önizlemeyi yenileyip tekrar deneyin."});return;}

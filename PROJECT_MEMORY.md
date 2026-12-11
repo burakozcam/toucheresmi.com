@@ -1,6 +1,27 @@
 # Kurumsal Sınav — Proje hafızası
 
-Güncel yerel çalışma: **v1.7.3**, 10 Aralık 2026. Kullanıcının `173` metin belgesi + ek 26. madde; önceki yarım 17 dosya/192 ekleme/54 silme korundu. Portal öğrenci PDF oturumu, yayın/yedek/geri dönüş, rol bazlı şifre, ortak asistan ve e-posta/ileti tercihleri geliştirildi. [Tam rapor ve minimum komutlar](docs/v173-release-report.md). **Commit/push/canlı yayın/canlı DB işlemi yapılmadı.** Aşağıdaki v1.7.2 ve eski notlar tarihseldir.
+Güncel yerel çalışma: **v1.7.4**, 10–11 Aralık 2026. Başlangıç `ddaa8bb62326808c11356296aea162cd4bcfeb59`. Kullanıcı v1.7.3 canlı yayınının başarılı olduğunu bildirdi. Kurum portalı/11 izin, özel sınav/FMT, kalıcı hesap tek oturum, gerçek iş listesi, atomik seri kaldırma, dosya istatistiği ve ortak arayüz/karne düzeltmeleri uygulandı. [Tam rapor](docs/v174-release-report.md) · [Kalıcı cPanel işletimi](docs/cpanel-operations.md). **Commit/push/canlı DB/yayın yapılmadı. Dört eklemeli migration ve gerçek üretim backup/restore kabulü gerekir.**
+
+İlk teslim kabulü: 458/458 Node; 54/54 Quick Deploy/kapı ve 39/39 eski manuel yayın testi; 14 yeni kurum HTTP + 14 platform HTTP + 8 SMTP/üyelik grubu; 13 Chromium grubu; yedi karne şablonunda 14 sayfa render. Son üretim build ve yalnız localhost verify-release geçti. Gerçek hosting/Neon/restore/harici SMTP/fiziksel telefon klavyesi test edilmedi.
+
+11 Aralık kurum giriş kimliği eki: güncel 461/461 Node, 12/12 ilgili birim testi, 14/14 mevcut kurum HTTP + 5/5 yeni hesap HTTP grubu ve 4/4 hedefli Chromium grubu geçti. İletişim e-postası migration’ıyla zincir 48 oldu. İlk teslimin diğer tarayıcı/PDF/benchmark sonuçları bu dar ek için yeniden çalıştırılmadı.
+
+11 Aralık Neon eki: [ayrıntılı rapor](docs/v174-neon-report.md), [20 akış/120 ölçüm](docs/v174-neon-measurements.md), [statik sorgu envanteri](docs/v174-neon-query-inventory.tsv). Aynı sentetik veriyle Prisma sonuç baytı tahmini %84,51 azaldı; gerçek Neon egress ölçülmedi. Güncel Node 467/467; PG18'de 14 kurum HTTP grubu, cache/kesinti/yarış ve PDF/XLSX eşdeğerliği; 80 tablo/48 migration sentetik restore. Yeni optimizasyon migration/bağımlılık getirmez. Üretim dump'ı veya ücretsiz sağlayıcıya geçiş yapılmadı; ayrıca açık onay gerekir.
+
+## v1.7.4 kalıcı kurallar
+
+- Public cache yalnız anonim allowlist GET/HEAD: `STORAGE_DIR/public-cache-v174/<DB-namespace>` 0700/0600, 120 sn TTL (gate 15 sn), atomik dosya ve writer/delivery bariyeri. Auth/Cookie/kurum/öğrenci özel veri cache dışı. Korumalı her istek DB geçerliliği kontrol eder. Zorla ölen işçinin writer/delivery kilidi otomatik kırılmaz; API’ler durmuşken ölü PID ve işlem sonu doğrulanarak kurtarılır. STORAGE_DIR deploy/rollback’te korunur.
+
+- Kalıcı oturumlar kullanıcı başına; SUPER_ADMIN sistem genelinde tek. `issueSession` DB advisory kilidi + transaction kullanır. TEMPORARY, hesapsız portal ve bağımlı temsil oturumları ayrı erişim modelindedir. Korumalı API DB geçerliliğini önbelleksiz denetler; eski oturum `SESSION_REPLACED` alır.
+- SCHOOL_ADMIN kurum ID kapsamı `AND:[{id:schoolId}]` biçimindedir; `{id:istenen,...scope}` istenen ID'yi ezmemelidir. Kurum JSON/çıktılarında T.C./kimlik hash/ham TXT gizlidir; `hideIdentity=false` aşamaz.
+- Kurum şifre alt sınırı 8, SUPER_ADMIN 15, diğer normal hesaplar 6; 128 üst sınır/scrypt/MFA korunur. Kurum giriş kimliği `kurumadi@kurumsalsinav.com`; Türkçe transliterasyon/benzersiz öneri, sabit suffix ve adminin düzenlediği yerel kısım vardır. İletişim e-postası ayrı `School.contactEmail` alanındadır. Admin en fazla 25 seçili hesapsız kurumu şifresiz/pasif hazırlayabilir; otomatik migration backfill yoktur. Mevcut aktif giriş adresi/parola açık yönetici işlemi olmadan değişmez; ilk şifre değişimi zorunludur.
+- Özel sınavlar `OpticalKey.schoolId`; özel FMT `ownerSchoolId` ile sınırlı. Kurum FMT genel `active=false` kalır; `institutionEnabled` kurum kullanılabilirliğidir. Genel kataloğa yazma izni yoktur.
+- İstatistik yalnız `STORAGE_DIR/settings/home-statistics.json`: taslak/yayın, atomik rename/fsync, wx kilidi/revision; public okuma 0 SQL, admin auth DB'dir. Deploy/rollback storage'a dokunmamalıdır. Uydurma başlangıç sayısı eklenmez.
+- 48 migration/Client salt okunur kapısı atlanmaz. `prepare-v174-database.cjs` ayrı onaylanmış backup/restore sonrası bakım komutudur; Quick Publish bunu otomatik çalıştırmaz.
+- Kullanıcının başarılı yayın yöntemi: onaylı push → API/Web STOP → yalnız ilgili kalmış lsnode kontrol/temizleme → pull → ayrı DB hazırlığı gerekiyorsa açık bakım → Quick Publish → START → verify. Dosya aktarılmışken STOP kaynaklı 404 için yeniden build başlatmayın. Genel Node kill kullanmayın.
+- `docs/v149-page-stage.patch` başlangıçtan kalma kullanıcı dosyasıdır; sürüm manifesti/stage dışında kalır. Test fixture/SMTP/token kanıtları `test-results/` altında ignored kalır.
+
+Aşağıdaki v1.7.3/v1.7.2 notları tarihseldir; çelişki halinde üstteki güncel kurallar geçerlidir.
 
 ## Kalıcı canlı ortam — kullanıcının v1.7.2 yayın bildirimi
 

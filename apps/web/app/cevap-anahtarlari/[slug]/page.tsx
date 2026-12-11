@@ -1,3 +1,4 @@
+import BrandMark from "../../brand-mark";
 import UiIcon from "../../ui-icon";
 import PublisherLogo from "../../publisher-logo";
 import CatalogReturn from "../catalog-return";
@@ -104,7 +105,7 @@ export default async function AnswerKeyDetailPage({
     <main className="public-answer-page answer-detail-page">
       <header className="landing-header answer-header">
         <Link className="brand" href="/" aria-label="Kurumsal Sınav ana sayfa">
-          <span className="brand-mark">K</span>
+          <BrandMark/>
           <span>kurumsal<span className="brand-light">sinav.com</span></span>
         </Link>
         <nav className="header-actions" aria-label="Ana menü">

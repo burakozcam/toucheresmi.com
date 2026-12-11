@@ -1,0 +1,2 @@
+const {execFileSync}=require('node:child_process'),fs=require('node:fs'),crypto=require('node:crypto'),suffix=crypto.randomBytes(4).toString('hex');
+const names={before:'ks_neon_before_'+suffix,after:'ks_neon_after_'+suffix};for(const name of Object.values(names))execFileSync('docker',['exec','ks-neon-qa','psql','-U','ksneon','-d','postgres','-v','ON_ERROR_STOP=1','-c','CREATE DATABASE '+name+' WITH TEMPLATE ks_neon;'],{stdio:'inherit'});fs.writeFileSync('/tmp/ks-neon-experiment.json',JSON.stringify(names));console.log('Two isolated identical database clones created');

@@ -21,11 +21,11 @@ export default function ScheduleImport({ token, publishers, ready, onSaved }: { 
   useEffect(() => {
     if (!busy || !activeImportId) return;
     let active = true;
-    const timer = setInterval(() => { void api("schedule-imports").then((data) => {
+    const timer = setInterval(() => { if(document.hidden)return;void api("schedule-imports").then((data) => {
       if (!active) return;
       const batch = data.find((h: any) => h.id === activeImportId);
       if (batch) { setHistory(data); setProgress(Math.min(99, Math.floor(100 * (batch.saved + batch.invalid + batch.duplicates) / Math.max(1, batch.total)))); setMessage(`${batch.saved} kaydedildi · ${batch.duplicates} mükerrer · ${batch.invalid} hatalı / ${batch.total} satır`); }
-    }).catch(() => {}); }, 1000);
+    }).catch(() => {}); }, 3000);
     return () => { active = false; clearInterval(timer); };
   }, [busy, activeImportId]);
   const active = publishers.filter((p) => p.active);

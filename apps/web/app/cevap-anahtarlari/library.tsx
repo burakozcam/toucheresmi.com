@@ -1,4 +1,5 @@
 "use client";
+import {displayExamName} from "../../lib/display-exam-name";
 import {rememberCatalog,restoreCatalog} from "./catalog-return";
 
 
@@ -126,9 +127,9 @@ export default function PublicAnswerKeysPage({ initialItems, initialPublishers, 
 <section><div className="catalog-section-title"><h2>{publisherId ? `${publishers.find(p=>p.id===publisherId)?.name ?? "Yayınevi"} sınavları` : "Tüm Cevap Anahtarları"}</h2><span aria-live="polite">{loading?'Aranıyor…':`${items.length} sınav · ${page}/${totalPages}`}</span></div>{loadError&&<p className="notice error" role="alert">{loadError}</p>}{!loading&&!loadError&&!items.length&&<p>Bu filtrelere uygun sınav bulunamadı.</p>}<div className="exam-rows" aria-busy={loading}>{items.map(item=>{
  const href=answerKeyPath(item);
  return <article className="exam-row" key={item.id}>
-   <Link className="exam-row-link" href={href} onClick={()=>rememberCatalog(href)}>
+   <Link prefetch={false} className="exam-row-link" href={href} onClick={()=>rememberCatalog(href)}>
      <ExamCover item={item}/>
-     <div className="exam-row-copy"><small>{item.publisher.name} · {item.grade}. Sınıf</small><h3>{item.examName}</h3>
+     <div className="exam-row-copy"><small>{item.publisher.name} · {item.grade}. Sınıf</small><h3>{displayExamName(item.examName,{publisherName:item.publisher.name,grade:item.grade})}</h3>
        <div className="exam-tags">{!!item.questionCount&&<span>{item.questionCount} Soru</span>}{!!item.lessonCount&&<span>{item.lessonCount} Ders</span>}{!!item.booklets?.length&&<span>{item.booklets.join("/")} {item.booklets.length===1?"Kitapçığı":"Kitapçıkları"}</span>}</div>
      </div>
      <time dateTime={item.examDate??item.publishedAt}>{item.examDate?"Sınav":"Yayın"} · {new Date(item.examDate??item.publishedAt).toLocaleDateString("tr-TR",{timeZone:"Europe/Istanbul"})}</time>

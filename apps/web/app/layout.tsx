@@ -1,3 +1,4 @@
+import {Suspense} from "react";
 import type { Metadata } from "next";
 import type { ReactNode } from "react";
 import { SITE_NAME, SITE_URL, SITE_VERSION } from "../config/site";
@@ -55,11 +56,15 @@ export const metadata: Metadata = {
   icons: { icon: [{ url: `/favicon.svg?v=${SITE_VERSION.slice(1)}`, type: "image/svg+xml" }] },
 };
 
+import NavigationProgress from "./navigation-progress";
+import SessionObserver from "./session-observer";
+import "./v174.css";
+
 export default function RootLayout({ children }: Readonly<{ children: ReactNode }>) {
   return (
     <html lang="tr" data-theme="light" suppressHydrationWarning>
       <head><script dangerouslySetInnerHTML={{__html: "try{document.documentElement.dataset.theme=localStorage.getItem('kurumsal-theme')==='dark'?'dark':'light'}catch(e){}"}}/></head>
-      <body><AnalyticsConsent/><VisitorTracker/>{children}<BackToTop/></body>
+      <body><SessionObserver/><Suspense fallback={null}><NavigationProgress/></Suspense><AnalyticsConsent/><VisitorTracker/>{children}<BackToTop/></body>
     </html>
   );
 }

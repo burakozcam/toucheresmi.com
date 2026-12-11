@@ -1,3 +1,4 @@
+import {keyMetadata,coverPresence,publicKeySummary} from './optical-metadata';
 import express from 'express';
 import {z} from 'zod';
 import {prisma} from './db';
@@ -30,8 +31,9 @@ publisherPagesRouter.get('/api/publisher-pages/:slug/answer-keys',wrap(async(req
  const where={publisherId:publisher.id,published:true,OR:[{opticalKey:{isNot:null}},{files:{some:{category:'ANSWER_KEY' as const}}}]};
  const [rows,total]=await Promise.all([
   prisma.publishedAnswerKey.findMany({where,orderBy:[{publishedAt:'desc'},{id:'desc'}],skip:(page-1)*limit,take:limit,
-   select:{id:true,examName:true,grade:true,coverImage:true,publishedAt:true,updatedAt:true,opticalKey:{select:{questions:true}}}}),
+   select:{id:true,examName:true,grade:true,publishedAt:true,updatedAt:true,opticalKey:{select:{id:true}}}}),
   prisma.publishedAnswerKey.count({where})
  ]);
- res.json({items:rows.map(({opticalKey,coverImage,...row})=>({...row,publisher:{id:publisher.id,name:publisherDisplayName(publisher.name)},coverImage:coverImage?`/api/answer-keys/${row.id}/thumbnail`:null,...questionSummary(opticalKey?.questions)})),page,total,totalPages:Math.max(1,Math.ceil(total/limit))});
+ const [metadata,covers]=await Promise.all([keyMetadata(prisma,rows.map(r=>r.opticalKey?.id!).filter(Boolean)),coverPresence(prisma,rows.map(r=>r.id))]);
+ res.json({items:rows.map(({opticalKey,...row})=>({...row,publisher:{id:publisher.id,name:publisherDisplayName(publisher.name)},coverImage:covers.has(row.id)?`/api/answer-keys/${row.id}/thumbnail`:null,...(publicKeySummary(metadata.get(opticalKey?.id!))??questionSummary((opticalKey as any)?.questions))})),page,total,totalPages:Math.max(1,Math.ceil(total/limit))});
 }));

@@ -39,7 +39,7 @@ export default function KMascot({wave=false,scope='section'}:{wave?:boolean;scop
     </g>
 
     <path d="M130 70 H250 Q300 70 300 120 V220 Q300 270 250 270 H108 Q100 270 100 262 V100 Q100 70 130 70 Z" fill="#1a2f55"/>
-    <text x="200" y="240" fontSize="118" fontWeight="800" textAnchor="middle" fill="#fff" fontFamily="Inter,Arial,sans-serif">K</text>
+    <image href="/branding/kurumsal-sinav.svg" x="152" y="158" width="96" height="96"/>
 
     <path d="M183 138 Q200 162 217 138 Z" fill="#e63946" stroke="#e63946" strokeWidth="4" strokeLinejoin="round"/>
 

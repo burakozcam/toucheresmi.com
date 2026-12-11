@@ -27,16 +27,18 @@ test("birleşik katalog: Nartest kazanım Excel’i cevapları ve A/B eşleştir
 });
 test("birleşik katalog: bayi listesi yayın bayrağından bağımsız, yalnızca hazır ve izinli sınavları döndürür",async()=>{
   const {opticalRouter}=await import("../apps/api/src/optical-routes");const {prisma}=await import("../apps/api/src/db");
-  const original=prisma.opticalKey.findMany;
+  const original=prisma.opticalKey.findMany,originalRaw=prisma.$queryRaw;
   try{
-    prisma.opticalKey.findMany=(async({where}:any)=>{
+    prisma.$queryRaw=(async()=>[{id:"opt",questionCount:90,lessonCount:6,lessonCounts:{TÜRKÇE:20},booklets:["A","B"],validation:parseOpticalKeyRows(rows)}]) as any;
+    prisma.opticalKey.findMany=(async({where,omit}:any)=>{
+      assert.equal(omit.questions,true);
       assert.equal(where.active,undefined);assert.deepEqual(where.publication,evaluationPublicationWhere);assert.equal(where.publication.showInEvaluation,true);assert.equal(where.publication.published,undefined);
       return[{id:"opt",name:"legacy-name",active:true,penalty:3,questions:parseOpticalKeyRows(rows),publicationId:"exam",publication:{examName:"Deneme 1",grade:8,publisher:{id:"pub",name:"Nartest"}}}];
     }) as any;
     const handler=(opticalRouter as any).stack.find((x:any)=>x.route?.path==="/keys"&&x.route.methods.get).route.stack.at(-1).handle;
     let result:any;await handler({user:{role:"DEALER"},query:{}},{json(v:any){result=v;}},(e:any)=>{if(e)throw e;});
     assert.equal(result[0].name,"Deneme 1");assert.equal(result[0].publisher.id,"pub");assert.equal(result[0].grade,8);assert.equal(result[0].questions,undefined);
-  }finally{prisma.opticalKey.findMany=original;}
+  }finally{prisma.opticalKey.findMany=original;prisma.$queryRaw=originalRaw;}
 });
 test("sınav düzenleme: görünürlükler bağımsız değişir, gönderilmeyen seçenek ve ceza korunur",async()=>{
   const {app}=await import("../apps/api/src/server");const {prisma}=await import("../apps/api/src/db");

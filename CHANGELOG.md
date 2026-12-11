@@ -1,4 +1,16 @@
-# v1.7.2 — ortak asistan arayüzü ve canlı yayın hazırlığı (yerel)
+# KurumsalSınav — Değişiklik kaydı
+
+## v1.7.4 — 10–11 Aralık 2026 (yerel)
+
+- Neon eki: ortak dosya cache/invalidation, büyük JSON liste projeksiyonları, avatarsız rutin auth/istek içi tekrar birleştirme ve görünür polling; aynı veriyle 120 yerel ölçümde tahmini Prisma sonuç baytı %84,51 azaldı. Gerçek Neon egress sonucu değildir. PG18 sentetik restore ve güvenlik regresyonları; yeni migration/bağımlılık yok. [Ayrıntılı rapor](docs/v174-neon-report.md).
+- 11 Aralık ek düzenleme: sabit `@kurumsalsinav.com` giriş kimliği, benzersiz kurum adı önerisi, yöneticiyle şifresiz/pasif hazırlama; ayrı iletişim e-postası ve açık Şifre Oluştur/Sıfırla. Mevcut aktif girişler korunur.
+- Kurum hesabı hazırlama, ilk şifre, 11 işlem izni, kurum ID'siyle sonuç/öğrenci/çıktı izolasyonu ve özel sınav/FMT; mevcut değerlendirme motoru korunur.
+- Kalıcı hesap başına, SUPER_ADMIN için global tek oturum; DB kilidi, gerçek token iptali ve eski tarayıcı bildirimi.
+- Gerçek durumlardan Yapılacak İşler, atomik sonuç serisi kaldırma, dosyada kalıcı yönetilebilir ana sayfa istatistikleri.
+- Özgün logo, canlı rehber SVG'leri, sekiz aşamalı demo, role özel giriş, sıralı asistan yanıtı, ortak seçim düzeltmeleri ve PDF üst/alt işlemleri.
+- Tam kurum kohortundan ders yüzdeleri; eksik ortalama, iptal sorular ve lacivert/kehribar taralı karne grafikleri.
+- Dört eklemeli migration (44→48), yeni bağımlılık yok. Mevcut Quick Publish korunur; ayrı açık şema/Client hazırlama komutu ve başarılı cPanel işletim sırası belgelenir.
+- Commit/push/canlı DB/yayın yapılmadı. Ayrıntılı kanıt, performans sınırları ve üretim backup/restore kapısı: [v1.7.4 raporu](docs/v174-release-report.md).
 
 ## v1.7.3 — 10 Aralık 2026 (yerel; canlıya gönderilmedi)
 

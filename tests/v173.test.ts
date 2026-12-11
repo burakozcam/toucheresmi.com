@@ -14,7 +14,7 @@ import {env} from '../apps/api/src/config';
 test('v173 normal 6-character policy preserves the strong admin policy and rejects predictable passwords',()=>{
  assert(normalPasswordSchema.safeParse('Kaya!7').success);assert(!newPasswordSchema.safeParse('Kaya!7').success);
  for(const role of ['STUDENT','PARENT','MEMBER','DEALER'])assert.equal(rolePasswordProblem('Kaya!7',role),null);
- for(const role of ['SUPER_ADMIN','SCHOOL_ADMIN']){assert.equal(passwordMinimum(role),15);assert(rolePasswordProblem('Kaya!7',role));}
+ for(const role of ['SUPER_ADMIN','SCHOOL_ADMIN']){assert.equal(passwordMinimum(role),role==='SUPER_ADMIN'?15:8);assert(rolePasswordProblem('Kaya!7',role));}
  for(const value of ['123456','123123','qwerty','Şifre123!','abcabcabc','aaaaaa','    ab','password123456789'])assert(passwordIssue(value),value);
  assert(passwordIssue('Kaya!',6));assert(passwordIssue('a'.repeat(129)));assert.equal(passwordIssue('farklı uzun kelimeler kullanabilirim 2026'),null);
  assert.equal(passwordStrength('123456').level,0);assert.equal(passwordStrength('Kaya!7').level,1);assert.equal(passwordStrength('Güçlü farklı kelimeler! 2026').level,2);

@@ -4,17 +4,18 @@ import UiIcon from './ui-icon';
 import AnnouncementTime from './announcement-time';
 import {answerKeyPath} from '../lib/answer-key';
 import type {StudentNotice} from '../../api/lib/student-notices';
+import {ProgressiveContent,SequentialDetails} from "./assistant-progressive";
 import {TypedSentence} from './student-assistant-greeting';
 import AssistantSurface from './assistant-surface';
 import AssistantThinking from './assistant-thinking';
 import AssistantComposer from './assistant-composer';
 import AssistantContent from './assistant-content';
 import PanelGreeting from './panel-greeting';
-import {appendReply,messageId,replyIntro,type ConversationMessage} from '../lib/student-conversation';
+import {appendReply,messageId,type ConversationMessage} from '../lib/student-conversation';
 import LearningSearchLink from './learning-search-link';
 import StudentLearningQuestions from './student-learning-questions';
 import StudentAssistantQuestionPicker from './student-assistant-question-picker';
-const mainQuestions=['Sonucumu göster','Çalışma önerisi al','Son sınavımın konu videolarını göster'];
+const mainQuestions=['Son sınav sonucumu göster','Hangi konulara tekrar çalışmalıyım?','Son sınavımın konu videolarını göster'];
 import type {StudentExam} from '../../api/src/student-insights';
 import KMascot from './k-mascot';
 import {API_URL} from '../lib/api';
@@ -90,14 +91,14 @@ function StudentWorkspaceSession({token,portal=false,onReport,onResults,showAnal
 }
 
 function AssistantReply({reply,id,animate,onComplete,onAction,onAsk,busy,question}:{reply:Reply;id:string;animate:boolean;onComplete:()=>void;onAction:(a:NonNullable<Reply['actions']>[number])=>void;onAsk:(q:string)=>Promise<void>;busy:boolean;question:string}){
- const [ready,setReady]=useState(!animate),[copyState,setCopyState]=useState('');const {intro}=replyIntro(reply.text);
+ const [ready,setReady]=useState(!animate),[copyState,setCopyState]=useState('');
  async function copy(){try{await navigator.clipboard.writeText([reply.text,...(reply.table??[]).map(row=>row.label+': '+row.value)].join('\n'));setCopyState('Yanıt kopyalandı.');}catch{setCopyState('Yanıt kopyalanamadı. Metni seçerek kopyalayabilirsin.');}}
  useEffect(()=>{if(!animate)setReady(true)},[animate]);
- return <div className="assistant-answer-block"><div className="assistant-answer" aria-label="Asistan yanıtı">{ready?<AssistantContent text={reply.text}/>:<p><TypedSentence text={intro} identity={id} animate={animate} onComplete={()=>{setReady(true);onComplete()}}/></p>}</div>{ready&&<>
- {reply.wrongQuestions&&<StudentLearningQuestions questions={reply.wrongQuestions}/>}
- {!!reply.table?.length&&<div className="table-scroll"><table className="result-table"><caption>Sonuç karşılaştırması</caption><tbody>{reply.table.map(r=><tr key={r.label}><th>{r.label}</th><td>{r.value}</td></tr>)}</tbody></table></div>}
- <div className="studio-actions">{[...new Set(/^sana ne sorabilirim/i.test(question)?[]:reply.suggestions??[])].filter(q=>!mainQuestions.includes(q)).slice(0,3).map(q=><button data-help-id="student-workspace-4x" className="button button-quiet" key={q} disabled={busy} onClick={()=>void onAsk(q)}>{q}</button>)}{reply.actions?.map((a,j)=><button data-help-id="student-workspace-4" key={j} className="button button-quiet" onClick={()=>onAction(a)}>{a.label}</button>)}</div>
- <div className="assistant-message-actions"><button data-help-id="student-workspace-copy" type="button" onClick={()=>void copy()} aria-label="Yanıtı kopyala" title="Yanıtı kopyala"><UiIcon name="copy"/><span>Kopyala</span></button>{copyState&&<small role="status">{copyState}</small>}</div>
+ return <div className="assistant-answer-block"><div className="assistant-answer" aria-label="Asistan yanıtı"><ProgressiveContent text={reply.text} animate={animate} onComplete={()=>setReady(true)}/></div>{ready&&<><SequentialDetails identity={id} animate={animate} onComplete={onComplete}>
+ {reply.wrongQuestions&&<StudentLearningQuestions questions={reply.wrongQuestions} staged/>}
+ {!!reply.table?.length&&<div className="table-scroll"><table className="result-table"><caption>Sonuç karşılaştırması</caption><tbody>{reply.table.map(r=><tr data-reply-stage key={r.label}><th>{r.label}</th><td>{r.value}</td></tr>)}</tbody></table></div>}
+ <div className="studio-actions">{[...new Set(/^sana ne sorabilirim/i.test(question)?[]:reply.suggestions??[])].filter(q=>!mainQuestions.includes(q)).slice(0,3).map(q=><button data-help-id="student-workspace-4x" data-reply-stage className="button button-quiet" key={q} disabled={busy} onClick={()=>void onAsk(q)}>{q}</button>)}{reply.actions?.map((a,j)=><button data-help-id="student-workspace-4" data-reply-stage key={j} className="button button-quiet" onClick={()=>onAction(a)}>{a.label}</button>)}</div>
+ </SequentialDetails><div className="assistant-message-actions"><button data-help-id="student-workspace-copy" type="button" onClick={()=>void copy()} aria-label="Yanıtı kopyala" title="Yanıtı kopyala"><UiIcon name="copy"/><span>Kopyala</span></button>{copyState&&<small role="status">{copyState}</small>}</div>
  </>}</div>;
 }
 

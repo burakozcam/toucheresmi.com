@@ -29,7 +29,8 @@ export function startVisiblePolling(
       else schedule();
     }
   };
-  const focus = () => { void refresh(); };
+  let lastFocus=0;
+  const focus = () => {if(Date.now()-lastFocus<5000)return;lastFocus=Date.now();void refresh();};
   const changed = () => { void refresh(true); };
   const visibility = () => {
     if (visible()) { pending = !!running; void refresh(); }

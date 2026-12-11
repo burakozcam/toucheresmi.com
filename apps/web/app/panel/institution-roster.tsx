@@ -1,0 +1,8 @@
+'use client';
+import {useEffect,useState} from 'react';
+import {API_URL} from '../../lib/api';
+export default function InstitutionRoster({token}:{token:string}){
+ const [page,setPage]=useState(1),[data,setData]=useState<any>(),[error,setError]=useState('');
+ useEffect(()=>{const c=new AbortController();setData(undefined);void fetch(API_URL+'/api/institution/students?page='+page,{headers:{Authorization:'Bearer '+token},signal:c.signal}).then(async r=>{const d=await r.json();if(!r.ok)throw Error(d.error);setData(d)}).catch(e=>{if(!c.signal.aborted)setError(e.message)});return()=>c.abort()},[token,page]);
+ return <section className="v174-card"><h3>Kurum öğrencileri</h3>{error&&<p role="alert">{error}</p>}{data?<><p>{data.total} kayıt · Öğrenci numarasıyla tanımlama</p><div className="table-scroll"><table className="result-table"><thead><tr><th>Numara</th><th>Ad soyad</th><th>Sınıf</th><th>Akademik yıl</th></tr></thead><tbody>{data.items.map((s:any)=><tr key={s.id}><td>{s.studentNo}</td><td>{s.studentName??'Ad bilgisi bulunmuyor'}</td><td>{s.enrollment?`${s.enrollment.grade}-${s.enrollment.branch}`:'Sonuç ayrıntısında'}</td><td>{s.academicYear}</td></tr>)}</tbody></table></div>{!data.total&&<p>Henüz öğrenci kaydı yok. TXT değerlendirmesinden sonra öğrenci kayıtları burada görünür.</p>}<div className="studio-actions"><button data-help-id="panel-institution-roster-1" disabled={page===1} onClick={()=>setPage(p=>p-1)}>Önceki</button><span>{page}</span><button data-help-id="panel-institution-roster-2" disabled={page*25>=data.total} onClick={()=>setPage(p=>p+1)}>Sonraki</button></div></>:!error&&<p role="status">Öğrenciler yükleniyor…</p>}</section>;
+}

@@ -1,4 +1,5 @@
 "use client";
+import BrandMark from "../brand-mark";
 import UiIcon from "../ui-icon";
 
 
@@ -149,5 +150,5 @@ export default function EvaluationTool() {
   </>;
 }
 
-function ReportHeader({ exam, subtitle }: { exam: string; subtitle: string }) { return <header className="report-header"><div className="brand"><span className="brand-mark">K</span><span>Kurumsal Sınav</span></div><div><strong>{exam || "Deneme Sınavı"}</strong><p>{subtitle}</p></div></header>; }
+function ReportHeader({ exam, subtitle }: { exam: string; subtitle: string }) { return <header className="report-header"><div className="brand"><BrandMark/><span>Kurumsal Sınav</span></div><div><strong>{exam || "Deneme Sınavı"}</strong><p>{subtitle}</p></div></header>; }
 function ReportFoot({ penalty, confirmed }: { penalty: number; confirmed: boolean }) { return <footer className="report-foot">{!confirmed && <strong>ÖNİZLEME · Kontrol onayı bekleniyor. </strong>}{penalty ? `Net = Doğru − Yanlış / ${penalty}.` : "Net = Doğru."} İptal sorular hesaba katılmaz. Katsayılı net resmî sınav puanı değildir.<br />kurumsalsinav.com · Öğrenmeyi görünür kıl.</footer>; }

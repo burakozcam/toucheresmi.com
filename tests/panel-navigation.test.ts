@@ -17,7 +17,7 @@ test('birleşik giriş eski iki akışın rol kapsamını korur', () => {
     assert.equal(canOpenSection('school-analysis', role), false);
   }
   for (const section of ['exam', 'data-delete', 'fmt-upload', 'result-editor']) {
-    assert.equal(canOpenSection(section, 'SCHOOL_ADMIN'), false);
+    assert.equal(canOpenSection(section, 'SCHOOL_ADMIN'), section==='exam');
   }
 });
 test('okul yöneticisinin rehberi analiz kapsamını, bayi rehberi rapor seçeneklerini korur', () => {

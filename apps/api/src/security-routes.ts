@@ -45,6 +45,10 @@ async function completedSession(user:any,q:express.Request,options:{trustedDevic
  },{});
 }
 export async function completePasswordLogin(user: any, q: express.Request, r: express.Response, passwordOperationId?:string) {
+  if(user.role==='SCHOOL_ADMIN'){
+    const school=user.schoolId?await prisma.school.findUnique({where:{id:user.schoolId},select:{active:true}}):null;
+    if(!school?.active||user.passwordHash==='!PASSWORD_NOT_SET')throw new SecurityError(401,'Kurum hesabı etkin değil veya şifresi henüz hazırlanmamış.');
+  }
   if (user.role === "DEALER") { const dealer = user.dealerId ? await prisma.dealer.findUnique({ where: { id: user.dealerId } }) : null; if (!dealer?.active) throw new SecurityError(401, "Bayi hesabı etkin değil."); }
   if (user.role === "SUPER_ADMIN" && !user.twoFactorEnabled) { r.json({ mfaRequired: true, setupRequired: true, challengeToken: challenge(user, true) }); return; }
   if (user.twoFactorEnabled) {

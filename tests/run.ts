@@ -132,3 +132,7 @@ import "./stabilization.test";
 import "./v172.test";
 
 import "./v173.test";
+
+import "./v174.test";
+
+import './neon.test';

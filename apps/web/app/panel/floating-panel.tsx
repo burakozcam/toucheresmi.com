@@ -14,5 +14,5 @@ export default function FloatingPanel({anchor,onClose,className,children,role,la
   window.addEventListener('resize',place);window.addEventListener('scroll',place,true);window.visualViewport?.addEventListener('resize',place);document.addEventListener('pointerdown',outside);document.addEventListener('focusin',outside);document.addEventListener('keydown',escape);
   return()=>{observer.disconnect();window.removeEventListener('resize',place);window.removeEventListener('scroll',place,true);window.visualViewport?.removeEventListener('resize',place);document.removeEventListener('pointerdown',outside);document.removeEventListener('focusin',outside);document.removeEventListener('keydown',escape);};
  },[anchor]);
- return createPortal(<div ref={panel} className={`${className} floating-panel`} style={position} role={role} aria-label={label}>{children}</div>,document.body);
+ return createPortal(<div ref={panel} className={`${className} floating-panel`} style={position} role={role} aria-label={label}>{children}</div>,anchor.current?.closest('dialog[open]')??document.body);
 }

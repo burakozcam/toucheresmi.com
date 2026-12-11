@@ -1,5 +1,5 @@
 /** Shared browser/server rules. Never records or transmits a password. */
-export const passwordMinimum=(role?:string)=>role==='SUPER_ADMIN'||role==='SCHOOL_ADMIN'?15:6;
+export const passwordMinimum=(role?:string)=>role==='SUPER_ADMIN'?15:role==='SCHOOL_ADMIN'?8:6;
 const common=new Set(['password','passwordpassword','password123456789','123456','1234567','12345678','123456789','123456789012345','1234567890123456','qwertyuiopasdfgh','kurumsalsinav123','sifre1234567890','administrator123','iloveyouiloveyou','000000000000000','abc123','654321','123123','111111','asdasd']);
 export function passwordIssue(value:string,minimum=6){
  const length=Array.from(value).length;

@@ -101,6 +101,7 @@
           <span class="rounded-full border border-emerald-400/20 bg-emerald-400/5 px-3 py-1.5 text-[11px] font-medium text-emerald-200">🔒 %100 cihazında</span>
         </div>
         <div class="pdf-note mb-5 px-4 py-3" id="tool-note" hidden></div>
+        <div class="pdf-top-action"><button type="button" class="pdf-action" id="run-tool-top" disabled>PDF’leri birleştir →</button></div>
         <label class="pdf-dropzone" id="pdf-dropzone" for="tool-files">
           <span class="drop-icon" id="drop-icon">↑</span><strong id="drop-title">PDF dosyalarını buraya bırak</strong><span id="drop-description">veya cihazından seç · PDF · en fazla 100 MB / dosya</span>
           <input id="tool-files" disabled type="file" accept="application/pdf,.pdf" multiple>
@@ -156,6 +157,7 @@
       var textSplitPreview = document.getElementById("text-split-preview");
       var actionButton = document.getElementById("run-tool");
       var actionLabel = document.getElementById("action-label");
+      var topAction=document.getElementById("run-tool-top");topAction.addEventListener("click",function(){actionButton.click();});
       var status = document.getElementById("pdf-status");
       var selectedFiles = [];
       var activeTool = "merge";
@@ -221,7 +223,10 @@
           if(activeTool==='split-text'&&splitTextDocument){const primary=document.createElement('button');primary.type='button';primary.className='split-primary';primary.textContent=busy?'Hazırlanıyor…':splitTextAnchor?'PDF’yi Böl':'Metin Seç';primary.disabled=busy;primary.onclick=()=>{if(splitTextAnchor)actionButton.click();else{const target=document.getElementById('text-page-canvas-wrap');target.tabIndex=-1;target.focus({preventScroll:true});target.scrollIntoView({block:'start',behavior:'instant'});if(parent!==window)parent.postMessage({type:'kurumsal-tool-scroll',top:target.getBoundingClientRect().top+scrollY},location.origin);}};row.append(primary);}
           fileList.appendChild(row);
         });
+        actionLabel.textContent=busy?"İşleniyor…":definitions[activeTool].action;
+        actionButton.setAttribute("aria-busy",String(busy));
         actionButton.disabled = busy || selectedFiles.length < definitions[activeTool].minFiles || selectedFiles.length === 0 || (activeTool === "split-text" && !splitTextAnchor);
+        topAction.disabled=actionButton.disabled;topAction.textContent=actionLabel.textContent+" →";topAction.setAttribute("aria-busy",String(busy));topAction.hidden=activeTool==='cutter';
       }
 
       function addFiles(files) {
@@ -283,7 +288,7 @@
 
       var toolInitialized=false;
       function selectTool(tool) {
-        if(toolInitialized&&activeTool===tool)return;
+        if(toolInitialized&&activeTool===tool){if(parent!==window)parent.postMessage({type:"kurumsal-tool-ready",tool:activeTool},location.origin);return;}
         if(!definitions[tool]){setStatus('Bu araç bu çalışma alanında açılamaz.','error');return;}
         if(!window.ksAllowedTools){window.ksToolReady.then(d=>{if(d)selectTool(d.allowed.includes(tool)?tool:d.allowed.find(id=>definitions[id]));});return;}
         if(busy){pendingTool=tool;return;}
@@ -317,6 +322,7 @@
         renderOptions(tool);
         renderFiles();
         setStatus("Başlamak için dosya seç.");fileInput.disabled=false;toolInitialized=true;
+        if(parent!==window)parent.postMessage({type:"kurumsal-tool-ready",tool:activeTool},location.origin);
       }
 
       async function loadSplitTextDocument(file) {

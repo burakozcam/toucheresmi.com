@@ -1,0 +1,4 @@
+const name=process.env.KS_NEON_DATABASE||'ks_neon';if(!/^ks_neon(?:(?:_before|_after|_restore)_[a-f0-9]{8})?$/.test(name))throw Error('Only isolated QA database names are allowed');
+const database='postgresql://ksneon:neon-local-synthetic-only@127.0.0.1:55491/'+name;
+if(process.env.DATABASE_URL&&process.env.DATABASE_URL!==database)throw Error('Only the isolated Neon optimization database is allowed');
+Object.assign(process.env,{NODE_ENV:'test',DATABASE_URL:database,JWT_SECRET:'neon-optimization-local-synthetic-secret-32',MFA_ENCRYPTION_KEY:'a7'.repeat(32),TXT_STORAGE_KEY:'neon-optimization-local-storage-secret-32',STORAGE_DIR:'/tmp/ks-neon-storage',WEB_ORIGIN:'http://localhost:3198',RECAPTCHA_ENABLED:'false',TURNSTILE_ENABLED:'false',ALLOW_REMOTE_DATABASE:'false',RATE_LIMIT_STORE:'database',SMTP_HOST:'127.0.0.1',SMTP_PORT:'2528',SMTP_USER:'',SMTP_PASSWORD:'',SMTP_FROM:'synthetic@example.invalid',CONTACT_EMAIL:'synthetic@example.invalid'});

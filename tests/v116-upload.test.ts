@@ -36,7 +36,7 @@ test("yükleme API: boş FMT deposunda sistem FMT seçilir, sınıf/soru dağıl
   patch(prisma.opticalTemplate,"findFirst",async({where}:any)=>templates.find(t=>t.id===where.id)??null);
   patch(prisma.opticalTemplate,"upsert",async({create}:any)=>{const stored=JSON.parse(canonicalJson(create));templates.push(stored);return stored;});
   patch(prisma.school,"findFirst",async({where}:any)=>where.schoolId==="forbidden"||where.id!==school.id?null:school);
-  patch(prisma.opticalKey,"findFirst",async({where}:any)=>{assert.equal(where.active,undefined);assert.equal(where.publication.showInEvaluation,true);return {...key,active:false};});
+  patch(prisma.opticalKey,"findFirst",async({where}:any)=>{assert.equal(where.active,undefined);assert.equal(where.OR[0].publication.showInEvaluation,true);return {...key,active:false};});
   patch(prisma.opticalResult,"findMany",async()=>results);
   patch(prisma.opticalResult,"findFirst",async({where}:any)=>{const found=results.find(r=>where.id?r.id===where.id:r.uploadChecksum===where.uploadChecksum);return found?{...found,key}:null;});
   patch(prisma.opticalResult,"create",async({data}:any)=>{const r={id:"result",revision:1,seriesId:"series",createdAt:new Date(),studentPublished:false,...data};results.push(r);return r;});

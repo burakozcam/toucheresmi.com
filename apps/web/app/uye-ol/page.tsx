@@ -1,4 +1,5 @@
 "use client";
+import BrandMark from "../brand-mark";
 
 import Link from "next/link";
 import {useEffect,useRef,useState,type FormEvent} from "react";
@@ -71,7 +72,7 @@ export default function MemberSignupPage(){
 
   const title=stage==="details"?"Ücretsiz üye hesabı oluştur":stage==="code"?"E-postanı doğrula":"Şifreni belirle";
   return <main className="member-signup-page">
-    <header className="member-signup-header"><Link className="brand" href="/"><span className="brand-mark">K</span><span>kurumsal<span className="brand-light">sinav.com</span></span></Link><ThemeToggle/></header>
+    <header className="member-signup-header"><Link className="brand" href="/"><BrandMark/><span>kurumsal<span className="brand-light">sinav.com</span></span></Link><ThemeToggle/></header>
     <section className="member-signup-card">
       <div className="member-signup-icon" aria-hidden="true">✦</div><p className="hero-tag">ÖĞRENCİ ARAÇLARI ÜYELİĞİ · {stage==="details"?"1 / 3":stage==="code"?"2 / 3":"3 / 3"}</p>
       <h1 ref={heading} tabIndex={-1}>{title}</h1>

@@ -1,4 +1,5 @@
 "use client";
+import BrandMark from "../brand-mark";
 import UiIcon from "../ui-icon";
 
 
@@ -11,7 +12,7 @@ export default function ContactPage() {
   return (
     <main className="contact-page">
       <header className="contact-header">
-        <Link className="brand" href="/"><span className="brand-mark">K</span><span>kurumsal<span className="brand-light">sinav.com</span></span></Link>
+        <Link className="brand" href="/"><BrandMark/><span>kurumsal<span className="brand-light">sinav.com</span></span></Link>
         <div className="header-actions"><ThemeToggle /><Link className="header-link" href="/"><UiIcon name="arrow-left"/> Ana sayfa</Link></div>
       </header>
       <section className="contact-intro">

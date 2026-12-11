@@ -56,7 +56,7 @@ test("v133 temsil oturumu yönetici cihazı iptal/süre sonu/yanlış sahiplik v
  let parent:any={id:'parent',userId:'admin',role:'SUPER_ADMIN',credentialVersion:version,expiresAt,trustedDeviceId:'device'};
  let device:any={id:'device',userId:'admin',credentialVersion:version,expiresAt};
  prisma.user.findUnique=(async({where}:any)=>where.id==='admin'?actor:dealer)as any;
- prisma.authSession.findUnique=(async({where}:any)=>where.id==='child'?child:parent)as any;
+ prisma.authSession.findUnique=(async({where}:any)=>where.id==='child'?{...child,user:dealer}:parent)as any;
  prisma.trustedDevice.findUnique=(async()=>device)as any;
  const token=jwt.sign({jti:'child',dealerId:'d',role:'DEALER',credentialVersion:version},env.JWT_SECRET,{subject:'dealer',expiresIn:'1m'});
  async function check(){let status=200,allowed=false;await requireAuth({header:()=>`Bearer ${token}`}as any,{status(n:number){status=n;return this;},json(){}}as any,(e?:any)=>{if(e)throw e;allowed=true;});return{status,allowed};}

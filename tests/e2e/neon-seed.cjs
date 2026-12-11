@@ -1,0 +1,11 @@
+require('./neon-env.cjs');
+const fs=require('node:fs'),{prisma}=require('../../apps/api/src/db.ts'),{opticalSummary}=require('../../apps/api/src/optical-core.ts');
+(async()=>{try{const file='test-results/neon/fixture/fixture.json',f=JSON.parse(fs.readFileSync(file));if(f.neon){console.log('Synthetic volume fixture already present');return;}
+await prisma.user.update({where:{id:f.users.admin.id},data:{avatar:'data:image/png;base64,'+'A'.repeat(116*1024)}});
+const questions=Array.from({length:100},(_,i)=>({lesson:i<50?'TÜRKÇE':'MATEMATİK',number:i%50+1,answer:'ABCD'[i%4],weight:1,positions:{A:i%50+1},outcomeCode:'K'+i,outcomeName:'Sentetik açıklama '.repeat(20),optionCount:4}));
+const ids=[];for(let i=0;i<129;i++){const p=await prisma.publishedAnswerKey.create({data:{publisherId:f.publisher.id,grade:8,examName:'NEON sentetik sınav '+i,published:true,showInEvaluation:true,createdByUserId:f.users.admin.id,publishedAt:new Date(),opticalKey:{create:{name:'neon-volume-key-'+i,questions,penalty:3}}}});ids.push(p.id);}
+const source=await prisma.opticalResult.findFirstOrThrow({where:{schoolId:f.school.id,nextRevision:null}}),base=typeof source.snapshot==='string'?JSON.parse(source.snapshot):source.snapshot;
+const volumeKey=await prisma.opticalKey.findUniqueOrThrow({where:{publicationId:ids[0]}});
+for(let i=0;i<27;i++){const students=Array.from({length:i===0?400:100},(_,j)=>({...base.data.students[0],id:'neon'+i+'s'+j,studentNo:'7'+String(i).padStart(2,'0')+String(j).padStart(3,'0'),name:'Sentetik Öğrenci '+j,answers:questions.map(q=>q.answer),sourceLines:[],branch:'8-A'}));const data={...base.data,questions,students,lineCount:students.length},snapshot={...base,data,summary:opticalSummary(data,3)};await prisma.opticalResult.create({data:{schoolId:f.school.id,keyId:volumeKey.id,templateId:f.templateId,filename:'neon-volume-'+i+'.txt',academicYear:'2026-2027',createdById:f.users.dealer.id,snapshot,studentPublished:false}});}
+f.neon={publications:ids,detailId:ids[0]};fs.writeFileSync(file,JSON.stringify(f));console.log('Synthetic volumes: 129 keys, 27 result snapshots, 116KiB avatar');
+}finally{await prisma.$disconnect();}})().catch(e=>{console.error(e.message);process.exitCode=1});

@@ -26,6 +26,7 @@ async function processImage(file: File, settings: Settings) {
 }
 const toBlob = (canvas: HTMLCanvasElement, type = "image/png") => new Promise<Blob>((resolve, reject) => canvas.toBlob((blob) => blob ? resolve(blob) : reject(new Error("Görsel oluşturulamadı.")), type, .94));
 export default function DocumentScanner({active=true}:{active?:boolean}) {
+ useEffect(()=>{window.dispatchEvent(new Event('ks-tool-navigation-end'))},[]);
   const [files, setFiles] = useState<File[]>([]), [selected, setSelected] = useState(0), [settings, setSettings] = useState<Settings>({ mode: "bw", threshold: 165, contrast: 35, rotation: 0, top: 0, bottom: 0, left: 0, right: 0 });
   const [format, setFormat] = useState("pdf"), [error, setError] = useState(""), [notice, setNotice] = useState(""), [busy, setBusy] = useState(false), [camera, setCamera] = useState(false);
   const [cameraConnecting, setCameraConnecting] = useState(false);

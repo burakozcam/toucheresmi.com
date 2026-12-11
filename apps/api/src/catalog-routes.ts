@@ -1,3 +1,5 @@
+import {keyMetadata} from './optical-metadata';
+import {displayExamName} from '../lib/exam-display';
 import express from 'express';
 import {prisma} from './db';
 import {requireAuth,type AuthenticatedRequest} from './auth';
@@ -18,14 +20,15 @@ function catalog(mode:'evaluation'|'archive'){
   r.json(rows.map(row=>({id:row.id,keyId:row.opticalKey?.id??null,name:row.examName,grade:row.grade,examDate:row.examDate,documentCount:row._count.files})));
  }));
  router.get('/details/:id',wrap(async(q,r)=>{
-  const id=String(q.params.id).replace(/^publication:/,''),row=await prisma.publishedAnswerKey.findFirst({where:{AND:[where(),{OR:[{id},{opticalKey:{id}}]}]},include:{publisher:{select:{id:true,name:true}},opticalKey:true,files:{select:{id:true,category:true,originalFileName:true,mimeType:true,size:true}}}});
+  const id=String(q.params.id).replace(/^publication:/,''),row=await prisma.publishedAnswerKey.findFirst({where:{AND:[where(),{OR:[{id},{opticalKey:{id}}]}]},include:{publisher:{select:{id:true,name:true}},opticalKey:{select:{id:true,penalty:true}},files:{select:{id:true,category:true,originalFileName:true,mimeType:true,size:true}}}});
   if(!row){r.status(404).json({error:'Sınav veya belgeleri artık erişilebilir değil.'});return;}
-  r.json({...evaluationExamChoice(row),examDate:row.examDate,documents:row.files});
+  const metadata=await keyMetadata(prisma,row.opticalKey?[row.opticalKey.id]:[],true);
+  r.json({...evaluationExamChoice(row,metadata.get(row.opticalKey?.id!)),examDate:row.examDate,documents:row.files});
  }));
  router.get('/files/:id/download',wrap(async(q,r)=>{
   const file=await prisma.answerKeyFile.findFirst({where:{id:String(q.params.id),publishedAnswerKey:where()},include:{publishedAnswerKey:{select:{examName:true,grade:true,publisher:{select:{name:true}}}}}});
   if(!file){r.status(404).json({error:'Belgeye erişim yok.'});return;}
-  r.setHeader('Referrer-Policy','no-referrer');r.download(privateStoragePath(path.resolve(env.STORAGE_DIR),file.storagePath),safeFilename(file.originalFileName),{headers:{'Content-Type':file.mimeType}});
+  r.setHeader('Referrer-Policy','no-referrer');r.download(privateStoragePath(path.resolve(env.STORAGE_DIR),file.storagePath),safeFilename(file.generated?`${file.publishedAnswerKey.publisher.name} - ${file.publishedAnswerKey.grade}. Sınıf - ${displayExamName(file.publishedAnswerKey.examName,{publisherName:file.publishedAnswerKey.publisher.name,grade:file.publishedAnswerKey.grade})}${path.extname(file.originalFileName)}`:file.originalFileName),{headers:{'Content-Type':file.mimeType}});
  }));
  return router;
 }

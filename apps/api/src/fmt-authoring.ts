@@ -7,8 +7,9 @@ import { SecurityError } from "./security-errors";
 
 export function fmtScope(user:NonNullable<AuthenticatedRequest["user"]>){
   if(user.role==="SUPER_ADMIN")return {};
+  if(user.role==="SCHOOL_ADMIN")return {OR:[{ownerDealerId:null,ownerSchoolId:null},{ownerSchoolId:user.schoolId!}]};
   if(!user.dealerId)throw new SecurityError(403,"Bayi hesabı gerekli.");
-  return {OR:[{ownerDealerId:null},{ownerDealerId:user.dealerId}]};
+  return {ownerSchoolId:null,OR:[{ownerDealerId:null},{ownerDealerId:user.dealerId}]};
 }
 
 export const sourceInput=z.object({kind:z.enum(["fmt","bldm"]),bytes:z.string().min(4).max(88000).regex(/^[A-Za-z0-9+/]+={0,2}$/)}).strict().refine(v=>Buffer.from(v.bytes,"base64").length<=65536,"FMT/BLDM en fazla 64 KB olabilir.");
@@ -56,3 +57,6 @@ export function authoredMetadata(input:z.infer<typeof authoredInput>,userId?:str
   }
   return {kind:input.source.kind,userConfirmed:true,...tested,choices:input.choices,bookletValues:candidates.booklet?.[input.choices.booklet??0]?.values??""};
 }
+
+export const fmtAvailable=(user:NonNullable<AuthenticatedRequest['user']>)=>user.role==='SCHOOL_ADMIN'?{AND:[fmtScope(user),{OR:[{ownerSchoolId:null,active:true},{ownerSchoolId:user.schoolId!,institutionEnabled:true}]}]}:{active:true,...fmtScope(user)};
+export const presentFmt=<T extends {active:boolean;ownerSchoolId?:string|null;institutionEnabled?:boolean}>(row:T):T=>row.ownerSchoolId?{...row,active:!!row.institutionEnabled}:row;

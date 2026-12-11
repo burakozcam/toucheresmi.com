@@ -1,4 +1,5 @@
 "use client";
+import BrandMark from './brand-mark';
 import {useState,type CSSProperties} from 'react';
 import UiIcon from './ui-icon';
 import {useHomeScene,SceneProgress} from './use-home-scene';
@@ -22,7 +23,7 @@ export default function SystemArchitecture(){
   <div className="architecture-map"><svg key={revision} viewBox="0 0 480 480" preserveAspectRatio="none" aria-hidden="true">{flows.map(([from,to],i)=>{
    const [a,b]=positions[from],[c,d]=positions[to],path=`M${a*120+60} ${b*120+60} L${c*120+60} ${d*120+60}`;
    return <g key={i} data-connected={from===step||to===step}><path d={path}/><path className="architecture-flow" pathLength="100" style={{'--flow-offset':i/flows.length} as CSSProperties} d={path}/></g>;
-  })}</svg><div className="architecture-core" aria-hidden="true">K</div>
+  })}</svg><div className="architecture-core" aria-hidden="true"><BrandMark/></div>
   {platformModules.map(([icon,name],i)=><button style={{gridColumn:positions[i][0]+1,gridRow:positions[i][1]+1}} type="button" onClick={()=>choose(i)} aria-pressed={step===i} className="architecture-module" data-area={i===8?"security":undefined} data-active={step===i} key={name}><UiIcon name={icon}/><span>{name}</span><i aria-hidden="true"/></button>)}</div>
   <p className="architecture-description" role="status"><strong>{platformModules[step][1]}</strong> · {step===0?"TXT ve seçili anahtar değerlendirmeye gider; sonuç puan ve sıralamaya aktarılır.":step===5?"Hesaplanan sonuç rapora dönüşür; paylaşım için yayın ve alıcı izinleri gerekir.":step===8?"Kurum ve oturum denetimi, öğrencinin izin verilen sonuçlara erişimini sınırlar.":step===11?"Rapor, seçili alıcılara tanımlanan zaman aralığında açılır.":`${platformModules[step][1]} ile ilişkili akış çizgileri vurgulanıyor. Kaynak ve hedef modülleri birlikte incele.`}</p><button className="button button-quiet" onClick={replay}>Seçimi temizle</button><SceneProgress/><div className="studio-actions scene-controls"><button className="button button-quiet" onClick={()=>{if(selected===null){select(step);setSelected(step);setFlowPaused(true)}else setFlowPaused(v=>!v)}}>{flowPaused?'Oynat':'Durdur'}</button><button className="button button-quiet" onClick={()=>{if(selected===null)replay();else{setFlowPaused(false);setRevision(r=>r+1)}}}>Yeniden oynat</button><button className="button button-quiet" onClick={replay}>Otomatik tanıtıma dön</button></div>
  </section>;

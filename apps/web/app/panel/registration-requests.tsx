@@ -52,7 +52,7 @@ type MemberRow = {
 };
 type DealerOption={id:string;name:string;active:boolean;canCreateSchool:boolean;canEditSchool:boolean;canEvaluate:boolean;canDeleteResult:boolean;canEditResult:boolean;canReevaluate:boolean;canExport:boolean;restrictedRegions:boolean;regions?:Array<{publisherId:string|null;city:string|null;district:string|null}>;capabilityOverrides?:Record<string,boolean>|null};
 
-export default function RegistrationRequests({ token,pendingOnly=false }: { token: string;pendingOnly?:boolean }) {
+export default function RegistrationRequests({ token,pendingOnly=false,initialUserId="" }: { token: string;pendingOnly?:boolean;initialUserId?:string }) {
   const [mailRevision,setMailRevision]=useState(0);
   const [activityUser,setActivityUser]=useState<User|null>(null);
   const [humanToken,setHumanToken]=useState("");const [attempt,setAttempt]=useState(0);
@@ -65,6 +65,7 @@ export default function RegistrationRequests({ token,pendingOnly=false }: { toke
   const [error, setError] = useState("");
   const [notice, setNotice] = useState("");
   const [search,setSearch]=useState("");
+  useEffect(()=>{const target=users.find(u=>u.id===initialUserId);if(target)setSearch(target.email)},[initialUserId,users]);
   const [roleFilter,setRoleFilter]=useState("ALL");
   const [membershipUser,setMembershipUser]=useState<User|null>(null);
   const [membershipRole,setMembershipRole]=useState<"MEMBER"|"DEALER">("MEMBER");

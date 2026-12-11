@@ -1,8 +1,10 @@
-> Güncel yerel sürüm: **v1.7.3 — öğrenci araç erişimi, asistan ve güvenli kısa yayın akışı**. [Teslim raporu, test sınırları ve çalıştırılabilir yayın/geri dönüş komutları](docs/v173-release-report.md). Yeni migration/bağımlılık yok. Yerel çalışma henüz commit/push/canlı yayın yapılmadan hazırlanmıştır. Aşağıdaki eski sürüm bilgileri tarihseldir.
+> 11 Aralık Neon optimizasyon eki: [kaynak/güvenlik/yedek/kapasite raporu](docs/v174-neon-report.md) · [20 akışta yerel öncesi/sonrası](docs/v174-neon-measurements.md). Yeni migration/bağımlılık yok; üretim erişimi, commit/push veya yayın yapılmadı. Ölçülen tahmini DB sonuç boyutu, gerçek Neon network tüketiminden ayrıdır.
 
-> Güncel yerel sürüm: **v1.7.2 — ortak asistan arayüzü ve yayın hazırlığı**. [Teslim raporu](docs/v172-release-report.md) · [Canlı yayın ve geri dönüş planı](docs/v172-live-readiness.md). Kabul edilen stabilizasyon `56b65a1` commit'inde korunur. Canlı yayın için ayrıca kullanıcı onayı gerekir.
+> Güncel yerel sürüm: **v1.7.4 — kurum portalı, tek aktif oturum ve kalıcı ana sayfa istatistikleri**. [Kapsam, testler ve yayın raporu](docs/v174-release-report.md) · [cPanel işletimi](docs/cpanel-operations.md). **Dört eklemeli migration gerekir; canlıya uygulanmadı.** Üretim DB backup/restore kabulü ve kullanıcı yayın onayı gerekir. Commit/push yapılmadı. Kullanıcı v1.7.3 canlı yayınının başarılı olduğunu bildirdi. Aşağıdaki eski sürüm notları tarihseldir.
 
-> Güncel yerel sürüm: **v1.3.5**. [Sürüm raporu](docs/v135-release-report.md) ve [dağıtım prosedürü](DEPLOYMENT.md). Yeni migration hazırdır; canlıya uygulanmamıştır. Mağaza varsayılan kapalıdır. Öğrenci erişimi akademik yıl ve doğrulanmış sonuç bağlantılarıyla çalışır.
+> Tarihsel yerel sürüm: **v1.7.2 — ortak asistan arayüzü ve yayın hazırlığı**. [Teslim raporu](docs/v172-release-report.md) · [Canlı yayın ve geri dönüş planı](docs/v172-live-readiness.md). Kabul edilen stabilizasyon `56b65a1` commit'inde korunur. Canlı yayın için ayrıca kullanıcı onayı gerekir.
+
+> Tarihsel yerel sürüm: **v1.3.5**. [Sürüm raporu](docs/v135-release-report.md) ve [dağıtım prosedürü](DEPLOYMENT.md). Yeni migration hazırdır; canlıya uygulanmamıştır. Mağaza varsayılan kapalıdır. Öğrenci erişimi akademik yıl ve doğrulanmış sonuç bağlantılarıyla çalışır.
 
 # Kurumsal Sınav v1.3.4 — Yerel geliştirme
 

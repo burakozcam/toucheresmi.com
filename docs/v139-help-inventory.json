@@ -9,6 +9,10 @@
       "controls": 1
     },
     {
+      "file": "panel/action-items.tsx",
+      "controls": 5
+    },
+    {
       "file": "panel/admin-dashboard.tsx",
       "controls": 7
     },
@@ -46,7 +50,7 @@
     },
     {
       "file": "panel/bulk-answer-keys.tsx",
-      "controls": 36
+      "controls": 35
     },
     {
       "file": "panel/bulk-exams.tsx",
@@ -134,7 +138,7 @@
     },
     {
       "file": "panel/exam-results.tsx",
-      "controls": 35
+      "controls": 36
     },
     {
       "file": "panel/exam-template-picker.tsx",
@@ -206,6 +210,30 @@
     },
     {
       "file": "panel/fmt-workspace.tsx",
+      "controls": 2
+    },
+    {
+      "file": "panel/home-statistics-management.tsx",
+      "controls": 7
+    },
+    {
+      "file": "panel/institution-accounts.tsx",
+      "controls": 18
+    },
+    {
+      "file": "panel/institution-exams.tsx",
+      "controls": 5
+    },
+    {
+      "file": "panel/institution-formats.tsx",
+      "controls": 4
+    },
+    {
+      "file": "panel/institution-home.tsx",
+      "controls": 1
+    },
+    {
+      "file": "panel/institution-roster.tsx",
       "controls": 2
     },
     {
@@ -445,6 +473,8 @@
       "controls": 1
     }
   ],
-  "total": 1040,
-  "needsLabelReview": []
+  "total": 1082,
+  "needsLabelReview": [
+    "panel-institution-home-1"
+  ]
 }

@@ -34,6 +34,6 @@ for(const [kind,format,txt,reference] of [
 }
 test("v151 FMT bayi kapsamı açıkça atanan sahibi ve ortak şablonları içerir",()=>{
  const user={role:"DEALER" as const,id:"user",dealerId:"dealer",schoolId:null};
- assert.deepEqual(fmtScope(user),{OR:[{ownerDealerId:null},{ownerDealerId:"dealer"}]});
+ assert.deepEqual(fmtScope(user),{ownerSchoolId:null,OR:[{ownerDealerId:null},{ownerDealerId:"dealer"}]});
  assert.throws(()=>fmtScope({...user,dealerId:null}),/Bayi/);
 });

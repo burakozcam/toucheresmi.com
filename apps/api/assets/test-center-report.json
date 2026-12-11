@@ -1,15 +1,15 @@
 {
   "schemaVersion": 1,
-  "version": "1.7.3",
-  "startedAt": "2026-12-09T22:58:22.472Z",
-  "finishedAt": "2026-12-09T22:59:13.260Z",
-  "durationMs": 50788,
+  "version": "1.7.4",
+  "startedAt": "2026-12-11T06:21:10.440Z",
+  "finishedAt": "2026-12-11T06:22:02.197Z",
+  "durationMs": 51756,
   "exitCode": 0,
-  "sourceDigest": "6de19ce4c8bf9590e297444e97aba2968aafc03f5517185653edff767e64c895",
+  "sourceDigest": "2c4e2d583f84c78534e6ef5320a8e74cca1db9c8100062148ae0c6913a361d29",
   "scope": "Yerel Node testleri; veritabanı sahte bağlantı + izole taklitler. Üretim kabul kanıtı değildir. Tarayıcı/DB betikleri ayrıca raporlanır.",
   "summary": {
-    "total": 449,
-    "passed": 449,
+    "total": 467,
+    "passed": 467,
     "failed": 0,
     "skipped": 0,
     "notRun": 0
@@ -17,8 +17,8 @@
   "categories": [
     {
       "name": "Kimlik doğrulama ve güvenlik",
-      "total": 23,
-      "passed": 23,
+      "total": 24,
+      "passed": 24,
       "failed": 0,
       "skipped": 0,
       "notRun": 0
@@ -57,8 +57,8 @@
     },
     {
       "name": "Sınav değerlendirme",
-      "total": 189,
-      "passed": 189,
+      "total": 202,
+      "passed": 202,
       "failed": 0,
       "skipped": 0,
       "notRun": 0
@@ -73,16 +73,16 @@
     },
     {
       "name": "Karne ve PDF",
-      "total": 46,
-      "passed": 46,
+      "total": 47,
+      "passed": 47,
       "failed": 0,
       "skipped": 0,
       "notRun": 0
     },
     {
       "name": "Excel ve dosya işlemleri",
-      "total": 35,
-      "passed": 35,
+      "total": 36,
+      "passed": 36,
       "failed": 0,
       "skipped": 0,
       "notRun": 0
@@ -105,16 +105,16 @@
     },
     {
       "name": "Giriş ve CAPTCHA",
-      "total": 9,
-      "passed": 9,
+      "total": 10,
+      "passed": 10,
       "failed": 0,
       "skipped": 0,
       "notRun": 0
     },
     {
       "name": "Arayüz ve mobil",
-      "total": 8,
-      "passed": 8,
+      "total": 9,
+      "passed": 9,
       "failed": 0,
       "skipped": 0,
       "notRun": 0
@@ -142,3142 +142,3268 @@
       "file": "tests/8050.test.ts",
       "category": "7108 ve 8050",
       "status": "passed",
-      "durationMs": 0.666834
+      "durationMs": 0.763095
     },
     {
       "name": "8050: 19 satırlık örneğin kimliksiz 9. satırı raporlanır, satırlar sessizce atlanmaz",
       "file": "tests/8050.test.ts",
       "category": "7108 ve 8050",
       "status": "passed",
-      "durationMs": 1.963342
+      "durationMs": 1.926303
     },
     {
       "name": "7108 → gerçek 8050: ad-soyad birleşir, numara/kitapçık/TC/cevaplar doğru konumlara taşınır",
       "file": "tests/8050.test.ts",
       "category": "7108 ve 8050",
       "status": "passed",
-      "durationMs": 1.227078
+      "durationMs": 1.116521
     },
     {
       "name": "8050: sınav numarası hedefte yoksa kayıp uyarısı; özgün FMT baytları indirmede korunur",
       "file": "tests/8050.test.ts",
       "category": "7108 ve 8050",
       "status": "passed",
-      "durationMs": 0.86698
+      "durationMs": 0.910312
     },
     {
       "name": "takvim API 2.500 satırı 100'lü gruplarla kaydeder, geçersiz ve tekrarları izole eder; geri alma kapsamı güvenlidir",
       "file": "tests/api-v105.test.ts",
       "category": "API ve sistem sağlığı",
       "status": "passed",
-      "durationMs": 113.471205
+      "durationMs": 102.086551
     },
     {
       "name": "hesap daveti özeti saklanır, token tek kullanımlıktır ve süresi dolunca reddedilir",
       "file": "tests/api-v105.test.ts",
       "category": "Kimlik doğrulama ve güvenlik",
       "status": "passed",
-      "durationMs": 376.550578
+      "durationMs": 347.97182
     },
     {
       "name": "takvim ve eşleştirme yönetim uçları kimliksiz ve bayi erişimini reddeder",
       "file": "tests/api-v105.test.ts",
       "category": "Kimlik doğrulama ve güvenlik",
       "status": "passed",
-      "durationMs": 0.839478
+      "durationMs": 0.705407
     },
     {
       "name": "şifre sıfırlanınca eski JWT reddedilir; yeni oturum kabul edilir",
       "file": "tests/auth.test.ts",
       "category": "Kimlik doğrulama ve güvenlik",
       "status": "passed",
-      "durationMs": 53.924886
+      "durationMs": 44.548823
     },
     {
       "name": "yönetici oluşturduğu hesap şifre belirlemeden yönetim uçlarına erişemez",
       "file": "tests/auth.test.ts",
       "category": "Kimlik doğrulama ve güvenlik",
       "status": "passed",
-      "durationMs": 2.693906
+      "durationMs": 2.751626
     },
     {
       "name": "üye oturumu yalnız kendi hesabına ve araç yetkisine erişir",
       "file": "tests/auth.test.ts",
       "category": "Kullanıcı yetkileri",
       "status": "passed",
-      "durationMs": 2.832076
+      "durationMs": 2.626611
     },
     {
       "name": "100×100 shared world, all four destinations connected by bounded road-preferred navigation",
       "file": "tests/campus-world.test.ts",
       "category": "Sınav değerlendirme",
       "status": "passed",
-      "durationMs": 32.252437
+      "durationMs": 35.547611
     },
     {
       "name": "safe mount, finite boarding, high speed exit brakes before selecting a clear side",
       "file": "tests/campus-world.test.ts",
       "category": "Sınav değerlendirme",
       "status": "passed",
-      "durationMs": 165.310233
+      "durationMs": 171.176571
     },
     {
       "name": "manual steering is gradual, nitro/jump/lamps/signals remain stateful and no tunnelling",
       "file": "tests/campus-world.test.ts",
       "category": "Sınav değerlendirme",
       "status": "passed",
-      "durationMs": 183.969284
+      "durationMs": 197.174767
     },
     {
       "name": "actual trunk contact blocks the car, bends that tree and emits one cooldown-protected impact",
       "file": "tests/campus-world.test.ts",
       "category": "Sınav değerlendirme",
       "status": "passed",
-      "durationMs": 194.637779
+      "durationMs": 188.908467
     },
     {
       "name": "swept tyre/wake moves existing leaves on a fast pass; stationary car does not blow them",
       "file": "tests/campus-world.test.ts",
       "category": "Sınav değerlendirme",
       "status": "passed",
-      "durationMs": 212.930153
+      "durationMs": 224.658639
     },
     {
       "name": "tasks require the correct stop and dwell; evaluate then report only once",
       "file": "tests/campus-world.test.ts",
       "category": "Karne ve PDF",
       "status": "passed",
-      "durationMs": 139.461508
+      "durationMs": 169.105855
     },
     {
       "name": "distributed NPCs advance independently and animals remain within real geometry",
       "file": "tests/campus-world.test.ts",
       "category": "Sınav değerlendirme",
       "status": "passed",
-      "durationMs": 5386.676235
+      "durationMs": 5380.796535
     },
     {
       "name": "automatic vehicle navigation reaches a distant stop without crossing buildings or trunks",
       "file": "tests/campus-world.test.ts",
       "category": "Arayüz ve mobil",
       "status": "passed",
-      "durationMs": 1915.584595
+      "durationMs": 1873.445193
     },
     {
       "name": "dialogue is walking-only and animals flee once with cooldown, without crossing geometry",
       "file": "tests/campus-world.test.ts",
       "category": "Sınav değerlendirme",
       "status": "passed",
-      "durationMs": 132.883898
+      "durationMs": 128.096601
     },
     {
       "name": "gerçek özgün Fernus XLS ve Okulizyon XLSX: ham kaynak değerleri ve kazanımlar kayıpsız saklanır",
       "file": "tests/critical-v111.test.ts",
       "category": "Excel ve dosya işlemleri",
       "status": "passed",
-      "durationMs": 45.714636
+      "durationMs": 51.03732
     },
     {
       "name": "içe aktarma: onaysız ve dosyadan kopuk önizleme reddedilir; düzeltme kaydedilir, özgün satır korunur",
       "file": "tests/critical-v111.test.ts",
       "category": "Excel ve dosya işlemleri",
       "status": "passed",
-      "durationMs": 141.689716
+      "durationMs": 162.39996
     },
     {
       "name": "FMT gerçek koordinatlar: iki örnek, kapasite ve çakışma; başlık parametreleri boyut tahminine dönüştürülmez",
       "file": "tests/critical-v111.test.ts",
       "category": "TXT/FMT",
       "status": "passed",
-      "durationMs": 5.823181
+      "durationMs": 6.194923
     },
     {
       "name": "FMT doğrulama kanıtı kullanıcıya, okuyucuya, FMT’ye, kodlamaya ve alanlara bağlıdır",
       "file": "tests/critical-v111.test.ts",
       "category": "TXT/FMT",
       "status": "passed",
-      "durationMs": 2.370218
+      "durationMs": 2.724375
     },
     {
       "name": "ayrı F/O modülleri var; hatalı kaynak satırı düzeltilebilir önizlemeye taşınır",
       "file": "tests/critical-v111.test.ts",
       "category": "Sınav değerlendirme",
       "status": "passed",
-      "durationMs": 5.036332
+      "durationMs": 7.197009
     },
     {
       "name": "API: açık onayı olmayan cevap anahtarı yeni sınav oluşturamaz veya yayımlayamaz",
       "file": "tests/critical-v111.test.ts",
       "category": "Sınav değerlendirme",
       "status": "passed",
-      "durationMs": 1.297169
+      "durationMs": 1.675282
     },
     {
       "name": "FMT toplu kayıt doğrulama kanıtı yoksa veritabanı işlemi bile başlamaz",
       "file": "tests/critical-v111.test.ts",
       "category": "Veritabanı ve Prisma",
       "status": "passed",
-      "durationMs": 0.926603
+      "durationMs": 1.0259
     },
     {
       "name": "doğru, yanlış, boş, iptal ve ders katsayıları ayrı hesaplanır",
       "file": "tests/evaluation.test.ts",
       "category": "Sonuç hesaplama",
       "status": "passed",
-      "durationMs": 1.622191
+      "durationMs": 1.52026
     },
     {
       "name": "yanlış götürmeyen sınav ve manuel katsayı",
       "file": "tests/evaluation.test.ts",
       "category": "Sınav değerlendirme",
       "status": "passed",
-      "durationMs": 0.631988
+      "durationMs": 0.561436
     },
     {
       "name": "eksik anahtarda sonuç üretilmez",
       "file": "tests/evaluation.test.ts",
       "category": "Sınav değerlendirme",
       "status": "passed",
-      "durationMs": 0.88757
+      "durationMs": 0.634965
     },
     {
       "name": "yinelenen soru ve atlanan numara reddedilir",
       "file": "tests/evaluation.test.ts",
       "category": "Sınav değerlendirme",
       "status": "passed",
-      "durationMs": 0.751743
+      "durationMs": 0.450127
     },
     {
       "name": "öğrenciler okul ve şube bazında ayırt edilir",
       "file": "tests/evaluation.test.ts",
       "category": "Sınav değerlendirme",
       "status": "passed",
-      "durationMs": 0.631578
+      "durationMs": 0.466838
     },
     {
       "name": "cevap anahtarı ve öğrenci sütunları tam eşleşmelidir",
       "file": "tests/evaluation.test.ts",
       "category": "Sınav değerlendirme",
       "status": "passed",
-      "durationMs": 0.652497
+      "durationMs": 0.550966
     },
     {
       "name": "geçersiz öğrenci cevabı ve katsayı reddedilir",
       "file": "tests/evaluation.test.ts",
       "category": "Sınav değerlendirme",
       "status": "passed",
-      "durationMs": 0.62772
+      "durationMs": 0.537912
     },
     {
       "name": "gerçek XLSX dışa aktarma ve geri okuma Türkçe / sıfırlı numaraları korur",
       "file": "tests/evaluation.test.ts",
       "category": "Excel ve dosya işlemleri",
       "status": "passed",
-      "durationMs": 133.343349
+      "durationMs": 119.020506
     },
     {
       "name": "v2 tek hücreli cevapları soru sırasını ve kazanımı koruyarak okur",
       "file": "tests/features-v2.test.ts",
       "category": "Sınav değerlendirme",
       "status": "passed",
-      "durationMs": 0.952761
+      "durationMs": 0.863575
     },
     {
       "name": "kısa cevap zinciri soru kaymasına yol açmadan reddedilir",
       "file": "tests/features-v2.test.ts",
       "category": "Sınav değerlendirme",
       "status": "passed",
-      "durationMs": 0.760751
+      "durationMs": 0.723702
     },
     {
       "name": "100 ve 500 ölçekleri iptal soruları dışarıda tutar",
       "file": "tests/features-v2.test.ts",
       "category": "Sınav değerlendirme",
       "status": "passed",
-      "durationMs": 0.98915
+      "durationMs": 0.965747
     },
     {
       "name": "kurum karşılaştırması farklı okulları karıştırmaz ve önhesapla aynı sonucu verir",
       "file": "tests/features-v2.test.ts",
       "category": "Kurum izolasyonu",
       "status": "passed",
-      "durationMs": 1.347384
+      "durationMs": 0.878363
     },
     {
       "name": "kazanım kodu ve adı birlikte olmalıdır",
       "file": "tests/features-v2.test.ts",
       "category": "Sınav değerlendirme",
       "status": "passed",
-      "durationMs": 0.507855
+      "durationMs": 0.38787
     },
     {
       "name": "resmî test soru sayıları ve yüzde ağırlıkları şablonlara yansır",
       "file": "tests/features-v2.test.ts",
       "category": "Sınav değerlendirme",
       "status": "passed",
-      "durationMs": 0.412786
+      "durationMs": 0.387629
     },
     {
       "name": "takvim aynı gün birden çok yayın kabul eder, yinelenen sınavı reddeder",
       "file": "tests/features-v2.test.ts",
       "category": "Sınav değerlendirme",
       "status": "passed",
-      "durationMs": 0.988749
+      "durationMs": 1.027573
     },
     {
       "name": "belge taramada şeffaflık beyaz zemine, tonlar gerçek siyah beyaza çevrilir",
       "file": "tests/features-v2.test.ts",
       "category": "Sınav değerlendirme",
       "status": "passed",
-      "durationMs": 0.394432
+      "durationMs": 0.384353
     },
     {
       "name": "Panel sözleri farklı kişilerin doğrulanabilir eserlerine bağlanır",
       "file": "tests/features-v2.test.ts",
       "category": "Sınav değerlendirme",
       "status": "passed",
-      "durationMs": 0.485644
+      "durationMs": 0.502916
     },
     {
       "name": "Excel takvim şablonunda gerçek hücre seçim kuralları bulunur",
       "file": "tests/features-v2.test.ts",
       "category": "Excel ve dosya işlemleri",
       "status": "passed",
-      "durationMs": 27.89954
+      "durationMs": 25.003857
     },
     {
       "name": "FMT kütüphanesi: yayınevi adları doğru, üç yeni dosyanın özgün baytları ve kodlaması korunur",
       "file": "tests/fmt-library-files.test.ts",
       "category": "TXT/FMT",
       "status": "passed",
-      "durationMs": 0.755621
+      "durationMs": 0.674329
     },
     {
       "name": "FMT indirme API: yeni dosyaları bayi de aynı baytlarla ve .fmt adıyla alır; bilinmeyen kod reddedilir",
       "file": "tests/fmt-library-files.test.ts",
       "category": "TXT/FMT",
       "status": "passed",
-      "durationMs": 0.927604
+      "durationMs": 0.823189
     },
     {
       "name": "FMT paylaşımı: üç yayınevi birlikte paylaşılır, özgün baytlar indirilir ve iptal/süre/yanlış anahtar reddedilir",
       "file": "tests/fmt-library-files.test.ts",
       "category": "TXT/FMT",
       "status": "passed",
-      "durationMs": 4.171545
+      "durationMs": 4.253872
     },
     {
       "name": "Dosya adı: uzun Türkçe/ASCII adlarda uzantı kesilmez; yeniden adlandırma dosya türünü korur",
       "file": "tests/fmt-library-files.test.ts",
       "category": "TXT/FMT",
       "status": "passed",
-      "durationMs": 1.046308
+      "durationMs": 1.245553
     },
     {
       "name": "Dosya yönetimi API: uzantısız yeniden adlandırmada .fmt korunur, hareket dosyanın türünü değiştirmez",
       "file": "tests/fmt-library-files.test.ts",
       "category": "TXT/FMT",
       "status": "passed",
-      "durationMs": 1.544946
+      "durationMs": 1.729874
     },
     {
       "name": "Dosya paylaşımı bilgisi: yalnızca geçerli anahtar ve zaman penceresinde uzantılı ad döner",
       "file": "tests/fmt-library-files.test.ts",
       "category": "TXT/FMT",
       "status": "passed",
-      "durationMs": 2.275429
+      "durationMs": 2.444238
     },
     {
       "name": "Özdebir BLDM: özgün baytlar korunur; doğrulanan tek oturum yerleşimi listelenir",
       "file": "tests/fmt-library-files.test.ts",
       "category": "TXT/FMT",
       "status": "passed",
-      "durationMs": 1.527683
+      "durationMs": 1.702032
     },
     {
       "name": "Özdebir BLDM indirme API özgün dosyayı .bldm olarak döndürür",
       "file": "tests/fmt-library-files.test.ts",
       "category": "TXT/FMT",
       "status": "passed",
-      "durationMs": 0.549403
+      "durationMs": 0.695809
     },
     {
       "name": "Özdebir BLDM süreli paylaşımında API ve istemci dosya adını .fmt yapmaz",
       "file": "tests/fmt-library-files.test.ts",
       "category": "TXT/FMT",
       "status": "passed",
-      "durationMs": 1.30798
+      "durationMs": 1.587095
     },
     {
       "name": "F gerçek 082701: 90 soru, 6 ders; B çaprazı ayrı kitapçıkla tutarlı; kodsuz kazanım korunur",
       "file": "tests/formats-v111.test.ts",
       "category": "Sınav değerlendirme",
       "status": "passed",
-      "durationMs": 6.174683
+      "durationMs": 6.366376
     },
     {
       "name": "O gerçek Ankara: başlık öncesi satırlar, 90 soru, A/B eşleştirmesi ve tüm kazanım sütunları",
       "file": "tests/formats-v111.test.ts",
       "category": "Sınav değerlendirme",
       "status": "passed",
-      "durationMs": 12.244068
+      "durationMs": 12.035921
     },
     {
       "name": "F/O yanlış seçim ve bozuk çapraz cevap/soru kayıtları sessizce kabul edilmez",
       "file": "tests/formats-v111.test.ts",
       "category": "Sınav değerlendirme",
       "status": "passed",
-      "durationMs": 9.54959
+      "durationMs": 10.00927
     },
     {
       "name": "tek F/O kazanımı fiziksel olarak ayrı cevap/kazanım kopyalarıyla arşivlenir; mevcut cevap korunur",
       "file": "tests/formats-v111.test.ts",
       "category": "Arşivleme",
       "status": "passed",
-      "durationMs": 1.747366
+      "durationMs": 8.90907
     },
     {
       "name": "sunucu XLS/XLSX içe aktarma tarayıcıyla aynı F/O sonucunu üretir",
       "file": "tests/formats-v111.test.ts",
       "category": "Excel ve dosya işlemleri",
       "status": "passed",
-      "durationMs": 57.120847
+      "durationMs": 64.540431
     },
     {
       "name": "toplu FMT: yinelenen isim, bozuk yerleşim ve özgün bayt uyuşmazlığı reddedilir",
       "file": "tests/formats-v111.test.ts",
       "category": "TXT/FMT",
       "status": "passed",
-      "durationMs": 2.874857
+      "durationMs": 2.772997
     },
     {
       "name": "toplu FMT API: admin sınırı, mevcut isim kontrolü ve tek işlem içinde grup kaydı",
       "file": "tests/formats-v111.test.ts",
       "category": "Kullanıcı yetkileri",
       "status": "passed",
-      "durationMs": 11.429075
+      "durationMs": 11.987771
     },
     {
       "name": "Güncel ana sayfa, uygulama ve favicon sürümleri tutarlı",
       "file": "tests/formats-v111.test.ts",
       "category": "Sınav değerlendirme",
       "status": "passed",
-      "durationMs": 0.879514
+      "durationMs": 0.894082
     },
     {
       "name": "Four directions and diagonal travel cover the same distance per second",
       "file": "tests/k-campus-navigation.test.ts",
       "category": "Sınav değerlendirme",
       "status": "passed",
-      "durationMs": 0.448794
+      "durationMs": 0.497626
     },
     {
       "name": "Touch targets retain both coordinates and stop at their exact destination",
       "file": "tests/k-campus-navigation.test.ts",
       "category": "Sınav değerlendirme",
       "status": "passed",
-      "durationMs": 0.344848
+      "durationMs": 0.380286
     },
     {
       "name": "Buildings stop K, walls allow sliding, and campus edges remain solid",
       "file": "tests/k-campus-navigation.test.ts",
       "category": "Arayüz ve mobil",
       "status": "passed",
-      "durationMs": 0.609496
+      "durationMs": 0.679628
     },
     {
       "name": "Station cards require depth proximity and the main route remains walkable",
       "file": "tests/k-campus-navigation.test.ts",
       "category": "Arayüz ve mobil",
       "status": "passed",
-      "durationMs": 0.756332
+      "durationMs": 2.736849
     },
     {
       "name": "Both successful roles supply a human name, without falling back to an email",
       "file": "tests/k-campus-navigation.test.ts",
       "category": "Kullanıcı yetkileri",
       "status": "passed",
-      "durationMs": 0.368723
+      "durationMs": 0.554693
     },
     {
       "name": "Istanbul greetings use Turkey time across day boundaries",
       "file": "tests/k-campus-navigation.test.ts",
       "category": "Sınav değerlendirme",
       "status": "passed",
-      "durationMs": 1.148169
+      "durationMs": 1.402187
     },
     {
       "name": "Navigation waits for a painted greeting frame, without a fixed timeout",
       "file": "tests/k-campus-navigation.test.ts",
       "category": "Sınav değerlendirme",
       "status": "passed",
-      "durationMs": 0.417696
+      "durationMs": 0.45168
+    },
+    {
+      "name": "Neon cache accepts only anonymous public paths and canonicalizes query order",
+      "file": "tests/neon.test.ts",
+      "category": "Sınav değerlendirme",
+      "status": "passed",
+      "durationMs": 0.749701
+    },
+    {
+      "name": "Neon auth reuses only an unchanged principal in one request and excludes the routine avatar",
+      "file": "tests/neon.test.ts",
+      "category": "Kimlik doğrulama ve güvenlik",
+      "status": "passed",
+      "durationMs": 1.034075
+    },
+    {
+      "name": "Neon key metadata is a parameterized aggregate and never overrides the public publication ID",
+      "file": "tests/neon.test.ts",
+      "category": "Sınav değerlendirme",
+      "status": "passed",
+      "durationMs": 0.458943
+    },
+    {
+      "name": "Neon granted revision resolution batches chains and refuses an overlong chain",
+      "file": "tests/neon.test.ts",
+      "category": "Sınav değerlendirme",
+      "status": "passed",
+      "durationMs": 0.438525
+    },
+    {
+      "name": "Neon homepage deduplicates concurrent requests without retaining a stale publication response",
+      "file": "tests/neon.test.ts",
+      "category": "Sınav değerlendirme",
+      "status": "passed",
+      "durationMs": 0.568018
+    },
+    {
+      "name": "Neon suspended/resource SQLSTATEs fail as temporary unavailability without hiding validation/conflict failures",
+      "file": "tests/neon.test.ts",
+      "category": "Sınav değerlendirme",
+      "status": "passed",
+      "durationMs": 0.831203
     },
     {
       "name": "FMT alan kontrolü çakışma, uzunluk ve yinelenen dersleri adlarıyla bildirir",
       "file": "tests/optical-admin.test.ts",
       "category": "Kullanıcı yetkileri",
       "status": "passed",
-      "durationMs": 0.890374
+      "durationMs": 1.051609
     },
     {
       "name": "FMT örnek TXT tüm satırları inceler; kimlik alanını gizler ve bozuk satırları raporlar",
       "file": "tests/optical-admin.test.ts",
       "category": "TXT/FMT",
       "status": "passed",
-      "durationMs": 2.518758
+      "durationMs": 2.466971
     },
     {
       "name": "anahtar şablonu kullanıma hazırdır; C/D içe aktarımı sunucu ve tarayıcıda aynıdır",
       "file": "tests/optical-admin.test.ts",
       "category": "Sınav değerlendirme",
       "status": "passed",
-      "durationMs": 5.691203
+      "durationMs": 6.041184
     },
     {
       "name": "anahtar kontrolü dersler arasında farklı kitapçık kümelerini ve eksik cevapları reddeder",
       "file": "tests/optical-admin.test.ts",
       "category": "Kullanıcı yetkileri",
       "status": "passed",
-      "durationMs": 0.578418
+      "durationMs": 0.597965
     },
     {
       "name": "kayıtlı anahtar API: admin detayına erişir; eski sürümle yazma reddedilir, eksik kazanım kabul edilir",
       "file": "tests/optical-admin.test.ts",
       "category": "Sınav değerlendirme",
       "status": "passed",
-      "durationMs": 5.805799
+      "durationMs": 5.955093
     },
     {
       "name": "kontrol özeti: numara tekrarı ve sınıf uyuşmazlığı durdurur; boş ders ve çoklu işaret uyarıdır",
       "file": "tests/optical-workflow.test.ts",
       "category": "Kullanıcı yetkileri",
       "status": "passed",
-      "durationMs": 4.139416
+      "durationMs": 4.349191
     },
     {
       "name": "kontrol özeti: olası yanlış kitapçık yalnızca uyarılır, cevaplar değiştirilmez",
       "file": "tests/optical-workflow.test.ts",
       "category": "Kullanıcı yetkileri",
       "status": "passed",
-      "durationMs": 4.234454
+      "durationMs": 4.606766
     },
     {
       "name": "yeniden değerlendirme: B sırası, cevap, H/X, katsayı ve ceza düzeltmeleri ham TXT ile aynı sonucu verir",
       "file": "tests/optical-workflow.test.ts",
       "category": "TXT/FMT",
       "status": "passed",
-      "durationMs": 13.848625
+      "durationMs": 17.976176
     },
     {
       "name": "soru analizi: dağılımlar, sınıf ortalamaları, kazanım ve H/X istisnaları tutarlıdır",
       "file": "tests/optical-workflow.test.ts",
       "category": "Sınav değerlendirme",
       "status": "passed",
-      "durationMs": 5.825015
+      "durationMs": 6.793289
     },
     {
       "name": "anahtar ve TXT parmak izi sıralama/kodlama satır sonu farkına dayanıklıdır",
       "file": "tests/optical-workflow.test.ts",
       "category": "TXT/FMT",
       "status": "passed",
-      "durationMs": 4.234413
+      "durationMs": 4.437027
     },
     {
       "name": "sonuç sürümleri API: eski anlık kopya korunur, önizleme bağlanır, yayın kontrolü ve erişim taşıma uygulanır",
       "file": "tests/optical-workflow.test.ts",
       "category": "Kullanıcı yetkileri",
       "status": "passed",
-      "durationMs": 27.123842
+      "durationMs": 33.335149
     },
     {
       "name": "erişim iptali sınavın tüm sürümlerini kapsar ve bayi kapsamını korur",
       "file": "tests/optical-workflow.test.ts",
       "category": "Kimlik doğrulama ve güvenlik",
       "status": "passed",
-      "durationMs": 0.996674
+      "durationMs": 1.10595
     },
     {
       "name": "7108: dört satır iki öğrenciye birleşir; karma A/B ve B kazanım eşleştirmesi örnek karne netlerini verir",
       "file": "tests/optical.test.ts",
       "category": "Karne ve PDF",
       "status": "passed",
-      "durationMs": 5.787465
+      "durationMs": 5.723967
     },
     {
       "name": "7108: bozuk uzunluk, kitapçık, cevap ve ders alanı taşması reddedilir",
       "file": "tests/optical.test.ts",
       "category": "7108 ve 8050",
       "status": "passed",
-      "durationMs": 12.669397
+      "durationMs": 13.262309
     },
     {
       "name": "7108: yinelenen ve çelişkili oturum birleşir; çelişkili kimlikler ayrı tutulur",
       "file": "tests/optical.test.ts",
       "category": "7108 ve 8050",
       "status": "passed",
-      "durationMs": 16.923519
+      "durationMs": 17.29281
     },
     {
       "name": "7108: eksik oturum boş ders uyarısı üretir, H boş dahil doğru, X iptal, çoklu işaret yanlış sayılır",
       "file": "tests/optical.test.ts",
       "category": "7108 ve 8050",
       "status": "passed",
-      "durationMs": 10.01176
+      "durationMs": 9.90353
     },
     {
       "name": "FMT ve cevap anahtarında çakışma, eksik/yinelenen kitapçık ve geçersiz katsayı reddedilir",
       "file": "tests/optical.test.ts",
       "category": "TXT/FMT",
       "status": "passed",
-      "durationMs": 5.364449
+      "durationMs": 5.285072
     },
     {
       "name": "Türkçe Windows ve UTF-8 çözülür; yanlış zorlanmış UTF-8 reddedilir",
       "file": "tests/optical.test.ts",
       "category": "Sınav değerlendirme",
       "status": "passed",
-      "durationMs": 0.522573
+      "durationMs": 0.543192
     },
     {
       "name": "optik API: yalnızca admin FMT/anahtar yazar; sonuç ve yükleme kapsamı bayinin kurumlarına bağlıdır",
       "file": "tests/optical.test.ts",
       "category": "Kurum izolasyonu",
       "status": "passed",
-      "durationMs": 6.482832
+      "durationMs": 6.553559
     },
     {
       "name": "optik API: önizleme yazmaz; değerlendirme kimliksiz anlık kopya saklar ve boş ders onayı ister",
       "file": "tests/optical.test.ts",
       "category": "Sınav değerlendirme",
       "status": "passed",
-      "durationMs": 272.577787
+      "durationMs": 318.336151
     },
     {
       "name": "Özdebir tek oturum: 9 oturumdur, 26. karakter sınıftır; dersler fiziksel soru genişlikleriyle eşleşir",
       "file": "tests/ozdebir.test.ts",
       "category": "Sınav değerlendirme",
       "status": "passed",
-      "durationMs": 6.392352
+      "durationMs": 7.44248
     },
     {
       "name": "Özdebir B kitapçığı gerçek soru eşleştirmesini kullanır; boş kitapçık A kabul edilir ve uyarılır",
       "file": "tests/ozdebir.test.ts",
       "category": "Sınav değerlendirme",
       "status": "passed",
-      "durationMs": 5.027225
+      "durationMs": 8.109675
     },
     {
       "name": "Özdebir 1/2 oturumları doğrulanmış sabit konumlarla okunur; 9 yerleşimine uzatılmaz",
       "file": "tests/ozdebir.test.ts",
       "category": "Sınav değerlendirme",
       "status": "passed",
-      "durationMs": 5.345613
+      "durationMs": 5.636323
     },
     {
       "name": "Özdebir tahmini içerikten gelir; boş kitapçık yalnız olası öneridir",
       "file": "tests/ozdebir.test.ts",
       "category": "Sınav değerlendirme",
       "status": "passed",
-      "durationMs": 2.727049
+      "durationMs": 3.04608
     },
     {
       "name": "Özdebir ad/kitapçık hataları gizlenmez; sınıf uyuşmazlığı uyarı olarak gösterilir",
       "file": "tests/ozdebir.test.ts",
       "category": "Sınav değerlendirme",
       "status": "passed",
-      "durationMs": 3.491607
+      "durationMs": 4.090355
     },
     {
       "name": "Özdebir doğrulanmış sistem yerleşimi eski JSON ile gölgelenemez; pasif seçim korunur",
       "file": "tests/ozdebir.test.ts",
       "category": "API ve sistem sağlığı",
       "status": "passed",
-      "durationMs": 1.982819
+      "durationMs": 2.187064
     },
     {
       "name": "Özdebir API önizlemesi sistem tanımını bulur; boş kitapçığı A kabul eder ve önizlemede kayıt yazmaz",
       "file": "tests/ozdebir.test.ts",
       "category": "API ve sistem sağlığı",
       "status": "passed",
-      "durationMs": 21.136622
+      "durationMs": 22.796284
     },
     {
       "name": "Özdebir 9 öneki, kurum kodu 9 ile başlayan gerçek 8050 kaydını gölgelemez",
       "file": "tests/ozdebir.test.ts",
       "category": "7108 ve 8050",
       "status": "passed",
-      "durationMs": 3.438598
+      "durationMs": 5.067963
     },
     {
       "name": "eski Rapor Al adresi tek Sınav Sonuçları adresine çözümlenir",
       "file": "tests/panel-navigation.test.ts",
       "category": "Sınav değerlendirme",
       "status": "passed",
-      "durationMs": 0.262243
+      "durationMs": 0.320202
     },
     {
       "name": "birleşik giriş eski iki akışın rol kapsamını korur",
       "file": "tests/panel-navigation.test.ts",
       "category": "Giriş ve CAPTCHA",
       "status": "passed",
-      "durationMs": 0.272753
+      "durationMs": 0.31368
     },
     {
       "name": "okul yöneticisinin rehberi analiz kapsamını, bayi rehberi rapor seçeneklerini korur",
       "file": "tests/panel-navigation.test.ts",
       "category": "Sonuç hesaplama",
       "status": "passed",
-      "durationMs": 0.358485
+      "durationMs": 0.389773
     },
     {
       "name": "polling pauses hidden tabs and refreshes once on return",
       "file": "tests/performance.test.ts",
       "category": "Sınav değerlendirme",
       "status": "passed",
-      "durationMs": 2.1055
+      "durationMs": 2.051028
     },
     {
       "name": "polling serializes requests and coalesces mutation refreshes",
       "file": "tests/performance.test.ts",
       "category": "Sınav değerlendirme",
       "status": "passed",
-      "durationMs": 0.690439
+      "durationMs": 0.640394
     },
     {
       "name": "polling cancels in-flight work and removes event handlers on cleanup",
       "file": "tests/performance.test.ts",
       "category": "Sınav değerlendirme",
       "status": "passed",
-      "durationMs": 0.651966
+      "durationMs": 0.580261
     },
     {
       "name": "polling aborts stalled requests and retries without overlap",
       "file": "tests/performance.test.ts",
       "category": "Sınav değerlendirme",
       "status": "passed",
-      "durationMs": 1.828779
+      "durationMs": 0.645214
     },
     {
       "name": "server-loaded policy waits for the next interval and still supports manual refresh",
       "file": "tests/performance.test.ts",
       "category": "Sınav değerlendirme",
       "status": "passed",
-      "durationMs": 0.811446
+      "durationMs": 0.548191
     },
     {
       "name": "exam reports skip unrelated-year snapshots while preserving current cohort ranks",
       "file": "tests/performance.test.ts",
       "category": "Karne ve PDF",
       "status": "passed",
-      "durationMs": 4.29641
+      "durationMs": 4.280903
     },
     {
       "name": "missing own reports never load other institutions' student snapshots",
       "file": "tests/performance.test.ts",
       "category": "Karne ve PDF",
       "status": "passed",
-      "durationMs": 0.911153
+      "durationMs": 0.923307
     },
     {
       "name": "published and allowed-result filters preserve comparison cohorts, including legacy null years",
       "file": "tests/performance.test.ts",
       "category": "Sınav değerlendirme",
       "status": "passed",
-      "durationMs": 1.860189
+      "durationMs": 2.063232
     },
     {
       "name": "normal kullanıma izin verir, aşırı denemeyi engeller ve süre sonunda açılır",
       "file": "tests/rate-limit.test.ts",
       "category": "Sınav değerlendirme",
       "status": "passed",
-      "durationMs": 0.763696
+      "durationMs": 0.592094
     },
     {
       "name": "bellek tablosu sınırlıdır ve eski kayıtlar temizlenir",
       "file": "tests/rate-limit.test.ts",
       "category": "Sınav değerlendirme",
       "status": "passed",
-      "durationMs": 0.52141
+      "durationMs": 0.374384
     },
     {
       "name": "öğrenci karnesi yalnızca kendi cevaplarını ve toplu sıralamayı içerir; diğer öğrenci kaydı sızmaz",
       "file": "tests/reader-portal.test.ts",
       "category": "Karne ve PDF",
       "status": "passed",
-      "durationMs": 0.947272
+      "durationMs": 1.481017
     },
     {
       "name": "FMT indirme Türkçe Windows karakterlerini ve yeni yüklemelerin özgün baytlarını korur",
       "file": "tests/reader-portal.test.ts",
       "category": "TXT/FMT",
       "status": "passed",
-      "durationMs": 0.727378
+      "durationMs": 0.633471
     },
     {
       "name": "öğrenci/veli uçları oturum ister ve öğrenci hesabı yönetim işlemlerini yapamaz",
       "file": "tests/reader-portal.test.ts",
       "category": "Sonuç hesaplama",
       "status": "passed",
-      "durationMs": 1.771822
+      "durationMs": 1.654833
     },
     {
       "name": "sonuç listesi ve detayda kullanıcı ve yayın durumu veritabanında birlikte sınırlandırılır",
       "file": "tests/reader-portal.test.ts",
       "category": "Veritabanı ve Prisma",
       "status": "passed",
-      "durationMs": 9.397954
+      "durationMs": 9.649482
     },
     {
       "name": "bayi yalnızca kendi yönettiği hesaba ve kendi kurumundaki sonuca bağlantı verebilir; öğrenciye başka çocuk bağlanmaz",
       "file": "tests/reader-portal.test.ts",
       "category": "Kurum izolasyonu",
       "status": "passed",
-      "durationMs": 1.669309
+      "durationMs": 2.774208
     },
     {
       "name": "veli hesabı yalnızca seçili öğrenciye bağlanır, davet özeti saklanır ve geçici parola gösterilmez",
       "file": "tests/reader-portal.test.ts",
       "category": "Kullanıcı yetkileri",
       "status": "passed",
-      "durationMs": 277.020042
+      "durationMs": 300.017501
     },
     {
       "name": "bağlantı kaldırma ve hesap kapatma diğer bayinin kullanıcılarına uygulanamaz",
       "file": "tests/reader-portal.test.ts",
       "category": "Kurum izolasyonu",
       "status": "passed",
-      "durationMs": 261.409252
+      "durationMs": 277.125987
     },
     {
       "name": "FMT indirme ve sonuç yayımlama API'de etkin şablon ve bayi kurumuyla sınırlandırılır",
       "file": "tests/reader-portal.test.ts",
       "category": "Kurum izolasyonu",
       "status": "passed",
-      "durationMs": 2.256854
+      "durationMs": 2.04119
     },
     {
       "name": "iki ayrı dosyadaki oturumlar TC veya numara ile birleşir; tekrar oturum bütünüyle seçilir ve kimlik çelişkisi ayrı tutulur",
       "file": "tests/result-workflow.test.ts",
       "category": "Excel ve dosya işlemleri",
       "status": "passed",
-      "durationMs": 26.665219
+      "durationMs": 33.602111
     },
     {
       "name": "aynı sınavdaki yüklemeler kurum raporunda toplanır; eski sürüm/deleted veri toplamı şişirmez",
       "file": "tests/result-workflow.test.ts",
       "category": "Sınav değerlendirme",
       "status": "passed",
-      "durationMs": 16.215817
+      "durationMs": 20.567631
     },
     {
       "name": "PDF ve Excel: gerçek karne, kazanım, üç sıralama ve TC gizleme uygulanır",
       "file": "tests/result-workflow.test.ts",
       "category": "Karne ve PDF",
       "status": "passed",
-      "durationMs": 211.66035
+      "durationMs": 258.592253
     },
     {
       "name": "kampüssüz tek okul: dağıtım, sayısal oturum ve çıktı öğrenci kaybetmez",
       "file": "tests/roster.test.ts",
       "category": "Sınav değerlendirme",
       "status": "passed",
-      "durationMs": 6.631321
+      "durationMs": 4.165316
     },
     {
       "name": "kapasite yetmiyorsa sayısal çoğaltma engellenir",
       "file": "tests/roster.test.ts",
       "category": "Sınav değerlendirme",
       "status": "passed",
-      "durationMs": 2.522133
+      "durationMs": 1.561147
     },
     {
       "name": "aynı okul numarası farklı okullarda kullanılabilir; TC ve okul numarası karıştırılmaz",
       "file": "tests/roster.test.ts",
       "category": "Sınav değerlendirme",
       "status": "passed",
-      "durationMs": 1.939588
+      "durationMs": 1.877632
     },
     {
       "name": "seansı olmayan öğrenci varsa Excel düğmesi açık kalmaz",
       "file": "tests/roster.test.ts",
       "category": "Excel ve dosya işlemleri",
       "status": "passed",
-      "durationMs": 2.40316
+      "durationMs": 1.828559
     },
     {
       "name": "sayısal ekleme iframe içindeki engellenen native onaya bağlı değildir",
       "file": "tests/roster.test.ts",
       "category": "Sınav değerlendirme",
       "status": "passed",
-      "durationMs": 1.458263
+      "durationMs": 1.366351
     },
     {
       "name": "liste, PDF aracı ve statik önizleme betikleri sözdizimi açısından geçerlidir",
       "file": "tests/roster.test.ts",
       "category": "Karne ve PDF",
       "status": "passed",
-      "durationMs": 37.415367
+      "durationMs": 35.507235
     },
     {
       "name": "derslik ekleme gerçekten kayıt oluşturur, yineleneni reddeder ve mevcut iki oturumu korur",
       "file": "tests/roster.test.ts",
       "category": "Sınav değerlendirme",
       "status": "passed",
-      "durationMs": 2.640025
+      "durationMs": 2.571357
     },
     {
       "name": "CAPTCHA rejects mismatched host, action, score, expired/replayed tokens with safe diagnostics",
       "file": "tests/stabilization.test.ts",
       "category": "Giriş ve CAPTCHA",
       "status": "passed",
-      "durationMs": 1.219163
+      "durationMs": 1.206249
     },
     {
       "name": "tool session trusts the configured external origin behind a proxy and rejects forged origins",
       "file": "tests/stabilization.test.ts",
       "category": "Sınav değerlendirme",
       "status": "passed",
-      "durationMs": 0.407005
+      "durationMs": 0.372481
     },
     {
       "name": "tool cookie is issued only after upstream authorization, revalidated on GET, and origin guarded on DELETE",
       "file": "tests/stabilization.test.ts",
       "category": "Kimlik doğrulama ve güvenlik",
       "status": "passed",
-      "durationMs": 6.957856
+      "durationMs": 6.222415
     },
     {
       "name": "CAPTCHA submit uses the API public key even when the web build key is stale",
       "file": "tests/stabilization.test.ts",
       "category": "Giriş ve CAPTCHA",
       "status": "passed",
-      "durationMs": 2.099178
+      "durationMs": 2.007146
     },
     {
       "name": "raw PostgreSQL concurrency conflicts return a conflict without hiding other query failures",
       "file": "tests/stabilization.test.ts",
       "category": "Veritabanı ve Prisma",
       "status": "passed",
-      "durationMs": 5.65235
+      "durationMs": 6.16658
     },
     {
       "name": "age-specific subjects and all seven life activities exist at each level",
       "file": "tests/study-plan.test.ts",
       "category": "Sınav değerlendirme",
       "status": "passed",
-      "durationMs": 1.038042
+      "durationMs": 1.074702
     },
     {
       "name": "move/resize conflict rejects without deleting or mutating existing events",
       "file": "tests/study-plan.test.ts",
       "category": "Sınav değerlendirme",
       "status": "passed",
-      "durationMs": 0.45218
+      "durationMs": 0.507504
     },
     {
       "name": "reload preserves name, settings, custom cards and all events; invalid storage is rejected",
       "file": "tests/study-plan.test.ts",
       "category": "Sınav değerlendirme",
       "status": "passed",
-      "durationMs": 0.617532
+      "durationMs": 0.596532
     },
     {
       "name": "a fully occupied week exports editable cell values and exact numeric times including midnight",
       "file": "tests/study-plan.test.ts",
       "category": "Sınav değerlendirme",
       "status": "passed",
-      "durationMs": 6.260955
+      "durationMs": 6.714261
     },
     {
       "name": "temporary dealer scope is explicit; legacy grants and administrator APIs stay closed",
       "file": "tests/temporary-dealer.test.ts",
       "category": "Sınav değerlendirme",
       "status": "passed",
-      "durationMs": 0.367582
+      "durationMs": 0.431522
     },
     {
       "name": "WhatsApp message is encoded exactly once and retains Turkish letters, newline and one-use fragment",
       "file": "tests/temporary-dealer.test.ts",
       "category": "Sınav değerlendirme",
       "status": "passed",
-      "durationMs": 0.721226
+      "durationMs": 0.837535
     },
     {
       "name": "FMT: JSONB key order is irrelevant but coordinate, lesson order and length changes remain meaningful",
       "file": "tests/txt-archive.test.ts",
       "category": "Arşivleme",
       "status": "passed",
-      "durationMs": 0.862232
+      "durationMs": 0.769919
     },
     {
       "name": "TXT archive: original bytes round-trip, encrypted data rejects tampering, paths and owner scope are bounded",
       "file": "tests/txt-archive.test.ts",
       "category": "Arşivleme",
       "status": "passed",
-      "durationMs": 2.022994
+      "durationMs": 2.558743
     },
     {
       "name": "TXT dönüşümü: oturum satırları ve A/B kitapçıkları korunur; farklı yerleşimden geri dönüş kayıpsızdır",
       "file": "tests/txt-converter.test.ts",
       "category": "TXT/FMT",
       "status": "passed",
-      "durationMs": 4.594
+      "durationMs": 5.806483
     },
     {
       "name": "TXT dönüşümü: sığmayan ad/numara/cevap kesilmez ve veri kaybı onayıyla da indirilemez",
       "file": "tests/txt-converter.test.ts",
       "category": "TXT/FMT",
       "status": "passed",
-      "durationMs": 2.952783
+      "durationMs": 3.15785
     },
     {
       "name": "TXT dönüşümü: eşlenmeyen işaretli ders ve tanımsız alanlar açık onay ister",
       "file": "tests/txt-converter.test.ts",
       "category": "TXT/FMT",
       "status": "passed",
-      "durationMs": 5.34398
+      "durationMs": 6.685977
     },
     {
       "name": "TXT dönüşümü: baştaki sıfırlar, sağ hizalama, Türkçe kodlama ve LF/CRLF korunur",
       "file": "tests/txt-converter.test.ts",
       "category": "TXT/FMT",
       "status": "passed",
-      "durationMs": 1.543253
+      "durationMs": 1.563752
     },
     {
       "name": "TXT dönüşümü: bozuk satır, yanlış format sabiti ve geçersiz işaret raporlanır",
       "file": "tests/txt-converter.test.ts",
       "category": "TXT/FMT",
       "status": "passed",
-      "durationMs": 5.498592
+      "durationMs": 5.451645
     },
     {
       "name": "TXT dönüşümü: boş cevap kapasitesi daraltılabilir; belirsiz ders adları otomatik eşleştirilmez",
       "file": "tests/txt-converter.test.ts",
       "category": "TXT/FMT",
       "status": "passed",
-      "durationMs": 2.164501
+      "durationMs": 2.65262
     },
     {
       "name": "TXT dönüşüm API’si etkin şablonları kullanır; hata/kayıp indirmeyi sunucuda engeller",
       "file": "tests/txt-converter.test.ts",
       "category": "TXT/FMT",
       "status": "passed",
-      "durationMs": 14.723901
+      "durationMs": 16.958792
     },
     {
       "name": "TXT soru dağılımı farkı uyarıyla değerlendirilir; eşleşmeyen ders ve taşan sorular boş kalır",
       "file": "tests/txt-permissive.test.ts",
       "category": "TXT/FMT",
       "status": "passed",
-      "durationMs": 3.456049
+      "durationMs": 3.615041
     },
     {
       "name": "sınav önerisi kısa anahtarı, B kitapçığını ve kimliksiz/yinelenen satırları karşılaştırır",
       "file": "tests/txt-permissive.test.ts",
       "category": "TXT/FMT",
       "status": "passed",
-      "durationMs": 1.6112
+      "durationMs": 2.385387
     },
     {
       "name": "v123: 131 karakterlik satır durmaz; eksik cevaplar boş, konumlar sabit kalır",
       "file": "tests/txt-permissive.test.ts",
       "category": "TXT/FMT",
       "status": "passed",
-      "durationMs": 1.680911
+      "durationMs": 2.797452
     },
     {
       "name": "v123: kimliği çelişen oturumlarda daha dolu ders, kendi kitapçığıyla kullanılır; eşitlikte ilk kalır",
       "file": "tests/txt-permissive.test.ts",
       "category": "TXT/FMT",
       "status": "passed",
-      "durationMs": 4.903422
+      "durationMs": 4.583743
     },
     {
       "name": "v123: ayrı yüklemelerde daha dolu ders korunur, oturum kitapçığı ve uyarılar kaybolmaz",
       "file": "tests/txt-permissive.test.ts",
       "category": "TXT/FMT",
       "status": "passed",
-      "durationMs": 3.025881
+      "durationMs": 4.255655
     },
     {
       "name": "v123: TXT arşivinde Admin/bayi gösterilir; silme kullanıcı kapsamıyla sınırlıdır",
       "file": "tests/txt-permissive.test.ts",
       "category": "Arşivleme",
       "status": "passed",
-      "durationMs": 2.109157
+      "durationMs": 2.85482
     },
     {
       "name": "v123: sınav önerisi sunucuya yüklemeden yerel TXT ile de alınır",
       "file": "tests/txt-permissive.test.ts",
       "category": "TXT/FMT",
       "status": "passed",
-      "durationMs": 11.980762
+      "durationMs": 15.202088
     },
     {
       "name": "v124: birleştirme katı okumada da durmaz; daha dolu kayıt, boş olmayan alanlar ve kitapçık korunur",
       "file": "tests/txt-permissive.test.ts",
       "category": "TXT/FMT",
       "status": "passed",
-      "durationMs": 4.84927
+      "durationMs": 6.281947
     },
     {
       "name": "birleşik katalog: Nartest kazanım Excel’i cevapları ve A/B eşleştirmelerini tek sınava aktarır",
       "file": "tests/unified-catalog.test.ts",
       "category": "Excel ve dosya işlemleri",
       "status": "passed",
-      "durationMs": 37.423792
+      "durationMs": 38.035441
     },
     {
       "name": "birleşik katalog: bayi listesi yayın bayrağından bağımsız, yalnızca hazır ve izinli sınavları döndürür",
       "file": "tests/unified-catalog.test.ts",
       "category": "Sınav değerlendirme",
       "status": "passed",
-      "durationMs": 4.969226
+      "durationMs": 3.421386
     },
     {
       "name": "sınav düzenleme: görünürlükler bağımsız değişir, gönderilmeyen seçenek ve ceza korunur",
       "file": "tests/unified-catalog.test.ts",
       "category": "Sınav değerlendirme",
       "status": "passed",
-      "durationMs": 20.838731
+      "durationMs": 21.469668
     },
     {
       "name": "PDF metin ayırma: değişken genişlikli NUMARASI:456 içinden yalnızca 456 alınır",
       "file": "tests/unified-catalog.test.ts",
       "category": "Karne ve PDF",
       "status": "passed",
-      "durationMs": 0.922855
+      "durationMs": 0.904933
     },
     {
       "name": "PDF metin ayırma: isimde etiket ve komşu sayılar alınmaz; birden fazla segment yinelenmez",
       "file": "tests/unified-catalog.test.ts",
       "category": "Karne ve PDF",
       "status": "passed",
-      "durationMs": 0.498588
+      "durationMs": 0.453804
     },
     {
       "name": "Türkçe tarih biçimleri ve Excel 1900/1904 tarihleri kaymasız dönüştürülür",
       "file": "tests/v105.test.ts",
       "category": "Excel ve dosya işlemleri",
       "status": "passed",
-      "durationMs": 0.789264
+      "durationMs": 0.663899
     },
     {
       "name": "2.500 satırlık gerçek XLSX dosyası tüm tarih hücreleriyle okunur",
       "file": "tests/v105.test.ts",
       "category": "Excel ve dosya işlemleri",
       "status": "passed",
-      "durationMs": 211.032929
+      "durationMs": 195.474919
     },
     {
       "name": "yayınevi önerileri yalnızca verilen mevcut yayınevlerini içerir, seri otomatik atanmaz",
       "file": "tests/v105.test.ts",
       "category": "Sınav değerlendirme",
       "status": "passed",
-      "durationMs": 1.104307
+      "durationMs": 0.900815
     },
     {
       "name": "WhatsApp telefon normalizasyonu ve mesaj kodlaması",
       "file": "tests/v105.test.ts",
       "category": "Sınav değerlendirme",
       "status": "passed",
-      "durationMs": 0.72838
+      "durationMs": 0.668658
     },
     {
       "name": "blok oyunu döndürme, çarpışma ve satır temizleme",
       "file": "tests/v105.test.ts",
       "category": "Sınav değerlendirme",
       "status": "passed",
-      "durationMs": 0.869855
+      "durationMs": 0.684959
     },
     {
       "name": "tarama renkli ve gri modları gerçek piksel çıktısını değiştirir",
       "file": "tests/v105.test.ts",
       "category": "Sınav değerlendirme",
       "status": "passed",
-      "durationMs": 0.432504
+      "durationMs": 0.33497
     },
     {
       "name": "v112: gerçek XLS/XLSX bağımsız API paketinde aynı 90 soruyu üretir",
       "file": "tests/v112.test.ts",
       "category": "Excel ve dosya işlemleri",
       "status": "passed",
-      "durationMs": 31.860841
+      "durationMs": 39.691396
     },
     {
       "name": "v112: genel CSV/TSV, eksik cevabın önizlemeye aktarılması ve Türkçe PDF",
       "file": "tests/v112.test.ts",
       "category": "Karne ve PDF",
       "status": "passed",
-      "durationMs": 769.593145
+      "durationMs": 817.052455
     },
     {
       "name": "v112: metin tablo PDF okunur; tarama ve okunamayan PDF için açık yönlendirme",
       "file": "tests/v112.test.ts",
       "category": "Karne ve PDF",
       "status": "passed",
-      "durationMs": 45.794065
+      "durationMs": 52.443264
     },
     {
       "name": "v112: FMT gerçek alan sırası ve kapasitesi; dosya adına veya örnek eşitliğine bağlı değil",
       "file": "tests/v112.test.ts",
       "category": "TXT/FMT",
       "status": "passed",
-      "durationMs": 8.836298
+      "durationMs": 6.55443
     },
     {
       "name": "v112: paylaşım süreleri, ay sonu ve yalnızca hash saklanması",
       "file": "tests/v112.test.ts",
       "category": "Sınav değerlendirme",
       "status": "passed",
-      "durationMs": 0.640214
+      "durationMs": 1.06295
     },
     {
       "name": "v112: süreli paylaşım API tek dosya, iptal, süre aşımı ve yanlış anahtarı reddeder",
       "file": "tests/v112.test.ts",
       "category": "Excel ve dosya işlemleri",
       "status": "passed",
-      "durationMs": 3.947754
+      "durationMs": 4.689792
     },
     {
       "name": "v112: mevcut anahtar düzenlemesi aynı sınava yeni PDF ekler, geçmiş dosyayı silmez",
       "file": "tests/v112.test.ts",
       "category": "Karne ve PDF",
       "status": "passed",
-      "durationMs": 98.02206
+      "durationMs": 100.333613
     },
     {
       "name": "v112: bayi 7108/8050 özgün FMT uç noktalarını indirir; JSON FMT olarak sunulmaz",
       "file": "tests/v112.test.ts",
       "category": "7108 ve 8050",
       "status": "passed",
-      "durationMs": 5.476048
+      "durationMs": 2.497007
     },
     {
       "name": "v113: kodsuz, bilinmeyen ve kısmi kazanım; eksik cevap uydurulmaz",
       "file": "tests/v113.test.ts",
       "category": "Sınav değerlendirme",
       "status": "passed",
-      "durationMs": 228.905403
+      "durationMs": 254.904155
     },
     {
       "name": "v113: ortak kurumun yüksek normal trafiği şüpheli sayılmaz; proxy başlıkları kullanılmaz",
       "file": "tests/v113.test.ts",
       "category": "Sınav değerlendirme",
       "status": "passed",
-      "durationMs": 2.480405
+      "durationMs": 2.50372
     },
     {
       "name": "v113: SUPER_ADMIN dışındaki roller yönetim router'larına erişemez",
       "file": "tests/v113.test.ts",
       "category": "Kullanıcı yetkileri",
       "status": "passed",
-      "durationMs": 2.616921
+      "durationMs": 2.709317
     },
     {
       "name": "v113: izleme yazma hatası ana istek akışını engellemez ve hassas alanları loglamaz",
       "file": "tests/v113.test.ts",
       "category": "Sınav değerlendirme",
       "status": "passed",
-      "durationMs": 2.255853
+      "durationMs": 5.832382
     },
     {
       "name": "v113: paylaşım zamanı, süre ve görsel türü doğrulanır",
       "file": "tests/v113.test.ts",
       "category": "Sınav değerlendirme",
       "status": "passed",
-      "durationMs": 0.749399
+      "durationMs": 1.385406
     },
     {
       "name": "v113: gerçek F/O örneklerinde tüm kazanım sütunları kaldırılınca 90 soru ve kitapçıklar korunur",
       "file": "tests/v113.test.ts",
       "category": "Sınav değerlendirme",
       "status": "passed",
-      "durationMs": 8.171057
+      "durationMs": 13.897022
     },
     {
       "name": "v113: güvenlik deposu hata verdiğinde izleme yazması reddedilmez ve hassas gövde kaydedilmez",
       "file": "tests/v113.test.ts",
       "category": "Kimlik doğrulama ve güvenlik",
       "status": "passed",
-      "durationMs": 1.283524
+      "durationMs": 1.101742
     },
     {
       "name": "v114 PDF: A/B tek PDF ve ayrı PDF'lerde soru sırası; C/D ve kazanımsız tek kitapçık",
       "file": "tests/v114.test.ts",
       "category": "Karne ve PDF",
       "status": "passed",
-      "durationMs": 318.497949
+      "durationMs": 376.626394
     },
     {
       "name": "v114 PDF: kurumsal SVG aynen yeniden kullanılır; logo eksikken PDF çalışır",
       "file": "tests/v114.test.ts",
       "category": "Karne ve PDF",
       "status": "passed",
-      "durationMs": 48.041462
+      "durationMs": 55.465991
     },
     {
       "name": "v114 FMT kaynak: yalnızca açık kaynak işareti; dosya adı ve koordinattan F/O uydurulmaz",
       "file": "tests/v114.test.ts",
       "category": "TXT/FMT",
       "status": "passed",
-      "durationMs": 0.99966
+      "durationMs": 1.064692
     },
     {
       "name": "v114 FMT satır API: bozuk satır diğerlerini engellemez, metadata korunur; tekrar ve onaysız giriş reddedilir",
       "file": "tests/v114.test.ts",
       "category": "Giriş ve CAPTCHA",
       "status": "passed",
-      "durationMs": 21.118658
+      "durationMs": 20.82228
     },
     {
       "name": "v114 logolar: PNG/JPEG/WebP gerçek çözümleme, oran, şeffaflık ve SVG/bozuk dosya reddi",
       "file": "tests/v114.test.ts",
       "category": "Excel ve dosya işlemleri",
       "status": "passed",
-      "durationMs": 84.233999
+      "durationMs": 90.02452
     },
     {
       "name": "v114 PDF API: yayımlanmamış sınav gizli kalır; eski kayıtta mevcut indirmeye yönlendirme; geçersiz kitapçık reddi",
       "file": "tests/v114.test.ts",
       "category": "Karne ve PDF",
       "status": "passed",
-      "durationMs": 42.877089
+      "durationMs": 49.38439
     },
     {
       "name": "v114 logo deposu arızası ana API'yi etkilemez; yönetim router'ında sunucu yetkisi zorunlu",
       "file": "tests/v114.test.ts",
       "category": "Kullanıcı yetkileri",
       "status": "passed",
-      "durationMs": 1.512615
+      "durationMs": 1.572638
     },
     {
       "name": "FMT ve sınav ders adları eşleşir; soru sayısı ve sınıf denetimleri korunur",
       "file": "tests/v116-upload.test.ts",
       "category": "TXT/FMT",
       "status": "passed",
-      "durationMs": 8.549098
+      "durationMs": 9.642569
     },
     {
       "name": "yükleme API: boş FMT deposunda sistem FMT seçilir, sınıf/soru dağılımı farkıyla önizleme kaydedilir ve sonuç yeniden açılır",
       "file": "tests/v116-upload.test.ts",
       "category": "TXT/FMT",
       "status": "passed",
-      "durationMs": 74.916255
+      "durationMs": 85.955135
     },
     {
       "name": "sınav kataloğu: yayınevi/sınav, görünürlükten bağımsız; yalnız PDF kaydı da eksik açıklamasıyla listelenir",
       "file": "tests/v116-upload.test.ts",
       "category": "Karne ve PDF",
       "status": "passed",
-      "durationMs": 3.637892
+      "durationMs": 2.963795
     },
     {
       "name": "v119 FMT inference: 7108/8050, confidence, aliases, ambiguity and misleading prefixes",
       "file": "tests/v119.test.ts",
       "category": "7108 ve 8050",
       "status": "passed",
-      "durationMs": 7.605294
+      "durationMs": 9.53173
     },
     {
       "name": "v119 7108 regression: 1-based booklet at 51, UTF-8/1254, BOM, CRLF/LF, optional fields and errors",
       "file": "tests/v119.test.ts",
       "category": "7108 ve 8050",
       "status": "passed",
-      "durationMs": 23.828505
+      "durationMs": 27.147408
     },
     {
       "name": "v119 Turnstile: server rejects missing, forged, failed, wrong-action/host and unavailable checks",
       "file": "tests/v119.test.ts",
       "category": "Giriş ve CAPTCHA",
       "status": "passed",
-      "durationMs": 1.254078
+      "durationMs": 1.124696
     },
     {
       "name": "v119 reports: independent template families and exact grade filtering across branches",
       "file": "tests/v119.test.ts",
       "category": "Karne ve PDF",
       "status": "passed",
-      "durationMs": 294.580208
+      "durationMs": 308.018932
     },
     {
       "name": "v119 public grade lookup: publication, school isolation, ambiguous number and forged studentId",
       "file": "tests/v119.test.ts",
       "category": "Sınav değerlendirme",
       "status": "passed",
-      "durationMs": 20.575216
+      "durationMs": 22.124309
     },
     {
       "name": "v119 inference/converter API accepts system layouts and keeps archived files owner-scoped",
       "file": "tests/v119.test.ts",
       "category": "Arşivleme",
       "status": "passed",
-      "durationMs": 8.18836
+      "durationMs": 7.912324
     },
     {
       "name": "v119 supplied 7108 bytes: anonymous Windows-1254 preserves four records and session join",
       "file": "tests/v119.test.ts",
       "category": "7108 ve 8050",
       "status": "passed",
-      "durationMs": 3.302561
+      "durationMs": 3.219797
     },
     {
       "name": "v119 wrong saved 7108 booklet position is evaluated with an explicit fallback warning",
       "file": "tests/v119.test.ts",
       "category": "7108 ve 8050",
       "status": "passed",
-      "durationMs": 11.455465
+      "durationMs": 11.660836
     },
     {
       "name": "v119 original 7108 FMT analysis and Windows-1254 TXT use identical executable positions",
       "file": "tests/v119.test.ts",
       "category": "7108 ve 8050",
       "status": "passed",
-      "durationMs": 10.16686
+      "durationMs": 9.002906
     },
     {
       "name": "v120 system template rows cannot replace canonical 7108 or defeat inference",
       "file": "tests/v120.test.ts",
       "category": "7108 ve 8050",
       "status": "passed",
-      "durationMs": 10.99601
+      "durationMs": 13.522929
     },
     {
       "name": "v120 all records inspected, invalid booklet remains invalid after prefix detection",
       "file": "tests/v120.test.ts",
       "category": "Sınav değerlendirme",
       "status": "passed",
-      "durationMs": 4.363787
+      "durationMs": 4.947647
     },
     {
       "name": "v120 independent oracle: answers, D/Y/B, weighted score, sessions and determinism",
       "file": "tests/v120.test.ts",
       "category": "Sonuç hesaplama",
       "status": "passed",
-      "durationMs": 6.056601
+      "durationMs": 6.42693
     },
     {
       "name": "v120 reCAPTCHA v2 validates provider, age, hostname, errors and replay",
       "file": "tests/v120.test.ts",
       "category": "Giriş ve CAPTCHA",
       "status": "passed",
-      "durationMs": 1.037641
+      "durationMs": 1.02599
     },
     {
       "name": "v120 UTF-16 BOM is decoded explicitly; byte offsets never replace character positions",
       "file": "tests/v120.test.ts",
       "category": "TXT/FMT",
       "status": "passed",
-      "durationMs": 3.993961
+      "durationMs": 4.494625
     },
     {
       "name": "v120 guest access capability binds exam, school and student",
       "file": "tests/v120.test.ts",
       "category": "Kimlik doğrulama ve güvenlik",
       "status": "passed",
-      "durationMs": 0.76038
+      "durationMs": 0.920622
     },
     {
       "name": "v120 equivalent joined/split 7108 literals are aliases, not ambiguous formats",
       "file": "tests/v120.test.ts",
       "category": "7108 ve 8050",
       "status": "passed",
-      "durationMs": 5.671016
+      "durationMs": 5.656872
     },
     {
       "name": "v120 read-only inference quota is per authenticated user, separate from shared-IP uploads",
       "file": "tests/v120.test.ts",
       "category": "Kimlik doğrulama ve güvenlik",
       "status": "passed",
-      "durationMs": 1.35014
+      "durationMs": 1.736988
     },
     {
       "name": "v121 katsayısız 7108: D/Y/B/net korunur, puan ve katsayılı net yoktur",
       "file": "tests/v121.test.ts",
       "category": "7108 ve 8050",
       "status": "passed",
-      "durationMs": 2.525369
+      "durationMs": 2.694268
     },
     {
       "name": "v121 katsayılı puan bağımsız hesapla aynı; kısmi katsayı tam puan üretmez",
       "file": "tests/v121.test.ts",
       "category": "Sonuç hesaplama",
       "status": "passed",
-      "durationMs": 2.384806
+      "durationMs": 2.594771
     },
     {
       "name": "v121 kaynakta bulunmayan katsayı ders adından uydurulmaz; sıfır katsayı reddedilir",
       "file": "tests/v121.test.ts",
       "category": "Sınav değerlendirme",
       "status": "passed",
-      "durationMs": 0.762363
+      "durationMs": 0.850009
     },
     {
       "name": "v121 Excel katsayısız neti hesaplar; açık katsayı eklendiğinde puan hesaplanır",
       "file": "tests/v121.test.ts",
       "category": "Excel ve dosya işlemleri",
       "status": "passed",
-      "durationMs": 0.38303
+      "durationMs": 0.470806
     },
     {
       "name": "v121 yeni sınav tanımı dosyasızdır, aynı sınav mükerrer oluşturulamaz",
       "file": "tests/v121.test.ts",
       "category": "Excel ve dosya işlemleri",
       "status": "passed",
-      "durationMs": 1.98355
+      "durationMs": 2.178227
     },
     {
       "name": "v121 1/2 sayfalık ve kazanımlı PDF gerçek sayfa ve içerik üretir",
       "file": "tests/v121.test.ts",
       "category": "Karne ve PDF",
       "status": "passed",
-      "durationMs": 256.740453
+      "durationMs": 323.561801
     },
     {
       "name": "v121 uzun kazanım iki sayfaya kırpılmaz; çok sayfalı karne bütün metni korur",
       "file": "tests/v121.test.ts",
       "category": "Karne ve PDF",
       "status": "passed",
-      "durationMs": 274.796431
+      "durationMs": 346.905684
     },
     {
       "name": "v121 katsayısız karne/Excel sıfır puan veya birinci sıra uydurmaz",
       "file": "tests/v121.test.ts",
       "category": "Karne ve PDF",
       "status": "passed",
-      "durationMs": 85.062547
+      "durationMs": 110.572184
     },
     {
       "name": "v121 Test Merkezi çelişkili yeşil raporu reddeder",
       "file": "tests/v121.test.ts",
       "category": "Sınav değerlendirme",
       "status": "passed",
-      "durationMs": 6.339363
+      "durationMs": 7.799922
     },
     {
       "name": "v121 Test Merkezi API oturumsuz ve SUPER_ADMIN dışındaki rolleri reddeder",
       "file": "tests/v121.test.ts",
       "category": "Kullanıcı yetkileri",
       "status": "passed",
-      "durationMs": 0.804172
+      "durationMs": 1.141848
     },
     {
       "name": "v121 Nartest görünen adı kimlik, dosya yolu ve sahipliği değiştirmez",
       "file": "tests/v121.test.ts",
       "category": "Excel ve dosya işlemleri",
       "status": "passed",
-      "durationMs": 1.135626
+      "durationMs": 1.689298
     },
     {
       "name": "v121 bütün sorular iptal olduğunda sıfıra bölme veya varsayımsal puan üretilmez",
       "file": "tests/v121.test.ts",
       "category": "Sonuç hesaplama",
       "status": "passed",
-      "durationMs": 2.474774
+      "durationMs": 3.670605
     },
     {
       "name": "İ, x ve İPTAL cevapları iptal sorusu olarak kaydedilir",
       "file": "tests/v122.test.ts",
       "category": "Sınav değerlendirme",
       "status": "passed",
-      "durationMs": 6.182177
+      "durationMs": 7.467157
     },
     {
       "name": "sınav önerisi iptal / tümü doğru sorularını karşılaştırmadan en yakın öğrenci dizisini bulur",
       "file": "tests/v122.test.ts",
       "category": "Sınav değerlendirme",
       "status": "passed",
-      "durationMs": 0.808782
+      "durationMs": 1.114978
     },
     {
       "name": "v125 90 soruluk tam / eksik oturum: 1, 2, kazanımlı PDF ve Excel ekranla aynı sonuçları kullanır",
       "file": "tests/v125-pdf.test.ts",
       "category": "Karne ve PDF",
       "status": "passed",
-      "durationMs": 810.736887
+      "durationMs": 890.804976
     },
     {
       "name": "v125 gerçek dosyadan anonimleştirilmiş 209 kayıt: 105 öğrenci, 104 çift, 1 sözel",
       "file": "tests/v125.test.ts",
       "category": "Excel ve dosya işlemleri",
       "status": "passed",
-      "durationMs": 199.312467
+      "durationMs": 246.753552
     },
     {
       "name": "v125 gerçek tek optik: boş kitapçık varsayılan A; açık seçimle altı ders sabit konumundan okunur",
       "file": "tests/v125.test.ts",
       "category": "Sınav değerlendirme",
       "status": "passed",
-      "durationMs": 2.853607
+      "durationMs": 3.297543
     },
     {
       "name": "v125 yalnız sözel / yalnız sayısal: olmayan oturum null, mevcut boş cevap ise sıfır nettir",
       "file": "tests/v125.test.ts",
       "category": "Sonuç hesaplama",
       "status": "passed",
-      "durationMs": 3.1163
+      "durationMs": 3.204077
     },
     {
       "name": "v125 mükerrer oturumda bütün kayıt seçilir; farklı dersler iki satırdan karıştırılmaz",
       "file": "tests/v125.test.ts",
       "category": "Sınav değerlendirme",
       "status": "passed",
-      "durationMs": 7.381072
+      "durationMs": 10.338608
     },
     {
       "name": "v125 aynı numara: kurum, TC ve ad çelişkileri ayrı tutulur; belirsizlik başkalarını durdurmaz",
       "file": "tests/v125.test.ts",
       "category": "Sınav değerlendirme",
       "status": "passed",
-      "durationMs": 12.756451
+      "durationMs": 13.548076
     },
     {
       "name": "v125 yanlış FMT: doğrulanmış yapısal alternatif kullanılır, bozuk / kısa satırlar ayrıntıyla bildirilir",
       "file": "tests/v125.test.ts",
       "category": "TXT/FMT",
       "status": "passed",
-      "durationMs": 5.714246
+      "durationMs": 6.091399
     },
     {
       "name": "v125 çelişen öğrenciler kurum sonuçlarında da birleşmez; karneler engellenmez",
       "file": "tests/v125.test.ts",
       "category": "Karne ve PDF",
       "status": "passed",
-      "durationMs": 8.591819
+      "durationMs": 10.971089
     },
     {
       "name": "v125 üç özgün SEKONIC FMT: S alanları, sabit kayıt türü, sınıf, kitapçık ve ders konumları doğrulanır",
       "file": "tests/v125.test.ts",
       "category": "TXT/FMT",
       "status": "passed",
-      "durationMs": 11.673845
+      "durationMs": 20.56741
     },
     {
       "name": "v125 API gerçek kayıt düzenleriyle önizler: yanlış FMT düzeltilir, tek bozuk kayıt diğer 105 karneyi engellemez",
       "file": "tests/v125.test.ts",
       "category": "Karne ve PDF",
       "status": "passed",
-      "durationMs": 70.469702
+      "durationMs": 84.722637
     },
     {
       "name": "Özdebir üç ayrı sistem seçimi: özgün FMT indirme, doğru tekil öneri ve karma oturum birleştirme korunur",
       "file": "tests/v125.test.ts",
       "category": "TXT/FMT",
       "status": "passed",
-      "durationMs": 51.170106
+      "durationMs": 60.03228
     },
     {
       "name": "v126 PDF paylaşımı: token, süre, iptal, indirme ve sayaç; genel dosya URL yok",
       "file": "tests/v126-shares.test.ts",
       "category": "Kimlik doğrulama ve güvenlik",
       "status": "passed",
-      "durationMs": 46.839272
+      "durationMs": 53.436022
     },
     {
       "name": "v126 merkezi yönetim: başka bayinin bağlantısı değişmez, üyelik süresiz/yeniden etkin olmaz",
       "file": "tests/v126-shares.test.ts",
       "category": "Sonuç hesaplama",
       "status": "passed",
-      "durationMs": 3.097635
+      "durationMs": 3.398042
     },
     {
       "name": "v126 profil yönetimi ve merkezi paylaşım uçları kimlik doğrulaması ve rol denetimi içerir",
       "file": "tests/v126-shares.test.ts",
       "category": "Kullanıcı yetkileri",
       "status": "passed",
-      "durationMs": 0.925811
+      "durationMs": 1.016412
     },
     {
       "name": "v126 eski yüklenmiş cevap PDF güvenli depolamadan paylaşılır; depo dışı yol reddedilir",
       "file": "tests/v126-shares.test.ts",
       "category": "Karne ve PDF",
       "status": "passed",
-      "durationMs": 2.682876
+      "durationMs": 2.777515
     },
     {
       "name": "v126 merkezi davet durumu: pasif hesap veya değişmiş token aktif gösterilmez; token özeti açığa çıkmaz",
       "file": "tests/v126-shares.test.ts",
       "category": "Kimlik doğrulama ve güvenlik",
       "status": "passed",
-      "durationMs": 1.108064
+      "durationMs": 1.229333
     },
     {
       "name": "v126 gerçek anonim TXT: Din 72, Sosyal 92, İngilizce 112; altı ders ve 105 öğrenci",
       "file": "tests/v126.test.ts",
       "category": "TXT/FMT",
       "status": "passed",
-      "durationMs": 26.063417
+      "durationMs": 25.596972
     },
     {
       "name": "v126 profili sınava özel, değiştirilebilir, mevcut katsayıları değiştirmez; ham netle affine puan",
       "file": "tests/v126.test.ts",
       "category": "Sonuç hesaplama",
       "status": "passed",
-      "durationMs": 133.138254
+      "durationMs": 144.609794
     },
     {
       "name": "v126 ayrı yüklemeler sonuç listesinde birbirini silmez; bütün oturum korunur",
       "file": "tests/v126.test.ts",
       "category": "Sınav değerlendirme",
       "status": "passed",
-      "durationMs": 12.04834
+      "durationMs": 9.942393
     },
     {
       "name": "v126 sayı/metin katmanı kurtarma: Unicode rakamları, bozuk font eşlemesi ve boş OCR adayı",
       "file": "tests/v126.test.ts",
       "category": "Sınav değerlendirme",
       "status": "passed",
-      "durationMs": 1.004689
+      "durationMs": 1.017114
     },
     {
       "name": "v126 parola politikası ve scrypt; eski bcrypt doğrulaması korunur",
       "file": "tests/v126.test.ts",
       "category": "Kullanıcı yetkileri",
       "status": "passed",
-      "durationMs": 315.544858
+      "durationMs": 287.952856
     },
     {
       "name": "v126 paylaşım anahtarı şifreli saklanır, süre ve iptal sunucuda denetlenir",
       "file": "tests/v126.test.ts",
       "category": "Kimlik doğrulama ve güvenlik",
       "status": "passed",
-      "durationMs": 2.103827
+      "durationMs": 1.589079
     },
     {
       "name": "v126 gerçek 427 O8126 karne: her ders D/Y/net, T=herkese doğru ve altı referans puan",
       "file": "tests/v126.test.ts",
       "category": "Karne ve PDF",
       "status": "passed",
-      "durationMs": 37.251309
+      "durationMs": 38.408542
     },
     {
       "name": "v126 gerçek O8126 referansının anonim PDF ve Excel çıktısı 471,550 puan gösterir",
       "file": "tests/v126.test.ts",
       "category": "Karne ve PDF",
       "status": "passed",
-      "durationMs": 86.63754
+      "durationMs": 98.169683
     },
     {
       "name": "v127 orijinal 2022 BLDM imzası ve eski manuel FMT aynı karakter konumlarıyla düzeltilir",
       "file": "tests/v127.test.ts",
       "category": "TXT/FMT",
       "status": "passed",
-      "durationMs": 54.391815
+      "durationMs": 62.180641
     },
     {
       "name": "v127 gerçek O8126 Excel: 90 soru, kazanım ve ayrı A/B anahtarlarıyla doğrulanan çaprazlar",
       "file": "tests/v127.test.ts",
       "category": "Excel ve dosya işlemleri",
       "status": "passed",
-      "durationMs": 47.120259
+      "durationMs": 60.161483
     },
     {
       "name": "v127 yeni üç orijinal karne: cevap ızgarası ile 18 dersin doğru/yanlış/net karşılaştırması",
       "file": "tests/v127.test.ts",
       "category": "Karne ve PDF",
       "status": "passed",
-      "durationMs": 1.212861
+      "durationMs": 1.290938
     },
     {
       "name": "v127 v3 score, action, hostname, age, replay, malformed provider and network failure",
       "file": "tests/v127.test.ts",
       "category": "Sonuç hesaplama",
       "status": "passed",
-      "durationMs": 1.309292
+      "durationMs": 1.299114
     },
     {
       "name": "v127 canlı doğrulama kapatılamaz, yerelde uzak DB engellenir, localhost geliştirme desteklenir",
       "file": "tests/v127.test.ts",
       "category": "Sınav değerlendirme",
       "status": "passed",
-      "durationMs": 980.774359
+      "durationMs": 1037.818001
     },
     {
       "name": "v127 analytics yalnız izinli sabit yollar; özel URL, kimlik ve paylaşım tokenı dışlanır",
       "file": "tests/v127.test.ts",
       "category": "Kimlik doğrulama ve güvenlik",
       "status": "passed",
-      "durationMs": 0.687272
+      "durationMs": 1.151837
     },
     {
       "name": "v127 gerçek kaynaklı anonim TXT ve Excel, API önizleme/onay/kayıt akışından geçer; eski manuel şablon korunur",
       "file": "tests/v127.test.ts",
       "category": "TXT/FMT",
       "status": "passed",
-      "durationMs": 175.362685
+      "durationMs": 186.13539
     },
     {
       "name": "v128 gerçek Ankara 7108: 198 kayıt, 196 öğrenci, 40 eşleşen karne, 240 D/Y/net ve 3560 fiziksel cevap",
       "file": "tests/v128.test.ts",
       "category": "Karne ve PDF",
       "status": "passed",
-      "durationMs": 52.753845
+      "durationMs": 60.487657
     },
     {
       "name": "v128 Ankara puanları: 25 karneden tanı amaçlı profil, 15 ayrı karne üzerinde hata <0.001; küresel varsayılan yapılmaz",
       "file": "tests/v128.test.ts",
       "category": "Karne ve PDF",
       "status": "passed",
-      "durationMs": 47.316899
+      "durationMs": 49.620434
     },
     {
       "name": "v128 7108 tanımı FMT/BLDM uzantısından, yayınevi ve sınıftan bağımsızdır; kapasite gerçek soru sayısı değildir",
       "file": "tests/v128.test.ts",
       "category": "7108 ve 8050",
       "status": "passed",
-      "durationMs": 7.334605
+      "durationMs": 7.889742
     },
     {
       "name": "v128 boş cevap korunur, boş kitapçık A olur, Z reddedilir; kullanılan soruların dışı sayılmaz",
       "file": "tests/v128.test.ts",
       "category": "Sınav değerlendirme",
       "status": "passed",
-      "durationMs": 6.247399
+      "durationMs": 5.452697
     },
     {
       "name": "v128 öğrenci ve hücre düzeltmesi özgün veriyi değiştirmez; cevap, net, puan ve oturum çaprazı yeniden hesaplanır",
       "file": "tests/v128.test.ts",
       "category": "Sonuç hesaplama",
       "status": "passed",
-      "durationMs": 65.467966
+      "durationMs": 67.173494
     },
     {
       "name": "v128 Excel panosu çok satırlı, çok sütunlu ve boş hücreli yapıştırmada konumları korur",
       "file": "tests/v128.test.ts",
       "category": "Excel ve dosya işlemleri",
       "status": "passed",
-      "durationMs": 0.689146
+      "durationMs": 0.685029
     },
     {
       "name": "v128 v2 ayrı anahtar ister, v3 varsayılanı korunur; v2 token tarih/hostname/tekrar doğrulaması",
       "file": "tests/v128.test.ts",
       "category": "Kimlik doğrulama ve güvenlik",
       "status": "passed",
-      "durationMs": 650.787101
+      "durationMs": 632.408211
     },
     {
       "name": "v128 kapak gerçek rasterden optimize edilir; SVG ve bozuk veri reddedilir",
       "file": "tests/v128.test.ts",
       "category": "Sınav değerlendirme",
       "status": "passed",
-      "durationMs": 29.555135
+      "durationMs": 32.48008
     },
     {
       "name": "v129 Excel/Calc: CRLF, CR, LF, quoted tabs/newlines, doubled quotes, Turkish and empty cells survive",
       "file": "tests/v129.test.ts",
       "category": "Excel ve dosya işlemleri",
       "status": "passed",
-      "durationMs": 0.527843
+      "durationMs": 0.620397
     },
     {
       "name": "v129 paste: 5×5, 90×1 and 90×8 start at selected cell, grow rows and never truncate",
       "file": "tests/v129.test.ts",
       "category": "Sınav değerlendirme",
       "status": "passed",
-      "durationMs": 1.130606
+      "durationMs": 1.226257
     },
     {
       "name": "v130 gerçek anonim O8126 cevapları: 1/2 sayfa, tüm dersler, Türkçe, genel katılım ve toplu sayfa numaraları",
       "file": "tests/v130.test.ts",
       "category": "Sınav değerlendirme",
       "status": "passed",
-      "durationMs": 490.970603
+      "durationMs": 526.330662
     },
     {
       "name": "v130 aşırı uzun kazanım ve farklı sınıf: bütün metinler devam sayfasına geçer, üretim reddedilmez",
       "file": "tests/v130.test.ts",
       "category": "Sınav değerlendirme",
       "status": "passed",
-      "durationMs": 197.506142
+      "durationMs": 223.422223
     },
     {
       "name": "v130 gerçek O8126 anahtarındaki 87 kaynak kazanımı açıklama ve bütün kodlarıyla iki A4 sayfaya sığar",
       "file": "tests/v130.test.ts",
       "category": "Sınav değerlendirme",
       "status": "passed",
-      "durationMs": 129.444337
+      "durationMs": 153.571723
     },
     {
       "name": "v132 TOTP: bağımsız RFC 6238 SHA1 test vektörleri, base32 ve tekrar sayacı",
       "file": "tests/v132.test.ts",
       "category": "Sınav değerlendirme",
       "status": "passed",
-      "durationMs": 1.545326
+      "durationMs": 1.416034
     },
     {
       "name": "v132 MFA anahtarı AEAD ile mühürlenir; değiştirilen şifreli veri reddedilir; kurtarma kodları benzersiz ve hashlenir",
       "file": "tests/v132.test.ts",
       "category": "Kimlik doğrulama ve güvenlik",
       "status": "passed",
-      "durationMs": 1.162856
+      "durationMs": 1.25461
     },
     {
       "name": "v132 bölge kuralları: bayi/yayınevi/il/ilçe birlikte; serbest erişim, tüm yayınevleri ve il genelinde izin",
       "file": "tests/v132.test.ts",
       "category": "Kimlik doğrulama ve güvenlik",
       "status": "passed",
-      "durationMs": 0.87761
+      "durationMs": 2.14202
     },
     {
       "name": "v132 Excel güvenliği: gerçek XLSX açılır; sahte ZIP boyutu, ZIP traversal ve büyük dosya reddedilir",
       "file": "tests/v132.test.ts",
       "category": "Excel ve dosya işlemleri",
       "status": "passed",
-      "durationMs": 14.135736
+      "durationMs": 14.747001
     },
     {
       "name": "v132 güvenilir cihaz çerezi: canlıda Secure, HttpOnly, SameSite Strict ve 30 gün",
       "file": "tests/v132.test.ts",
       "category": "Sınav değerlendirme",
       "status": "passed",
-      "durationMs": 0.515068
+      "durationMs": 0.453974
     },
     {
       "name": "v133 sıralama eski bağımsız tarama hesabıyla aynı: eşitlik, 1e-8 tolerans, boş puan, sınıf, il ve ilçe",
       "file": "tests/v133.test.ts",
       "category": "Sonuç hesaplama",
       "status": "passed",
-      "durationMs": 112.449455
+      "durationMs": 108.919325
     },
     {
       "name": "v133 Excel sınırı aşan CSV/XLSX kısmi okunmaz; boş hücre, Türkçe, sıfırlı numara ve eski XLS korunur",
       "file": "tests/v133.test.ts",
       "category": "Excel ve dosya işlemleri",
       "status": "passed",
-      "durationMs": 30.877061
+      "durationMs": 35.194616
     },
     {
       "name": "v133 Excel ve PDF öğrenci sırası eşit/boş/sıfır/negatif puanlarda aynı kalır",
       "file": "tests/v133.test.ts",
       "category": "Karne ve PDF",
       "status": "passed",
-      "durationMs": 1.503357
+      "durationMs": 1.302279
     },
     {
       "name": "v133 analitik sunucu allowlist istemciyle aynı; özel bağlantılar ve rastgele yollar alınmaz",
       "file": "tests/v133.test.ts",
       "category": "Sınav değerlendirme",
       "status": "passed",
-      "durationMs": 0.396275
+      "durationMs": 0.385826
     },
     {
       "name": "v133 temsil oturumu yönetici cihazı iptal/süre sonu/yanlış sahiplik veya MFA kanıtı yokken reddedilir",
       "file": "tests/v133.test.ts",
       "category": "Sonuç hesaplama",
       "status": "passed",
-      "durationMs": 2.55728
+      "durationMs": 2.751687
     },
     {
       "name": "v133 güncel yönetici doğrulaması başka kullanıcı veya temsil oturumuyla kullanılamaz",
       "file": "tests/v133.test.ts",
       "category": "Sonuç hesaplama",
       "status": "passed",
-      "durationMs": 0.602653
+      "durationMs": 0.650985
     },
     {
       "name": "v134 konum kaynağı: 81 il, 973 benzersiz ilçe ve doğru ebeveyn ilişkisi",
       "file": "tests/v134.test.ts",
       "category": "Sınav değerlendirme",
       "status": "passed",
-      "durationMs": 0.836223
+      "durationMs": 0.753988
     },
     {
       "name": "v134 bölgesel yetki eski yazımlar ve standart listeyle aynı kapsamı korur",
       "file": "tests/v134.test.ts",
       "category": "Kullanıcı yetkileri",
       "status": "passed",
-      "durationMs": 0.289274
+      "durationMs": 0.348045
     },
     {
       "name": "v134 altı karne tasarımında dört bağımsız katılım kombinasyonu: tekli ve toplu PDF, değişmeyen sonuç",
       "file": "tests/v134.test.ts",
       "category": "Karne ve PDF",
       "status": "passed",
-      "durationMs": 3331.286339
+      "durationMs": 3455.698701
     },
     {
       "name": "v134 Excel katılım sütunları dört kombinasyonda başlık ve satırla eşleşir",
       "file": "tests/v134.test.ts",
       "category": "Excel ve dosya işlemleri",
       "status": "passed",
-      "durationMs": 0.8081
+      "durationMs": 0.806588
     },
     {
       "name": "v134 yalnız PDF anahtarında yayın için yapılandırılmış veri gerekmez; optik açmak hâlâ doğrulanır",
       "file": "tests/v134.test.ts",
       "category": "Karne ve PDF",
       "status": "passed",
-      "durationMs": 0.441651
+      "durationMs": 0.489441
     },
     {
       "name": "v134 il/ilçe sıralaması kanonik ve eski ASCII konumları aynı grupta toplar",
       "file": "tests/v134.test.ts",
       "category": "Sınav değerlendirme",
       "status": "passed",
-      "durationMs": 1.304924
+      "durationMs": 1.321546
     },
     {
       "name": "v134 deployment ön kontrolü: API site key eksikliği, yanlış public key ve frontend sırrı reddedilir",
       "file": "tests/v134.test.ts",
       "category": "Kullanıcı yetkileri",
       "status": "passed",
-      "durationMs": 1.123864
+      "durationMs": 1.155734
     },
     {
       "name": "v137 karne altındaki site adresi tekli/toplu bütün şablonlarda kapatılabilir; varsayılan ve sayfa numaraları korunur",
       "file": "tests/v134.test.ts",
       "category": "Karne ve PDF",
       "status": "passed",
-      "durationMs": 1621.659859
+      "durationMs": 1696.863322
     },
     {
       "name": "v137 sınava özel logo oranı korunur; platform markası her sayfanın sağ altında kalır",
       "file": "tests/v134.test.ts",
       "category": "Sınav değerlendirme",
       "status": "passed",
-      "durationMs": 229.459819
+      "durationMs": 259.045927
     },
     {
       "name": "v137 logo yüklemesi URL, SVG, bozuk içerik ve büyük görseli reddeder",
       "file": "tests/v134.test.ts",
       "category": "Sınav değerlendirme",
       "status": "passed",
-      "durationMs": 55.752154
+      "durationMs": 50.753475
     },
     {
       "name": "v135 5.000 sentetik kayıt: tüm satırlar incelenir ve değerlendirilir; 5.001 ve uzun satır reddedilir",
       "file": "tests/v135.test.ts",
       "category": "Sınav değerlendirme",
       "status": "passed",
-      "durationMs": 198.026832
+      "durationMs": 189.726907
     },
     {
       "name": "v135 FMT regresyonu: önceki kaynakla aynı aday, güven ve skor; örnekleme yok",
       "file": "tests/v135.test.ts",
       "category": "TXT/FMT",
       "status": "passed",
-      "durationMs": 791.452337
+      "durationMs": 824.231632
     },
     {
       "name": "v135 Excel şablonu ID ve baştaki sıfırları korur; sahte XLSX, formül ve SIL reddedilir",
       "file": "tests/v135.test.ts",
       "category": "Excel ve dosya işlemleri",
       "status": "passed",
-      "durationMs": 11.481293
+      "durationMs": 11.793716
     },
     {
       "name": "v135 ürün fiyatı kuruşa yuvarlanır, tek geçersiz ilişkide hiçbir yazma yapılmaz",
       "file": "tests/v135.test.ts",
       "category": "Sınav değerlendirme",
       "status": "passed",
-      "durationMs": 3.053253
+      "durationMs": 3.549447
     },
     {
       "name": "v135 kişisel kodlar rastgele, yalnız özetlenir; numara tekrarında farklı kimlikler karışmaz",
       "file": "tests/v135.test.ts",
       "category": "Sınav değerlendirme",
       "status": "passed",
-      "durationMs": 50.60332
+      "durationMs": 44.491476
     },
     {
       "name": "v135 kurum kod PDF çıktısı Türkçe metin ve sıfırlı numarayı korur",
       "file": "tests/v135.test.ts",
       "category": "Karne ve PDF",
       "status": "passed",
-      "durationMs": 47.727211
+      "durationMs": 52.174067
     },
     {
       "name": "v136 parser optimization preserves 7108 identities, conflicts, sessions, warnings and scores",
       "file": "tests/v136.test.ts",
       "category": "7108 ve 8050",
       "status": "passed",
-      "durationMs": 261.183873
+      "durationMs": 263.905038
     },
     {
       "name": "v136 4995 row complete 7108 is evaluated with all questions",
       "file": "tests/v136.test.ts",
       "category": "7108 ve 8050",
       "status": "passed",
-      "durationMs": 869.525923
+      "durationMs": 876.741822
     },
     {
       "name": "v136 indexed merging preserves full and split sessions, duplicates and conflicts",
       "file": "tests/v136.test.ts",
       "category": "Sınav değerlendirme",
       "status": "passed",
-      "durationMs": 91.931106
+      "durationMs": 93.749618
     },
     {
       "name": "v136 transport messages reflect HTTP, network and timeout; cancellation stays cancellation",
       "file": "tests/v136.test.ts",
       "category": "Sonuç hesaplama",
       "status": "passed",
-      "durationMs": 6.913783
+      "durationMs": 6.168464
     },
     {
       "name": "v136 exam matching field plans preserve exact percentages and compared counts",
       "file": "tests/v136.test.ts",
       "category": "Sınav değerlendirme",
       "status": "passed",
-      "durationMs": 348.218791
+      "durationMs": 351.877107
     },
     {
       "name": "v137 plain audit descriptions, JSON and malformed legacy history remain renderable",
       "file": "tests/v137.test.ts",
       "category": "Sınav değerlendirme",
       "status": "passed",
-      "durationMs": 0.621089
+      "durationMs": 0.735304
     },
     {
       "name": "v137 object, text transport and legacy encoded snapshots retain every answer; corrupt snapshots cannot become empty edits",
       "file": "tests/v137.test.ts",
       "category": "Sınav değerlendirme",
       "status": "passed",
-      "durationMs": 57.642971
+      "durationMs": 57.488244
     },
     {
       "name": "v137 full and already merged imports preserve answers when merging is enabled or disabled",
       "file": "tests/v137.test.ts",
       "category": "Sınav değerlendirme",
       "status": "passed",
-      "durationMs": 115.083169
+      "durationMs": 118.796095
     },
     {
       "name": "v137 search minimization filters sensitive submissions without changing search behavior",
       "file": "tests/v137.test.ts",
       "category": "Sınav değerlendirme",
       "status": "passed",
-      "durationMs": 0.762945
+      "durationMs": 0.809492
     },
     {
       "name": "v137 only designated direct owner may access games",
       "file": "tests/v137.test.ts",
       "category": "Kimlik doğrulama ve güvenlik",
       "status": "passed",
-      "durationMs": 0.31926
+      "durationMs": 0.333958
     },
     {
       "name": "v137 hidden booklet foundation keeps original source and refuses different versions, answers and missing rights",
       "file": "tests/v137.test.ts",
       "category": "Sınav değerlendirme",
       "status": "passed",
-      "durationMs": 0.615337
+      "durationMs": 0.625166
     },
     {
       "name": "v137 CPU pool rejects a third simultaneous job and preserves canonical answers",
       "file": "tests/v137.test.ts",
       "category": "Sınav değerlendirme",
       "status": "passed",
-      "durationMs": 184.123023
+      "durationMs": 193.082659
     },
     {
       "name": "v138 FMT display collapses byte-identical system references without rewriting IDs or merging similar names",
       "file": "tests/v138.test.ts",
       "category": "TXT/FMT",
       "status": "passed",
-      "durationMs": 7.986621
+      "durationMs": 8.059701
     },
     {
       "name": "v138 CPU admission reserves account memory and shares two atomic slots without a fixed student penalty",
       "file": "tests/v138.test.ts",
       "category": "Sınav değerlendirme",
       "status": "passed",
-      "durationMs": 1.956049
+      "durationMs": 2.290789
     },
     {
       "name": "v138 combined reader and parse worker preserves the previous two-call results for merged and separate imports",
       "file": "tests/v138.test.ts",
       "category": "Sınav değerlendirme",
       "status": "passed",
-      "durationMs": 205.277419
+      "durationMs": 232.339959
     },
     {
       "name": "v139 duyuru yaşam döngüsü: kontrollü saatte başlangıç/bitiş sınırları ve pasif durum",
       "file": "tests/v139.test.ts",
       "category": "Kullanıcı yetkileri",
       "status": "passed",
-      "durationMs": 0.604968
+      "durationMs": 0.55265
     },
     {
       "name": "v139 duyuru yayın süresi ileri başlangıçtan yedi gün; süresiz yayın açık seçim ister",
       "file": "tests/v139.test.ts",
       "category": "Sınav değerlendirme",
       "status": "passed",
-      "durationMs": 1.819101
+      "durationMs": 1.773586
     },
     {
       "name": "v139 zamanlanmış paylaşım: eski boş başlangıç, Türkiye saati, özel bitiş ve süresiz",
       "file": "tests/v139.test.ts",
       "category": "Sınav değerlendirme",
       "status": "passed",
-      "durationMs": 0.78678
+      "durationMs": 0.760771
     },
     {
       "name": "v139 geçmiş sürümler doğrulanabilir, hassas içerik ve uydurulmuş tarih içermez",
       "file": "tests/v139.test.ts",
       "category": "Sınav değerlendirme",
       "status": "passed",
-      "durationMs": 0.580462
+      "durationMs": 0.626699
     },
     {
       "name": "v139 yardım envanteri gerçek JSX kontrollerini kararlı kimliklerle ve birebir kayıtla eşler",
       "file": "tests/v139.test.ts",
       "category": "Kullanıcı yetkileri",
       "status": "passed",
-      "durationMs": 272.441285
+      "durationMs": 297.191676
     },
     {
       "name": "v139 ZIP gerçek UTF-8 adları, CRC ve ayrı PDF baytlarını bağımsız okuyucuya korur",
       "file": "tests/v139.test.ts",
       "category": "Karne ve PDF",
       "status": "passed",
-      "durationMs": 6.260163
+      "durationMs": 5.477684
     },
     {
       "name": "v139 toplu PDF kaynakları istek kapsamında kalır; tekli ve ortak kaynaklı karne aynı metni üretir",
       "file": "tests/v139.test.ts",
       "category": "Karne ve PDF",
       "status": "passed",
-      "durationMs": 388.369895
+      "durationMs": 435.770765
     },
     {
       "name": "v139 karne indirme parçalanmış çerçeveleri birleştirir; yarım veya hatalı aktarımı başarılı saymaz",
       "file": "tests/v139.test.ts",
       "category": "Karne ve PDF",
       "status": "passed",
-      "durationMs": 7.123448
+      "durationMs": 7.639972
     },
     {
       "name": "v139 iptal edilen ZIP geçici öğrenci dosyalarını temizler ve ortak CPU yuvasını serbest bırakır",
       "file": "tests/v139.test.ts",
       "category": "Excel ve dosya işlemleri",
       "status": "passed",
-      "durationMs": 5.841847
+      "durationMs": 9.306447
     },
     {
       "name": "v140 Excel roundtrip preserves crosses, Turkish labels, outcomes, source, profile and cancellations",
       "file": "tests/v140.test.ts",
       "category": "Excel ve dosya işlemleri",
       "status": "passed",
-      "durationMs": 5.144084
+      "durationMs": 4.539219
     },
     {
       "name": "v140 single booklet, H, 3/4/5 choices and missing answers retain current validation meanings",
       "file": "tests/v140.test.ts",
       "category": "Sınav değerlendirme",
       "status": "passed",
-      "durationMs": 1.21202
+      "durationMs": 0.852173
     },
     {
       "name": "v140 A to B direction, absent sessions and edited student numbers survive reevaluation",
       "file": "tests/v140.test.ts",
       "category": "Sınav değerlendirme",
       "status": "passed",
-      "durationMs": 1.154542
+      "durationMs": 1.060775
     },
     {
       "name": "v140 duplicate and wrong booklet destinations fail before saving",
       "file": "tests/v140.test.ts",
       "category": "Sınav değerlendirme",
       "status": "passed",
-      "durationMs": 0.431682
+      "durationMs": 0.430419
     },
     {
       "name": "v140 change summary separates score effects from outcome text and requires typed approval",
       "file": "tests/v140.test.ts",
       "category": "Sonuç hesaplama",
       "status": "passed",
-      "durationMs": 0.593125
+      "durationMs": 0.765971
     },
     {
       "name": "v140 immutable exam structures accept custom lesson counts and reject unsupported structures",
       "file": "tests/v140.test.ts",
       "category": "Sınav değerlendirme",
       "status": "passed",
-      "durationMs": 1.410462
+      "durationMs": 1.444517
     },
     {
       "name": "v140 publisher paging is bounded, normalized and never widens public active scope",
       "file": "tests/v140.test.ts",
       "category": "Sınav değerlendirme",
       "status": "passed",
-      "durationMs": 2.543744
+      "durationMs": 2.069263
     },
     {
       "name": "v140 history import reports existing and failed events without losing successes or guessing dates",
       "file": "tests/v140.test.ts",
       "category": "Karne ve PDF",
       "status": "passed",
-      "durationMs": 0.706258
+      "durationMs": 0.534656
     },
     {
       "name": "v140 guide identities deduplicate record rows and preserve explicit semantic variants",
       "file": "tests/v140.test.ts",
       "category": "Arayüz ve mobil",
       "status": "passed",
-      "durationMs": 1.332796
+      "durationMs": 1.478471
     },
     {
       "name": "v140 CSV formula starters and paths are safe; numeric identifiers remain text",
       "file": "tests/v140.test.ts",
       "category": "Excel ve dosya işlemleri",
       "status": "passed",
-      "durationMs": 0.568058
+      "durationMs": 0.601171
     },
     {
       "name": "v140 export filters cannot cross data types or accept invalid dates/grades",
       "file": "tests/v140.test.ts",
       "category": "Sınav değerlendirme",
       "status": "passed",
-      "durationMs": 1.088767
+      "durationMs": 1.176854
     },
     {
       "name": "v140 retention protects key revision history and cleanup, enforces critical age",
       "file": "tests/v140.test.ts",
       "category": "Sınav değerlendirme",
       "status": "passed",
-      "durationMs": 0.501573
+      "durationMs": 0.507494
     },
     {
       "name": "v140 legacy empty keys remain editable and their original JSON is retained in revision audit",
       "file": "tests/v140.test.ts",
       "category": "Sınav değerlendirme",
       "status": "passed",
-      "durationMs": 0.969132
+      "durationMs": 0.948915
     },
     {
       "name": "v140 custom optical structures cannot bypass physical FMT capacity through permissive row mode",
       "file": "tests/v140.test.ts",
       "category": "TXT/FMT",
       "status": "passed",
-      "durationMs": 1.652798
+      "durationMs": 1.600581
     },
     {
       "name": "v141 student analysis uses only the selected student and the established multiple mark rule",
       "file": "tests/v141.test.ts",
       "category": "Sınav değerlendirme",
       "status": "passed",
-      "durationMs": 1.156836
+      "durationMs": 1.026081
     },
     {
       "name": "v141 Turkish normalization, aliases, misspellings and all 126 intent phrases are understood",
       "file": "tests/v141.test.ts",
       "category": "Sınav değerlendirme",
       "status": "passed",
-      "durationMs": 120.530754
+      "durationMs": 145.221896
     },
     {
       "name": "v141 bounded conversation resolves lesson, previous exam and report follow-ups without peer lookup",
       "file": "tests/v141.test.ts",
       "category": "Karne ve PDF",
       "status": "passed",
-      "durationMs": 6.131482
+      "durationMs": 6.233997
     },
     {
       "name": "v141 last five evidence excludes older exams and missing outcomes are not invented",
       "file": "tests/v141.test.ts",
       "category": "Sınav değerlendirme",
       "status": "passed",
-      "durationMs": 1.370748
+      "durationMs": 1.533825
     },
     {
       "name": "v141 different scales prevent score comparisons, records and decline diagnoses",
       "file": "tests/v141.test.ts",
       "category": "Sonuç hesaplama",
       "status": "passed",
-      "durationMs": 1.481125
+      "durationMs": 4.030693
     },
     {
       "name": "v141 one-question evidence cannot produce a strong or repeated weakness conclusion",
       "file": "tests/v141.test.ts",
       "category": "Sınav değerlendirme",
       "status": "passed",
-      "durationMs": 1.322337
+      "durationMs": 2.566749
     },
     {
       "name": "v141 general question analysis preserves blank multiple marks, missing lessons, H and X semantics",
       "file": "tests/v141.test.ts",
       "category": "Sınav değerlendirme",
       "status": "passed",
-      "durationMs": 0.766201
+      "durationMs": 1.308281
     },
     {
       "name": "v141 anonymous general analysis suppresses cohorts below five and never serializes identity metadata",
       "file": "tests/v141.test.ts",
       "category": "Sınav değerlendirme",
       "status": "passed",
-      "durationMs": 1.679168
+      "durationMs": 2.754682
     },
     {
       "name": "v141 psychometric sample limits and constant response variance produce honest nulls",
       "file": "tests/v141.test.ts",
       "category": "Sınav değerlendirme",
       "status": "passed",
-      "durationMs": 0.978511
+      "durationMs": 1.558211
     },
     {
       "name": "v141 corrected point biserial recognizes inverse items without automatically declaring an error",
       "file": "tests/v141.test.ts",
       "category": "Sınav değerlendirme",
       "status": "passed",
-      "durationMs": 0.876879
+      "durationMs": 1.373053
     },
     {
       "name": "v141 canonical booklet mapping is reused by general analysis",
       "file": "tests/v141.test.ts",
       "category": "Sınav değerlendirme",
       "status": "passed",
-      "durationMs": 0.860107
+      "durationMs": 0.974163
     },
     {
       "name": "v141 study suggestions require repeated eligible evidence and discard questionable items",
       "file": "tests/v141.test.ts",
       "category": "Arayüz ve mobil",
       "status": "passed",
-      "durationMs": 1.10041
+      "durationMs": 1.133954
     },
     {
       "name": "v141 FMT metadata suggestions preserve ambiguity and do not merge same-name different-content files",
       "file": "tests/v141.test.ts",
       "category": "TXT/FMT",
       "status": "passed",
-      "durationMs": 2.753168
+      "durationMs": 2.742299
     },
     {
       "name": "v141 branch filtering suppresses a small complementary group to limit subtraction disclosure",
       "file": "tests/v141.test.ts",
       "category": "Sınav değerlendirme",
       "status": "passed",
-      "durationMs": 0.64306
+      "durationMs": 0.681172
     },
     {
       "name": "v141 school suggestions recheck only eligible items after removing anomalous questions",
       "file": "tests/v141.test.ts",
       "category": "Sınav değerlendirme",
       "status": "passed",
-      "durationMs": 0.694626
+      "durationMs": 0.808762
     },
     {
       "name": "v141 welcome achievements require prior comparable own scores and never invent success",
       "file": "tests/v141.test.ts",
       "category": "Sonuç hesaplama",
       "status": "passed",
-      "durationMs": 0.505862
+      "durationMs": 0.508647
     },
     {
       "name": "v142 eski FMT adresleri tek alana açılır; bayi ve okul yönetici bölümlerini açamaz",
       "file": "tests/v142.test.ts",
       "category": "TXT/FMT",
       "status": "passed",
-      "durationMs": 0.453303
+      "durationMs": 0.470144
     },
     {
       "name": "v142 statik izin denetimi 600 dosyayı, geçilemeyen dizini, dünya yazmasını ve symlinki reddeder; değiştirmez",
       "file": "tests/v142.test.ts",
       "category": "Excel ve dosya işlemleri",
       "status": "passed",
-      "durationMs": 1.73369
+      "durationMs": 1.831144
     },
     {
       "name": "v142 temsil tokenı seçilen bayiyi imzalar; normal oturum temsil iddiası taşımaz",
       "file": "tests/v142.test.ts",
       "category": "Kimlik doğrulama ve güvenlik",
       "status": "passed",
-      "durationMs": 1.941381
+      "durationMs": 2.021372
     },
     {
       "name": "v142 oturum oluşturma başarısızsa son giriş ve başarı denetimi yazılmaz",
       "file": "tests/v142.test.ts",
       "category": "Giriş ve CAPTCHA",
       "status": "passed",
-      "durationMs": 1.75459
+      "durationMs": 2.387862
     },
     {
       "name": "v146 all duration units are bounded, month/year endings clamp and expiry is fixed",
       "file": "tests/v146.test.ts",
       "category": "Sınav değerlendirme",
       "status": "passed",
-      "durationMs": 0.812178
+      "durationMs": 0.645564
     },
     {
       "name": "v146 independent high-entropy key/code hashes and default deny API scopes",
       "file": "tests/v146.test.ts",
       "category": "Sınav değerlendirme",
       "status": "passed",
-      "durationMs": 1.107974
+      "durationMs": 0.851732
     },
     {
       "name": "v146 menu counts unique accessible notifications, including zero after all reads",
       "file": "tests/v146.test.ts",
       "category": "Kimlik doğrulama ve güvenlik",
       "status": "passed",
-      "durationMs": 0.480053
+      "durationMs": 0.4839
     },
     {
       "name": "completion ignores empty/zero diagnostics; keeps real warning records and nonzero counters",
       "file": "tests/v148.test.ts",
       "category": "Sınav değerlendirme",
       "status": "passed",
-      "durationMs": 1.380657
+      "durationMs": 1.300707
     },
     {
       "name": "v149 filename suggestions handle Turkish suffixes and punctuation without silent defaults",
       "file": "tests/v149.test.ts",
       "category": "Excel ve dosya işlemleri",
       "status": "passed",
-      "durationMs": 1.384884
+      "durationMs": 1.374445
     },
     {
       "name": "v149 roster preserves formatted zeroes, identifies duplicate numbers and rejects bad headers",
       "file": "tests/v149.test.ts",
       "category": "Sınav değerlendirme",
       "status": "passed",
-      "durationMs": 6.773679
+      "durationMs": 7.448733
     },
     {
       "name": "v149 digital optic maps B answers to canonical A and rejects invalid marks, books, lengths",
       "file": "tests/v149.test.ts",
       "category": "Sınav değerlendirme",
       "status": "passed",
-      "durationMs": 1.509139
+      "durationMs": 1.089289
     },
     {
       "name": "v149 explicit latest overrides old exam and lesson context; previous/follow-ups preserve metrics",
       "file": "tests/v149.test.ts",
       "category": "Sınav değerlendirme",
       "status": "passed",
-      "durationMs": 8.986882
+      "durationMs": 6.919637
     },
     {
       "name": "v149 typo suggestions, multiple measures, topics, deltas and missing evidence never invent scores",
       "file": "tests/v149.test.ts",
       "category": "Sonuç hesaplama",
       "status": "passed",
-      "durationMs": 9.191587
+      "durationMs": 10.593218
     },
     {
       "name": "v149 assistant exam and PDF answers use provided private metadata and expose no unpublished score",
       "file": "tests/v149.test.ts",
       "category": "Karne ve PDF",
       "status": "passed",
-      "durationMs": 2.755582
+      "durationMs": 3.826168
     },
     {
       "name": "v150 SEO titles remove repeated filename labels without changing existing URLs",
       "file": "tests/v150.test.ts",
       "category": "Excel ve dosya işlemleri",
       "status": "passed",
-      "durationMs": 1.141797
+      "durationMs": 1.069282
     },
     {
       "name": "v150 Adrenalin matches general grade/type profile and preserves supplied coefficients",
       "file": "tests/v150.test.ts",
       "category": "Excel ve dosya işlemleri",
       "status": "passed",
-      "durationMs": 1.23359
+      "durationMs": 1.156375
     },
     {
       "name": "v150 defaults reject unrelated, inactive, wrong grade/type and incomplete general profiles",
       "file": "tests/v150.test.ts",
       "category": "Excel ve dosya işlemleri",
       "status": "passed",
-      "durationMs": 0.775619
+      "durationMs": 0.829871
     },
     {
       "name": "v150 generated first-login credentials have the requested shape and independent values",
       "file": "tests/v150.test.ts",
       "category": "Giriş ve CAPTCHA",
       "status": "passed",
-      "durationMs": 2.953705
+      "durationMs": 5.488014
     },
     {
       "name": "v151 FMT bayi kapsamı açıkça atanan sahibi ve ortak şablonları içerir",
       "file": "tests/v151.test.ts",
       "category": "TXT/FMT",
       "status": "passed",
-      "durationMs": 0.461207
+      "durationMs": 0.46783
     },
     {
       "name": "Repeated BLDM identity fields keep physical source lines and independent suggested widths",
       "file": "tests/v152-fmt.test.ts",
       "category": "TXT/FMT",
       "status": "passed",
-      "durationMs": 0.787611
+      "durationMs": 0.837646
     },
     {
       "name": "v154 73 soruda başlangıç puanı korunur, iptaller dışlanır ve tam doğru sonuç 500 olur",
       "file": "tests/v154.test.ts",
       "category": "Sonuç hesaplama",
       "status": "passed",
-      "durationMs": 0.68589
+      "durationMs": 0.708703
     },
     {
       "name": "v154 referans LGS ders eşleştirmesi kaydedilebilir katsayıları ve başlangıcı üretir",
       "file": "tests/v154.test.ts",
       "category": "Sınav değerlendirme",
       "status": "passed",
-      "durationMs": 0.454625
+      "durationMs": 0.501864
     },
     {
       "name": "v154 az sorulu sınavlarda 500 puan katsayısı kaydedilebilir aralıkta kalır",
       "file": "tests/v154.test.ts",
       "category": "Sonuç hesaplama",
       "status": "passed",
-      "durationMs": 0.541619
+      "durationMs": 0.507845
     },
     {
       "name": "v155 akademik yıl ve dönem İstanbul gece yarısı sınırlarını izler",
       "file": "tests/v155.test.ts",
       "category": "Sınav değerlendirme",
       "status": "passed",
-      "durationMs": 0.975484
+      "durationMs": 0.913258
     },
     {
       "name": "v155 karışık LGS ve 73 soruluk 500 tamamlama mevcut değerleri korur",
       "file": "tests/v155.test.ts",
       "category": "Sınav değerlendirme",
       "status": "passed",
-      "durationMs": 1.710066
+      "durationMs": 1.54691
     },
     {
       "name": "v155 eksik soru payı başlangıç ve mevcut katsayıları düşer; X dışarıda H içeride",
       "file": "tests/v155.test.ts",
       "category": "Sınav değerlendirme",
       "status": "passed",
-      "durationMs": 0.416313
+      "durationMs": 0.40414
     },
     {
       "name": "v155 geçersiz kalan puan ve çelişen başlangıçlar dosya düzeltme nedeni verir",
       "file": "tests/v155.test.ts",
       "category": "Excel ve dosya işlemleri",
       "status": "passed",
-      "durationMs": 0.418336
+      "durationMs": 0.392788
     },
     {
       "name": "v157 LGS adımı sınıfı ve gerçek dersleri doğrular; diğer dosyalarda 500 hesabı başlatmaz",
       "file": "tests/v157.test.ts",
       "category": "Excel ve dosya işlemleri",
       "status": "passed",
-      "durationMs": 0.769838
+      "durationMs": 0.756072
     },
     {
       "name": "v157 500 adımı her dosyanın sayısını kullanır; X hariç H ve T puanlanır",
       "file": "tests/v157.test.ts",
       "category": "Excel ve dosya işlemleri",
       "status": "passed",
-      "durationMs": 0.478149
+      "durationMs": 0.458913
     },
     {
       "name": "v158 son sınavın farklı Türkçe ifadeleri aynı yetkili sonucu ve karne bağlantısını verir",
       "file": "tests/v158.test.ts",
       "category": "Kullanıcı yetkileri",
       "status": "passed",
-      "durationMs": 3.321336
+      "durationMs": 3.606836
     },
     {
       "name": "v158 karşılaştırmadan kısa ders takibine geçişte önceki niyet korunur",
       "file": "tests/v158.test.ts",
       "category": "Sınav değerlendirme",
       "status": "passed",
-      "durationMs": 1.620809
+      "durationMs": 1.677395
     },
     {
       "name": "v158 ders bazında katsayı katkısı toplam puan diye sunulmaz",
       "file": "tests/v158.test.ts",
       "category": "Sonuç hesaplama",
       "status": "passed",
-      "durationMs": 0.983019
+      "durationMs": 1.010721
     },
     {
       "name": "v158 gelişen ders yalnız eşdeğer ölçme içeriğinde belirlenir",
       "file": "tests/v158.test.ts",
       "category": "Sınav değerlendirme",
       "status": "passed",
-      "durationMs": 1.9886
+      "durationMs": 1.978432
     },
     {
       "name": "v158 konu ve çalışma başlangıcı soruları ilgili takip önerileri üretir",
       "file": "tests/v158.test.ts",
       "category": "Sınav değerlendirme",
       "status": "passed",
-      "durationMs": 2.919851
+      "durationMs": 2.767436
     },
     {
       "name": "v158 eksik sonuç, katsayı, karşılaştırma ve kazanım uydurulmaz",
       "file": "tests/v158.test.ts",
       "category": "Sınav değerlendirme",
       "status": "passed",
-      "durationMs": 1.788584
+      "durationMs": 1.985524
     },
     {
       "name": "v158 kodun kurum, öğrenci ve yıl kapsamı eşleşmeden yükseltme yapılamaz",
       "file": "tests/v158.test.ts",
       "category": "Sınav değerlendirme",
       "status": "passed",
-      "durationMs": 0.520418
+      "durationMs": 0.741104
     },
     {
       "name": "v158 net grafiği negatif ve pozitifi aynı ölçekte sıfır çizgisinin ayrı taraflarında gösterir",
       "file": "tests/v158.test.ts",
       "category": "Sonuç hesaplama",
       "status": "passed",
-      "durationMs": 0.379003
+      "durationMs": 0.514017
     },
     {
       "name": "v159 numara oturumu tek sunucu eşleşmesine bağlıdır ve yeni hesap veya kod gerektirmez",
       "file": "tests/v159.test.ts",
       "category": "Sonuç hesaplama",
       "status": "passed",
-      "durationMs": 1.970646
+      "durationMs": 2.723393
     },
     {
       "name": "v159 numara eşleşmesi farklı ad veya kimlik kanıtında kapalı kalır",
       "file": "tests/v159.test.ts",
       "category": "Sınav değerlendirme",
       "status": "passed",
-      "durationMs": 0.592064
+      "durationMs": 0.715617
     },
     {
       "name": "v159 karne seçicisi sınav, yıl ve öğrenciye bağlıdır",
       "file": "tests/v159.test.ts",
       "category": "Karne ve PDF",
       "status": "passed",
-      "durationMs": 0.484151
+      "durationMs": 0.540327
     },
     {
       "name": "v159 ad yalnız mevcut izinli ve tutarlı kayıtlardan alınır",
       "file": "tests/v159.test.ts",
       "category": "Sınav değerlendirme",
       "status": "passed",
-      "durationMs": 0.376648
+      "durationMs": 0.465506
     },
     {
       "name": "v159 duyurular yeni tarihe göre sıralanır, sonuç bağlantısı yalnız yetkili girdiden gelir",
       "file": "tests/v159.test.ts",
       "category": "Kullanıcı yetkileri",
       "status": "passed",
-      "durationMs": 0.618252
+      "durationMs": 0.702652
     },
     {
       "name": "v160 yanlış videoları gerçek kitapçık soru numarasıyla sıralar; boş, iptal ve tümü doğru hariç",
       "file": "tests/v160.test.ts",
       "category": "Sınav değerlendirme",
       "status": "passed",
-      "durationMs": 0.561757
+      "durationMs": 0.598526
     },
     {
       "name": "v160 arama yalnız sınıf/ders/kazanım; doğrulanmış üretim videosu olmadan iframe vermez",
       "file": "tests/v160.test.ts",
       "category": "Sınav değerlendirme",
       "status": "passed",
-      "durationMs": 0.328758
+      "durationMs": 0.376408
     },
     {
       "name": "v160 bayi boş izinleri mevcut erişimi korur; kapatılan menü ve işlemler farklı endpointlerde uygulanır",
       "file": "tests/v160.test.ts",
       "category": "Kimlik doğrulama ve güvenlik",
       "status": "passed",
-      "durationMs": 0.617511
+      "durationMs": 0.812969
     },
     {
       "name": "v160 siyah beyaz şablon açık seçim ister; API varsayılanı Kazanımlı Karne",
       "file": "tests/v160.test.ts",
       "category": "Karne ve PDF",
       "status": "passed",
-      "durationMs": 0.321555
+      "durationMs": 0.355819
     },
     {
       "name": "v160 siyah beyaz PDF Türkçe, gerçek cevap/kitapçık, kazanım ve gizlilik; varsayılan PDF ve Excel korunur",
       "file": "tests/v160.test.ts",
       "category": "Karne ve PDF",
       "status": "passed",
-      "durationMs": 181.341853
+      "durationMs": 234.520551
     },
     {
       "name": "v160 uzun kazanım satırları devam sayfalarında okunur başlıklarla korunur",
       "file": "tests/v160.test.ts",
       "category": "Sınav değerlendirme",
       "status": "passed",
-      "durationMs": 87.465508
+      "durationMs": 91.823685
     },
     {
       "name": "v160 PDF içerik düzenleme yalnız seçili sayfayı değiştirir ve eski akışı siler",
       "file": "tests/v160.test.ts",
       "category": "Karne ve PDF",
       "status": "passed",
-      "durationMs": 71.213031
+      "durationMs": 76.898198
     },
     {
       "name": "v160 PDF kısmi seçimde komşu metin kalır; fontta olmayan karakter ve sahte seçim reddedilir",
       "file": "tests/v160.test.ts",
       "category": "Karne ve PDF",
       "status": "passed",
-      "durationMs": 37.430005
+      "durationMs": 43.011862
     },
     {
       "name": "v160 yanlış çalışma isteğinde sınav yok ve hiç yanlış yok durumları kısa ve eylemsiz açıklanır",
       "file": "tests/v160.test.ts",
       "category": "Sınav değerlendirme",
       "status": "passed",
-      "durationMs": 1.574321
+      "durationMs": 1.511132
     },
     {
       "name": "v1.6.3 tüm 100 hazır soruyu tek tabloda doğru niyetle eşleştirir",
       "file": "tests/v163.test.ts",
       "category": "Sınav değerlendirme",
       "status": "passed",
-      "durationMs": 42.14341
+      "durationMs": 60.638691
     },
     {
       "name": "v1.6.3 öneri, son puan ve yardım örnekleri yalnız yayımlanmış sınav verisini kullanır",
       "file": "tests/v163.test.ts",
       "category": "Sonuç hesaplama",
       "status": "passed",
-      "durationMs": 2.773606
+      "durationMs": 2.755954
     },
     {
       "name": "v1.6.3 bağlamlı ders takibi önceki ölçme karşılaştırmasını korur",
       "file": "tests/v163.test.ts",
       "category": "Sınav değerlendirme",
       "status": "passed",
-      "durationMs": 1.847304
+      "durationMs": 1.836394
     },
     {
       "name": "v1.6.3 videosu ve yanlış soru numarası seçilen sınavla sınırlandırılır",
       "file": "tests/v163.test.ts",
       "category": "Sınav değerlendirme",
       "status": "passed",
-      "durationMs": 1.780699
+      "durationMs": 1.792211
     },
     {
       "name": "v1.6.3 hava tahmini konumsuz oturumda sorar, bugün ve yarını Türkiye saatine göre ayırır",
       "file": "tests/v163.test.ts",
       "category": "Sınav değerlendirme",
       "status": "passed",
-      "durationMs": 3.505994
+      "durationMs": 4.197526
     },
     {
       "name": "v164 üç çalışma sorusu aynı öneriye gider, ders bir kez ve soru numarasıyla görünür",
       "file": "tests/v164.test.ts",
       "category": "Sınav değerlendirme",
       "status": "passed",
-      "durationMs": 4.361944
+      "durationMs": 4.934563
     },
     {
       "name": "v164 çalışma önerisi ve video devamı seçilen sınavı korur, erişilemeyen sınav reddedilir",
       "file": "tests/v164.test.ts",
       "category": "Sınav değerlendirme",
       "status": "passed",
-      "durationMs": 2.416344
+      "durationMs": 2.665264
     },
     {
       "name": "v164 yanlış veya sonuç olmadığında çalışma konusu uydurulmaz",
       "file": "tests/v164.test.ts",
       "category": "Sınav değerlendirme",
       "status": "passed",
-      "durationMs": 1.716328
+      "durationMs": 1.75966
     },
     {
       "name": "v165 generic 7108 parser derives identity, session, booklet and six capacities; cp1254 and CRLF remain intact",
       "file": "tests/v165.test.ts",
       "category": "7108 ve 8050",
       "status": "passed",
-      "durationMs": 20.386872
+      "durationMs": 27.096002
     },
     {
       "name": "v165 TXT preview distinguishes short/long rows, invalid marks and allowed empty/multiple marks",
       "file": "tests/v165.test.ts",
       "category": "TXT/FMT",
       "status": "passed",
-      "durationMs": 3.223764
+      "durationMs": 1.919009
     },
     {
       "name": "v165 roster matches exact text numbers, tolerates blank school code and refuses identity/zero/legacy conflicts",
       "file": "tests/v165.test.ts",
       "category": "Sınav değerlendirme",
       "status": "passed",
-      "durationMs": 1.049304
+      "durationMs": 1.171725
     },
     {
       "name": "v165 shared YouTube query contains real curriculum metadata, no opaque outcome code or contact URLs",
       "file": "tests/v165.test.ts",
       "category": "Sınav değerlendirme",
       "status": "passed",
-      "durationMs": 0.540156
+      "durationMs": 0.634764
     },
     {
       "name": "v165 Istanbul announcement time and explicit duration/custom end/unlimited precedence are stable",
       "file": "tests/v165.test.ts",
       "category": "Sınav değerlendirme",
       "status": "passed",
-      "durationMs": 0.649131
+      "durationMs": 0.802119
     },
     {
       "name": "v165 personal view caches cannot cross session or rights changes",
       "file": "tests/v165.test.ts",
       "category": "Sınav değerlendirme",
       "status": "passed",
-      "durationMs": 1.035147
+      "durationMs": 1.187123
     },
     {
       "name": "v165 private comparison uses only grade aggregates, distinguishes missing and never leaks peer records",
       "file": "tests/v165.test.ts",
       "category": "Arayüz ve mobil",
       "status": "passed",
-      "durationMs": 1.527012
+      "durationMs": 1.538163
     },
     {
       "name": "v165 FMT warnings distinguish blank metadata and real duplicate sessions from fatal layout errors",
       "file": "tests/v165.test.ts",
       "category": "TXT/FMT",
       "status": "passed",
-      "durationMs": 0.782862
+      "durationMs": 0.822697
     },
     {
       "name": "v165 quote pool contains twenty source-attributed unique short entries",
       "file": "tests/v165.test.ts",
       "category": "Sınav değerlendirme",
       "status": "passed",
-      "durationMs": 0.400653
+      "durationMs": 0.395023
     },
     {
       "name": "v165 exact last-exam video shortcut overrides result intent and stale exam/topic context",
       "file": "tests/v165.test.ts",
       "category": "Sınav değerlendirme",
       "status": "passed",
-      "durationMs": 3.133062
+      "durationMs": 3.957274
     },
     {
       "name": "v165 homepage public cache deduplicates anonymous widgets and rejects every private path",
       "file": "tests/v165.test.ts",
       "category": "Sınav değerlendirme",
       "status": "passed",
-      "durationMs": 2.512074
+      "durationMs": 2.655756
     },
     {
       "name": "v165 unlimited announcement ignores a stale end time; scheduled edit date stays separate",
       "file": "tests/v165.test.ts",
       "category": "Sınav değerlendirme",
       "status": "passed",
-      "durationMs": 1.032112
+      "durationMs": 1.256503
     },
     {
       "name": "v165 offline reporter retains dynamic cases and failures without publishing paths outside tests",
       "file": "tests/v165.test.ts",
       "category": "Karne ve PDF",
       "status": "passed",
-      "durationMs": 0.518836
+      "durationMs": 0.612331
     },
     {
       "name": "v166 actual content controls minutes, HTML tags are not words; progress excludes footer",
       "file": "tests/v166.test.ts",
       "category": "Kullanıcı yetkileri",
       "status": "passed",
-      "durationMs": 1.367262
+      "durationMs": 1.4085
     },
     {
       "name": "v166 original long articles and the study guide remain unique with non-overwriting release ids",
       "file": "tests/v166.test.ts",
       "category": "Arayüz ve mobil",
       "status": "passed",
-      "durationMs": 10.523672
+      "durationMs": 10.986327
     },
     {
       "name": "v166 local TXT respects cp1254 bytes, leading zeroes, CRLF, trailing spaces and identity masking",
       "file": "tests/v166.test.ts",
       "category": "TXT/FMT",
       "status": "passed",
-      "durationMs": 1.970806
+      "durationMs": 2.132742
     },
     {
       "name": "v167 OTP is six digits including leading-zero format; temporary passwords satisfy common policy",
       "file": "tests/v167.test.ts",
       "category": "Sınav değerlendirme",
       "status": "passed",
-      "durationMs": 1.298332
+      "durationMs": 1.461208
     },
     {
       "name": "v167 low-entropy proof is keyed and bound to purpose, operation and exact code",
       "file": "tests/v167.test.ts",
       "category": "Sınav değerlendirme",
       "status": "passed",
-      "durationMs": 0.479673
+      "durationMs": 0.519637
     },
     {
       "name": "v167 mail templates include text alternatives, policy, trusted links and escaped secrets without tracking",
       "file": "tests/v167.test.ts",
       "category": "Sınav değerlendirme",
       "status": "passed",
-      "durationMs": 1.0582
+      "durationMs": 0.974494
     },
     {
       "name": "v167 recovery binding changes with recipient or dealer while normal session version remains independent",
       "file": "tests/v167.test.ts",
       "category": "Sınav değerlendirme",
       "status": "passed",
-      "durationMs": 0.426022
+      "durationMs": 0.423317
     },
     {
       "name": "v167 operation views distinguish acceptance, consumption, cancellation and derived expiry",
       "file": "tests/v167.test.ts",
       "category": "Arayüz ve mobil",
       "status": "passed",
-      "durationMs": 0.442191
+      "durationMs": 0.462931
     },
     {
       "name": "v168 one login deadline stops late CAPTCHA before a credential request, without automatic retries",
       "file": "tests/v168-performance-followup.test.ts",
       "category": "Giriş ve CAPTCHA",
       "status": "passed",
-      "durationMs": 6.836859
+      "durationMs": 7.289042
     },
     {
       "name": "v168 manual retry uses a fresh signal; rejected or already-aborted stages do not stick",
       "file": "tests/v168-performance-followup.test.ts",
       "category": "Sınav değerlendirme",
       "status": "passed",
-      "durationMs": 0.804032
+      "durationMs": 0.758386
     },
     {
       "name": "v168 campus publication section is super-admin only",
       "file": "tests/v168.test.ts",
       "category": "Sınav değerlendirme",
       "status": "passed",
-      "durationMs": 0.271631
+      "durationMs": 0.303992
     },
     {
       "name": "v168 cancelled first effect does not poison concurrent current verification; no persisted trust",
       "file": "tests/v168.test.ts",
       "category": "Sınav değerlendirme",
       "status": "passed",
-      "durationMs": 1.105419
+      "durationMs": 1.434398
     },
     {
       "name": "v168 failed account request can really retry",
       "file": "tests/v168.test.ts",
       "category": "Sınav değerlendirme",
       "status": "passed",
-      "durationMs": 0.726757
+      "durationMs": 0.858295
     },
     {
       "name": "v169 trimmed conversation retains immutable message identities and exactly twelve turns",
       "file": "tests/v169.test.ts",
       "category": "Sınav değerlendirme",
       "status": "passed",
-      "durationMs": 0.615117
+      "durationMs": 0.559513
     },
     {
       "name": "v169 typed intro and remaining blocks are nonoverlapping and graphemes keep Turkish accents together",
       "file": "tests/v169.test.ts",
       "category": "Sınav değerlendirme",
       "status": "passed",
-      "durationMs": 1.54726
+      "durationMs": 1.730906
     },
     {
       "name": "v169 greetings use Istanbul time and Monday calendar context",
       "file": "tests/v169.test.ts",
       "category": "Sınav değerlendirme",
       "status": "passed",
-      "durationMs": 1.370067
+      "durationMs": 1.678227
     },
     {
       "name": "v169 preparation hint survives repeated initializer reads and never supplies authorization",
       "file": "tests/v169.test.ts",
       "category": "Kimlik doğrulama ve güvenlik",
       "status": "passed",
-      "durationMs": 0.340641
+      "durationMs": 0.409049
     },
     {
       "name": "v172 assistant greeting uses real first name, role and Istanbul time without accepting email as a name",
       "file": "tests/v172.test.ts",
       "category": "Kullanıcı yetkileri",
       "status": "passed",
-      "durationMs": 0.693033
+      "durationMs": 0.700087
     },
     {
       "name": "v172 restricted Markdown renders headings, lists, table, code and safe links while escaping raw HTML",
       "file": "tests/v172.test.ts",
       "category": "API ve sistem sağlığı",
       "status": "passed",
-      "durationMs": 8.657983
+      "durationMs": 9.088307
     },
     {
       "name": "v172 reply history retains the previous bounded immutable conversation contract",
       "file": "tests/v172.test.ts",
       "category": "Sınav değerlendirme",
       "status": "passed",
-      "durationMs": 0.476637
+      "durationMs": 0.503217
     },
     {
       "name": "v173 normal 6-character policy preserves the strong admin policy and rejects predictable passwords",
       "file": "tests/v173.test.ts",
       "category": "Sınav değerlendirme",
       "status": "passed",
-      "durationMs": 1.399372
+      "durationMs": 1.453103
     },
     {
       "name": "v173 password field exposes the same accessible policy and strength for normal and admin accounts",
       "file": "tests/v173.test.ts",
       "category": "Kimlik doğrulama ve güvenlik",
       "status": "passed",
-      "durationMs": 2.692524
+      "durationMs": 2.449609
     },
     {
       "name": "v173 unsubscribe tokens are scoped, signed, expiring and stay in a URL fragment",
       "file": "tests/v173.test.ts",
       "category": "Kimlik doğrulama ve güvenlik",
       "status": "passed",
-      "durationMs": 1.98333
+      "durationMs": 2.143402
     },
     {
       "name": "v173 absent, malformed or revoked marketing consent defaults to no permission; opt-in needs adult declaration",
       "file": "tests/v173.test.ts",
       "category": "Sınav değerlendirme",
       "status": "passed",
-      "durationMs": 0.919659
+      "durationMs": 0.794073
     },
     {
       "name": "v173 corporate mail escapes content, carries both alternatives and isolates promotional opt-out from security mail",
       "file": "tests/v173.test.ts",
       "category": "Sınav değerlendirme",
       "status": "passed",
-      "durationMs": 0.46814
+      "durationMs": 0.417415
     },
     {
       "name": "v173 release headers permit local audio, retain every other CSP directive and keep opt-out private",
       "file": "tests/v173.test.ts",
       "category": "Sınav değerlendirme",
       "status": "passed",
-      "durationMs": 0.824681
+      "durationMs": 0.778365
     },
     {
       "name": "v173 promotional mail always has scoped opt-out and is blocked pending legal/IYS approval",
       "file": "tests/v173.test.ts",
       "category": "Sınav değerlendirme",
       "status": "passed",
-      "durationMs": 1.284686
+      "durationMs": 1.224934
     },
     {
       "name": "v173 legacy image-tool denials survive the split into individual crop and resize permissions",
       "file": "tests/v173.test.ts",
       "category": "Sınav değerlendirme",
       "status": "passed",
-      "durationMs": 0.891978
+      "durationMs": 0.842986
+    },
+    {
+      "name": "v174 institution policy fails closed and separates global catalogs, raw sources and export formats",
+      "file": "tests/v174.test.ts",
+      "category": "Sınav değerlendirme",
+      "status": "passed",
+      "durationMs": 0.636307
+    },
+    {
+      "name": "v174 an institution scope cannot overwrite a caller supplied foreign institution ID",
+      "file": "tests/v174.test.ts",
+      "category": "Sınav değerlendirme",
+      "status": "passed",
+      "durationMs": 0.27646
+    },
+    {
+      "name": "v174 institution privacy removes identity material and embedded TC from nested diagnostics without mutating stored data",
+      "file": "tests/v174.test.ts",
+      "category": "Sınav değerlendirme",
+      "status": "passed",
+      "durationMs": 0.395814
+    },
+    {
+      "name": "v174 means exclude missing/nonfinite lessons and normalize each active question denominator",
+      "file": "tests/v174.test.ts",
+      "category": "Sınav değerlendirme",
+      "status": "passed",
+      "durationMs": 0.484181
+    },
+    {
+      "name": "v174 report preparation preserves precomputed full-cohort means after a student-only filter",
+      "file": "tests/v174.test.ts",
+      "category": "Karne ve PDF",
+      "status": "passed",
+      "durationMs": 0.269106
+    },
+    {
+      "name": "v174 file statistics distinguish drafts from publication and survive a new store instance",
+      "file": "tests/v174.test.ts",
+      "category": "Excel ve dosya işlemleri",
+      "status": "passed",
+      "durationMs": 45.747839
+    },
+    {
+      "name": "v174 corrupt/missing statistics fail closed, validation rejects negative, duplicated and unbounded values",
+      "file": "tests/v174.test.ts",
+      "category": "Sınav değerlendirme",
+      "status": "passed",
+      "durationMs": 4.318464
+    },
+    {
+      "name": "v174 explicit schema maintenance requires backup/restore, preserves old Client and keeps the deploy lock across both commands",
+      "file": "tests/v174.test.ts",
+      "category": "Arayüz ve mobil",
+      "status": "passed",
+      "durationMs": 7.237826
+    },
+    {
+      "name": "v174 display naming separates publisher/grade from the exam code without changing record paths",
+      "file": "tests/v174.test.ts",
+      "category": "Sınav değerlendirme",
+      "status": "passed",
+      "durationMs": 1.806869
+    },
+    {
+      "name": "v174 institution login identifiers transliterate Turkish names and remove whitespace without provisioning mailboxes",
+      "file": "tests/v174.test.ts",
+      "category": "Giriş ve CAPTCHA",
+      "status": "passed",
+      "durationMs": 0.978581
+    },
+    {
+      "name": "v174 fixed-domain identifiers reject suffix injection and invalid local parts",
+      "file": "tests/v174.test.ts",
+      "category": "Sınav değerlendirme",
+      "status": "passed",
+      "durationMs": 0.451039
+    },
+    {
+      "name": "v174 equal and long institution names have bounded deterministic collision candidates",
+      "file": "tests/v174.test.ts",
+      "category": "Sınav değerlendirme",
+      "status": "passed",
+      "durationMs": 0.724684
     },
     {
       "file": "tests/v151.test.ts",
       "name": "v151 fmt kaynak sırasını ve eşleşen TXT karakterlerini korur",
       "status": "passed",
-      "durationMs": 2.980386,
+      "durationMs": 3.799127,
       "category": "TXT/FMT"
     },
     {
       "file": "tests/v151.test.ts",
       "name": "v151 bldm kaynak sırasını ve eşleşen TXT karakterlerini korur",
       "status": "passed",
-      "durationMs": 6.427839,
+      "durationMs": 5.967887,
       "category": "TXT/FMT"
     }
   ],
@@ -3294,6 +3420,106 @@
     },
     {
       "name": "mobile-menu.py",
+      "type": "Tarayıcı / entegrasyon",
+      "status": "not_run"
+    },
+    {
+      "name": "neon-benchmark.cjs",
+      "type": "Tarayıcı / entegrasyon",
+      "status": "not_run"
+    },
+    {
+      "name": "neon-browser.cjs",
+      "type": "Tarayıcı / entegrasyon",
+      "status": "not_run"
+    },
+    {
+      "name": "neon-cache-races.cjs",
+      "type": "Tarayıcı / entegrasyon",
+      "status": "not_run"
+    },
+    {
+      "name": "neon-cases.cjs",
+      "type": "Tarayıcı / entegrasyon",
+      "status": "not_run"
+    },
+    {
+      "name": "neon-clone.cjs",
+      "type": "Tarayıcı / entegrasyon",
+      "status": "not_run"
+    },
+    {
+      "name": "neon-env.cjs",
+      "type": "Tarayıcı / entegrasyon",
+      "status": "not_run"
+    },
+    {
+      "name": "neon-final.cjs",
+      "type": "Tarayıcı / entegrasyon",
+      "status": "not_run"
+    },
+    {
+      "name": "neon-fixture.cjs",
+      "type": "Tarayıcı / entegrasyon",
+      "status": "not_run"
+    },
+    {
+      "name": "neon-http.cjs",
+      "type": "Tarayıcı / entegrasyon",
+      "status": "not_run"
+    },
+    {
+      "name": "neon-inventory.cjs",
+      "type": "Tarayıcı / entegrasyon",
+      "status": "not_run"
+    },
+    {
+      "name": "neon-key-validation.cjs",
+      "type": "Tarayıcı / entegrasyon",
+      "status": "not_run"
+    },
+    {
+      "name": "neon-metrics.cjs",
+      "type": "Tarayıcı / entegrasyon",
+      "status": "not_run"
+    },
+    {
+      "name": "neon-parity.cjs",
+      "type": "Tarayıcı / entegrasyon",
+      "status": "not_run"
+    },
+    {
+      "name": "neon-restore.cjs",
+      "type": "Tarayıcı / entegrasyon",
+      "status": "not_run"
+    },
+    {
+      "name": "neon-seed.cjs",
+      "type": "Tarayıcı / entegrasyon",
+      "status": "not_run"
+    },
+    {
+      "name": "neon-server.cjs",
+      "type": "Tarayıcı / entegrasyon",
+      "status": "not_run"
+    },
+    {
+      "name": "neon-session-worker.cjs",
+      "type": "Tarayıcı / entegrasyon",
+      "status": "not_run"
+    },
+    {
+      "name": "neon-summary.cjs",
+      "type": "Tarayıcı / entegrasyon",
+      "status": "not_run"
+    },
+    {
+      "name": "neon-v174-regression.cjs",
+      "type": "Tarayıcı / entegrasyon",
+      "status": "not_run"
+    },
+    {
+      "name": "neon-volume.cjs",
       "type": "Tarayıcı / entegrasyon",
       "status": "not_run"
     },
@@ -4404,6 +4630,51 @@
     },
     {
       "name": "v173-serve.cjs",
+      "type": "Tarayıcı / entegrasyon",
+      "status": "not_run"
+    },
+    {
+      "name": "v174-browser.cjs",
+      "type": "Tarayıcı / entegrasyon",
+      "status": "not_run"
+    },
+    {
+      "name": "v174-http.cjs",
+      "type": "Tarayıcı / entegrasyon",
+      "status": "not_run"
+    },
+    {
+      "name": "v174-institution-accounts-browser.cjs",
+      "type": "Tarayıcı / entegrasyon",
+      "status": "not_run"
+    },
+    {
+      "name": "v174-institution-accounts.cjs",
+      "type": "Tarayıcı / entegrasyon",
+      "status": "not_run"
+    },
+    {
+      "name": "v174-interactions.cjs",
+      "type": "Tarayıcı / entegrasyon",
+      "status": "not_run"
+    },
+    {
+      "name": "v174-login-benchmark.cjs",
+      "type": "Tarayıcı / entegrasyon",
+      "status": "not_run"
+    },
+    {
+      "name": "v174-pdf.cjs",
+      "type": "PDF stres / QA",
+      "status": "not_run"
+    },
+    {
+      "name": "v174-serve.cjs",
+      "type": "Tarayıcı / entegrasyon",
+      "status": "not_run"
+    },
+    {
+      "name": "v174-session-worker.cjs",
       "type": "Tarayıcı / entegrasyon",
       "status": "not_run"
     },

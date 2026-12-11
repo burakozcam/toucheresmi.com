@@ -1,0 +1,10 @@
+'use client';
+import UiIcon from './ui-icon';
+import {useEffect,useRef,useState} from 'react';
+type Data={enabled:boolean;animate:boolean;cards:{id:string;value:number;label:string}[]};
+export default function HomeStatistics({data}:{data:Data}){
+ const root=useRef<HTMLElement>(null),[progress,setProgress]=useState(1);
+ useEffect(()=>{if(!root.current||!data.animate||matchMedia('(prefers-reduced-motion: reduce)').matches)return;let frame=0,started=false;setProgress(0);const observer=new IntersectionObserver(([e])=>{if(!e.isIntersecting||started)return;started=true;let start=0;const tick=(t:number)=>{start||=t;const fraction=Math.min(1,(t-start)/1300);setProgress(1-Math.pow(1-fraction,3));if(fraction<1)frame=requestAnimationFrame(tick)};frame=requestAnimationFrame(tick);observer.disconnect();},{threshold:.2});observer.observe(root.current);return()=>{cancelAnimationFrame(frame);observer.disconnect();}},[data]);
+ if(!data.enabled||!data.cards.length)return null;
+ return <section className="home-statistics" ref={root} aria-labelledby="home-statistics-title"><p className="hero-tag">BİRLİKTE ÜRETİYORUZ</p><h2 id="home-statistics-title">Rakamlarla KurumsalSınav</h2><div className="v174-grid">{data.cards.map(c=><article key={c.id}><span aria-hidden="true"><UiIcon name={c.id==='exams'?'document':c.id==='keys'?'key':c.id==='users'?'users':'results'}/></span><strong aria-hidden="true">{Math.round(c.value*progress).toLocaleString('tr-TR')}</strong><span className="sr-only">{c.value.toLocaleString('tr-TR')} </span><span>{c.label}</span></article>)}</div></section>;
+}

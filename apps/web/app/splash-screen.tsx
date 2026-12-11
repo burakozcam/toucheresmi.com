@@ -1,4 +1,5 @@
 "use client";
+import BrandMark from './brand-mark';
 
 import { useEffect, useState } from "react";
 
@@ -27,7 +28,7 @@ export default function SplashScreen() {
   if (!visible) return null;
   return (
     <div className={`brand-splash ${leaving ? "brand-splash-leaving" : ""}`} aria-hidden="true">
-      <span className="splash-logo">K</span>
+      <BrandMark className="splash-logo"/>
       <span className="splash-wordmark">KURUMSAL SINAV</span>
     </div>
   );

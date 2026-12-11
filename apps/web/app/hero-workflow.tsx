@@ -21,7 +21,7 @@ export default function HeroWorkflow(){
    <g className="wf-book-float"><g transform="rotate(-12 195 240)" filter="url(#wf-shadow)">
     <rect x="77" y="90" width="219" height="325" rx="7" fill="#d9dfE9"/><rect x="76" y="87" width="217" height="325" rx="6" fill="url(#wf-book)"/>
     <path d="M88 89v322" stroke="#fff" strokeOpacity=".18"/>
-    <rect x="111" y="120" width="27" height="27" rx="7" fill="#fff" fillOpacity=".16"/><text x="124.5" y="139" textAnchor="middle" fill="#fff" fontSize="19" fontWeight="700">K</text>
+    <image href="/branding/kurumsal-sinav.svg" x="111" y="120" width="27" height="27"/>
     <text x="111" y="190" fill="#c7d4e8" fontSize="10" letterSpacing="2">KURUMSAL SINAV</text>
     <text x="110" y="223" fill="#fff" fontSize="27" fontWeight="650">Her cevap,</text><text x="110" y="254" fill="#fff" fontSize="27" fontWeight="650">bir adım.</text>
     <path d="M111 285h113M111 294h82" stroke="#afc1dc" strokeOpacity=".55" strokeWidth="2"/>
@@ -29,7 +29,7 @@ export default function HeroWorkflow(){
    </g></g>
    <g className="wf-form-float"><g transform="rotate(5 324 210)" filter="url(#wf-shadow)">
     <rect x="205" y="44" width="237" height="341" rx="7" fill="url(#wf-paper)" stroke="#dbe2ec"/>
-    <rect x="225" y="65" width="23" height="23" rx="6" fill="#294b7c"/><text x="236.5" y="81.5" textAnchor="middle" fill="#fff" fontSize="15" fontWeight="700">K</text>
+    <image href="/branding/kurumsal-sinav.svg" x="225" y="65" width="23" height="23"/>
     <text x="258" y="75" fill="#263c5d" fontSize="10" fontWeight="700">CEVAP FORMU</text><text x="258" y="88" fill="#7c8ba0" fontSize="8">8. SINIF · A KİTAPÇIĞI</text>
     <path d="M226 102h194" stroke="#dce3ec"/>
     <text x="227" y="122" fill="#7c8ba0" fontSize="7">ÖĞRENCİ NUMARASI</text><text x="227" y="139" fill="#3f5574" fontSize="11" letterSpacing="3">0 0 1 2 8</text>

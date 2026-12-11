@@ -80,3 +80,4 @@
     }.sm\:text-base {font-size: 1rem;line-height: 1.5rem
     }
 }
+.pdf-top-action{display:flex;justify-content:flex-end;margin:12px 0 20px}.pdf-top-action .pdf-action{max-width:100%}@media(max-width:600px){.pdf-top-action .pdf-action{width:100%}}

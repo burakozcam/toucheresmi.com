@@ -20,7 +20,7 @@ import LocationFields from "../location-fields";
 import SchoolLocationSelect from "./school-location-select";
 const archiveFailure=(e:unknown)=>e instanceof OpticalRequestError&&e.status===404?"TXT arşivi API’de bulunamadı. API ve Web güncellemesini birlikte tamamlayın.":(e as Error).message;
 type ArchivedTxt={id:string;name:string;size:number;createdAt:string;evaluatedAt:string|null;resultId:string|null;uploadedBy:string;sourceAvailable?:boolean};
-export default function OpticalEvaluation({token,onSaved,initialKeyId="",canCreateSchool=false}:{token:string;initialKeyId?:string;screen?:"upload"|"results";onSaved?:(id:string,schoolId:string,keyId:string)=>void;canCreateSchool?:boolean}){
+export default function OpticalEvaluation({token,onSaved,initialKeyId="",canCreateSchool=false,institution=false}:{token:string;initialKeyId?:string;screen?:"upload"|"results";onSaved?:(id:string,schoolId:string,keyId:string)=>void;canCreateSchool?:boolean;institution?:boolean}){
  activateViewSession(token);
  const cached=readSessionView<{items:ArchivedTxt[];next:{before:string;beforeId:string}|null}>(token,"txt-archive");
  const catalog=useOpticalCatalog(token);
@@ -38,6 +38,9 @@ export default function OpticalEvaluation({token,onSaved,initialKeyId="",canCrea
  function showResults(){if(snapshot&&completedContext)onSaved?.(snapshot.id!,completedContext.schoolId,completedContext.keyId);}
  async function deleteFile(id:string){if(!window.confirm(`${archive.find(f=>f.id===id)?.name??"TXT dosyası"} arşiv listesinden kaldırılacak. Mevcut sınav sonucu korunur. Onaylıyor musunuz?`))return;setError("");try{await opticalRequest(token,`/txt-files/${encodeURIComponent(id)}`,{method:"DELETE"});setArchive(rows=>{const items=rows.filter(f=>f.id!==id);writeSessionView(token,"txt-archive",{items,next});return items;});setSelectedIds(ids=>ids.filter(value=>value!==id));}catch(e){setError((e as Error).message);}}
 
+ const [institutionKeys,setInstitutionKeys]=useState<any[]>([]);
+ useEffect(()=>{if(!institution)return;const c=new AbortController();void fetch(API_URL+'/api/institution/exams',{headers:{Authorization:'Bearer '+token},signal:c.signal}).then(async r=>{const d=await r.json();if(!r.ok)throw Error(d.error);setInstitutionKeys(d);catalog.setKeys(d)}).catch(e=>{if(!c.signal.aborted)setError(e.message)});return()=>c.abort()},[institution,token]);
+ useEffect(()=>{if(institution&&catalog.schools.length===1)setSchoolId(catalog.schools[0].id)},[institution,catalog.schools]);
  const generation=useRef(0);
  const [next,setNext]=useState<{before:string;beforeId:string}|null>(cached?.next??null);
  const loadArchive=useCallback(async(cursor?:{before:string;beforeId:string})=>{
@@ -90,7 +93,7 @@ export default function OpticalEvaluation({token,onSaved,initialKeyId="",canCrea
    {selectedIds.length>10&&<p className="notice error" role="alert">Bir değerlendirmede en fazla 10 dosya seçin.</p>}
   </section>
   <div className="exam-upload-settings"><section className="exam-upload-card"><header className="exam-upload-card-header"><span className="exam-upload-icon" aria-hidden="true">▤</span><div><h2>2. Seçilen dosyaları değerlendirin</h2><p>Sınav, FMT ve kurumu seçip Yükle’ye basın.</p></div></header>
-   <div className="exam-upload-field"><span>Sınav</span><CatalogBrowser token={token} value={keyId} disabled={evaluating} onSelect={key=>{catalog.setKeys(current=>[...current.filter(k=>k.id!==key.id),key]);setKeyId(key.id);invalidate();}}/>{catalog.loading.keys&&<small role="status">Sınav listesi yükleniyor…</small>}</div>
+   <div className="exam-upload-field"><span>Sınav</span><CatalogBrowser token={token} value={institutionKeys.some(k=>k.id===keyId)?"":keyId} disabled={evaluating} onSelect={key=>{catalog.setKeys(current=>[...current.filter(k=>k.id!==key.id),key]);setKeyId(key.id);invalidate();}}/>{institution&&institutionKeys.length>0&&<SearchableSelect label="Kuruma özel sınav" value={keyId} disabled={evaluating} options={institutionKeys.map(k=>({id:k.id,label:k.name,detail:`${k.grade}. Sınıf · ${k.questionCount} soru`}))} onChange={id=>{setKeyId(id);invalidate()}}/>}{catalog.loading.keys&&<small role="status">Sınav listesi yükleniyor…</small>}</div>
    {exam?.evaluationReady===false&&<p className="notice">{exam.evaluationIssue}</p>}
    <div className="exam-upload-field"><span>FMT</span><SearchableSelect label="FMT Seçiniz" value={templateId} disabled={evaluating} options={catalog.templates.map(t=>({id:t.id,label:t.name,detail:[t.grade?`${t.grade}. sınıf`:"",`${t.layout.lineLength} karakter`].filter(Boolean).join(" · ")}))} placeholder="FMT adı veya sınıf ara…" emptyMessage={catalog.loading.templates?"FMT listesi yükleniyor…":"Seçilebilir FMT bulunamadı."} onChange={id=>{setTemplateId(id);invalidate();}}/></div>
    {incompatible&&<p className="notice" role="status">FMT ile sınavın sınıfı veya soru dağılımı farklı görünüyor. Doğrulanmış diğer kayıt düzenleri denenecek; güvenilir okunamayan dersler değerlendirilmeden bildirilecek.</p>}

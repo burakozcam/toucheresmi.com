@@ -1,4 +1,5 @@
 "use client";
+import BrandMark from "./brand-mark";
 import {publisherContactContext,publisherContactDraft,type PublisherTopic} from "../lib/publisher-pages";
 import UiIcon from "./ui-icon";
 
@@ -99,7 +100,7 @@ export default function ContactForm({ showBrand = false, purpose = "support",pub
       </form>
       {showBrand && (
         <aside className="contact-brand-card" aria-label="Kurumsal Sınav">
-          <span className="contact-brand-mark">K</span>
+          <BrandMark/>
           <strong>Kurumsal Sınav</strong>
           <p>İletişim ve destek talepleriniz için formu doldurmanız yeterli.</p>
         </aside>

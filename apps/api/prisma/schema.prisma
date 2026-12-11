@@ -178,6 +178,10 @@ model Dealer {
 }
 
 model School {
+  contactEmail String?
+  institutionFmts OpticalTemplate[]
+  institutionKeys OpticalKey[]
+  capabilityOverrides Json?
   activeAcademicYear String?
   resultYears SchoolResultYear[]
   enrollments StudentEnrollment[]
@@ -214,6 +218,10 @@ model School {
 }
 
 model OpticalTemplate {
+  ownerSchoolId String?
+  institutionEnabled Boolean @default(true)
+  ownerSchool School? @relation(fields:[ownerSchoolId],references:[id],onDelete:Restrict)
+  @@index([ownerSchoolId, institutionEnabled])
   ownerDealerId String?
   ownerDealer Dealer? @relation(fields:[ownerDealerId],references:[id],onDelete:Restrict)
   @@index([ownerDealerId,active])
@@ -234,6 +242,11 @@ model OpticalTemplate {
 }
 
 model OpticalKey {
+  schoolId String?
+  institutionGrade Int?
+  institutionTitle String?
+  institution School? @relation(fields:[schoolId], references:[id], onDelete:Restrict)
+  @@index([schoolId, active])
   digitalExams DigitalExam[]
   examReportLogos ExamReportLogo[]
   id String @id @default(cuid())
@@ -838,6 +851,7 @@ model AuthSession {
   createdAt DateTime @default(now())
   expiresAt DateTime
   revokedAt DateTime?
+  revokedReason String?
   mfaVerifiedAt DateTime?
   actorAdminId String?
   trustedDeviceId String?
@@ -847,6 +861,7 @@ model AuthSession {
   user User @relation(fields:[userId], references:[id], onDelete:Cascade)
   @@index([userId, revokedAt, expiresAt])
   @@index([parentSessionId])
+  @@index([role, revokedAt])
 }
 
 // Secrets are keyed digests (OTP/grant) or the existing password hash format.

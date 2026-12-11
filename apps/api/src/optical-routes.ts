@@ -1,6 +1,10 @@
+import {keyMetadata} from './optical-metadata';
+import {resultListMetadata} from './result-snapshot-storage';
+import {resultGroupRemovalRouter} from "./result-group-removal";
+import {evaluationKeyWhere} from "./optical-catalog";
 import {evaluationCatalogRouter} from './catalog-routes';
 import {attachResultPortals} from "./automatic-portals";
-import {fmtScope,sourceInput,inspectAuthoringSource,authoredInput,authoredMetadata} from "./fmt-authoring";
+import {fmtScope,fmtAvailable,presentFmt,sourceInput,inspectAuthoringSource,authoredInput,authoredMetadata} from "./fmt-authoring";
 import {evaluationChanges} from './evaluation-changes';
 import {batchReevaluationRouter} from './batch-reevaluation';
 import {examStructure,builtinExamTemplates} from './exam-template-core';
@@ -62,7 +66,7 @@ import { systemEvaluationTemplates, systemEvaluationTemplate, systemStorageId, s
 export const opticalRouter = express.Router();
 opticalRouter.use((_req,res,next)=>{res.setHeader("Cache-Control","private, no-store");next();});
 opticalRouter.use(requireAuth, (req: AuthenticatedRequest,res,next)=>{
-  if (req.user?.role !== Role.SUPER_ADMIN && req.user?.role !== Role.DEALER) {res.status(403).json({error:"Bu bölüm yalnızca yönetici ve bayilere açıktır."});return;} next();
+  if (req.user?.role !== Role.SUPER_ADMIN && req.user?.role !== Role.DEALER && req.user?.role !== Role.SCHOOL_ADMIN) {res.status(403).json({error:"Bu bölüm yalnızca yönetici ve bayilere açıktır."});return;} next();
 });
 opticalRouter.use('/evaluation-catalog',evaluationCatalogRouter);
 opticalRouter.use(heavyWorkGuard());
@@ -76,7 +80,7 @@ opticalRouter.use(async(req:AuthenticatedRequest,res,next)=>{try{
  if(permission)await dealerPermission(req.user!,permission);next();
  }catch(e){next(e);}});
 opticalRouter.use((req:AuthenticatedRequest,res,next)=>{res.on("finish",()=>{if(res.statusCode>=400&&["/evaluate","/preview"].includes(req.path)&&req.user)void activity(prisma,req.user,"EVALUATION_FAILED",{...((req as any).evaluationContext??{}),success:false}).catch(()=>{});});next();});
-opticalRouter.use(batchReevaluationRouter,examReportLogoRouter,resultEditRouter,resultRouter,txtArchiveRouter);
+opticalRouter.use(resultGroupRemovalRouter,batchReevaluationRouter,examReportLogoRouter,resultEditRouter,resultRouter,txtArchiveRouter);
 type Handler = (req: AuthenticatedRequest,res: express.Response)=>Promise<void>;
 const wrap = (handler: Handler): express.RequestHandler => async(req,res,next)=>{
   try {res.locals??={};await handler(req as AuthenticatedRequest,res);} catch(error) {
@@ -102,11 +106,11 @@ opticalRouter.post('/exam-templates',admin,wrap(async(req,res)=>{
  const record=await prisma.$transaction(async tx=>{const record=await tx.opticalExamTemplate.create({data:{name:input.name,structure:input.structure,createdById:req.user!.id}});await tx.auditLog.create({data:{actorUserId:req.user!.id,actorName:req.user!.id,action:'EXAM_TEMPLATE_CREATE',targetType:'OpticalExamTemplate',targetId:record.id,summary:'Değişmez sınav yapısı kaydedildi; FMT ve geçmiş sınavlar değişmedi.'}});return record;});res.status(201).json(record);
 }));
 opticalRouter.get("/templates", wrap(async(req,res)=>{
-  res.json(await prisma.opticalTemplate.findMany({where:req.user!.role===Role.SUPER_ADMIN?{}:{active:true,...fmtScope(req.user!)},include:{publisher:{select:{id:true,name:true}}},orderBy:{createdAt:"desc"}}));
+  res.json(await prisma.opticalTemplate.findMany({where:req.user!.role===Role.SUPER_ADMIN?{}:fmtAvailable(req.user!),include:{publisher:{select:{id:true,name:true}}},orderBy:{createdAt:"desc"}}));
 }));
 opticalRouter.get("/fmt-library",wrap(async(req,res)=>{
- const saved=await prisma.opticalTemplate.findMany({where:req.user!.role===Role.SUPER_ADMIN?{}:{AND:[fmtScope(req.user!)],OR:[{active:true},{ownerDealerId:req.user!.dealerId!}]},include:{publisher:{select:{id:true,name:true}},_count:{select:{results:true}}},orderBy:{createdAt:"desc"}});
- res.json(fmtDisplayLibrary(saved));
+ const saved=await prisma.opticalTemplate.findMany({where:req.user!.role===Role.SUPER_ADMIN?{}:{AND:[fmtScope(req.user!)],OR:[{active:true},...(req.user!.role===Role.SCHOOL_ADMIN?[{ownerSchoolId:req.user!.schoolId!}]:[{ownerDealerId:req.user!.dealerId!}])]},include:{publisher:{select:{id:true,name:true}},_count:{select:{results:true}}},orderBy:{createdAt:"desc"}});
+ res.json(fmtDisplayLibrary(saved.map(presentFmt)));
 }));
 opticalRouter.get('/fmt-inspect/:id',wrap(async(req,res)=>{
  const id=idParam(req);if(id.startsWith('example:')){const code=id.slice(8),entry=findLibraryFmt(code);if(!entry)throw new SecurityError(404,'FMT bulunamadı.');const bytes=libraryFmtBytes(code),report=inspectAuthoringSource({kind:entry.file.endsWith('.bldm')?'bldm':'fmt',bytes:bytes.toString('base64')});res.json({name:entry.name,originalFmt:report.originalFmt,layout:report.layout});return;}
@@ -114,15 +118,15 @@ opticalRouter.get('/fmt-inspect/:id',wrap(async(req,res)=>{
 }));
 opticalRouter.get("/evaluation-templates", wrap(async(req,res)=>{
   const system=systemEvaluationTemplates();
-  const saved=await prisma.opticalTemplate.findMany({where:{AND:[fmtScope(req.user!)],OR:[{active:true},{id:{in:system.flatMap(t=>[t.id,systemStorageId(t)])}}]},select:{id:true,name:true,layout:true,grade:true,active:true,publisher:{select:{id:true,name:true}}},orderBy:{createdAt:"desc"}});
-  res.json(evaluationTemplateChoices(saved).map(({originalFmt,...metadata}:any)=>metadata));
+  const saved=await prisma.opticalTemplate.findMany({where:{AND:[fmtScope(req.user!)],OR:[{active:true},...(req.user!.role===Role.SCHOOL_ADMIN?[{ownerSchoolId:req.user!.schoolId!,institutionEnabled:true}]:[]),{id:{in:system.flatMap(t=>[t.id,systemStorageId(t)])}}]},select:{id:true,name:true,layout:true,grade:true,active:true,ownerSchoolId:true,institutionEnabled:true,publisher:{select:{id:true,name:true}}},orderBy:{createdAt:"desc"}});
+  res.json(evaluationTemplateChoices(saved.map(presentFmt)).map(({originalFmt,...metadata}:any)=>metadata));
 }));
 opticalRouter.get("/templates/examples/:code/download",wrap(async(req,res)=>{
  const code=String(req.params.code),entry=findLibraryFmt(code);if(!entry){res.status(404).json({error:"Sistem FMT dosyası bulunamadı."});return;}
  res.attachment(entry.downloadName).type("application/octet-stream").send(libraryFmtBytes(code));
 }));
 opticalRouter.get("/templates/:id/download",wrap(async(req,res)=>{
-  const template=await prisma.opticalTemplate.findFirst({where:{id:idParam(req),...(req.user!.role===Role.SUPER_ADMIN?{}:{active:true,...fmtScope(req.user!)})}});
+  const template=await prisma.opticalTemplate.findFirst({where:{id:idParam(req),...(req.user!.role===Role.SUPER_ADMIN?{}:fmtAvailable(req.user!))}});
   if(!template){res.status(404).json({error:"Etkin FMT dosyası bulunamadı."});return;}
   if(!hasFmt(template)){res.status(404).json({error:"Bu şablonda özgün FMT dosyası yok. JSON yerleşimi FMT olarak indirilemez; özgün dosyayı yeniden içe aktarın."});return;}
   const extension=(template.validation as {kind?:string}|null)?.kind==="bldm"?".bldm":".fmt";
@@ -130,7 +134,7 @@ opticalRouter.get("/templates/:id/download",wrap(async(req,res)=>{
   res.setHeader("Cache-Control","private, no-store");res.attachment(filename).type("application/octet-stream").send(fmtBytes(template.originalFmt,template.originalBase64));
 }));
 opticalRouter.get("/templates/:id/layout",wrap(async(req,res)=>{
- const template=await prisma.opticalTemplate.findFirst({where:{id:idParam(req),...(req.user!.role===Role.SUPER_ADMIN?{}:{active:true,...fmtScope(req.user!)})}});if(!template){res.status(404).json({error:"Şablon bulunamadı."});return;}
+ const template=await prisma.opticalTemplate.findFirst({where:{id:idParam(req),...(req.user!.role===Role.SUPER_ADMIN?{}:fmtAvailable(req.user!))}});if(!template){res.status(404).json({error:"Şablon bulunamadı."});return;}
  res.attachment(`${template.name.replace(/[\\/:*?"<>|]/g,"-")}.layout.json`).type("application/json").send(JSON.stringify({schemaVersion:1,name:template.name,layout:template.layout},null,2));
 }));
 opticalRouter.post("/fmt-authoring/inspect",wrap(async(req,res)=>{
@@ -143,8 +147,10 @@ opticalRouter.post("/fmt-authoring",wrap(async(req,res)=>{
   const owner=user.role===Role.DEALER?await prisma.dealer.findUniqueOrThrow({where:{id:user.dealerId!},select:{id:true,name:true}}):null;
   let validation;
   try{validation=authoredMetadata(input,user.id);}catch(e){res.status(400).json({error:(e as Error).message});return;}
+  const schoolOwner=user.role===Role.SCHOOL_ADMIN?await prisma.school.findUniqueOrThrow({where:{id:user.schoolId!},select:{id:true,name:true}}):null;
   const record=await prisma.opticalTemplate.create({data:{
-    name:owner?`${input.name} (${owner.name})`:input.name,grade:input.grade,ownerDealerId:owner?.id,
+    ...(schoolOwner?{ownerSchoolId:schoolOwner.id,active:false,institutionEnabled:true}:{}),
+    name:schoolOwner?`${input.name} (${schoolOwner.name})`:owner?`${input.name} (${owner.name})`:input.name,grade:input.grade,ownerDealerId:owner?.id,
     layout:input.layout,originalFmt:input.source?decodeOptical(Buffer.from(input.source.bytes,"base64")):"",
     originalBase64:input.source?.bytes,validation:validation as Prisma.InputJsonValue
   },select:{id:true,name:true}});
@@ -209,20 +215,22 @@ opticalRouter.post("/templates/bulk-rows",admin,wrap(async(req,res)=>{
 }));
 opticalRouter.patch("/templates/:id",wrap(async(req,res)=>{
   const data=z.object({active:z.boolean()}).parse(req.body);
-  const writable=req.user!.role===Role.SUPER_ADMIN?{}:{ownerDealerId:req.user!.dealerId!};
+  const writable=req.user!.role===Role.SUPER_ADMIN?{}:req.user!.role===Role.SCHOOL_ADMIN?{ownerSchoolId:req.user!.schoolId!}:{ownerDealerId:req.user!.dealerId!,ownerSchoolId:null};
   fmtScope(req.user!);
   if(!await prisma.opticalTemplate.findFirst({where:{id:idParam(req),...writable}})){res.status(404).json({error:"FMT bulunamadı."});return;}
-  res.json(await prisma.opticalTemplate.update({where:{id:idParam(req)},data}));
+  res.json(await prisma.opticalTemplate.update({where:{id:idParam(req)},data:req.user!.role===Role.SCHOOL_ADMIN?{institutionEnabled:data.active}:data}));
 }));
 opticalRouter.get("/publishers",wrap(async(_req,res)=>{res.json(await prisma.publisher.findMany({select:{id:true,name:true},orderBy:{name:"asc"}}));}));
 opticalRouter.get("/evaluation-exams",wrap(async(_req,res)=>{
-  const exams=await prisma.publishedAnswerKey.findMany({where:evaluationPublicationWhere,include:{publisher:{select:{id:true,name:true}},opticalKey:true},orderBy:[{publisher:{name:"asc"}},{examName:"asc"}]});
-  res.json(exams.map(evaluationExamChoice));
+  const exams=await prisma.publishedAnswerKey.findMany({where:evaluationPublicationWhere,include:{publisher:{select:{id:true,name:true}},opticalKey:{select:{id:true,penalty:true}}},orderBy:[{publisher:{name:"asc"}},{examName:"asc"}]});
+  const metadata=await keyMetadata(prisma,exams.map(e=>e.opticalKey?.id!).filter(Boolean),true);
+  res.json(exams.map(e=>evaluationExamChoice(e,metadata.get(e.opticalKey?.id!))));
 }));
 opticalRouter.get("/keys",wrap(async(req,res)=>{
   const available=req.user!.role!==Role.SUPER_ADMIN||req.query.available==="true";
-  const keys=await prisma.opticalKey.findMany({where:available?{publication:evaluationPublicationWhere}:{},include:{publication:{include:{publisher:{select:{id:true,name:true}}}}},orderBy:{createdAt:"desc"}});
-  res.json(keys.filter(key=>{try{evaluationQuestions(key.questions);return true;}catch{return false;}}).map(key=>{const questions=evaluationQuestions(key.questions);return{id:key.id,name:key.publication?.examName??key.name,penalty:key.penalty,active:available?true:key.active,publicationId:key.publicationId,publisher:key.publication?.publisher??null,grade:key.publication?.grade??null,createdAt:key.createdAt,questionCount:questions.length,lessonCounts:Object.fromEntries([...new Set(questions.map(q=>q.lesson))].map(lesson=>[lesson,questions.filter(q=>q.lesson===lesson).length])),booklets:[...new Set(questions.flatMap(q=>Object.keys(q.positions)))].sort()};}));
+  const keys=await prisma.opticalKey.findMany({where:available?{schoolId:null,publication:evaluationPublicationWhere}:{schoolId:null},omit:{questions:true},include:{publication:{include:{publisher:{select:{id:true,name:true}}}}},orderBy:{createdAt:"desc"}});
+  const metadata=await keyMetadata(prisma,keys.map(k=>k.id),true);
+  res.json(keys.filter(k=>metadata.get(k.id)?.evaluationReady===true).map(key=>{const m=metadata.get(key.id)!;return{id:key.id,name:key.publication?.examName??key.name,penalty:key.penalty,active:available?true:key.active,publicationId:key.publicationId,publisher:key.publication?.publisher??null,grade:key.publication?.grade??null,createdAt:key.createdAt,questionCount:m.questionCount,lessonCounts:m.lessonCounts,booklets:m.booklets};}));
 }));
 opticalRouter.get("/keys/:id",admin,wrap(async(req,res)=>{
   const key=await prisma.opticalKey.findUnique({where:{id:idParam(req)},include:{publication:{select:{examName:true}}}});
@@ -278,8 +286,8 @@ opticalRouter.post("/templates/preview",uploadLimit,upload.single("file"),wrap(a
   try{const report=previewFmt(decodeOptical(req.file.buffer,input.encoding),layout);const coordinates=input.originalFmt?inspectFmtCoordinates(input.originalFmt,layout):null;if(coordinates&&!coordinates.valid){report.canSave=false;report.errors.push(...coordinates.errors);report.errorCount+=coordinates.errors.length;}res.json({...report,coordinates,validationToken:report.canSave&&input.originalFmt!==undefined&&(input.readerName?.length??0)>=2?fmtProof(req.user!.id,input.originalFmt,layout,input.readerName!,input.encoding):undefined});}catch(e){res.status(400).json({error:(e as Error).message});}
 }));
 async function inferenceTemplates(req:AuthenticatedRequest){
- const saved=await prisma.opticalTemplate.findMany({where:{AND:[fmtScope(req.user!)],OR:[{active:true},{id:{in:systemEvaluationTemplates().flatMap(t=>[t.id,systemStorageId(t)])}}]},select:{id:true,name:true,layout:true,active:true}});
- return evaluationTemplateChoices(saved);
+ const saved=await prisma.opticalTemplate.findMany({where:{AND:[fmtScope(req.user!)],OR:[{active:true},...(req.user!.role===Role.SCHOOL_ADMIN?[{ownerSchoolId:req.user!.schoolId!,institutionEnabled:true}]:[]),{id:{in:systemEvaluationTemplates().flatMap(t=>[t.id,systemStorageId(t)])}}]},select:{id:true,name:true,layout:true,active:true,ownerSchoolId:true,institutionEnabled:true}});
+ return evaluationTemplateChoices(saved.map(presentFmt));
 }
 opticalRouter.post("/infer-fmt",inferenceLimit,upload.single("file"),wrap(async(req,res)=>{
  const input=z.object({fileIds:z.array(z.string().min(1)).min(1).max(10).optional()}).parse(req.body);
@@ -333,8 +341,8 @@ for(const mode of ["preview","download"]){
 }
 async function evaluationTemplate(id:string,req:AuthenticatedRequest){
   const system=systemEvaluationTemplate(id);
-  const saved=await prisma.opticalTemplate.findFirst({where:{id,...fmtScope(req.user!),...(system?{}:{active:true})}});
-  if(!system)return saved;
+  const saved=await prisma.opticalTemplate.findFirst({where:{id,...fmtScope(req.user!),...(system?{}:fmtAvailable(req.user!))}});
+  if(!system)return saved?presentFmt(saved):null;
   if(id!==system.id){const base=await prisma.opticalTemplate.findFirst({where:{id:system.id}});if(base?.active===false)return null;}
   if(saved?.active===false)return null;
   // Retain the corrupt/old row and every historical foreign key. New evaluations
@@ -353,14 +361,14 @@ for(const endpoint of ["preview","evaluate"]){
     const school=await prisma.school.findFirst({where:{id:input.schoolId,active:true,...scope(req)},select:{id:true,name:true,city:true,district:true,code:true,activeAcademicYear:true}});
     if(!school){res.status(403).json({error:"Bu kurum için yükleme yetkiniz yok veya kurum etkin değil."});return;}
     const academicYear=school.activeAcademicYear??currentAcademicYear();
-    const [template,key]=await Promise.all([evaluationTemplate(input.templateId,req),prisma.opticalKey.findFirst({where:{id:input.keyId,publication:evaluationPublicationWhere},include:{publication:{select:{examName:true,grade:true,publisherId:true}}}})]);
+    const [template,key]=await Promise.all([evaluationTemplate(input.templateId,req),prisma.opticalKey.findFirst({where:{id:input.keyId,...evaluationKeyWhere(school.id)},include:{publication:{select:{examName:true,grade:true,publisherId:true}}}})]);
     if(!template || !key){res.status(400).json({error:"Etkin bir FMT ve cevap anahtarı seçin."});return;}
     (req as any).evaluationContext={schoolId:school.id,keyId:key.id,publisherId:key.publication?.publisherId??null,city:school.city,district:school.district};
     let data,decoded="";
     try {decoded=files.map(file=>decodeOptical(file.buffer,input.encoding).replace(/[\r\n]+$/g,"")).join("\n");const readParse=(templates:Parameters<typeof evaluationReader>[2],deferOnUnmatched=false)=>cpuJob<{reader:ReturnType<typeof evaluationReader>;data:ReturnType<typeof parseOptical>|null}>({kind:'readParse',deferOnUnmatched,text:decoded,selected:opticalLayoutSchema.parse(template.layout),templates,questions:evaluationQuestions(key.questions),school:school.name,options:{missingBooklet:input.missingBooklet,allowMismatch:true,mergeSessions:input.mergeSessions==="true"}});
       let parsed=await readParse(systemEvaluationTemplates(),true),reader=parsed.reader,libraryWarning="";
       if(reader.matched<decoded.split(/\r\n|\r|\n/).filter(l=>l.trim()).length){
-        const alternatives=await prisma.opticalTemplate.findMany({where:{active:true,...fmtScope(req.user!)},select:{id:true,name:true,active:true,layout:true}}).catch(()=>{libraryWarning="Kayıtlı alternatif FMT listesi alınamadı; seçili ve doğrulanmış sistem düzenleri denendi.";return null;});
+        const alternatives=await prisma.opticalTemplate.findMany({where:fmtAvailable(req.user!),select:{id:true,name:true,active:true,layout:true}}).catch(()=>{libraryWarning="Kayıtlı alternatif FMT listesi alınamadı; seçili ve doğrulanmış sistem düzenleri denendi.";return null;});
         parsed=await readParse(alternatives?evaluationTemplateChoices(alternatives):systemEvaluationTemplates());reader=parsed.reader;
       }
       data=parsed.data!;if(reader.warning||libraryWarning){data.warnings.unshift(...[reader.warning,libraryWarning].filter((w):w is string=>!!w));data.status="completed_with_warnings";}if(!data.students.length){res.status(422).json({error:"Değerlendirilemedi: güvenilir biçimde değerlendirilebilecek kayıt yok. "+data.warnings.slice(0,5).join(" "),status:"failed",diagnostics:data.diagnostics,warnings:data.warnings});return;}}
@@ -387,7 +395,7 @@ for(const endpoint of ["preview","evaluate"]){
     if(separateParent&&(separateParent.snapshot as any).mergeSessions!==false){res.status(400).json({error:"Bu dosya birleştirilmiş oturumda değerlendirildi. Birleştirme modunu kullanın veya önceki değerlendirmeyi kaldırın."});return;}
     const parent=input.mergeSessions==="true"?activeRows[0]:separateParent;
     const calculated=await cpuJob<{data:typeof data;summary:ReturnType<typeof opticalSummary>}>({kind:'summary',data,previous:parent&&input.mergeSessions==="true"?(parent.snapshot as any).data:undefined,replaceKeys:[...replaceKeys],preferIncoming:true,penalty:key.penalty});data=calculated.data;
-    const snapshot={mergeSessions:input.mergeSessions==="true",expectedGrade:key.publication?.grade,keyFingerprint:keyFingerprint(key.questions,key.penalty),data,summary:calculated.summary,penalty:key.penalty,schoolName:school.name,templateName:template.name,keyName:key.publication?.examName??key.name};
+    const snapshot={mergeSessions:input.mergeSessions==="true",expectedGrade:key.publication?.grade??key.institutionGrade??undefined,keyFingerprint:keyFingerprint(key.questions,key.penalty),data,summary:calculated.summary,penalty:key.penalty,schoolName:school.name,templateName:template.name,keyName:key.publication?.examName??key.institutionTitle??key.name};
     const changes=evaluationChanges(parent?(parent.snapshot as any).data:undefined,data);
     const checks=reviewSnapshot(snapshot);
     if(input.mergeSessions==="false"&&duplicate&&!isDeleted((duplicate as any).snapshot)&&!reprocessing)checks.blockers.push("Bu TXT aynı kurum ve sınav için zaten yüklendi. Sonuç Al ekranından mevcut kaydı açın.");
@@ -409,7 +417,7 @@ for(const endpoint of ["preview","evaluate"]){
       // Recheck ownership immediately before writing, not just when rendering the selector.
       const allowed=await tx.school.findFirst({where:{id:school.id,active:true,...scope(req)},select:{id:true}});
       if(!allowed)return null;
-      const stillAvailable=await tx.opticalKey.findFirst({where:{id:key.id,publication:evaluationPublicationWhere}});
+      const stillAvailable=await tx.opticalKey.findFirst({where:{id:key.id,...evaluationKeyWhere(school.id)}});
       if(!stillAvailable)return null;
       if(keyFingerprint(stillAvailable.questions,stillAvailable.penalty)!==snapshot.keyFingerprint)throw new z.ZodError([{code:"custom",path:[],message:"Cevap anahtarı değişti. Önizlemeyi yenileyin."}]);
       const repeatedItem=await tx.opticalResult.findFirst({where:{schoolId:school.id,academicYear,keyId:key.id,templateId:template.id,uploadChecksum},select:{id:true}});
@@ -475,8 +483,9 @@ opticalRouter.get("/deletion-browser",wrap(async(req,res)=>{
 }));
 opticalRouter.get("/results",wrap(async(req,res)=>{
   const schoolId=typeof req.query.schoolId==="string"?req.query.schoolId:undefined;
-  const items=await prisma.opticalResult.findMany({where:{...(schoolId?{schoolId}:{}),...(typeof req.query.seriesId==="string"?{seriesId:req.query.seriesId}:{}),school:scope(req),...(req.query.history==="true"?{}:{nextRevision:null})},select:{schoolId:true,revision:true,seriesId:true,id:true,filename:true,createdAt:true,studentPublished:true,snapshot:true,school:{select:{name:true}},key:{select:{name:true}},template:{select:{name:true}}},orderBy:{createdAt:"desc"}});
-  res.json(items.filter(item=>req.query.deleted==="true"?isDeleted(item.snapshot):!isDeleted(item.snapshot)).map(({snapshot,...item})=>({...item,deletedAt:(snapshot as any).deletedAt??null,deletedById:(snapshot as any).deletedById??null,deletedDealerId:(snapshot as any).deletedDealerId??null,studentCount:(snapshot as any).data?.students?.length??0})));
+  const items=await prisma.opticalResult.findMany({where:{...(schoolId?{schoolId}:{}),...(typeof req.query.seriesId==="string"?{seriesId:req.query.seriesId}:{}),school:scope(req),...(req.query.history==="true"?{}:{nextRevision:null})},select:{schoolId:true,revision:true,seriesId:true,id:true,filename:true,createdAt:true,studentPublished:true,school:{select:{name:true}},key:{select:{name:true}},template:{select:{name:true}}},orderBy:{createdAt:"desc"}});
+  const metadata=await resultListMetadata(prisma,items.map(i=>i.id));
+  res.json(items.filter(item=>req.query.deleted==="true"?!!metadata.get(item.id)?.deletedAt:!metadata.get(item.id)?.deletedAt).map(item=>({...item,...metadata.get(item.id)})));
 }));
 opticalRouter.get("/results/:id",wrap(async(req,res)=>{
   const item=await prisma.opticalResult.findFirst({where:{id:idParam(req),school:scope(req)},select:{schoolId:true,id:true,revision:true,seriesId:true,createdAt:true,snapshot:true,studentPublished:true,nextRevision:{select:{id:true}}}});
@@ -539,7 +548,7 @@ for(const mode of ["preview","save"]){opticalRouter.post(`/results/:id/re-evalua
   if(checks.blockers.length){res.status(409).json({error:checks.blockers.join(" ")});return;}
   const saved=await prisma.$transaction(async tx=>{
     await dealerPermission(req.user!,"canReevaluate",tx,true);
-    const current=await tx.opticalResult.findFirst({where:{id:item.id,school:scope(req),nextRevision:null}}),latestKey=await tx.opticalKey.findFirst({where:{id:key.id,publication:evaluationPublicationWhere}});
+    const current=await tx.opticalResult.findFirst({where:{id:item.id,school:scope(req),nextRevision:null}}),latestKey=await tx.opticalKey.findFirst({where:{id:key.id,...evaluationKeyWhere(item.schoolId)}});
     if(!current||isDeleted(current.snapshot)||!latestKey||keyFingerprint(latestKey.questions,latestKey.penalty)!==fingerprint)return null;
     const created=await tx.opticalResult.create({data:{academicYear:item.academicYear,schoolId:item.schoolId,keyId:item.keyId,templateId:item.templateId,createdById:req.user!.id,filename:item.filename,seriesId:item.seriesId,revision:item.revision+1,supersedesId:item.id,uploadChecksum:item.uploadChecksum,snapshot:next as unknown as Prisma.InputJsonValue}});
     await carryReaderGrants(tx,item,created.id,next.data);
@@ -552,7 +561,7 @@ for(const mode of ["preview","save"]){opticalRouter.post(`/results/:id/re-evalua
   res.status(201).json({id:saved.id,revision:saved.revision,seriesId:saved.seriesId,isLatest:true,createdAt:saved.createdAt,studentPublished:false,...next,checks});
 }));}
 
-opticalRouter.get("/score-profiles",admin,wrap(async(_req,res)=>{
+opticalRouter.get("/score-profiles",wrap(async(_req,res)=>{
  const saved=await prisma.scoreProfile.findMany({orderBy:{updatedAt:"desc"}});
  res.json([...saved,builtinScoreProfile]);
 }));

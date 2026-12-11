@@ -1,6 +1,7 @@
+import {institutionAllowed} from "../lib/institution-capabilities";
 import {withResultSnapshots} from "./result-snapshot-storage";
 import {locationKey} from "../lib/turkey-locations";
-import {evaluationPublicationWhere} from "./optical-catalog";
+import {evaluationPublicationWhere,evaluationKeyWhere} from "./optical-catalog";
 import {studentMatcher} from "./result-data";
 import crypto from "node:crypto";
 import { Prisma, type Dealer } from "@prisma/client";
@@ -13,14 +14,32 @@ import { assertTemporaryDealer } from "./temporary-dealer";
 
 type User = NonNullable<AuthenticatedRequest["user"]>;
 export type DealerPermission = "canCreateSchool" | "canEditSchool" | "canEvaluate" | "canDeleteResult" | "canEditResult" | "canReevaluate" | "canExport";
-export const schoolScope = (user: User): Prisma.SchoolWhereInput => user.role === "SUPER_ADMIN" ? {} : user.role === "DEALER" && user.dealerId ? { dealerId: user.dealerId } : { id: "__no_access__" };
+export const schoolScope = (user: User): Prisma.SchoolWhereInput => user.role === "SUPER_ADMIN" ? {} : user.role === "DEALER" && user.dealerId ? { dealerId: user.dealerId } : user.role === "SCHOOL_ADMIN" && user.schoolId ? { AND:[{id:user.schoolId}] } : { id: "__no_access__" };
 export const turkeyDay = (date = new Date()) => new Intl.DateTimeFormat("sv-SE", { timeZone: "Europe/Istanbul", year: "numeric", month: "2-digit", day: "2-digit" }).format(date);
 export const normalizeRegion = (value: string | null | undefined) => locationKey(value);
 export function regionAllowed(dealer: { restrictedRegions: boolean; regions: { publisherId: string | null; city: string | null; district: string | null }[] }, publisherId: string | null, city: string | null, district: string | null) {
   return !dealer.restrictedRegions || dealer.regions.some(rule => (!rule.publisherId || rule.publisherId === publisherId) && (!rule.city || normalizeRegion(rule.city) === normalizeRegion(city)) && (!rule.district || normalizeRegion(rule.district) === normalizeRegion(district)));
 }
 export async function dealerPermission(user: User, permission: DealerPermission, db: any = prisma, lock = false) {
+  if(user.sessionId){
+    if(lock){
+      const ids=[user.sessionId,...(user.parentSessionId?[user.parentSessionId]:[])];
+      const sessions=await db.$queryRaw(Prisma.sql`SELECT "id" FROM "AuthSession" WHERE "id" IN (${Prisma.join(ids)}) AND "revokedAt" IS NULL AND "expiresAt">NOW() ORDER BY "id" FOR SHARE`);
+      if(sessions.length!==ids.length)throw new SecurityError(401,'Oturum sona erdi.');
+    }else{
+      const session=await db.authSession.findUnique({where:{id:user.sessionId},select:{revokedAt:true,expiresAt:true,revokedReason:true}});
+      if(!session||session.revokedAt||+session.expiresAt<=Date.now())throw new SecurityError(401,session?.revokedReason==='SESSION_REPLACED'?'Bu hesabınızla başka bir cihazdan giriş yapıldığı için mevcut oturumunuz güvenliğiniz amacıyla sonlandırılmıştır. Tekrar giriş yapabilirsiniz.':'Oturum sona erdi.',session?.revokedReason==='SESSION_REPLACED'?'SESSION_REPLACED':undefined);
+    }
+  }
   if (user.role === "SUPER_ADMIN") return null;
+  if(user.role==='SCHOOL_ADMIN' && user.schoolId){
+    if(lock)await db.$queryRaw`SELECT "id" FROM "School" WHERE "id"=${user.schoolId} FOR SHARE`;
+    const [school,account]=await Promise.all([db.school.findUnique({where:{id:user.schoolId},select:{active:true,capabilityOverrides:true}}),db.user.findUnique({where:{id:user.id},select:{active:true,schoolId:true,role:true}})]);
+    if(!school?.active||!account?.active||account.schoolId!==user.schoolId||account.role!=='SCHOOL_ADMIN')throw new SecurityError(401,'Kurum hesabı etkin değil.');
+    const required=permission==='canEvaluate'?['evaluate']:permission==='canExport'?['viewResults']:null;
+    if(!institutionAllowed(school.capabilityOverrides,required as any))throw new SecurityError(403,'Bu kurum işlemi için yetkiniz bulunmuyor.');
+    return null;
+  }
   if (user.role !== "DEALER" || !user.dealerId) throw new SecurityError(403, "Bu işlem için bayi yetkisi gerekir.");
   if (lock) await db.$queryRaw`SELECT "id" FROM "Dealer" WHERE "id" = ${user.dealerId} FOR UPDATE`;
   const [dealer, account] = await Promise.all([db.dealer.findUnique({ where: { id: user.dealerId }, include: { regions: true } }), db.user.findUnique({ where: { id: user.id }, select: { active: true, role: true, dealerId: true } })]);
@@ -36,7 +55,8 @@ export const quotaIdentity = (schoolId: string, student: any) => crypto.createHm
 export async function authorizeEvaluation(db: any, user: User, schoolId: string, keyId: string, students: any[]) {
   const dealer = await dealerPermission(user, "canEvaluate", db, true);
   const school = await db.school.findFirst({ where: { id: schoolId, active: true, ...schoolScope(user) } });
-  const key = await db.opticalKey.findFirst({ where: { id: keyId, publication:evaluationPublicationWhere }, include: { publication: { select: { publisherId: true } } } });
+  if(user.role==='SCHOOL_ADMIN'&&!institutionAllowed(school?.capabilityOverrides,['saveResults']))throw new SecurityError(403,'Kurum sonuç kaydetme yetkisi kapalı.');
+  const key = await db.opticalKey.findFirst({ where: { id: keyId, ...evaluationKeyWhere(schoolId) }, include: { publication: { select: { publisherId: true } } } });
   if (!school || !key) throw new SecurityError(404, "Kurum veya sınav bulunamadı.");
   const previous = await withResultSnapshots(db,await db.opticalResult.findMany({ where: { schoolId, keyId }, select: { id: true } }));
   const known = previous.flatMap((r: any) => r.snapshot?.data?.students ?? []);

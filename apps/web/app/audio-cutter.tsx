@@ -14,6 +14,7 @@ function wav(buffer:AudioBuffer,start:number,end:number){
  return new Blob([bytes],{type:"audio/wav"});
 }
 export default function AudioCutter(){
+ useEffect(()=>{window.dispatchEvent(new Event('ks-tool-navigation-end'))},[]);
  const [loaded,setLoaded]=useState<Loaded|null>(null),[start,setStart]=useState(0),[end,setEnd]=useState(0),[error,setError]=useState(""),[output,setOutput]=useState<string>("");
  const generation=useRef(0),objectUrl=useRef("");
  useEffect(()=>()=>{if(output)URL.revokeObjectURL(output);},[output]);

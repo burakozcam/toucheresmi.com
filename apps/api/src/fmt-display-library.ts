@@ -4,7 +4,7 @@ import {libraryFmtBytes} from './fmt-library';
 import {fmtBytes} from './fmt-download';
 import {systemEvaluationTemplates,sameExecutableLayout} from './evaluation-templates';
 import {canonicalJson} from './canonical-json';
-type Saved={_count?:{results:number};ownerDealerId?:string|null;publisher?:{id:string;name:string}|null;sourceFormat?:string|null;id:string;name:string;originalFmt:string;originalBase64?:string|null;layout:unknown;active:boolean;publisherId?:string|null;grade?:number|null;validation?:unknown};
+type Saved={_count?:{results:number};ownerDealerId?:string|null;ownerSchoolId?:string|null;publisher?:{id:string;name:string}|null;sourceFormat?:string|null;id:string;name:string;originalFmt:string;originalBase64?:string|null;layout:unknown;active:boolean;publisherId?:string|null;grade?:number|null;validation?:unknown};
 /** Presentation only: never updates IDs, references, inference choices or source bytes. */
 export function fmtDisplayLibrary(saved:Saved[]){
  const system=systemEvaluationTemplates();
@@ -17,10 +17,10 @@ export function fmtDisplayLibrary(saved:Saved[]){
  for(const t of saved){if(hidden.has(t.id))continue;
   // Ownership, activation and verification are part of identity. Similar names never count.
   const validation=t.validation&&typeof t.validation==='object'?Object.fromEntries(Object.entries(t.validation).filter(([key])=>key!=='verifiedAt')):t.validation;
-  const bytes=fmtBytes(t.originalFmt,t.originalBase64),identity=crypto.createHash('sha256').update(bytes).update(canonicalJson({owner:t.ownerDealerId??null,authored:(t.validation as any)?.userConfirmed?t.id:null,layout:t.layout,active:t.active,publisherId:t.publisherId??null,grade:t.grade??null,validation:validation??null})).digest('hex');
+  const bytes=fmtBytes(t.originalFmt,t.originalBase64),identity=crypto.createHash('sha256').update(bytes).update(canonicalJson({owner:[t.ownerDealerId??null,t.ownerSchoolId??null],authored:(t.validation as any)?.userConfirmed?t.id:null,layout:t.layout,active:t.active,publisherId:t.publisherId??null,grade:t.grade??null,validation:validation??null})).digest('hex');
   const duplicate=seen.get(identity);if(duplicate){duplicate.aliases.push(t.id);continue;}
   const downloadable=!!t.originalFmt.trim()&&!/^\s*[\[{]/.test(t.originalFmt);
-  const row={id:t.id,name:t.name,code:(t.layout as any)?.literals?.map((l:any)=>l.text).join(' ')||'',source:'saved',publisherId:t.publisherId??null,publisherName:t.publisher?.name??null,grade:t.grade??null,sourceFormat:t.sourceFormat??null,active:t.active,verified:!!(t.validation as any)?.readerConfirmed,read:!!t.originalFmt,txtTested:!!(t.validation as any)?.testedWithTxt||!!(t.validation as any)?.readerConfirmed,evaluationValidated:(t._count?.results??0)>0,privateTemplate:!!t.ownerDealerId,kind:(t.validation as any)?.kind==='bldm'?'BLDM':'FMT',downloadPath:downloadable?`/templates/${t.id}/download`:'',downloadName:t.name.replace(/\.(fmt|bldm)$/i,'')+((t.validation as any)?.kind==='bldm'?'.bldm':'.fmt'),layoutPath:`/templates/${t.id}/layout`,templateId:t.id,exampleCode:null,aliases:[t.id]};
+  const row={id:t.id,name:t.name,code:(t.layout as any)?.literals?.map((l:any)=>l.text).join(' ')||'',source:'saved',publisherId:t.publisherId??null,publisherName:t.publisher?.name??null,grade:t.grade??null,sourceFormat:t.sourceFormat??null,active:t.active,verified:!!(t.validation as any)?.readerConfirmed,read:!!t.originalFmt,txtTested:!!(t.validation as any)?.testedWithTxt||!!(t.validation as any)?.readerConfirmed,evaluationValidated:(t._count?.results??0)>0,privateTemplate:!!(t.ownerDealerId||t.ownerSchoolId),kind:(t.validation as any)?.kind==='bldm'?'BLDM':'FMT',downloadPath:downloadable?`/templates/${t.id}/download`:'',downloadName:t.name.replace(/\.(fmt|bldm)$/i,'')+((t.validation as any)?.kind==='bldm'?'.bldm':'.fmt'),layoutPath:`/templates/${t.id}/layout`,templateId:t.id,exampleCode:null,aliases:[t.id]};
   rows.push(row);seen.set(identity,row);
  }
  return rows;

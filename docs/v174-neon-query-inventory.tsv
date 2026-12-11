@@ -1,0 +1,1057 @@
+file	line	scope (nearest AST function/route)	operation
+apps/api/src/action-items.ts	11	GET /api/admin/action-items	prisma.school.findMany
+apps/api/src/action-items.ts	11	GET /api/admin/action-items	prisma.school.count
+apps/api/src/action-items.ts	15	GET /api/admin/action-items	prisma.user.findMany
+apps/api/src/action-items.ts	15	GET /api/admin/action-items	prisma.user.count
+apps/api/src/action-items.ts	18	GET /api/admin/action-items	prisma.publishedAnswerKey.findMany
+apps/api/src/action-items.ts	18	GET /api/admin/action-items	prisma.publishedAnswerKey.count
+apps/api/src/admin-content.ts	32	known	prisma.blogPost.findMany
+apps/api/src/admin-content.ts	33	GET /api/blog	prisma.blogPost.findMany
+apps/api/src/admin-content.ts	33	GET /api/blog	prisma.blogPost.count
+apps/api/src/admin-content.ts	38	managed	prisma.blogPost.findUnique
+apps/api/src/admin-content.ts	45	GET /blog	prisma.blogPost.findMany
+apps/api/src/admin-content.ts	46	post	prisma.blogPost.findUnique
+apps/api/src/admin-content.ts	47	POST /blog	prisma.blogPost.create
+apps/api/src/admin-content.ts	48	PATCH /blog/:id	prisma.blogPost.update
+apps/api/src/admin-content.ts	49	DELETE /blog/:id	prisma.blogPost.delete
+apps/api/src/admin-content.ts	54	GET /files	prisma.managedFolder.findMany
+apps/api/src/admin-content.ts	54	GET /files	prisma.managedFile.findMany
+apps/api/src/admin-content.ts	54	GET /files	prisma.managedFile.count
+apps/api/src/admin-content.ts	57	GET /folder-tree	prisma.managedFolder.findMany
+apps/api/src/admin-content.ts	59	folders	prisma.managedFolder.findMany
+apps/api/src/admin-content.ts	62	files	prisma.managedFile.findMany
+apps/api/src/admin-content.ts	66	POST /folders	prisma.managedFolder.create
+apps/api/src/admin-content.ts	69	result	prisma.$transaction
+apps/api/src/admin-content.ts	70	row	tx.managedFolder.findUnique
+apps/api/src/admin-content.ts	71	result	tx.managedFolder.update
+apps/api/src/admin-content.ts	74	DELETE /folders/:id	prisma.managedFolder.delete
+apps/api/src/admin-content.ts	78	file	prisma.managedFile.create
+apps/api/src/admin-content.ts	81	current	prisma.managedFile.findUnique
+apps/api/src/admin-content.ts	81	f	prisma.managedFile.update
+apps/api/src/admin-content.ts	82	file	prisma.managedFile.delete
+apps/api/src/admin-content.ts	83	file	prisma.managedFile.findUnique
+apps/api/src/admin-content.ts	84	GET /files/:id/shares	prisma.managedFileShare.findMany
+apps/api/src/admin-content.ts	86	share	prisma.managedFileShare.create
+apps/api/src/admin-content.ts	88	DELETE /file-shares/:id	prisma.managedFileShare.updateMany
+apps/api/src/admin-content.ts	91	share	prisma.managedFileShare.findFirst
+apps/api/src/admin-workspace.ts	13	GET /notes	prisma.adminNote.findMany
+apps/api/src/admin-workspace.ts	18	POST /notes	prisma.adminNote.create
+apps/api/src/admin-workspace.ts	23	result	prisma.adminNote.updateMany
+apps/api/src/admin-workspace.ts	28	result	prisma.adminNote.deleteMany
+apps/api/src/admin-workspace.ts	34	GET /exams	prisma.publishedAnswerKey.findMany
+apps/api/src/admin-workspace.ts	43	GET /summary	prisma.supportTicket.count
+apps/api/src/admin-workspace.ts	44	GET /summary	prisma.registrationRequest.count
+apps/api/src/admin-workspace.ts	45	GET /summary	prisma.publishedAnswerKey.count
+apps/api/src/admin-workspace.ts	46	GET /summary	prisma.systemEvent.count
+apps/api/src/admin-workspace.ts	47	GET /summary	prisma.publishedAnswerKey.count
+apps/api/src/admin-workspace.ts	48	GET /summary	prisma.publishedAnswerKey.count
+apps/api/src/admin-workspace.ts	49	GET /summary	prisma.opticalTxtFile.count
+apps/api/src/admin-workspace.ts	50	GET /summary	prisma.$queryRaw
+apps/api/src/admin-workspace.ts	57	GET /summary	prisma.publishedAnswerKey.findFirst
+apps/api/src/admin-workspace.ts	58	GET /summary	prisma.answerKeyImportReceipt.findFirst
+apps/api/src/admin-workspace.ts	59	GET /summary	prisma.$queryRaw
+apps/api/src/admin-workspace.ts	63	GET /summary	prisma.adminNote.findFirst
+apps/api/src/admin-workspace.ts	64	GET /summary	prisma.supportTicket.count
+apps/api/src/admin-workspace.ts	65	GET /summary	prisma.registrationRequest.count
+apps/api/src/admin-workspace.ts	66	GET /summary	prisma.publishedAnswerKey.count
+apps/api/src/admin-workspace.ts	67	GET /summary	prisma.systemEvent.count
+apps/api/src/admin-workspace.ts	68	GET /summary	prisma.publishedAnswerKey.count
+apps/api/src/admin-workspace.ts	69	GET /summary	prisma.publishedAnswerKey.count
+apps/api/src/admin-workspace.ts	70	GET /summary	prisma.opticalTxtFile.count
+apps/api/src/admin-workspace.ts	71	GET /summary	prisma.publishedAnswerKey.count
+apps/api/src/admin-workspace.ts	74	GET /summary	prisma.publishedAnswerKey.findUnique
+apps/api/src/admin-workspace.ts	75	GET /summary	prisma.user.findUnique
+apps/api/src/admin-workspace.ts	77	GET /summary	prisma.contactMessage.count
+apps/api/src/admin-workspace.ts	77	GET /summary	prisma.contactMessage.count
+apps/api/src/admin-workspace.ts	77	GET /summary	prisma.portalMatchIssue.count
+apps/api/src/admin-workspace.ts	77	GET /summary	prisma.auditLog.findFirst
+apps/api/src/analytics.ts	16	flushAnalytics	prisma.$transaction
+apps/api/src/analytics.ts	16	flushAnalytics	prisma.$executeRaw
+apps/api/src/analytics.ts	16	flushAnalytics	prisma.analyticsVisitor.createMany
+apps/api/src/analytics.ts	29	analyticsSummary	prisma.analyticsMetric.groupBy
+apps/api/src/analytics.ts	30	analyticsSummary	prisma.analyticsMetric.groupBy
+apps/api/src/analytics.ts	31	analyticsSummary	prisma.analyticsMetric.groupBy
+apps/api/src/analytics.ts	32	analyticsSummary	prisma.$queryRaw
+apps/api/src/announcements.ts	16	count	tx.dealer.count
+apps/api/src/announcements.ts	16	count	tx.school.count
+apps/api/src/announcements.ts	16	count	tx.user.count
+apps/api/src/announcements.ts	20	schools	prisma.school.findMany
+apps/api/src/announcements.ts	24	rows	prisma.announcementAutomation.findMany
+apps/api/src/announcements.ts	25	PUT /api/announcements/settings/:kind	prisma.$transaction
+apps/api/src/announcements.ts	25	PUT /api/announcements/settings/:kind	tx.announcementAutomation.upsert
+apps/api/src/announcements.ts	32	GET /api/announcements	prisma.announcement.findMany
+apps/api/src/announcements.ts	32	GET /api/announcements	prisma.announcement.count
+apps/api/src/announcements.ts	34	row	prisma.announcement.findFirst
+apps/api/src/announcements.ts	35	record	prisma.$transaction
+apps/api/src/announcements.ts	35	setting	tx.announcementAutomation.findUnique
+apps/api/src/announcements.ts	39	result	prisma.$transaction
+apps/api/src/announcements.ts	40	result	tx.announcement.create
+apps/api/src/announcements.ts	46	POST /api/announcements/:id/read	prisma.announcementRead.upsert
+apps/api/src/announcements.ts	47	audit	tx.auditLog.create
+apps/api/src/announcements.ts	48	row	prisma.$transaction
+apps/api/src/announcements.ts	48	record	tx.announcement.update
+apps/api/src/announcements.ts	48	record	tx.announcement.create
+apps/api/src/announcements.ts	49	POST /api/announcements/:id/action	prisma.$transaction
+apps/api/src/announcements.ts	49	POST /api/announcements/:id/action	tx.announcement.update
+apps/api/src/announcements.ts	53	p	tx.publishedAnswerKey.findUnique
+apps/api/src/announcements.ts	56	setting	tx.announcementAutomation.findUnique
+apps/api/src/announcements.ts	57	announceAnswerKey	tx.announcement.upsert
+apps/api/src/announcements.ts	62	setting	tx.announcementAutomation.findUnique
+apps/api/src/announcements.ts	63	announceOptional	tx.announcement.upsert
+apps/api/src/announcements.ts	65	setting	tx.announcementAutomation.findUnique
+apps/api/src/announcements.ts	65	fmt	tx.opticalTemplate.findUnique
+apps/api/src/answer-pdf-routes.ts	20	publication	prisma.publishedAnswerKey.findFirst
+apps/api/src/audit-maintenance.ts	17	originals	prisma.auditLog.findMany
+apps/api/src/audit-maintenance.ts	25	GET /api/admin/audit-maintenance	prisma.auditLog.count
+apps/api/src/audit-maintenance.ts	25	GET /api/admin/audit-maintenance	prisma.auditLog.groupBy
+apps/api/src/audit-maintenance.ts	25	GET /api/admin/audit-maintenance	prisma.$queryRaw
+apps/api/src/audit-maintenance.ts	25	GET /api/admin/audit-maintenance	prisma.$queryRaw
+apps/api/src/audit-maintenance.ts	25	GET /api/admin/audit-maintenance	prisma.auditLog.findFirst
+apps/api/src/audit-maintenance.ts	25	GET /api/admin/audit-maintenance	prisma.auditLog.findFirst
+apps/api/src/audit-maintenance.ts	32	deleted	prisma.$transaction
+apps/api/src/audit-maintenance.ts	33	rows	tx.auditLog.findMany
+apps/api/src/audit-maintenance.ts	38	result	tx.auditLog.deleteMany
+apps/api/src/audit-maintenance.ts	39	deleted	tx.auditLog.create
+apps/api/src/auth-sessions.ts	17	create	tx.$executeRaw
+apps/api/src/auth-sessions.ts	18	create	tx.authSession.updateMany
+apps/api/src/auth-sessions.ts	20	create	tx.authSession.create
+apps/api/src/auth-sessions.ts	22	session	prisma.$transaction
+apps/api/src/auth-sessions.ts	28	session	db.authSession.findUnique
+apps/api/src/auth.ts	42	session	prisma.authSession.findUnique
+apps/api/src/auth.ts	54	device	prisma.trustedDevice.findUnique
+apps/api/src/auth.ts	58	requireAuth	prisma.authSession.updateMany
+apps/api/src/auth.ts	59	requireAuth	prisma.user.findUnique
+apps/api/src/auth.ts	59	requireAuth	prisma.authSession.findUnique
+apps/api/src/auth.ts	63	device	prisma.trustedDevice.findUnique
+apps/api/src/auth.ts	68	operation	prisma.passwordOperation.findUnique
+apps/api/src/auth.ts	78	grant	prisma.temporaryAccess.findUnique
+apps/api/src/automatic-portals.ts	17	school	tx.school.findUniqueOrThrow
+apps/api/src/automatic-portals.ts	19	attachResultPortals	tx.$executeRaw
+apps/api/src/automatic-portals.ts	20	settings	tx.schoolResultYear.upsert
+apps/api/src/automatic-portals.ts	21	attachResultPortals	tx.opticalResult.update
+apps/api/src/automatic-portals.ts	31	candidates	tx.studentPortal.findMany
+apps/api/src/automatic-portals.ts	43	previous	tx.studentPortalGrant.findFirst
+apps/api/src/automatic-portals.ts	52	attachResultPortals	tx.portalMatchIssue.upsert
+apps/api/src/automatic-portals.ts	55	attachResultPortals	tx.studentPortal.create
+apps/api/src/automatic-portals.ts	56	attachResultPortals	tx.studentPortal.update
+apps/api/src/automatic-portals.ts	57	attachResultPortals	tx.studentPortal.update
+apps/api/src/automatic-portals.ts	58	attachResultPortals	tx.studentPortalGrant.upsert
+apps/api/src/automatic-portals.ts	59	attachResultPortals	tx.portalMatchIssue.deleteMany
+apps/api/src/batch-reevaluation.ts	22	key	db.opticalKey.findFirst
+apps/api/src/batch-reevaluation.ts	24	metadata	db.opticalResult.findMany
+apps/api/src/batch-reevaluation.ts	33	state	prisma.$transaction
+apps/api/src/batch-reevaluation.ts	44	saved	prisma.$transaction
+apps/api/src/batch-reevaluation.ts	47	created	tx.opticalResult.create
+apps/api/src/batch-reevaluation.ts	47	saved	tx.opticalTxtUse.createMany
+apps/api/src/batch-reevaluation.ts	47	saved	tx.opticalResult.update
+apps/api/src/campus-routes.ts	10	GET /api/campus/status	prisma.campusSettings.findUnique
+apps/api/src/campus-routes.ts	13	GET /settings	prisma.campusSettings.findUnique
+apps/api/src/campus-routes.ts	16	settings	prisma.$transaction
+apps/api/src/campus-routes.ts	16	saved	tx.campusSettings.upsert
+apps/api/src/campus-routes.ts	16	settings	tx.auditLog.create
+apps/api/src/catalog-routes.ts	15	GET /publishers	prisma.publisher.findMany
+apps/api/src/catalog-routes.ts	18	rows	prisma.publishedAnswerKey.findMany
+apps/api/src/catalog-routes.ts	23	row	prisma.publishedAnswerKey.findFirst
+apps/api/src/catalog-routes.ts	29	file	prisma.answerKeyFile.findFirst
+apps/api/src/dealer-policy.ts	27	sessions	db.$queryRaw
+apps/api/src/dealer-policy.ts	30	session	db.authSession.findUnique
+apps/api/src/dealer-policy.ts	36	dealerPermission	db.$queryRaw
+apps/api/src/dealer-policy.ts	37	dealerPermission	db.school.findUnique
+apps/api/src/dealer-policy.ts	37	dealerPermission	db.user.findUnique
+apps/api/src/dealer-policy.ts	44	dealerPermission	db.$queryRaw
+apps/api/src/dealer-policy.ts	45	dealerPermission	db.dealer.findUnique
+apps/api/src/dealer-policy.ts	45	dealerPermission	db.user.findUnique
+apps/api/src/dealer-policy.ts	57	school	db.school.findFirst
+apps/api/src/dealer-policy.ts	59	key	db.opticalKey.findFirst
+apps/api/src/dealer-policy.ts	61	previous	db.opticalResult.findMany
+apps/api/src/dealer-policy.ts	69	usage	db.dealerDailyUsage.upsert
+apps/api/src/dealer-policy.ts	70	existing	db.dealerQuotaStudent.findMany
+apps/api/src/dealer-policy.ts	73	authorizeEvaluation	db.dealerQuotaStudent.createMany
+apps/api/src/dealer-policy.ts	74	authorizeEvaluation	db.dealerDailyUsage.update
+apps/api/src/dealer-policy.ts	82	activity	db.school.findUnique
+apps/api/src/dealer-policy.ts	83	activity	db.opticalKey.findUnique
+apps/api/src/dealer-policy.ts	87	activity	db.dealerActivity.create
+apps/api/src/dealer-routes.ts	23	rows	prisma.$queryRaw
+apps/api/src/dealer-routes.ts	27	dealers	prisma.dealer.findMany
+apps/api/src/dealer-routes.ts	31	dealer	prisma.dealer.findUnique
+apps/api/src/dealer-routes.ts	33	GET /dealers/:id	prisma.school.findMany
+apps/api/src/dealer-routes.ts	37	dealer	prisma.dealer.create
+apps/api/src/dealer-routes.ts	41	saved	prisma.$transaction
+apps/api/src/dealer-routes.ts	42	saved	tx.$queryRaw
+apps/api/src/dealer-routes.ts	43	existing	tx.dealer.findUnique
+apps/api/src/dealer-routes.ts	45	saved	tx.publisher.count
+apps/api/src/dealer-routes.ts	47	saved	tx.dealerRegion.deleteMany
+apps/api/src/dealer-routes.ts	47	saved	tx.dealerRegion.createMany
+apps/api/src/dealer-routes.ts	48	updated	tx.dealer.update
+apps/api/src/dealer-routes.ts	49	saved	tx.auditLog.create
+apps/api/src/dealer-routes.ts	55	user	prisma.$transaction
+apps/api/src/dealer-routes.ts	55	user	tx.dealer.findUnique
+apps/api/src/dealer-routes.ts	56	user	tx.user.create
+apps/api/src/dealer-routes.ts	57	user	tx.fmtShare.create
+apps/api/src/dealer-routes.ts	62	session	prisma.$transaction
+apps/api/src/dealer-routes.ts	63	session	tx.$queryRaw
+apps/api/src/dealer-routes.ts	64	target	tx.user.findFirst
+apps/api/src/dealer-routes.ts	66	session	tx.authSession.updateMany
+apps/api/src/dealer-routes.ts	69	session	tx.auditLog.create
+apps/api/src/dealer-routes.ts	70	POST /dealers/:id/impersonate	prisma.dealer.findUniqueOrThrow
+apps/api/src/dealer-routes.ts	77	GET /activities	prisma.dealerActivity.findMany
+apps/api/src/dealer-routes.ts	77	GET /activities	prisma.dealerActivity.count
+apps/api/src/dealer-routes.ts	77	GET /activities	prisma.dealerActivity.aggregate
+apps/api/src/dealer-routes.ts	79	GET /activities	prisma.user.findMany
+apps/api/src/dealer-routes.ts	79	GET /activities	prisma.school.findMany
+apps/api/src/dealer-routes.ts	79	GET /activities	prisma.publisher.findMany
+apps/api/src/dealer-routes.ts	82	GET /location-requests	prisma.schoolLocationRequest.findMany
+apps/api/src/dealer-routes.ts	85	POST /location-requests/:id/review	prisma.$transaction
+apps/api/src/dealer-routes.ts	85	item	tx.schoolLocationRequest.findUnique
+apps/api/src/dealer-routes.ts	86	POST /location-requests/:id/review	tx.$queryRaw
+apps/api/src/dealer-routes.ts	87	school	tx.school.findUnique
+apps/api/src/dealer-routes.ts	89	POST /location-requests/:id/review	tx.school.findMany
+apps/api/src/dealer-routes.ts	89	POST /location-requests/:id/review	tx.school.update
+apps/api/src/dealer-routes.ts	90	POST /location-requests/:id/review	tx.schoolLocationRequest.update
+apps/api/src/dealer-routes.ts	96	dealer	prisma.dealer.findUnique
+apps/api/src/dealer-routes.ts	97	GET /api/dealer-policy	prisma.authSession.findUniqueOrThrow
+apps/api/src/dealer-routes.ts	101	outcome	prisma.$transaction
+apps/api/src/dealer-routes.ts	101	school	tx.school.findFirst
+apps/api/src/dealer-routes.ts	104	request	tx.schoolLocationRequest.create
+apps/api/src/dealer-routes.ts	106	outcome	tx.school.findMany
+apps/api/src/dealer-routes.ts	107	outcome	tx.school.update
+apps/api/src/dealer-routes.ts	116	dealer	prisma.dealer.findUnique
+apps/api/src/digital-exams.ts	28	s	db.school.findFirst
+apps/api/src/digital-exams.ts	33	rosterAccounts	db.$queryRaw
+apps/api/src/digital-exams.ts	44	GET /schools	prisma.school.findMany
+apps/api/src/digital-exams.ts	46	sources	prisma.opticalResult.findMany
+apps/api/src/digital-exams.ts	46	sources	prisma.studentEnrollment.findMany
+apps/api/src/digital-exams.ts	46	sources	prisma.studentGroup.findMany
+apps/api/src/digital-exams.ts	46	sources	prisma.digitalExam.findMany
+apps/api/src/digital-exams.ts	46	sources	prisma.studentDocument.findMany
+apps/api/src/digital-exams.ts	47	GET /students	prisma.studentEnrollment.findMany
+apps/api/src/digital-exams.ts	65	output	prisma.$transaction
+apps/api/src/digital-exams.ts	66	output	tx.$executeRaw
+apps/api/src/digital-exams.ts	74	output	tx.user.findUnique
+apps/api/src/digital-exams.ts	75	account	tx.user.create
+apps/api/src/digital-exams.ts	76	entry	tx.studentEnrollment.create
+apps/api/src/digital-exams.ts	80	output	tx.auditLog.create
+apps/api/src/digital-exams.ts	83	GET /groups	prisma.studentGroup.findMany
+apps/api/src/digital-exams.ts	85	institution	db.school.findUniqueOrThrow
+apps/api/src/digital-exams.ts	85	groups	db.studentGroup.findMany
+apps/api/src/digital-exams.ts	85	recipients	db.studentEnrollment.count
+apps/api/src/digital-exams.ts	86	group	prisma.$transaction
+apps/api/src/digital-exams.ts	86	group	tx.studentGroup.create
+apps/api/src/digital-exams.ts	87	PUT /groups/:id/members	prisma.$transaction
+apps/api/src/digital-exams.ts	87	group	tx.studentGroup.findUnique
+apps/api/src/digital-exams.ts	87	PUT /groups/:id/members	tx.studentGroupMember.deleteMany
+apps/api/src/digital-exams.ts	87	PUT /groups/:id/members	tx.studentGroupMember.createMany
+apps/api/src/digital-exams.ts	88	rows	prisma.publishedAnswerKey.findMany
+apps/api/src/digital-exams.ts	89	people	db.studentEnrollment.findMany
+apps/api/src/digital-exams.ts	90	GET /exams	prisma.digitalExam.findMany
+apps/api/src/digital-exams.ts	91	exam	prisma.$transaction
+apps/api/src/digital-exams.ts	91	key	tx.opticalKey.findFirst
+apps/api/src/digital-exams.ts	91	exam	tx.digitalExam.create
+apps/api/src/digital-exams.ts	92	POST /exams/:id/assign	prisma.$transaction
+apps/api/src/digital-exams.ts	92	exam	tx.digitalExam.findUnique
+apps/api/src/digital-exams.ts	92	existing	tx.digitalAttempt.findMany
+apps/api/src/digital-exams.ts	92	POST /exams/:id/assign	tx.digitalAttempt.createMany
+apps/api/src/digital-exams.ts	93	POST /exams/:id/publish	prisma.$transaction
+apps/api/src/digital-exams.ts	93	exam	tx.digitalExam.findUnique
+apps/api/src/digital-exams.ts	93	key	tx.opticalKey.findUnique
+apps/api/src/digital-exams.ts	93	rows	tx.digitalAttempt.findMany
+apps/api/src/digital-exams.ts	93	POST /exams/:id/publish	tx.opticalResult.updateMany
+apps/api/src/digital-exams.ts	93	POST /exams/:id/publish	tx.auditLog.create
+apps/api/src/digital-exams.ts	96	GET /documents	prisma.studentDocument.findMany
+apps/api/src/digital-exams.ts	97	document	prisma.$transaction
+apps/api/src/digital-exams.ts	97	document	tx.studentDocument.create
+apps/api/src/digital-exams.ts	98	PUT /documents/:id/access	prisma.$transaction
+apps/api/src/digital-exams.ts	98	doc	tx.studentDocument.findUnique
+apps/api/src/digital-exams.ts	98	PUT /documents/:id/access	tx.studentDocumentAccess.deleteMany
+apps/api/src/digital-exams.ts	98	PUT /documents/:id/access	tx.studentDocumentAccess.createMany
+apps/api/src/digital-exams.ts	99	doc	prisma.studentDocument.findUnique
+apps/api/src/digital-exams.ts	106	template	db.opticalTemplate.upsert
+apps/api/src/digital-exams.ts	107	result	db.opticalResult.create
+apps/api/src/digital-exams.ts	110	finish	db.digitalAttempt.update
+apps/api/src/digital-exams.ts	113	rows	prisma.digitalAttempt.findMany
+apps/api/src/digital-exams.ts	113	settleExpired	prisma.$transaction
+apps/api/src/digital-exams.ts	113	settleExpired	tx.$executeRaw
+apps/api/src/digital-exams.ts	113	a	tx.digitalAttempt.findUnique
+apps/api/src/digital-exams.ts	114	e	prisma.studentEnrollment.findFirst
+apps/api/src/digital-exams.ts	115	e	prisma.studentEnrollment.findFirst
+apps/api/src/digital-exams.ts	115	digitalStudentInfo	prisma.digitalAttempt.findMany
+apps/api/src/digital-exams.ts	115	digitalStudentInfo	prisma.studentDocumentAccess.findMany
+apps/api/src/digital-exams.ts	117	e	prisma.studentEnrollment.findFirst
+apps/api/src/digital-exams.ts	119	a	prisma.digitalAttempt.findFirst
+apps/api/src/digital-exams.ts	120	view	prisma.$transaction
+apps/api/src/digital-exams.ts	120	view	tx.$executeRaw
+apps/api/src/digital-exams.ts	120	a	tx.digitalAttempt.findFirst
+apps/api/src/digital-exams.ts	120	view	tx.digitalAttempt.findUniqueOrThrow
+apps/api/src/digital-exams.ts	120	view	tx.digitalAttempt.update
+apps/api/src/digital-exams.ts	122	out	prisma.$transaction
+apps/api/src/digital-exams.ts	122	out	tx.$executeRaw
+apps/api/src/digital-exams.ts	122	a	tx.digitalAttempt.findFirst
+apps/api/src/digital-exams.ts	122	out	tx.digitalAttempt.update
+apps/api/src/digital-exams.ts	123	grant	prisma.studentDocumentAccess.findUnique
+apps/api/src/email-preferences.ts	15	row	db.auditLog.findFirst
+apps/api/src/email-preferences.ts	22	previous	db.auditLog.findFirst
+apps/api/src/email-preferences.ts	24	recordEmailPreference	db.auditLog.create
+apps/api/src/email-preferences.ts	37	PATCH /api/account/email-preferences	prisma.$transaction
+apps/api/src/email-preferences.ts	37	PATCH /api/account/email-preferences	tx.$queryRaw
+apps/api/src/email-preferences.ts	37	current	tx.user.findUnique
+apps/api/src/email-preferences.ts	42	POST /api/email-preferences/unsubscribe	prisma.$transaction
+apps/api/src/email-preferences.ts	43	POST /api/email-preferences/unsubscribe	tx.$queryRaw
+apps/api/src/email-preferences.ts	44	user	tx.user.findUnique
+apps/api/src/exam-analytics-routes.ts	16	allowed	tx.school.findFirst
+apps/api/src/exam-analytics-routes.ts	18	counts	tx.$queryRaw
+apps/api/src/exam-analytics-routes.ts	18	rows	tx.opticalResult.findMany
+apps/api/src/exam-analytics-routes.ts	19	GET /schools	prisma.school.findMany
+apps/api/src/exam-analytics-routes.ts	20	rows	prisma.opticalResult.findMany
+apps/api/src/exam-analytics-routes.ts	23	records	prisma.auditLog.findMany
+apps/api/src/exam-analytics-routes.ts	26	record	prisma.$transaction
+apps/api/src/exam-analytics-routes.ts	26	record	tx.auditLog.create
+apps/api/src/exam-analytics-routes.ts	28	keys	prisma.opticalResult.findMany
+apps/api/src/exam-authoring.ts	21	record	prisma.publishedAnswerKey.update
+apps/api/src/exam-authoring.ts	28	publisher	prisma.publisher.findFirst
+apps/api/src/exam-authoring.ts	30	result	prisma.$transaction
+apps/api/src/exam-authoring.ts	31	result	tx.$executeRaw
+apps/api/src/exam-authoring.ts	32	result	tx.publishedAnswerKey.findFirst
+apps/api/src/exam-authoring.ts	36	publication	tx.publishedAnswerKey.create
+apps/api/src/exam-authoring.ts	38	result	tx.auditLog.create
+apps/api/src/exam-report-logo.ts	14	school	db.school.findFirst
+apps/api/src/exam-report-logo.ts	15	ownExam	db.opticalResult.findFirst
+apps/api/src/exam-report-logo.ts	20	logo	prisma.examReportLogo.findUnique
+apps/api/src/exam-report-logo.ts	27	saved	prisma.$transaction
+apps/api/src/exam-report-logo.ts	28	old	tx.examReportLogo.findUnique
+apps/api/src/exam-report-logo.ts	31	next	tx.examReportLogo.upsert
+apps/api/src/exam-report-logo.ts	31	next	tx.examReportLogo.update
+apps/api/src/exam-report-logo.ts	32	saved	tx.auditLog.create
+apps/api/src/exam-visibility.ts	17	result	prisma.$transaction
+apps/api/src/exam-visibility.ts	19	result	tx.$executeRaw
+apps/api/src/exam-visibility.ts	20	current	tx.publishedAnswerKey.findUnique
+apps/api/src/exam-visibility.ts	31	visibility	tx.publishedAnswerKey.update
+apps/api/src/exports.ts	43	snapshot	prisma.$transaction
+apps/api/src/exports.ts	75	POST /api/admin/exports/download	prisma.auditLog.create
+apps/api/src/fmt-share.ts	35	templates	prisma.opticalTemplate.findMany
+apps/api/src/fmt-share.ts	38	share	prisma.fmtShare.create
+apps/api/src/fmt-share.ts	42	GET /api/optical/fmt-shares	prisma.fmtShare.findMany
+apps/api/src/fmt-share.ts	49	t	prisma.opticalTemplate.findFirst
+apps/api/src/fmt-share.ts	57	template	prisma.opticalTemplate.findFirst
+apps/api/src/fmt-share.ts	59	share	prisma.fmtShare.create
+apps/api/src/fmt-share.ts	63	GET /api/optical/templates/:id/shares	prisma.fmtShare.findMany
+apps/api/src/fmt-share.ts	66	result	prisma.fmtShare.updateMany
+apps/api/src/fmt-share.ts	71	share	prisma.fmtShare.findFirst
+apps/api/src/fmt-share.ts	76	share	prisma.fmtShare.findFirst
+apps/api/src/fmt-share.ts	79	module/helper	prisma.fmtShare.update
+apps/api/src/fmt-share.ts	82	module/helper	prisma.fmtShare.update
+apps/api/src/fmt-share.ts	93	selected	prisma.$queryRaw
+apps/api/src/fmt-share.ts	97	shares	prisma.fmtShare.findMany
+apps/api/src/fmt-share.ts	98	users	prisma.user.findMany
+apps/api/src/fmt-share.ts	106	shares	prisma.fmtShare.findMany
+apps/api/src/fmt-share.ts	108	creators	prisma.user.findMany
+apps/api/src/fmt-share.ts	111	invites	prisma.user.findMany
+apps/api/src/fmt-share.ts	124	result	prisma.user.updateMany
+apps/api/src/fmt-share.ts	127	managed	prisma.fmtShare.findFirst
+apps/api/src/fmt-share.ts	133	result	prisma.$transaction
+apps/api/src/fmt-share.ts	134	updated	tx.user.updateMany
+apps/api/src/fmt-share.ts	135	result	tx.fmtShare.update
+apps/api/src/fmt-share.ts	142	result	prisma.fmtShare.updateMany
+apps/api/src/fmt-share.ts	148	publication	prisma.publishedAnswerKey.findFirst
+apps/api/src/fmt-share.ts	150	share	prisma.fmtShare.create
+apps/api/src/fmt-share.ts	155	share	prisma.fmtShare.findFirst
+apps/api/src/fmt-share.ts	157	publication	prisma.publishedAnswerKey.findUnique
+apps/api/src/fmt-share.ts	161	module/helper	prisma.fmtShare.update
+apps/api/src/fmt-share.ts	163	module/helper	prisma.fmtShare.update
+apps/api/src/institution-benchmarks.ts	11	metadata	prisma.opticalResult.findMany
+apps/api/src/institution-routes.ts	25	GET /api/admin/institution-accounts	prisma.school.findMany
+apps/api/src/institution-routes.ts	25	GET /api/admin/institution-accounts	prisma.school.count
+apps/api/src/institution-routes.ts	30	school	prisma.school.findUnique
+apps/api/src/institution-routes.ts	32	taken	prisma.user.findMany
+apps/api/src/institution-routes.ts	41	result	prisma.$transaction
+apps/api/src/institution-routes.ts	42	result	tx.$executeRaw
+apps/api/src/institution-routes.ts	43	schools	tx.school.findMany
+apps/api/src/institution-routes.ts	46	taken	tx.user.findMany
+apps/api/src/institution-routes.ts	52	result	tx.user.create
+apps/api/src/institution-routes.ts	56	result	tx.auditLog.create
+apps/api/src/institution-routes.ts	71	result	prisma.$transaction
+apps/api/src/institution-routes.ts	73	result	tx.$executeRaw
+apps/api/src/institution-routes.ts	74	school	tx.school.findUnique
+apps/api/src/institution-routes.ts	82	taken	tx.user.findMany
+apps/api/src/institution-routes.ts	87	duplicate	tx.user.findFirst
+apps/api/src/institution-routes.ts	90	user	tx.user.update
+apps/api/src/institution-routes.ts	90	user	tx.user.create
+apps/api/src/institution-routes.ts	92	result	tx.school.update
+apps/api/src/institution-routes.ts	93	result	tx.auditLog.create
+apps/api/src/institution-routes.ts	98	school	prisma.school.findUniqueOrThrow
+apps/api/src/institution-routes.ts	103	GET /api/institution/students	prisma.studentPortal.findMany
+apps/api/src/institution-routes.ts	103	GET /api/institution/students	prisma.studentPortal.count
+apps/api/src/institution-routes.ts	106	keys	prisma.opticalKey.findMany
+apps/api/src/institution-routes.ts	109	key	prisma.$transaction
+apps/api/src/institution-routes.ts	110	key	tx.$queryRaw
+apps/api/src/institution-routes.ts	111	school	tx.school.findUniqueOrThrow
+apps/api/src/institution-routes.ts	113	count	tx.opticalKey.count
+apps/api/src/institution-routes.ts	115	key	tx.opticalKey.create
+apps/api/src/key-revision.ts	13	recordKeyRevision	tx.auditLog.create
+apps/api/src/member-registration.ts	34	cleanupTimer	prisma.memberRegistrationChallenge.deleteMany
+apps/api/src/member-registration.ts	45	reservation	prisma.$transaction
+apps/api/src/member-registration.ts	46	reservation	tx.$executeRaw
+apps/api/src/member-registration.ts	47	current	tx.memberRegistrationChallenge.findFirst
+apps/api/src/member-registration.ts	50	reservation	tx.memberRegistrationChallenge.updateMany
+apps/api/src/member-registration.ts	51	challenge	tx.memberRegistrationChallenge.create
+apps/api/src/member-registration.ts	58	POST /api/auth/member-registration/request	prisma.memberRegistrationChallenge.updateMany
+apps/api/src/member-registration.ts	76	candidate	prisma.memberRegistrationChallenge.findUnique
+apps/api/src/member-registration.ts	78	grant	prisma.$transaction
+apps/api/src/member-registration.ts	79	grant	tx.$queryRaw
+apps/api/src/member-registration.ts	80	item	tx.memberRegistrationChallenge.findUnique
+apps/api/src/member-registration.ts	86	grant	tx.memberRegistrationChallenge.update
+apps/api/src/member-registration.ts	90	grant	tx.memberRegistrationChallenge.update
+apps/api/src/member-registration.ts	102	POST /api/auth/member-registration/cancel	prisma.memberRegistrationChallenge.updateMany
+apps/api/src/member-registration.ts	115	session	prisma.$transaction
+apps/api/src/member-registration.ts	116	session	tx.$queryRaw
+apps/api/src/member-registration.ts	117	challenge	tx.memberRegistrationChallenge.findUnique
+apps/api/src/member-registration.ts	120	session	tx.user.findUnique
+apps/api/src/member-registration.ts	121	consumed	tx.memberRegistrationChallenge.updateMany
+apps/api/src/member-registration.ts	123	user	tx.user.create
+apps/api/src/member-registration.ts	127	session	tx.user.update
+apps/api/src/member-registration.ts	128	session	tx.auditLog.create
+apps/api/src/mfa-core.ts	19	changed	db.user.updateMany
+apps/api/src/mfa-core.ts	24	changed	db.user.updateMany
+apps/api/src/optical-metadata.ts	18	rows	db.$queryRaw
+apps/api/src/optical-metadata.ts	27	rows	db.$queryRaw
+apps/api/src/optical-routes.ts	102	saved	prisma.opticalExamTemplate.findMany
+apps/api/src/optical-routes.ts	106	record	prisma.$transaction
+apps/api/src/optical-routes.ts	106	record	tx.opticalExamTemplate.create
+apps/api/src/optical-routes.ts	106	record	tx.auditLog.create
+apps/api/src/optical-routes.ts	109	GET /templates	prisma.opticalTemplate.findMany
+apps/api/src/optical-routes.ts	112	saved	prisma.opticalTemplate.findMany
+apps/api/src/optical-routes.ts	117	item	prisma.opticalTemplate.findFirst
+apps/api/src/optical-routes.ts	121	saved	prisma.opticalTemplate.findMany
+apps/api/src/optical-routes.ts	129	template	prisma.opticalTemplate.findFirst
+apps/api/src/optical-routes.ts	137	template	prisma.opticalTemplate.findFirst
+apps/api/src/optical-routes.ts	147	owner	prisma.dealer.findUniqueOrThrow
+apps/api/src/optical-routes.ts	150	schoolOwner	prisma.school.findUniqueOrThrow
+apps/api/src/optical-routes.ts	151	record	prisma.opticalTemplate.create
+apps/api/src/optical-routes.ts	169	created	prisma.$transaction
+apps/api/src/optical-routes.ts	170	created	tx.$executeRaw
+apps/api/src/optical-routes.ts	171	existing	tx.opticalTemplate.findMany
+apps/api/src/optical-routes.ts	174	saved	tx.opticalTemplate.create
+apps/api/src/optical-routes.ts	182	outcome	prisma.$transaction
+apps/api/src/optical-routes.ts	183	outcome	tx.$executeRaw
+apps/api/src/optical-routes.ts	184	existing	tx.opticalTemplate.findMany
+apps/api/src/optical-routes.ts	186	saved	tx.opticalTemplate.findMany
+apps/api/src/optical-routes.ts	189	outcome	tx.opticalTemplate.create
+apps/api/src/optical-routes.ts	202	result	prisma.$transaction
+apps/api/src/optical-routes.ts	203	result	tx.$executeRaw
+apps/api/src/optical-routes.ts	204	result	tx.publisher.findUnique
+apps/api/src/optical-routes.ts	205	saved	tx.opticalTemplate.findMany
+apps/api/src/optical-routes.ts	209	record	tx.opticalTemplate.create
+apps/api/src/optical-routes.ts	220	PATCH /templates/:id	prisma.opticalTemplate.findFirst
+apps/api/src/optical-routes.ts	221	PATCH /templates/:id	prisma.opticalTemplate.update
+apps/api/src/optical-routes.ts	223	GET /publishers	prisma.publisher.findMany
+apps/api/src/optical-routes.ts	225	exams	prisma.publishedAnswerKey.findMany
+apps/api/src/optical-routes.ts	231	keys	prisma.opticalKey.findMany
+apps/api/src/optical-routes.ts	236	key	prisma.opticalKey.findUnique
+apps/api/src/optical-routes.ts	238	groups	prisma.opticalResult.groupBy
+apps/api/src/optical-routes.ts	243	POST /keys	prisma.publishedAnswerKey.findUnique
+apps/api/src/optical-routes.ts	245	publication	prisma.publishedAnswerKey.findUnique
+apps/api/src/optical-routes.ts	247	POST /keys	prisma.opticalKey.create
+apps/api/src/optical-routes.ts	251	PATCH /keys/:id	prisma.publishedAnswerKey.findUnique
+apps/api/src/optical-routes.ts	256	current	tx.opticalKey.findUnique
+apps/api/src/optical-routes.ts	261	count	tx.opticalResult.count
+apps/api/src/optical-routes.ts	263	key	tx.opticalKey.update
+apps/api/src/optical-routes.ts	265	publication	tx.publishedAnswerKey.findUnique
+apps/api/src/optical-routes.ts	270	save	tx.answerKeyFile.create
+apps/api/src/optical-routes.ts	275	result	prisma.$transaction
+apps/api/src/optical-routes.ts	289	saved	prisma.opticalTemplate.findMany
+apps/api/src/optical-routes.ts	310	publications	prisma.publishedAnswerKey.findMany
+apps/api/src/optical-routes.ts	344	saved	prisma.opticalTemplate.findFirst
+apps/api/src/optical-routes.ts	346	base	prisma.opticalTemplate.findFirst
+apps/api/src/optical-routes.ts	351	stored	prisma.opticalTemplate.findFirst
+apps/api/src/optical-routes.ts	361	school	prisma.school.findFirst
+apps/api/src/optical-routes.ts	364	module/helper	prisma.opticalKey.findFirst
+apps/api/src/optical-routes.ts	371	alternatives	prisma.opticalTemplate.findMany
+apps/api/src/optical-routes.ts	383	duplicateItem	prisma.opticalResult.findFirst
+apps/api/src/optical-routes.ts	386	previousRows	prisma.opticalResult.findMany
+apps/api/src/optical-routes.ts	415	result	prisma.$transaction
+apps/api/src/optical-routes.ts	418	allowed	tx.school.findFirst
+apps/api/src/optical-routes.ts	420	stillAvailable	tx.opticalKey.findFirst
+apps/api/src/optical-routes.ts	423	repeatedItem	tx.opticalResult.findFirst
+apps/api/src/optical-routes.ts	426	result	tx.$executeRaw
+apps/api/src/optical-routes.ts	427	yearCheck	tx.school.findUniqueOrThrow
+apps/api/src/optical-routes.ts	429	yearSettings	tx.schoolResultYear.findUnique
+apps/api/src/optical-routes.ts	435	currentTemplate	tx.opticalTemplate.upsert
+apps/api/src/optical-routes.ts	436	currentTemplate	tx.opticalTemplate.findFirst
+apps/api/src/optical-routes.ts	439	currentItem	tx.opticalResult.findFirst
+apps/api/src/optical-routes.ts	444	updated	tx.opticalTxtFile.updateMany
+apps/api/src/optical-routes.ts	444	result	tx.opticalTxtUse.createMany
+apps/api/src/optical-routes.ts	450	created	tx.opticalResult.create
+apps/api/src/optical-routes.ts	453	result	tx.opticalResult.update
+apps/api/src/optical-routes.ts	455	updated	tx.opticalTxtFile.updateMany
+apps/api/src/optical-routes.ts	455	result	tx.opticalTxtUse.createMany
+apps/api/src/optical-routes.ts	470	schools	prisma.school.findMany
+apps/api/src/optical-routes.ts	481	rows	prisma.$queryRaw
+apps/api/src/optical-routes.ts	486	items	prisma.opticalResult.findMany
+apps/api/src/optical-routes.ts	491	item	prisma.opticalResult.findFirst
+apps/api/src/optical-routes.ts	503	currentResult	prisma.opticalResult.findFirst
+apps/api/src/optical-routes.ts	518	changed	prisma.opticalResult.updateMany
+apps/api/src/optical-routes.ts	519	outcome	prisma.$transaction
+apps/api/src/optical-routes.ts	520	item	tx.opticalResult.findFirst
+apps/api/src/optical-routes.ts	530	outcome	tx.opticalResult.updateMany
+apps/api/src/optical-routes.ts	531	outcome	tx.opticalResult.update
+apps/api/src/optical-routes.ts	532	published	tx.opticalResult.findMany
+apps/api/src/optical-routes.ts	541	key	prisma.opticalKey.findFirst
+apps/api/src/optical-routes.ts	549	saved	prisma.$transaction
+apps/api/src/optical-routes.ts	551	current	tx.opticalResult.findFirst
+apps/api/src/optical-routes.ts	551	latestKey	tx.opticalKey.findFirst
+apps/api/src/optical-routes.ts	553	created	tx.opticalResult.create
+apps/api/src/optical-routes.ts	556	saved	tx.opticalResult.update
+apps/api/src/optical-routes.ts	565	saved	prisma.scoreProfile.findMany
+apps/api/src/optical-routes.ts	572	result	prisma.$transaction
+apps/api/src/optical-routes.ts	573	result	tx.scoreProfile.updateMany
+apps/api/src/optical-routes.ts	575	result	tx.scoreProfile.update
+apps/api/src/optical-routes.ts	575	result	tx.scoreProfile.create
+apps/api/src/panel-access.ts	7	dealer	prisma.dealer.findUnique
+apps/api/src/panel-notifications.ts	11	announcements	prisma.announcement.findMany
+apps/api/src/panel-notifications.ts	14	own	prisma.$queryRaw
+apps/api/src/panel-notifications.ts	17	inbox	prisma.$queryRaw
+apps/api/src/password-recovery-routes.ts	23	user	prisma.user.findUnique
+apps/api/src/password-recovery-routes.ts	30	POST /api/auth/recovery/request	prisma.auditLog.create
+apps/api/src/password-recovery-routes.ts	56	rows	prisma.passwordOperation.findMany
+apps/api/src/password-recovery-routes.ts	57	actors	prisma.user.findMany
+apps/api/src/password-recovery.ts	17	lockPasswordUser	tx.$queryRaw
+apps/api/src/password-recovery.ts	21	cancelPasswordOperations	tx.passwordOperation.updateMany
+apps/api/src/password-recovery.ts	24	invalidateCredentials	tx.authSession.updateMany
+apps/api/src/password-recovery.ts	25	invalidateCredentials	tx.trustedDevice.updateMany
+apps/api/src/password-recovery.ts	29	operationAudit	tx.auditLog.create
+apps/api/src/password-recovery.ts	35	reservation	prisma.$transaction
+apps/api/src/password-recovery.ts	37	user	tx.user.findUnique
+apps/api/src/password-recovery.ts	40	previous	tx.passwordOperation.findFirst
+apps/api/src/password-recovery.ts	42	op	tx.passwordOperation.create
+apps/api/src/password-recovery.ts	48	usable	prisma.$transaction
+apps/api/src/password-recovery.ts	50	usable	tx.passwordOperation.findUniqueOrThrow
+apps/api/src/password-recovery.ts	50	usable	tx.user.findUniqueOrThrow
+apps/api/src/password-recovery.ts	52	usable	tx.passwordOperation.update
+apps/api/src/password-recovery.ts	53	usable	tx.passwordOperation.updateMany
+apps/api/src/password-recovery.ts	63	candidate	prisma.passwordOperation.findUnique
+apps/api/src/password-recovery.ts	65	verifyRecovery	prisma.$transaction
+apps/api/src/password-recovery.ts	67	op	tx.passwordOperation.findUniqueOrThrow
+apps/api/src/password-recovery.ts	67	user	tx.user.findUnique
+apps/api/src/password-recovery.ts	71	verifyRecovery	tx.passwordOperation.update
+apps/api/src/password-recovery.ts	75	verifyRecovery	tx.passwordOperation.update
+apps/api/src/password-recovery.ts	81	candidate	prisma.passwordOperation.findUnique
+apps/api/src/password-recovery.ts	83	email	prisma.$transaction
+apps/api/src/password-recovery.ts	85	op	tx.passwordOperation.findUniqueOrThrow
+apps/api/src/password-recovery.ts	85	user	tx.user.findUnique
+apps/api/src/password-recovery.ts	88	email	tx.user.update
+apps/api/src/password-recovery.ts	90	email	tx.passwordOperation.update
+apps/api/src/password-recovery.ts	100	op	prisma.passwordOperation.create
+apps/api/src/password-recovery.ts	102	passwordChangedNotice	prisma.passwordOperation.update
+apps/api/src/password-recovery.ts	103	passwordChangedNotice	prisma.systemEvent.create
+apps/api/src/password-recovery.ts	107	op	prisma.passwordOperation.findFirst
+apps/api/src/password-recovery.ts	113	op	tx.passwordOperation.findUnique
+apps/api/src/password-recovery.ts	114	dealer	tx.dealer.findUnique
+apps/api/src/password-recovery.ts	116	consumeTemporaryPassword	tx.passwordOperation.update
+apps/api/src/public-result-codes.ts	6	indexResultCodes	db.publicResultCode.createMany
+apps/api/src/public-results.ts	25	lookupStudentResults	prisma.school.findFirst
+apps/api/src/public-results.ts	26	school	prisma.school.findFirst
+apps/api/src/public-results.ts	29	rows	prisma.$queryRaw
+apps/api/src/public-results.ts	40	rows	prisma.opticalResult.findMany
+apps/api/src/public-results.ts	65	index	prisma.publicResultCode.findUnique
+apps/api/src/public-results.ts	66	school	prisma.school.findFirst
+apps/api/src/publisher-logos.ts	40	GET /	prisma.publisher.findMany
+apps/api/src/publisher-logos.ts	40	GET /	prisma.publisherLogo.findMany
+apps/api/src/publisher-logos.ts	44	PUT /:id	prisma.publisher.findUnique
+apps/api/src/publisher-logos.ts	51	result	prisma.$transaction
+apps/api/src/publisher-logos.ts	52	old	tx.publisherLogo.findUnique
+apps/api/src/publisher-logos.ts	55	saved	tx.publisherLogo.upsert
+apps/api/src/publisher-logos.ts	64	result	prisma.$transaction
+apps/api/src/publisher-logos.ts	64	old	tx.publisherLogo.findUnique
+apps/api/src/publisher-logos.ts	64	result	tx.publisherLogo.delete
+apps/api/src/publisher-logos.ts	70	logo	prisma.publisherLogo.findUnique
+apps/api/src/publisher-pages.ts	17	rows	prisma.publisher.findMany
+apps/api/src/publisher-pages.ts	23	row	prisma.publisher.findFirst
+apps/api/src/publisher-pages.ts	29	publisher	prisma.publisher.findFirst
+apps/api/src/publisher-pages.ts	33	GET /api/publisher-pages/:slug/answer-keys	prisma.publishedAnswerKey.findMany
+apps/api/src/publisher-pages.ts	35	GET /api/publisher-pages/:slug/answer-keys	prisma.publishedAnswerKey.count
+apps/api/src/publisher-transfer.ts	12	transferPublisher	tx.$executeRaw
+apps/api/src/publisher-transfer.ts	13	current	tx.publishedAnswerKey.findUnique
+apps/api/src/publisher-transfer.ts	14	target	tx.publisher.findFirst
+apps/api/src/publisher-transfer.ts	17	transferPublisher	tx.$executeRaw
+apps/api/src/publisher-transfer.ts	18	transferPublisher	tx.publishedAnswerKey.findFirst
+apps/api/src/publisher-transfer.ts	19	schedules	tx.examScheduleEntry.findMany
+apps/api/src/publisher-transfer.ts	20	transferPublisher	tx.examScheduleEntry.findFirst
+apps/api/src/publisher-transfer.ts	23	transferPublisher	tx.publishedAnswerKey.update
+apps/api/src/publisher-transfer.ts	24	transferPublisher	tx.examScheduleEntry.updateMany
+apps/api/src/publisher-transfer.ts	25	transferPublisher	tx.auditLog.create
+apps/api/src/publisher-transfer.ts	29	POST /answer-keys/:id/publisher	prisma.$transaction
+apps/api/src/rate-limit.ts	19	rows	prisma.$queryRaw
+apps/api/src/rate-limit.ts	21	module/helper	prisma.securityRateBucket.deleteMany
+apps/api/src/reader-grants.ts	5	grants	db.studentResultAccess.findMany
+apps/api/src/reader-grants.ts	13	carryReaderGrants	db.studentResultAccess.createMany
+apps/api/src/reader-routes.ts	47	accounts	prisma.user.findMany
+apps/api/src/reader-routes.ts	61	allowed	prisma.opticalResult.findFirst
+apps/api/src/reader-routes.ts	65	account	prisma.$transaction
+apps/api/src/reader-routes.ts	66	current	tx.opticalResult.findFirst
+apps/api/src/reader-routes.ts	67	account	tx.$executeRaw
+apps/api/src/reader-routes.ts	67	account	tx.user.findFirst
+apps/api/src/reader-routes.ts	68	created	tx.user.create
+apps/api/src/reader-routes.ts	69	account	tx.fmtShare.create
+apps/api/src/reader-routes.ts	76	saved	prisma.$transaction
+apps/api/src/reader-routes.ts	77	saved	tx.user.findFirst
+apps/api/src/reader-routes.ts	77	saved	tx.opticalResult.findFirst
+apps/api/src/reader-routes.ts	86	saved	tx.user.update
+apps/api/src/reader-routes.ts	88	grant	tx.studentResultAccess.upsert
+apps/api/src/reader-routes.ts	94	count	prisma.$transaction
+apps/api/src/reader-routes.ts	95	grant	tx.studentResultAccess.findFirst
+apps/api/src/reader-routes.ts	97	removed	tx.studentResultAccess.deleteMany
+apps/api/src/reader-routes.ts	103	result	prisma.$transaction
+apps/api/src/reader-routes.ts	103	updated	tx.user.updateMany
+apps/api/src/reader-routes.ts	104	result	tx.fmtShare.updateMany
+apps/api/src/reader-routes.ts	104	result	tx.fmtShare.create
+apps/api/src/reader-routes.ts	107	account	prisma.user.findUnique
+apps/api/src/reader-routes.ts	112	changed	prisma.user.updateMany
+apps/api/src/reader-routes.ts	116	access	prisma.studentResultAccess.findMany
+apps/api/src/reader-routes.ts	120	access	prisma.studentResultAccess.findFirst
+apps/api/src/reader-routes.ts	123	cohort	prisma.opticalResult.findMany
+apps/api/src/reader-routes.ts	144	school	prisma.school.findFirst
+apps/api/src/reader-routes.ts	146	settings	prisma.schoolResultYear.findUnique
+apps/api/src/report-metadata.ts	10	enrichReportView	prisma.school.findFirst
+apps/api/src/report-metadata.ts	11	enrichReportView	prisma.opticalKey.findFirst
+apps/api/src/report-metadata.ts	21	logo	prisma.publisherLogo.findUnique
+apps/api/src/report-metadata.ts	23	own	prisma.examReportLogo.findUnique
+apps/api/src/result-edit.ts	22	school	db.school.findFirst
+apps/api/src/result-edit.ts	22	rows	db.opticalResult.findMany
+apps/api/src/result-edit.ts	22	currentKey	db.opticalKey.findUnique
+apps/api/src/result-edit.ts	23	history	prisma.auditLog.findMany
+apps/api/src/result-edit.ts	31	result	prisma.$transaction
+apps/api/src/result-edit.ts	36	created	tx.opticalResult.create
+apps/api/src/result-edit.ts	38	grants	tx.studentResultAccess.findMany
+apps/api/src/result-edit.ts	48	result	tx.studentResultAccess.createMany
+apps/api/src/result-edit.ts	49	result	tx.opticalResult.updateMany
+apps/api/src/result-edit.ts	51	result	tx.auditLog.create
+apps/api/src/result-group-removal.ts	13	result	prisma.$transaction
+apps/api/src/result-group-removal.ts	15	sources	tx.opticalResult.findMany
+apps/api/src/result-group-removal.ts	17	records	tx.opticalResult.findMany
+apps/api/src/result-group-removal.ts	23	result	tx.opticalResult.update
+apps/api/src/result-routes.ts	30	candidates	prisma.opticalResult.findMany
+apps/api/src/result-routes.ts	45	locations	prisma.school.findMany
+apps/api/src/result-routes.ts	53	currentKey	prisma.opticalKey.findUnique
+apps/api/src/result-routes.ts	57	allowed	prisma.school.findFirst
+apps/api/src/result-routes.ts	60	schools	prisma.school.findMany
+apps/api/src/result-routes.ts	63	rows	prisma.$queryRaw
+apps/api/src/result-routes.ts	76	rows	prisma.opticalResult.findMany
+apps/api/src/result-routes.ts	110	module/helper	prisma.$transaction
+apps/api/src/result-routes.ts	112	item	tx.opticalResult.findFirst
+apps/api/src/result-routes.ts	114	rows	tx.opticalResult.findMany
+apps/api/src/result-routes.ts	115	module/helper	tx.opticalResult.update
+apps/api/src/result-snapshot-storage.ts	7	changed	tx.$executeRaw
+apps/api/src/result-snapshot-storage.ts	13	snapshots	db.$queryRaw
+apps/api/src/result-snapshot-storage.ts	21	rows	db.$queryRaw
+apps/api/src/result-snapshot-storage.ts	29	rows	db.$queryRaw
+apps/api/src/schedule.ts	19	publisher	prisma.publisher.findFirst
+apps/api/src/schedule.ts	22	key	prisma.publishedAnswerKey.findFirst
+apps/api/src/schedule.ts	39	items	prisma.examScheduleEntry.findMany
+apps/api/src/schedule.ts	45	item	prisma.examScheduleEntry.findFirst
+apps/api/src/schedule.ts	51	GET /api/admin/exam-schedule	prisma.examScheduleEntry.findMany
+apps/api/src/schedule.ts	58	batch	prisma.scheduleImport.create
+apps/api/src/schedule.ts	59	publishers	prisma.publisher.findMany
+apps/api/src/schedule.ts	61	keys	prisma.publishedAnswerKey.findMany
+apps/api/src/schedule.ts	73	POST /api/admin/exam-schedule	prisma.$transaction
+apps/api/src/schedule.ts	74	result	tx.examScheduleEntry.createMany
+apps/api/src/schedule.ts	75	POST /api/admin/exam-schedule	tx.scheduleImport.update
+apps/api/src/schedule.ts	79	POST /api/admin/exam-schedule	prisma.scheduleImport.update
+apps/api/src/schedule.ts	81	POST /api/admin/exam-schedule	prisma.scheduleImport.update
+apps/api/src/schedule.ts	85	imports	prisma.scheduleImport.findMany
+apps/api/src/schedule.ts	86	users	prisma.user.findMany
+apps/api/src/schedule.ts	92	result	prisma.$transaction
+apps/api/src/schedule.ts	93	batch	tx.scheduleImport.findUniqueOrThrow
+apps/api/src/schedule.ts	95	remaining	tx.examScheduleEntry.count
+apps/api/src/schedule.ts	97	removed	tx.examScheduleEntry.deleteMany
+apps/api/src/schedule.ts	98	result	tx.scheduleImport.update
+apps/api/src/schedule.ts	104	GET /api/admin/publisher-aliases	prisma.publisherAlias.findMany
+apps/api/src/schedule.ts	110	PUT /api/admin/publisher-aliases	prisma.publisher.findFirst
+apps/api/src/schedule.ts	112	PUT /api/admin/publisher-aliases	prisma.publisherAlias.upsert
+apps/api/src/schedule.ts	116	DELETE /api/admin/publisher-aliases/:id	prisma.publisherAlias.delete
+apps/api/src/schedule.ts	122	entries	prisma.examScheduleEntry.findMany
+apps/api/src/schedule.ts	125	PATCH /api/admin/exam-schedule-bulk	prisma.$transaction
+apps/api/src/schedule.ts	125	PATCH /api/admin/exam-schedule-bulk	prisma.examScheduleEntry.update
+apps/api/src/schedule.ts	134	PATCH /api/admin/exam-schedule/:id	prisma.examScheduleEntry.update
+apps/api/src/schedule.ts	140	DELETE /api/admin/exam-schedule	prisma.examScheduleEntry.deleteMany
+apps/api/src/scoring-profile.ts	17	rows	prisma.scoreProfile.findMany
+apps/api/src/scoring-profile.ts	26	rows	prisma.scoreProfile.findMany
+apps/api/src/search-history.ts	10	cleanup	prisma.searchHistory.deleteMany
+apps/api/src/search-history.ts	15	POST /api/search-history	prisma.searchHistory.upsert
+apps/api/src/search-history.ts	25	GET /	prisma.searchHistory.findMany
+apps/api/src/search-history.ts	25	GET /	prisma.searchHistory.count
+apps/api/src/search-history.ts	25	GET /	prisma.searchHistory.groupBy
+apps/api/src/search-history.ts	25	GET /	prisma.searchHistory.aggregate
+apps/api/src/search-history.ts	28	DELETE /	prisma.$transaction
+apps/api/src/search-history.ts	28	DELETE /	tx.searchHistory.deleteMany
+apps/api/src/search-history.ts	28	DELETE /	tx.auditLog.create
+apps/api/src/security-routes.ts	31	user	prisma.user.findUnique
+apps/api/src/security-routes.ts	36	completedSession	prisma.$transaction
+apps/api/src/security-routes.ts	38	current	tx.user.findUniqueOrThrow
+apps/api/src/security-routes.ts	42	completedSession	tx.user.update
+apps/api/src/security-routes.ts	43	completedSession	tx.auditLog.create
+apps/api/src/security-routes.ts	49	school	prisma.school.findUnique
+apps/api/src/security-routes.ts	52	dealer	prisma.dealer.findUnique
+apps/api/src/security-routes.ts	55	trusted	prisma.trustedDevice.findUnique
+apps/api/src/security-routes.ts	66	result	prisma.$transaction
+apps/api/src/security-routes.ts	68	current	tx.user.findUniqueOrThrow
+apps/api/src/security-routes.ts	70	result	tx.user.update
+apps/api/src/security-routes.ts	71	result	tx.auditLog.create
+apps/api/src/security-routes.ts	74	POST /api/security/mfa/login	prisma.trustedDevice.create
+apps/api/src/security-routes.ts	82	POST /api/security/mfa/setup	prisma.user.updateMany
+apps/api/src/security-routes.ts	91	result	prisma.$transaction
+apps/api/src/security-routes.ts	92	current	tx.user.findUniqueOrThrow
+apps/api/src/security-routes.ts	96	changed	tx.user.updateMany
+apps/api/src/security-routes.ts	98	result	tx.authSession.updateMany
+apps/api/src/security-routes.ts	99	result	tx.trustedDevice.updateMany
+apps/api/src/security-routes.ts	100	result	tx.auditLog.create
+apps/api/src/security-routes.ts	108	user	prisma.user.findUniqueOrThrow
+apps/api/src/security-routes.ts	116	POST /api/security/mfa/step-up	prisma.$transaction
+apps/api/src/security-routes.ts	116	user	tx.user.findUniqueOrThrow
+apps/api/src/security-routes.ts	116	POST /api/security/mfa/step-up	tx.authSession.update
+apps/api/src/security-routes.ts	124	POST /api/security/mfa/recovery	prisma.$transaction
+apps/api/src/security-routes.ts	124	user	tx.user.findUniqueOrThrow
+apps/api/src/security-routes.ts	124	POST /api/security/mfa/recovery	tx.user.update
+apps/api/src/security-routes.ts	124	POST /api/security/mfa/recovery	tx.auditLog.create
+apps/api/src/security-routes.ts	131	result	prisma.$transaction
+apps/api/src/security-routes.ts	131	user	tx.user.findUniqueOrThrow
+apps/api/src/security-routes.ts	132	result	tx.user.update
+apps/api/src/security-routes.ts	133	result	tx.authSession.updateMany
+apps/api/src/security-routes.ts	133	result	tx.trustedDevice.updateMany
+apps/api/src/security-routes.ts	134	result	tx.auditLog.create
+apps/api/src/security-routes.ts	142	GET /api/security/sessions	prisma.authSession.findMany
+apps/api/src/security-routes.ts	142	GET /api/security/sessions	prisma.trustedDevice.findMany
+apps/api/src/security-routes.ts	142	GET /api/security/sessions	prisma.user.findUniqueOrThrow
+apps/api/src/security-routes.ts	147	DELETE /api/security/sessions/:id	prisma.authSession.updateMany
+apps/api/src/security-routes.ts	151	DELETE /api/security/devices/:id	prisma.trustedDevice.updateMany
+apps/api/src/security-routes.ts	156	POST /api/security/impersonation/end	prisma.$transaction
+apps/api/src/security-routes.ts	157	POST /api/security/impersonation/end	tx.$queryRaw
+apps/api/src/security-routes.ts	158	sessions	tx.authSession.findMany
+apps/api/src/security-routes.ts	159	POST /api/security/impersonation/end	tx.authSession.updateMany
+apps/api/src/security-routes.ts	160	effective	tx.user.findUnique
+apps/api/src/security-routes.ts	160	POST /api/security/impersonation/end	tx.auditLog.create
+apps/api/src/security-routes.ts	164	POST /api/security/logout	prisma.$transaction
+apps/api/src/security-routes.ts	165	POST /api/security/logout	prisma.authSession.updateMany
+apps/api/src/security-routes.ts	169	POST /api/security/logout	prisma.auditLog.create
+apps/api/src/server.ts	150	actor	prisma.user.findUnique
+apps/api/src/server.ts	152	recordAudit	prisma.auditLog.create
+apps/api/src/server.ts	339	GET /api/health	prisma.$transaction
+apps/api/src/server.ts	339	GET /api/health	tx.$executeRaw
+apps/api/src/server.ts	339	GET /api/health	tx.$queryRaw
+apps/api/src/server.ts	366	user	prisma.user.findUnique
+apps/api/src/server.ts	395	GET /api/account	prisma.dealer.findUnique
+apps/api/src/server.ts	395	GET /api/account	prisma.authSession.findUniqueOrThrow
+apps/api/src/server.ts	406	user	prisma.user.findUnique
+apps/api/src/server.ts	412	current	prisma.user.findUniqueOrThrow
+apps/api/src/server.ts	415	user	prisma.user.update
+apps/api/src/server.ts	437	user	prisma.$transaction
+apps/api/src/server.ts	437	created	tx.user.create
+apps/api/src/server.ts	438	user	tx.fmtShare.create
+apps/api/src/server.ts	452	user	prisma.$transaction
+apps/api/src/server.ts	453	candidate	tx.user.findUnique
+apps/api/src/server.ts	457	result	tx.user.updateMany
+apps/api/src/server.ts	458	user	tx.fmtShare.updateMany
+apps/api/src/server.ts	462	POST /api/auth/setup	prisma.trustedDevice.updateMany
+apps/api/src/server.ts	463	POST /api/auth/setup	prisma.user.findUniqueOrThrow
+apps/api/src/server.ts	474	current	prisma.user.findUniqueOrThrow
+apps/api/src/server.ts	476	temporaryOp	prisma.passwordOperation.findUnique
+apps/api/src/server.ts	480	result	prisma.$transaction
+apps/api/src/server.ts	482	user	tx.user.findUniqueOrThrow
+apps/api/src/server.ts	485	oldSession	tx.authSession.findUniqueOrThrow
+apps/api/src/server.ts	488	op	tx.passwordOperation.findUniqueOrThrow
+apps/api/src/server.ts	491	result	tx.user.update
+apps/api/src/server.ts	493	result	tx.auditLog.create
+apps/api/src/server.ts	518	existingUser	prisma.user.findUnique
+apps/api/src/server.ts	526	registration	prisma.registrationRequest.create
+apps/api/src/server.ts	564	application	prisma.application.create
+apps/api/src/server.ts	621	message	prisma.contactMessage.create
+apps/api/src/server.ts	673	GET /api/admin/contact-messages	prisma.contactMessage.findMany
+apps/api/src/server.ts	680	GET /api/admin/contact-messages	prisma.contactMessage.count
+apps/api/src/server.ts	681	GET /api/admin/contact-messages	prisma.contactMessage.count
+apps/api/src/server.ts	702	updated	prisma.contactMessage.update
+apps/api/src/server.ts	724	users	prisma.user.findMany
+apps/api/src/server.ts	755	GET /api/admin/audit-logs	prisma.auditLog.findMany
+apps/api/src/server.ts	762	GET /api/admin/audit-logs	prisma.auditLog.count
+apps/api/src/server.ts	775	applications	prisma.application.findMany
+apps/api/src/server.ts	791	registrations	prisma.registrationRequest.findMany
+apps/api/src/server.ts	817	users	prisma.user.findMany
+apps/api/src/server.ts	859	saved	prisma.$transaction
+apps/api/src/server.ts	861	saved	tx.$queryRaw
+apps/api/src/server.ts	862	target	tx.user.findUnique
+apps/api/src/server.ts	869	dealer	tx.dealer.findUnique
+apps/api/src/server.ts	874	dealer	tx.dealer.create
+apps/api/src/server.ts	883	saved	tx.user.update
+apps/api/src/server.ts	888	saved	tx.auditLog.create
+apps/api/src/server.ts	892	saved	tx.user.findUniqueOrThrow
+apps/api/src/server.ts	911	result	prisma.user.updateMany
+apps/api/src/server.ts	937	user	prisma.user.findFirst
+apps/api/src/server.ts	945	DELETE /api/admin/users/:id	prisma.$transaction
+apps/api/src/server.ts	946	DELETE /api/admin/users/:id	transaction.registrationRequest.deleteMany
+apps/api/src/server.ts	949	DELETE /api/admin/users/:id	transaction.user.delete
+apps/api/src/server.ts	980	target	prisma.$transaction
+apps/api/src/server.ts	982	user	tx.user.findFirst
+apps/api/src/server.ts	985	target	tx.user.update
+apps/api/src/server.ts	987	op	tx.passwordOperation.create
+apps/api/src/server.ts	988	target	tx.auditLog.create
+apps/api/src/server.ts	1015	result	prisma.$transaction
+apps/api/src/server.ts	1016	registration	transaction.registrationRequest.findUnique
+apps/api/src/server.ts	1025	result	transaction.user.create
+apps/api/src/server.ts	1039	updated	transaction.registrationRequest.update
+apps/api/src/server.ts	1071	GET /api/publishers	prisma.publisher.findMany
+apps/api/src/server.ts	1071	GET /api/publishers	prisma.publisher.count
+apps/api/src/server.ts	1072	publishers	prisma.publisher.findMany
+apps/api/src/server.ts	1086	publishers	prisma.publisher.findMany
+apps/api/src/server.ts	1120	existingPublisher	prisma.publisher.findUnique
+apps/api/src/server.ts	1126	existingRequest	prisma.publisherRequest.findFirst
+apps/api/src/server.ts	1134	requestRecord	prisma.publisherRequest.create
+apps/api/src/server.ts	1160	requests	prisma.publisherRequest.findMany
+apps/api/src/server.ts	1181	requests	prisma.publisherRequest.findMany
+apps/api/src/server.ts	1208	result	prisma.$transaction
+apps/api/src/server.ts	1209	currentRequest	transaction.publisherRequest.findUnique
+apps/api/src/server.ts	1223	existingPublisher	transaction.publisher.findUnique
+apps/api/src/server.ts	1228	publisher	transaction.publisher.create
+apps/api/src/server.ts	1235	result	transaction.publisherRequest.update
+apps/api/src/server.ts	1247	result	transaction.publisherRequest.update
+apps/api/src/server.ts	1291	existingPublisher	prisma.publisher.findUnique
+apps/api/src/server.ts	1297	publisher	prisma.$transaction
+apps/api/src/server.ts	1297	saved	tx.publisher.create
+apps/api/src/server.ts	1305	publisher	tx.auditLog.create
+apps/api/src/server.ts	1320	GET /api/admin/publishers	prisma.publisher.findMany
+apps/api/src/server.ts	1320	GET /api/admin/publishers	prisma.publisher.count
+apps/api/src/server.ts	1321	publishers	prisma.publisher.findMany
+apps/api/src/server.ts	1348	currentPublisher	prisma.publisher.findUnique
+apps/api/src/server.ts	1358	duplicate	prisma.publisher.findUnique
+apps/api/src/server.ts	1365	updated	prisma.publisher.update
+apps/api/src/server.ts	1398	publisher	prisma.publisher.findUnique
+apps/api/src/server.ts	1418	DELETE /api/admin/publishers/:id	prisma.publisher.delete
+apps/api/src/server.ts	1436	dealers	prisma.dealer.findMany
+apps/api/src/server.ts	1463	schools	prisma.school.findMany
+apps/api/src/server.ts	1506	schools	prisma.school.findMany
+apps/api/src/server.ts	1513	POST /api/schools	prisma.schoolDuplicateAttempt.create
+apps/api/src/server.ts	1532	dealer	prisma.dealer.findUnique
+apps/api/src/server.ts	1538	school	prisma.$transaction
+apps/api/src/server.ts	1538	school	tx.school.create
+apps/api/src/server.ts	1583	attempts	prisma.schoolDuplicateAttempt.findMany
+apps/api/src/server.ts	1612	updated	prisma.schoolDuplicateAttempt.update
+apps/api/src/server.ts	1644	current	prisma.school.findUnique
+apps/api/src/server.ts	1656	schools	prisma.school.findMany
+apps/api/src/server.ts	1666	updated	prisma.school.update
+apps/api/src/server.ts	1716	exams	prisma.exam.findMany
+apps/api/src/server.ts	1754	school	prisma.school.findFirst
+apps/api/src/server.ts	1760	publisher	prisma.publisher.findFirst
+apps/api/src/server.ts	1769	exam	prisma.exam.create
+apps/api/src/server.ts	1790	GET /api/answer-key-index	prisma.publishedAnswerKey.findMany
+apps/api/src/server.ts	1794	item	prisma.publishedAnswerKey.findFirst
+apps/api/src/server.ts	1836	GET /api/answer-keys	prisma.publishedAnswerKey.findMany
+apps/api/src/server.ts	1851	GET /api/answer-keys	prisma.publishedAnswerKey.count
+apps/api/src/server.ts	1868	item	prisma.publishedAnswerKey.findFirst
+apps/api/src/server.ts	1897	items	prisma.publishedAnswerKey.findMany
+apps/api/src/server.ts	1920	fileRecord	prisma.answerKeyFile.findUnique
+apps/api/src/server.ts	1941	fileRecord	prisma.answerKeyFile.findFirst
+apps/api/src/server.ts	1975	POST /api/admin/exam-definitions	prisma.publisher.findFirst
+apps/api/src/server.ts	1976	record	prisma.$transaction
+apps/api/src/server.ts	1978	record	tx.$executeRaw
+apps/api/src/server.ts	1979	record	tx.publishedAnswerKey.findFirst
+apps/api/src/server.ts	1980	record	tx.publishedAnswerKey.create
+apps/api/src/server.ts	2018	receipt	prisma.answerKeyImportReceipt.findUnique
+apps/api/src/server.ts	2021	existing	prisma.publishedAnswerKey.findFirst
+apps/api/src/server.ts	2022	existing	prisma.publishedAnswerKey.findUnique
+apps/api/src/server.ts	2032	publisher	prisma.publisher.findFirst
+apps/api/src/server.ts	2097	updated	prisma.$transaction
+apps/api/src/server.ts	2098	updated	transaction.$executeRaw
+apps/api/src/server.ts	2098	receipt	transaction.answerKeyImportReceipt.findUnique
+apps/api/src/server.ts	2098	updated	transaction.publishedAnswerKey.findUniqueOrThrow
+apps/api/src/server.ts	2101	updated	transaction.$executeRaw
+apps/api/src/server.ts	2102	latest	transaction.publishedAnswerKey.findUnique
+apps/api/src/server.ts	2103	updated	transaction.$executeRaw
+apps/api/src/server.ts	2104	duplicate	transaction.publishedAnswerKey.findFirst
+apps/api/src/server.ts	2107	latest	transaction.publishedAnswerKey.findUnique
+apps/api/src/server.ts	2109	latestKey	transaction.opticalKey.findUnique
+apps/api/src/server.ts	2112	updated	transaction.opticalResult.count
+apps/api/src/server.ts	2127	record	transaction.publishedAnswerKey.create
+apps/api/src/server.ts	2128	record	transaction.publishedAnswerKey.update
+apps/api/src/server.ts	2130	updated	transaction.answerKeyFile.deleteMany
+apps/api/src/server.ts	2133	updated	transaction.answerKeyFile.createMany
+apps/api/src/server.ts	2136	updated	transaction.answerKeyImportReceipt.create
+apps/api/src/server.ts	2160	row	prisma.answerKeyImportReceipt.findFirst
+apps/api/src/server.ts	2173	answerKey	prisma.publishedAnswerKey.findUnique
+apps/api/src/server.ts	2182	DELETE /api/admin/answer-keys/:id	prisma.publishedAnswerKey.delete
+apps/api/src/store-core.ts	34	validateStoreChanges	db.storeCategory.findMany
+apps/api/src/store-core.ts	34	validateStoreChanges	db.storeBrand.findMany
+apps/api/src/store-core.ts	34	validateStoreChanges	db.storeProduct.findMany
+apps/api/src/store-core.ts	41	applyStoreChanges	db.storeProduct.update
+apps/api/src/store-core.ts	41	applyStoreChanges	db.storeProduct.create
+apps/api/src/store-routes.ts	23	audit	tx.auditLog.create
+apps/api/src/store-routes.ts	24	GET /	prisma.storeSettings.findUnique
+apps/api/src/store-routes.ts	24	GET /	prisma.storeCategory.findMany
+apps/api/src/store-routes.ts	24	GET /	prisma.storeBrand.findMany
+apps/api/src/store-routes.ts	24	GET /	prisma.storeProduct.count
+apps/api/src/store-routes.ts	25	PATCH /settings	prisma.$transaction
+apps/api/src/store-routes.ts	25	value	tx.storeSettings.upsert
+apps/api/src/store-routes.ts	26	GET /products	prisma.storeProduct.findMany
+apps/api/src/store-routes.ts	26	GET /products	prisma.storeProduct.count
+apps/api/src/store-routes.ts	27	all	prisma.storeProduct.findMany
+apps/api/src/store-routes.ts	28	POST /products	prisma.$transaction
+apps/api/src/store-routes.ts	28	p	tx.storeProduct.create
+apps/api/src/store-routes.ts	29	PATCH /products/:id	prisma.$transaction
+apps/api/src/store-routes.ts	29	p	tx.storeProduct.findUnique
+apps/api/src/store-routes.ts	29	PATCH /products/:id	tx.storeProduct.findUnique
+apps/api/src/store-routes.ts	34	result	prisma.$transaction
+apps/api/src/store-routes.ts	34	result	tx.$executeRaw
+apps/api/src/store-routes.ts	39	products	prisma.storeProduct.findMany
+apps/api/src/store-routes.ts	42	module/helper	prisma.$transaction
+apps/api/src/store-routes.ts	42	parent	tx.storeCategory.findUnique
+apps/api/src/store-routes.ts	42	saved	tx.storeCategory.create
+apps/api/src/store-routes.ts	42	saved	tx.storeCategory.update
+apps/api/src/store-routes.ts	43	module/helper	prisma.$transaction
+apps/api/src/store-routes.ts	43	saved	tx.storeBrand.create
+apps/api/src/store-routes.ts	43	saved	tx.storeBrand.update
+apps/api/src/store-routes.ts	47	GET /status	prisma.storeSettings.findUnique
+apps/api/src/store-routes.ts	48	module/helper	prisma.storeSettings.findUnique
+apps/api/src/store-routes.ts	50	GET /products	prisma.storeProduct.findMany
+apps/api/src/store-routes.ts	50	GET /products	prisma.storeProduct.count
+apps/api/src/store-routes.ts	51	p	prisma.storeProduct.findFirst
+apps/api/src/store-routes.ts	51	related	prisma.storeProduct.findMany
+apps/api/src/store-routes.ts	52	brand	prisma.storeBrand.findFirst
+apps/api/src/store-routes.ts	52	GET /brands/:slug	prisma.storeProduct.findMany
+apps/api/src/store-routes.ts	52	GET /brands/:slug	prisma.storeProduct.count
+apps/api/src/student-number-access.ts	16	school	prisma.school.findFirst
+apps/api/src/student-number-access.ts	41	school	prisma.school.findFirst
+apps/api/src/student-number-access.ts	42	settings	prisma.schoolResultYear.findUnique
+apps/api/src/student-portal.ts	40	school	prisma.school.findFirst
+apps/api/src/student-portal.ts	47	settings	prisma.schoolResultYear.findUnique
+apps/api/src/student-portal.ts	48	issues	prisma.portalMatchIssue.findMany
+apps/api/src/student-portal.ts	54	PATCH /settings	prisma.$transaction
+apps/api/src/student-portal.ts	55	PATCH /settings	tx.$executeRaw
+apps/api/src/student-portal.ts	56	PATCH /settings	tx.schoolResultYear.upsert
+apps/api/src/student-portal.ts	57	PATCH /settings	tx.school.update
+apps/api/src/student-portal.ts	64	POST /years/close	prisma.$transaction
+apps/api/src/student-portal.ts	65	POST /years/close	tx.$executeRaw
+apps/api/src/student-portal.ts	66	POST /years/close	tx.schoolResultYear.upsert
+apps/api/src/student-portal.ts	67	POST /years/close	tx.studentPortal.updateMany
+apps/api/src/student-portal.ts	75	codes	prisma.$transaction
+apps/api/src/student-portal.ts	76	codes	tx.$executeRaw
+apps/api/src/student-portal.ts	77	config	tx.schoolResultYear.findUnique
+apps/api/src/student-portal.ts	79	rows	tx.studentPortal.findMany
+apps/api/src/student-portal.ts	83	codes	tx.studentPortal.update
+apps/api/src/student-portal.ts	92	portal	prisma.studentPortal.findFirst
+apps/api/src/student-portal.ts	95	POST /students/:id/rotate	prisma.$transaction
+apps/api/src/student-portal.ts	96	POST /students/:id/rotate	tx.$executeRaw
+apps/api/src/student-portal.ts	97	config	tx.schoolResultYear.findUnique
+apps/api/src/student-portal.ts	99	POST /students/:id/rotate	tx.studentPortal.update
+apps/api/src/student-portal.ts	106	rows	prisma.opticalResult.findMany
+apps/api/src/student-portal.ts	109	outcomes	prisma.$transaction
+apps/api/src/student-portal.ts	112	current	tx.opticalResult.findFirst
+apps/api/src/student-portal.ts	120	GET /schools	prisma.school.findMany
+apps/api/src/student-portal.ts	123	PATCH /schools/:id/sharing	prisma.$transaction
+apps/api/src/student-portal.ts	124	school	tx.school.findFirst
+apps/api/src/student-portal.ts	126	PATCH /schools/:id/sharing	tx.school.update
+apps/api/src/student-portal.ts	127	PATCH /schools/:id/sharing	tx.auditLog.create
+apps/api/src/student-portal.ts	130	rows	prisma.opticalResult.findMany
+apps/api/src/student-portal.ts	133	rows	prisma.studentPortal.findMany
+apps/api/src/student-portal.ts	139	outcomes	prisma.$transaction
+apps/api/src/student-portal.ts	142	result	tx.opticalResult.findFirst
+apps/api/src/student-portal.ts	154	rows	prisma.$transaction
+apps/api/src/student-portal.ts	154	rows	tx.school.findFirst
+apps/api/src/student-portal.ts	154	portals	tx.studentPortal.findMany
+apps/api/src/student-portal.ts	154	rows	tx.studentPortal.update
+apps/api/src/student-portal.ts	154	rows	tx.auditLog.create
+apps/api/src/student-portal.ts	155	school	prisma.school.findUnique
+apps/api/src/student-portal.ts	158	DELETE /students/:id	prisma.$transaction
+apps/api/src/student-portal.ts	158	portal	tx.studentPortal.findFirst
+apps/api/src/student-portal.ts	158	DELETE /students/:id	tx.studentPortal.update
+apps/api/src/student-portal.ts	158	DELETE /students/:id	tx.auditLog.create
+apps/api/src/student-portal.ts	162	schools	prisma.school.findMany
+apps/api/src/student-portal.ts	169	matches	prisma.studentPortal.findMany
+apps/api/src/student-portal.ts	185	school	prisma.school.findFirst
+apps/api/src/student-portal.ts	192	dates	prisma.publishedAnswerKey.findMany
+apps/api/src/student-portal.ts	197	checkPortalAccess	prisma.school.findUnique
+apps/api/src/student-portal.ts	198	checkPortalAccess	prisma.schoolResultYear.findUnique
+apps/api/src/student-portal.ts	202	portal	prisma.studentPortal.findFirst
+apps/api/src/student-portal.ts	205	dates	prisma.publishedAnswerKey.findMany
+apps/api/src/student-portal.ts	213	e	prisma.studentEnrollment.findFirst
+apps/api/src/student-portal.ts	222	dates	prisma.publishedAnswerKey.findMany
+apps/api/src/student-portal.ts	232	GET /session	prisma.school.findUniqueOrThrow
+apps/api/src/student-portal.ts	232	GET /session	prisma.schoolResultYear.findUnique
+apps/api/src/student-portal.ts	237	school	prisma.school.findFirst
+apps/api/src/student-portal.ts	239	settings	prisma.schoolResultYear.findUnique
+apps/api/src/student-portal.ts	246	settings	prisma.schoolResultYear.findUnique
+apps/api/src/student-portal.ts	256	POST /assistant	prisma.studentEnrollment.findUniqueOrThrow
+apps/api/src/student-roster.ts	16	rows	db.$queryRaw
+apps/api/src/student-roster.ts	35	rosterContext	db.studentEnrollment.findMany
+apps/api/src/student-roster.ts	35	rosterContext	db.studentEnrollment.findMany
+apps/api/src/student-roster.ts	41	portals	db.studentPortal.findMany
+apps/api/src/student-roster.ts	44	linkEvaluatedStudent	db.studentResultAccess.upsert
+apps/api/src/student-roster.ts	45	linkEvaluatedStudent	db.studentPortal.updateMany
+apps/api/src/student-services.ts	16	access	prisma.studentResultAccess.findMany
+apps/api/src/student-services.ts	19	rows	prisma.opticalResult.findMany
+apps/api/src/student-services.ts	30	studentAnnouncements	prisma.announcement.findMany
+apps/api/src/student-services.ts	34	school	prisma.school.findFirst
+apps/api/src/student-welcome.ts	7	rows	prisma.$queryRaw
+apps/api/src/support.ts	28	row	prisma.supportTicket.findFirst
+apps/api/src/support.ts	35	GET /api/support	prisma.supportTicket.findMany
+apps/api/src/support.ts	35	GET /api/support	prisma.supportTicket.count
+apps/api/src/support.ts	54	ticket	prisma.supportTicket.create
+apps/api/src/support.ts	60	row	prisma.supportTicket.findUniqueOrThrow
+apps/api/src/support.ts	74	POST /api/support/:id/read	prisma.supportTicket.updateMany
+apps/api/src/support.ts	81	POST /api/support/:id/reply	prisma.$transaction
+apps/api/src/support.ts	82	POST /api/support/:id/reply	tx.$queryRaw
+apps/api/src/support.ts	83	old	tx.supportTicket.findUniqueOrThrow
+apps/api/src/support.ts	84	POST /api/support/:id/reply	tx.supportUpdate.create
+apps/api/src/support.ts	85	POST /api/support/:id/reply	tx.supportTicket.update
+apps/api/src/system-center.ts	30	flushSystemEvents	prisma.systemEvent.createMany
+apps/api/src/system-center.ts	36	retentionTimer	prisma.systemEvent.deleteMany
+apps/api/src/system-center.ts	36	retentionTimer	prisma.analyticsVisitor.deleteMany
+apps/api/src/system-center.ts	36	retentionTimer	prisma.analyticsMetric.deleteMany
+apps/api/src/system-center.ts	77	db	prisma.$queryRaw
+apps/api/src/system-center.ts	84	migrations	prisma.$queryRaw
+apps/api/src/system-center.ts	92	usage	prisma.publisher.count
+apps/api/src/system-center.ts	92	usage	prisma.school.count
+apps/api/src/system-center.ts	92	usage	prisma.exam.count
+apps/api/src/system-center.ts	92	usage	prisma.publishedAnswerKey.count
+apps/api/src/system-center.ts	92	usage	prisma.uploadBatch.count
+apps/api/src/system-center.ts	92	usage	prisma.answerKeyFile.count
+apps/api/src/system-center.ts	92	usage	prisma.user.count
+apps/api/src/system-center.ts	92	usage	prisma.opticalResult.count
+apps/api/src/system-center.ts	92	usage	prisma.publishedAnswerKey.groupBy
+apps/api/src/system-center.ts	92	usage	prisma.opticalResult.groupBy
+apps/api/src/system-center.ts	93	usage	prisma.publisher.findMany
+apps/api/src/system-center.ts	93	usage	prisma.school.findMany
+apps/api/src/system-center.ts	93	usage	prisma.$queryRaw
+apps/api/src/system-center.ts	98	recent	prisma.systemEvent.findMany
+apps/api/src/system-center.ts	99	GET /	prisma.ipRestriction.findMany
+apps/api/src/system-center.ts	106	POST /restrictions	prisma.ipRestriction.create
+apps/api/src/system-center.ts	108	DELETE /restrictions/:id	prisma.ipRestriction.updateMany
+apps/api/src/temporary-access.ts	21	rows	prisma.temporaryAccess.findMany
+apps/api/src/temporary-access.ts	22	GET /dealers	prisma.dealer.findMany
+apps/api/src/temporary-access.ts	29	grant	prisma.$transaction
+apps/api/src/temporary-access.ts	30	grant	tx.dealer.findFirst
+apps/api/src/temporary-access.ts	31	user	tx.user.create
+apps/api/src/temporary-access.ts	32	saved	tx.temporaryAccess.create
+apps/api/src/temporary-access.ts	33	grant	tx.auditLog.create
+apps/api/src/temporary-access.ts	37	locked	tx.$queryRaw
+apps/api/src/temporary-access.ts	37	grant	tx.temporaryAccess.findUnique
+apps/api/src/temporary-access.ts	40	saved	prisma.$transaction
+apps/api/src/temporary-access.ts	43	saved	tx.dealer.findFirst
+apps/api/src/temporary-access.ts	44	saved	tx.user.update
+apps/api/src/temporary-access.ts	45	result	tx.temporaryAccess.update
+apps/api/src/temporary-access.ts	48	saved	tx.authSession.updateMany
+apps/api/src/temporary-access.ts	49	saved	tx.auditLog.create
+apps/api/src/temporary-access.ts	56	saved	prisma.$transaction
+apps/api/src/temporary-access.ts	59	result	tx.temporaryAccess.update
+apps/api/src/temporary-access.ts	60	saved	tx.authSession.updateMany
+apps/api/src/temporary-access.ts	61	saved	tx.auditLog.create
+apps/api/src/temporary-access.ts	71	session	prisma.$transaction
+apps/api/src/temporary-access.ts	73	found	tx.$queryRaw
+apps/api/src/temporary-access.ts	73	found	tx.$queryRaw
+apps/api/src/temporary-access.ts	74	grant	tx.temporaryAccess.findUnique
+apps/api/src/temporary-access.ts	77	used	tx.temporaryAccess.updateMany
+apps/api/src/temporary-access.ts	79	session	tx.user.update
+apps/api/src/temporary-dealer.ts	9	assertTemporaryDealer	db.temporaryAccess.findUnique
+apps/api/src/temporary-dealer.ts	10	assertTemporaryDealer	db.authSession.findUnique
+apps/api/src/txt-archive-routes.ts	26	rows	prisma.opticalTxtFile.findMany
+apps/api/src/txt-archive-routes.ts	35	row	prisma.opticalTxtFile.findFirst
+apps/api/src/txt-archive-routes.ts	49	saved	prisma.$transaction
+apps/api/src/txt-archive-routes.ts	49	saved	tx.$executeRaw
+apps/api/src/txt-archive-routes.ts	49	previous	tx.opticalTxtFile.findFirst
+apps/api/src/txt-archive-routes.ts	49	saved	tx.opticalTxtFile.create
+apps/api/src/txt-archive-routes.ts	54	removed	prisma.opticalTxtFile.updateMany
+apps/api/src/txt-archive.ts	19	rows	prisma.opticalTxtFile.findMany

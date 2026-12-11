@@ -12,7 +12,7 @@ test("şifre sıfırlanınca eski JWT reddedilir; yeni oturum kabul edilir", asy
   const original = prisma.user.findUnique,originalSession=prisma.authSession.findUnique;
   prisma.user.findUnique = (async () => ({ id:"test-user", role: "DEALER", active: true, dealerId: "unit-dealer", dealer:{active:true}, schoolId: null, passwordHash })) as any;
   try {
-    prisma.authSession.findUnique=(async()=>({id:"session",userId:"test-user",role:"DEALER",credentialVersion:credentialVersion(passwordHash),expiresAt:new Date(Date.now()+3600000),revokedAt:null}))as any;
+    prisma.authSession.findUnique=(async()=>({user:await prisma.user.findUnique({} as any),id:"session",userId:"test-user",role:"DEALER",credentialVersion:credentialVersion(passwordHash),expiresAt:new Date(Date.now()+3600000),revokedAt:null}))as any;
     const token = () => jwt.sign({ jti:"session", role: "DEALER", credentialVersion: credentialVersion(passwordHash) }, env.JWT_SECRET, { subject: "test-user", expiresIn: "1h" });
     const check = async (value: string) => {
       let code = 200, allowed = false;
@@ -35,7 +35,7 @@ test("yönetici oluşturduğu hesap şifre belirlemeden yönetim uçlarına eri�
   const original = prisma.user.findUnique,originalSession=prisma.authSession.findUnique;
   prisma.user.findUnique = (async () => ({ id:"new-user", role: "DEALER", active: true, dealerId: "unit-dealer", dealer:{active:true}, schoolId: null, passwordHash: hash, mustChangePassword: true })) as any;
   try {
-    prisma.authSession.findUnique=(async()=>({id:"session",userId:"new-user",role:"DEALER",credentialVersion:credentialVersion(hash),expiresAt:new Date(Date.now()+3600000),revokedAt:null}))as any;
+    prisma.authSession.findUnique=(async()=>({user:await prisma.user.findUnique({} as any),id:"session",userId:"new-user",role:"DEALER",credentialVersion:credentialVersion(hash),expiresAt:new Date(Date.now()+3600000),revokedAt:null}))as any;
     const token = jwt.sign({ jti:"session", role: "DEALER", credentialVersion: credentialVersion(hash) }, env.JWT_SECRET, { subject: "new-user", expiresIn: "1h" });
     const check = async (path: string, method: string) => {
       let code = 200, allowed = false;
@@ -58,7 +58,7 @@ test("üye oturumu yalnız kendi hesabına ve araç yetkisine erişir", async ()
   const original=prisma.user.findUnique,originalSession=prisma.authSession.findUnique;
   prisma.user.findUnique=(async()=>({id:"member-user",role:"MEMBER",active:true,dealerId:null,schoolId:null,emailVerifiedAt:new Date(),passwordHash}))as any;
   try{
-    prisma.authSession.findUnique=(async()=>({id:"member-session",userId:"member-user",role:"MEMBER",credentialVersion:credentialVersion(passwordHash),expiresAt:new Date(Date.now()+3600000),revokedAt:null}))as any;
+    prisma.authSession.findUnique=(async()=>({user:await prisma.user.findUnique({} as any),id:"member-session",userId:"member-user",role:"MEMBER",credentialVersion:credentialVersion(passwordHash),expiresAt:new Date(Date.now()+3600000),revokedAt:null}))as any;
     const token=jwt.sign({jti:"member-session",role:"MEMBER",credentialVersion:credentialVersion(passwordHash)},env.JWT_SECRET,{subject:"member-user",expiresIn:"1h"});
     const check=async(path:string,method:string)=>{
       let code=200,allowed=false;

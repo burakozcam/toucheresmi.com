@@ -5,7 +5,7 @@ import fs from 'node:fs/promises';
 import path from 'node:path';
 import {env} from './config';
 import {studentZip} from './report-zip';
-import {withResultSnapshots} from "./result-snapshot-storage";
+import {resultListMetadata,withResultSnapshots} from "./result-snapshot-storage";
 import { resultRankings } from "./result-rankings";
 import {indexResultCodes} from "./public-result-codes";
 import { dealerPermission, schoolScope, activity } from "./dealer-policy";
@@ -49,7 +49,7 @@ export async function examView(schoolId:string,keyId:string,publishedOnly=false,
  const benchmarks=reportBenchmarks(cohorts);
  mark("benchmarks");
  // Exact ranks/participation are allowed; suppress small cross-institution means that can expose a peer's score.
- const safeMean=(value:any)=>value.count>=5&&cohorts.length>=2?value:{...value,score:null,lessons:{}};
+ const safeMean=(value:any)=>value.count>=5&&cohorts.length>=2?value:{...value,score:null,lessons:{},percentages:{}};
  const currentKey=await prisma.opticalKey.findUnique({where:{id:keyId},select:{questions:true,penalty:true}});let stale=true;try{stale=!currentKey||keyFingerprint(currentKey.questions,currentKey.penalty)!==view.keyFingerprint;}catch{}
  return {...view,keyId,answerKeyStatus:{stale,resultFingerprint:view.keyFingerprint},rankings,generalCount,benchmarks:{all:safeMean(benchmarks.all),grades:Object.fromEntries(Object.entries(benchmarks.grades).map(([g,v])=>[g,safeMean(v)]))}};
 }
@@ -61,7 +61,7 @@ resultRouter.get("/result-catalog",wrap(async(req,res)=>{
  if(schools.length>1000)throw new SecurityError(422,'Rapor kataloğu 1.000 kurum sınırını aşıyor. Kurum kapsamını yöneticiyle daraltın.');
  if(!schools.length){res.json({schools:[],exams:[]});return;}
  const rows=await prisma.$queryRaw<Array<{id:string;schoolId:string;name:string;publisher:string;grade:number|null;uploadCount:bigint;createdAt:Date}>>(Prisma.sql`
-  SELECT k.id,r."schoolId",COALESCE(p."examName",k.name) AS name,COALESCE(pub.name,'') AS publisher,p.grade,
+  SELECT k.id,r."schoolId",COALESCE(p."examName",k."institutionTitle",k.name) AS name,COALESCE(pub.name,'') AS publisher,p.grade,
          COUNT(*) AS "uploadCount",MAX(r."createdAt") AS "createdAt"
   FROM "OpticalResult" r JOIN "OpticalKey" k ON k.id=r."keyId"
   LEFT JOIN "PublishedAnswerKey" p ON p.id=k."publicationId" LEFT JOIN "Publisher" pub ON pub.id=p."publisherId"
@@ -73,8 +73,9 @@ resultRouter.get("/result-catalog",wrap(async(req,res)=>{
  res.json({schools,exams:[...exams.values()]});
 }));
 resultRouter.get("/result-exams",wrap(async(req,res)=>{const schoolId=z.string().min(1).parse(req.query.schoolId);if(!await allowed(req,schoolId)){res.status(403).json({error:"Kurum erişimi yok."});return;}
- const rows=await withResultSnapshots(prisma,await prisma.opticalResult.findMany({where:{schoolId,nextRevision:null},omit:{snapshot:true},include:{key:{include:{publication:{select:{examName:true,publisher:{select:{name:true}}}}}}},orderBy:{createdAt:"desc"}}));
- const grouped=new Map<string,any>();for(const row of rows.filter(r=>!isDeleted(r.snapshot))){const snapshot=row.snapshot as any;const current=grouped.get(row.keyId);if(current){current.uploadCount++;continue;}grouped.set(row.keyId,{id:row.keyId,name:row.key.publication?.examName??snapshot.keyName,publisher:row.key.publication?.publisher?.name??"",createdAt:row.createdAt,uploadCount:1});}res.json([...grouped.values()]);
+ const rows=await prisma.opticalResult.findMany({where:{schoolId,nextRevision:null},select:{id:true,keyId:true,createdAt:true,key:{select:{name:true,publication:{select:{examName:true,publisher:{select:{name:true}}}}}}},orderBy:{createdAt:"desc"}});
+ const metadata=await resultListMetadata(prisma,rows.map(row=>row.id),true);
+ const grouped=new Map<string,any>();for(const row of rows.filter(r=>!metadata.get(r.id)?.deletedAt)){const current=grouped.get(row.keyId);if(current){current.uploadCount++;continue;}grouped.set(row.keyId,{id:row.keyId,name:row.key.publication?.examName??metadata.get(row.id)?.keyName??row.key.name,publisher:row.key.publication?.publisher?.name??"",createdAt:row.createdAt,uploadCount:1});}res.json([...grouped.values()]);
 }));
 resultRouter.get("/result-exams/:id",wrap(async(req,res)=>{const schoolId=z.string().min(1).parse(req.query.schoolId);if(!await allowed(req,schoolId)){res.status(403).json({error:"Kurum erişimi yok."});return;}const view=await examView(schoolId,String(req.params.id));if(!view){res.status(404).json({error:"Kayıtlı sınav sonucu yok."});return;}res.json(safeSnapshot(view));}));
 resultRouter.get("/result-exams/:id/access-codes",wrap(async(req,res)=>{
@@ -84,7 +85,7 @@ resultRouter.get("/result-exams/:id/access-codes",wrap(async(req,res)=>{
  res.setHeader("Cache-Control","private, no-store");res.json(view.data.students.map(s=>({studentId:s.id,name:s.name,studentNo:s.studentNo,branch:s.branch,accessCode:studentReportAccessCode(schoolId,keyId,s)})));
 }));
 const optionsSchema=z.object({schoolId:z.string().min(1),kind:z.enum(["cards","school","classes"]).default("cards"),order:z.enum(["score","name"]).default("score"),showSiteAddress:z.enum(["true","false"]).default("true"),showSchoolParticipation:z.enum(["true","false"]).default("true"),showGeneralParticipation:z.enum(["true","false"]).default("true"),hideIdentity:z.enum(["true","false"]).default("true"),grade:z.string().regex(/^\d{1,2}$/).optional(),templateId:z.string().optional(),branch:z.string().optional(),studentId:z.string().optional(),progress:z.enum(["frames"]).optional(),format:z.enum(["pdf","xlsx","zip"]).default("pdf")});
-resultRouter.get("/result-exams/:id/export",wrap(async(req,res)=>{const input=optionsSchema.parse(req.query);if(!await allowed(req,input.schoolId)){res.status(403).json({error:"Kurum erişimi yok."});return;}const view=await examView(input.schoolId,String(req.params.id));if(!view){res.status(404).json({error:"Sonuç bulunamadı."});return;}if(view.answerKeyStatus.stale)view.keyName+=' · Önceki cevap anahtarı revizyonu';await dealerPermission(req.user!,"canExport");reportTemplate(input.kind,input.templateId);const options:ReportOptions={...input,showSiteAddress:input.showSiteAddress==="true",showSchoolParticipation:input.showSchoolParticipation==="true",showGeneralParticipation:input.showGeneralParticipation==="true",hideIdentity:input.hideIdentity==="true"};if(!selectedStudents(view,options).length){res.status(400).json({error:"Seçilen öğrenci veya sınıf için sonuç yok."});return;}res.setHeader("Cache-Control","private, no-store");
+resultRouter.get("/result-exams/:id/export",wrap(async(req,res)=>{const input=optionsSchema.parse(req.query);if(!await allowed(req,input.schoolId)){res.status(403).json({error:"Kurum erişimi yok."});return;}const view=await examView(input.schoolId,String(req.params.id));if(!view){res.status(404).json({error:"Sonuç bulunamadı."});return;}if(view.answerKeyStatus.stale)view.keyName+=' · Önceki cevap anahtarı revizyonu';await dealerPermission(req.user!,"canExport");reportTemplate(input.kind,input.templateId);const options:ReportOptions={...input,showSiteAddress:input.showSiteAddress==="true",showSchoolParticipation:input.showSchoolParticipation==="true",showGeneralParticipation:input.showGeneralParticipation==="true",hideIdentity:req.user!.role==="SCHOOL_ADMIN"||input.hideIdentity==="true"};if(!selectedStudents(view,options).length){res.status(400).json({error:"Seçilen öğrenci veya sınıf için sonuç yok."});return;}res.setHeader("Cache-Control","private, no-store");
  if(input.format==="zip"){
   if(input.kind!=="cards"){res.status(400).json({error:"ZIP yalnız öğrenci karneleri için kullanılabilir."});return;}
   const controller=new AbortController();const abort=()=>controller.abort();res.once("close",abort);
@@ -100,7 +101,7 @@ resultRouter.get("/result-exams/:id/export",wrap(async(req,res)=>{const input=op
   }catch(error){if(framed){if(!res.destroyed){res.write(reportFrame('E',{error:'Öğrenci karneleri hazırlanamadı. Bağlantınızı ve erişim yetkinizi kontrol edip yeniden deneyin.'}));res.end();}return;}throw error;}finally{res.removeListener("close",abort);if(directory)await fs.rm(directory,{recursive:true,force:true});}return;
  }
  if(input.format==="pdf"){const bytes=await reportPdf(await enrichReportView(view),options);await dealerPermission(req.user!,"canExport");await activity(prisma,req.user!,"REPORT_PDF",{schoolId:input.schoolId,keyId:String(req.params.id),studentCount:selectedStudents(view,options).length});res.attachment("sinav-sonuclari.pdf").type("application/pdf").send(bytes);return;}const xlsx=require("xlsx"),book=xlsx.utils.book_new();const branches=input.kind==="classes"?[...new Set(selectedStudents(view,options).map(s=>s.branch))]:[input.branch];for(const [i,branch]of branches.entries())xlsx.utils.book_append_sheet(book,xlsx.utils.aoa_to_sheet(reportExcelRows(view,{...options,branch})),input.kind==="classes"?`${i+1}-${branch}`.replace(/[\\/?:*\[\]]/g,"-").slice(0,31):"Sonuçlar");
- if(input.kind==="cards"){const outcomes=[["Öğrenci No","Ders","Soru","Öğrenci Cevabı","Doğru Cevap","Kazanım Kodu","Kazanım"]];for(const s of selectedStudents(view,options))view.data.questions.forEach((q,i)=>outcomes.push([input.hideIdentity==="true"&&/^\d{11}$/.test(s.studentNo??s.id)?"***********":s.studentNo??s.id,q.lesson,String(q.number),s.answers[i],q.answer,q.outcomeCode??"",q.outcomeName??""]));xlsx.utils.book_append_sheet(book,xlsx.utils.aoa_to_sheet(outcomes),"Kazanımlar");}
+ if(input.kind==="cards"){const outcomes=[["Öğrenci No","Ders","Soru","Öğrenci Cevabı","Doğru Cevap","Kazanım Kodu","Kazanım"]];for(const s of selectedStudents(view,options))view.data.questions.forEach((q,i)=>outcomes.push([options.hideIdentity&&/^\d{11}$/.test(s.studentNo??s.id)?"***********":s.studentNo??s.id,q.lesson,String(q.number),s.answers[i],q.answer,q.outcomeCode??"",q.outcomeName??""]));xlsx.utils.book_append_sheet(book,xlsx.utils.aoa_to_sheet(outcomes),"Kazanımlar");}
  await dealerPermission(req.user!,"canExport");await activity(prisma,req.user!,"REPORT_EXCEL",{schoolId:input.schoolId,keyId:String(req.params.id),studentCount:selectedStudents(view,options).length});
  res.attachment("sinav-sonuclari.xlsx").type("application/vnd.openxmlformats-officedocument.spreadsheetml.sheet").send(xlsx.write(book,{type:"buffer",bookType:"xlsx"}));
 }));
