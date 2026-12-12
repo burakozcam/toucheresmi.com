@@ -344,6 +344,11 @@ function rollback(c,dir){
  restart(settings);console.log('Önceki API/Web dosyaları birlikte geri yüklendi. DB, storage, nodevenv ve kullanıcı dosyaları korunur. Önceki sürüm için health check yapın.');
 }
 
+function cacheLockRecoveryReady(probe = spawnSync) {
+  const result = probe('python3', ['-I', '-c', 'import fcntl, os, sys\nassert sys.platform == "linux"\nwith open("/proc/sys/kernel/random/boot_id") as f: assert f.read().strip()\nwith open("/proc/self/stat") as f: assert len(f.read().rsplit(")", 1)[1].split()) > 19\n'], { encoding: 'utf8', timeout: 5000 });
+  need(!result.error && result.status === 0, 'Public cache kilit kurtarması için Linux /proc ve Python3 fcntl gerekli. API çalışma ortamının PATH/izinlerini kontrol edin; canlı dosyalar değiştirilmedi.');
+}
+
 function deploymentPreflight(c, settings) {
   for (const name of ['api', 'web']) {
     const app = c[name];
@@ -364,6 +369,7 @@ function deploymentPreflight(c, settings) {
   const expected=json(path.join(c.source,'package.json')).version;
   for(const name of ['web','api']) need(json(path.join(c.source,'apps',name,'package.json')).version===expected,`${name}: uygulama sürümü ana proje sürümüyle eşleşmiyor.`);
   need(json(path.join(c.source,'package-lock.json')).packages?.['']?.version===expected, 'package-lock sürümü ana proje sürümüyle eşleşmiyor; kilit dosyalarını birlikte güncelleyin.');
+  cacheLockRecoveryReady();
   if(c.source===SERVER.source)sourceState(c.source);
   console.log(`Ön kontrol başarılı: Node.js 22, API/Web sürümü ${expected}, diskler: ${spaces.join('; ')}.`);
 }
@@ -413,7 +419,7 @@ function deploy(c = SERVER, execute = run, afterRestart) {
   }
 }
 
-module.exports = { SERVER, PDF_FILES, deploy, run, sourceCommitPrefix, sourceCommitHash, deploymentPreflight, sourceState, backupRelease, rollback, stageSource, build, artifacts, liveSettings, lockedDependencies, databaseReady, transferPlan, transfer, quarantineRouteCache, restart };
+module.exports = { SERVER, PDF_FILES, deploy, run, sourceCommitPrefix, sourceCommitHash, deploymentPreflight, cacheLockRecoveryReady, sourceState, backupRelease, rollback, stageSource, build, artifacts, liveSettings, lockedDependencies, databaseReady, transferPlan, transfer, quarantineRouteCache, restart };
 if (require.main === module) {
   try {
     need(path.resolve(__dirname, '..') === SERVER.source, `Bu komut yalnız ${SERVER.source} deposunda çalıştırılmalı.`);

@@ -1,5 +1,13 @@
 # KurumsalSınav — Değişiklik kaydı
 
+## v1.7.5 — 12 Aralık 2026
+
+- Merkezi açık/koyu tema tokenları, semantik işlem butonları, ayar switchleri, renkli bölüm/durum/boş ekran bileşenleri; mevcut sayfa, panel ve iframe yüzeylerine ortak uygulama.
+- Kurum yönetimi kompakt liste ve bağımsız iletişim, giriş adresi, şifre, aktiflik ve 11 izin bölümü. Şifre düğmesi alanın yanında; alan içi Türkçe hata ve sıfırlama onayı. PATCH yalnız ilgili alanları gönderir; değişen izinleri mevcut transaction kilidinde birleştirir. Eski PUT ve MFA/oturum kuralları korunur.
+- Kompakt iş kategorileri, veri temelli öğrenci koç yüzeyi, gerçek PDF motorundan yedi karne önizlemesi ve sınırlandırılmış seçim düzeni. İşlevsiz üst panel işlem düğmesi kaldırıldı; mevcut kurum bilgi düzenleyicisine hedefli geçiş.
+- Öğrenci girişinde açık kullanıcı isteğiyle Konumumu Kullan; paylaşım bilgilendirmesi, BigDataCloud tarayıcı eşlemesi ve Türkiye idari alanlarına güvenilir eşleştirme. Belirsiz ilçede elle seçim; admin kurum formlarında gösterilmez.
+- Public cache: atomik sahiplik, süreçler arasında sıralı ölü kilit kurtarma, PID yeniden kullanım kontrolü ve kapanmış HTTP yanıtının bekleme sonrası kilidi bırakması. Canlı sahip ve writer bariyeri korunur. Yayın ön kontrolü Linux/Python3 fcntl erişimi ister. Yeni npm bağımlılığı/migration yok; Aiven/48 zinciri korunur. [Kabul ve sınırlar](docs/v175-release-report.md) · [cPanel komutları](docs/v175-cpanel-release.md).
+
 ## v1.7.4 — 10–11 Aralık 2026 (yerel)
 
 - Neon eki: ortak dosya cache/invalidation, büyük JSON liste projeksiyonları, avatarsız rutin auth/istek içi tekrar birleştirme ve görünür polling; aynı veriyle 120 yerel ölçümde tahmini Prisma sonuç baytı %84,51 azaldı. Gerçek Neon egress sonucu değildir. PG18 sentetik restore ve güvenlik regresyonları; yeni migration/bağımlılık yok. [Ayrıntılı rapor](docs/v174-neon-report.md).

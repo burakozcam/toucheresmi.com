@@ -59,12 +59,13 @@ export const metadata: Metadata = {
 import NavigationProgress from "./navigation-progress";
 import SessionObserver from "./session-observer";
 import "./v174.css";
+import "./design-system.css";
 
 export default function RootLayout({ children }: Readonly<{ children: ReactNode }>) {
   return (
     <html lang="tr" data-theme="light" suppressHydrationWarning>
       <head><script dangerouslySetInnerHTML={{__html: "try{document.documentElement.dataset.theme=localStorage.getItem('kurumsal-theme')==='dark'?'dark':'light'}catch(e){}"}}/></head>
-      <body><SessionObserver/><Suspense fallback={null}><NavigationProgress/></Suspense><AnalyticsConsent/><VisitorTracker/>{children}<BackToTop/></body>
+      <body className="ks-app"><SessionObserver/><Suspense fallback={null}><NavigationProgress/></Suspense><AnalyticsConsent/><VisitorTracker/>{children}<BackToTop/></body>
     </html>
   );
 }

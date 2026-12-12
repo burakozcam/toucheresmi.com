@@ -106,11 +106,11 @@
     },
     {
       "file": "panel/dealer-capabilities.tsx",
-      "controls": 5
+      "controls": 4
     },
     {
       "file": "panel/dealer-management.tsx",
-      "controls": 25
+      "controls": 23
     },
     {
       "file": "panel/dealer-status.tsx",
@@ -214,11 +214,11 @@
     },
     {
       "file": "panel/home-statistics-management.tsx",
-      "controls": 7
+      "controls": 4
     },
     {
       "file": "panel/institution-accounts.tsx",
-      "controls": 18
+      "controls": 17
     },
     {
       "file": "panel/institution-exams.tsx",
@@ -290,7 +290,7 @@
     },
     {
       "file": "panel/page.tsx",
-      "controls": 33
+      "controls": 31
     },
     {
       "file": "panel/password-operations.tsx",
@@ -421,6 +421,18 @@
       "controls": 12
     },
     {
+      "file": "design-system.tsx",
+      "controls": 3
+    },
+    {
+      "file": "use-my-location.tsx",
+      "controls": 3
+    },
+    {
+      "file": "student-portal.tsx",
+      "controls": 7
+    },
+    {
       "file": "student-workspace.tsx",
       "controls": 16
     },
@@ -473,7 +485,7 @@
       "controls": 1
     }
   ],
-  "total": 1082,
+  "total": 1086,
   "needsLabelReview": [
     "panel-institution-home-1"
   ]

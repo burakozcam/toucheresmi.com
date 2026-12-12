@@ -11,7 +11,7 @@ export default function AssistantSurface({children,name,role='STUDENT',demo=fals
  return <div className={`assistant-surface assistant-v172${demo?' assistant-surface-demo':''}`} data-conversation={conversation}>
   <header className="assistant-surface-heading">
    <span className="assistant-logo"><BrandMark/></span>
-   <div><span className="assistant-eyebrow">{demo?'ÖRNEK GÖRÜNÜM · CANLI SOHBET DEĞİLDİR':'KURUMSALSINAV · ÖĞRENCİ ASİSTANI'}</span><h3>{conversation?'Öğrenci Asistanı':presentation.greeting}</h3><p>{presentation.prompt}</p></div>
+   <div><div className="ks-coach-identity"><i/> KİŞİSEL ÖĞRENME ALANIN</div><span className="assistant-eyebrow">{demo?'ÖRNEK GÖRÜNÜM · CANLI SOHBET DEĞİLDİR':'KURUMSALSINAV · ÖĞRENCİ ASİSTANI'}</span><h3>{conversation?'Bir sonraki adımı birlikte bulalım.':presentation.greeting}</h3><p>{presentation.prompt}</p></div>
   </header>{children}
  </div>;
 }

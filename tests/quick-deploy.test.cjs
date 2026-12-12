@@ -103,6 +103,12 @@ test('server constants keep the supplied source, live roots and absolute node pa
     A.equal(d.SERVER[name].node, `/home/kurums22/nodevenv/${name}/22/bin/node`);
   }
 });
+test('cache lock recovery preflight requires working Python fcntl and proc identity', () => {
+  d.cacheLockRecoveryReady();
+  for (const result of [{status:1}, {status:null,error:new Error('ENOENT')}]) {
+    A.throws(() => d.cacheLockRecoveryReady(() => result), /Python3 fcntl gerekli/);
+  }
+});
 test('Web build uses the source HEAD prefix even when staging has no Git metadata', t => {
   const source = path.resolve(__dirname, '..');
   const head = spawnSync('git', ['rev-parse', '--verify', 'HEAD'], {cwd:source, encoding:'utf8'});

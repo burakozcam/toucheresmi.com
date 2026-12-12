@@ -33,7 +33,7 @@ type SchoolForm = { name: string; city: string; district: string; code: string; 
 
 const emptyForm: SchoolForm = { name: "", city: "", district: "", code: "", dealerId: "" };
 
-export default function SchoolManagement({ token, role }: { token: string; role: "SUPER_ADMIN" | "DEALER" }) {
+export default function SchoolManagement({ token, role, initialId="" }: { initialId?:string; token: string; role: "SUPER_ADMIN" | "DEALER" }) {
   const [accessSchool,setAccessSchool]=useState(""),[savingAccess,setSavingAccess]=useState("");
   const accessLock=useRef(false);
   const [schools, setSchools] = useState<School[]>([]);
@@ -47,6 +47,9 @@ export default function SchoolManagement({ token, role }: { token: string; role:
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(true);
   const [submitting, setSubmitting] = useState(false);
+
+  const openedTarget=useRef("");
+  useEffect(()=>{if(initialId&&openedTarget.current!==initialId){const school=schools.find(s=>s.id===initialId);if(school){openedTarget.current=initialId;setEditing(school);setSearch(school.name);}}},[initialId,schools]);
 
   const visibleSchools = useMemo(() => schools.filter((school) => {
     const text = locationKey(`${school.name} ${school.city ?? ""} ${school.district ?? ""} ${school.dealer?.name ?? ""}`);

@@ -57,21 +57,25 @@ institutionRouter.post('/api/admin/institution-accounts/prepare',requireAuth,req
   return {items,prepared,unchanged:items.length-prepared};
  });r.json(result);
 }));
-const accountInput=z.object({
+const accountFields=z.object({
  email:z.string().trim().email().max(254).transform(s=>s.toLowerCase()).optional(),
  loginLocalPart:z.string().trim().min(1).max(64).refine(v=>!!institutionLoginAddress(v),'Giriş adresinin ilk kısmını kontrol edin.').optional(),
  contactEmail:z.union([z.string().trim().email().max(254).transform(s=>s.toLowerCase()),z.literal(''),z.null()]).optional(),
  password:z.string().min(1).max(128).optional(),active:z.boolean(),capabilityOverrides:capabilitySchema,
-}).strict().refine(v=>!(v.email&&v.loginLocalPart),'Tek bir giriş adresi belirtin.');
-institutionRouter.put('/api/admin/institution-accounts/:id',requireAuth,requireRole('SUPER_ADMIN'),wrap(async(q,r)=>{
+}).strict();
+const oneAddress=(v:{email?:string;loginLocalPart?:string})=>!(v.email&&v.loginLocalPart);
+const accountInput=accountFields.refine(oneAddress,'Tek bir giriş adresi belirtin.');
+const accountPatch=accountFields.partial().refine(oneAddress,'Tek bir giriş adresi belirtin.').refine(v=>Object.keys(v).length>0,'Kaydedilecek bir değişiklik belirtin.');
+institutionRouter.route('/api/admin/institution-accounts/:id').put(requireAuth,requireRole('SUPER_ADMIN'),wrap(updateAccount)).patch(requireAuth,requireRole('SUPER_ADMIN'),wrap(updateAccount));
+async function updateAccount(q:AuthenticatedRequest,r:express.Response){
  await assertFreshAdmin(q.user);
- const input=accountInput.parse(q.body);
+ const partial=q.method==='PATCH',input=partial?accountPatch.parse(q.body):accountInput.parse(q.body);
  if(input.password){const issue=rolePasswordProblem(input.password,'SCHOOL_ADMIN');if(issue)throw new SecurityError(400,issue);}
  const passwordHash=input.password?await hashPassword(input.password):undefined;
  const result=await prisma.$transaction(async tx=>{
   // Shared across Passenger processes, including bounded preparation batches.
   await tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtext(${'institution-accounts-management'}))`;
-  const school=await tx.school.findUnique({where:{id:String(q.params.id)},select:{id:true,name:true,users:{where:{role:'SCHOOL_ADMIN'},select:{id:true,email:true,passwordHash:true}}}});
+  const school=await tx.school.findUnique({where:{id:String(q.params.id)},select:{id:true,name:true,capabilityOverrides:true,users:{where:{role:'SCHOOL_ADMIN'},select:{id:true,email:true,passwordHash:true,active:true}}}});
   if(!school)throw new SecurityError(404,'Kurum bulunamadı.');
   if(school.users.length>1)throw new SecurityError(409,'Bu kuruma bağlı birden fazla hesap var. Hesapları yönetici incelemelidir.');
   const existing=school.users[0];
@@ -86,14 +90,17 @@ institutionRouter.put('/api/admin/institution-accounts/:id',requireAuth,requireR
   if(email!==existing?.email&&institutionLoginAddress(email.split('@')[0])!==email)throw new SecurityError(400,'Yeni kurum giriş adresi @kurumsalsinav.com uzantılı olmalıdır.');
   if(email!==existing?.email){const duplicate=await tx.user.findFirst({where:{email:{equals:email,mode:'insensitive'}},select:{id:true}});if(duplicate)throw new SecurityError(409,'Bu giriş adresi başka bir hesaba bağlı. Adresin ilk kısmını değiştirin.');}
   if(existing)await lockPasswordUser(tx,existing.id);
-  const active=input.active&&!!(passwordHash||existing&&existing.passwordHash!==INSTITUTION_PASSWORD_NOT_SET);
-  const user=existing?await tx.user.update({where:{id:existing.id},data:{email,active,...(passwordHash?{passwordHash,mustChangePassword:true,setupExpiresAt:null,setupTokenHash:null}:{})},select:accountSelect}):await tx.user.create({data:{schoolId:school.id,email,active,firstName:school.name.slice(0,80),lastName:'Kurum',role:'SCHOOL_ADMIN',passwordHash:passwordHash??INSTITUTION_PASSWORD_NOT_SET,mustChangePassword:true,setupExpiresAt:passwordHash?null:new Date(0)},select:accountSelect});
-  if(existing&&(passwordHash||!active||existing.email!==email))await invalidateCredentials(tx,existing.id);
-  await tx.school.update({where:{id:school.id},data:{capabilityOverrides:input.capabilityOverrides,...(input.contactEmail!==undefined?{contactEmail:input.contactEmail||null}:{})}});
+  const hasPassword=!!(passwordHash||existing&&existing.passwordHash!==INSTITUTION_PASSWORD_NOT_SET);
+  if(partial&&input.active===true&&!hasPassword)throw new SecurityError(400,'Hesabı etkinleştirmeden önce geçici şifre oluşturun.');
+  const active=(input.active??existing?.active??false)&&hasPassword;
+  const changesAccount=!partial||input.email!==undefined||input.loginLocalPart!==undefined||passwordHash!==undefined||input.active!==undefined;
+  const user=!changesAccount?(existing?{id:existing.id,email:existing.email,active:existing.active}:null):existing?await tx.user.update({where:{id:existing.id},data:{email,active,...(passwordHash?{passwordHash,mustChangePassword:true,setupExpiresAt:null,setupTokenHash:null}:{})},select:accountSelect}):await tx.user.create({data:{schoolId:school.id,email,active,firstName:school.name.slice(0,80),lastName:'Kurum',role:'SCHOOL_ADMIN',passwordHash:passwordHash??INSTITUTION_PASSWORD_NOT_SET,mustChangePassword:true,setupExpiresAt:passwordHash?null:new Date(0)},select:accountSelect});
+  if(changesAccount&&existing&&(passwordHash||!active||existing.email!==email))await invalidateCredentials(tx,existing.id);
+  await tx.school.update({where:{id:school.id},data:{...(input.capabilityOverrides!==undefined?{capabilityOverrides:partial?{...(school.capabilityOverrides as Record<string,boolean>??{}),...input.capabilityOverrides}:input.capabilityOverrides}:{}),...(input.contactEmail!==undefined?{contactEmail:input.contactEmail||null}:{})}});
   await tx.auditLog.create({data:{actorUserId:q.user!.id,actorName:q.user!.id,action:'INSTITUTION_ACCOUNT_UPDATED',targetType:'School',targetId:school.id,summary:'Kurum giriş hesabı, iletişim adresi ve işlem izinleri yönetici tarafından güncellendi.'}});
   return user;
  });r.json(result);
-}));
+}
 institutionRouter.get('/api/institution',requireAuth,requireRole('SCHOOL_ADMIN'),wrap(async(q,r)=>{
  const school=await prisma.school.findUniqueOrThrow({where:{id:q.user!.schoolId!},select:{id:true,name:true,city:true,district:true,contactEmail:true,capabilityOverrides:true}});r.json({school,capabilities:institutionCapabilities});
 }));

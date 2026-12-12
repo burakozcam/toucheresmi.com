@@ -39,3 +39,30 @@
 :root[data-theme] :is(button,label,.pdf-tool-tab){font-weight:650}
 :root[data-theme] .pdf-tool-tab strong{font-weight:800}
 :root[data-theme] .pdf-tool-tab :is(small,p){font-weight:400}
+/* v1.7.5 shared tool surfaces: engines and top/bottom action handlers stay local. */
+:root{--tool-radius:18px;--tool-accent:#8eaeff;--tool-secondary:#c2a2f4;--tool-success:#8ee2b6}
+:root[data-theme=light]{--tool-canvas:#f3f5fb;--tool-pale:#edf2ff;--tool-line:#dbe2ef;--tool-accent:#295bd2;--tool-secondary:#7041bd;--tool-success:#187449}
+:root[data-theme] .pdf-hero{background:linear-gradient(120deg,var(--tool-pale),var(--tool-surface));border-bottom:1px solid var(--tool-line)}
+:root[data-theme] :is(.pdf-panel,.pdf-file-row,.pdf-tool-tab){border:1px solid var(--tool-line);border-radius:var(--tool-radius);box-shadow:0 6px 20px #18294708}
+:root[data-theme] .pdf-tool-tab{border-top:3px solid var(--tool-accent);text-align:left;transition:transform .16s,box-shadow .16s}
+:root[data-theme] .pdf-tool-tab:nth-child(3n+2){border-top-color:var(--tool-secondary)}
+:root[data-theme] .pdf-tool-tab:nth-child(3n){border-top-color:var(--tool-success)}
+:root[data-theme] .pdf-tool-tab .tab-icon{border-radius:11px;background:var(--tool-pale);color:var(--tool-accent);padding:9px;width:40px;height:40px}
+:root[data-theme] .pdf-tool-tab[aria-selected=true]{border-color:var(--tool-accent);box-shadow:0 0 0 2px color-mix(in srgb,var(--tool-accent) 25%,transparent)}
+:root[data-theme] .pdf-dropzone{border:2px dashed color-mix(in srgb,var(--tool-accent) 55%,var(--tool-line));border-radius:var(--tool-radius);background:var(--tool-pale);padding:24px}
+:root[data-theme] .pdf-dropzone:hover{border-color:var(--tool-accent)}
+:root[data-theme] :is(button,input,select,textarea){border-radius:11px;min-height:44px;max-width:100%;box-sizing:border-box}
+:root[data-theme] :is(.pdf-action,button.active){background:#295bd2;color:white;border:1px solid #295bd2;font-weight:750}
+:root[data-theme] .pdf-action:active:not(:disabled){transform:scale(.985)}
+:root[data-theme] :is(.pdf-status,#status){border-radius:12px;padding:12px 16px;overflow-wrap:anywhere}
+:root[data-theme] .pdf-status[data-kind=error]{border-left:3px solid #c33e57}
+:root[data-theme] .pdf-status[data-kind=success]{border-left:3px solid var(--tool-success)}
+:root[data-theme] .pdf-file-row .file-name{overflow-wrap:anywhere}
+:root[data-theme] :is(.pdf-download,.download-link){display:inline-flex;align-items:center;min-height:44px;padding:10px 16px;border-radius:11px;background:#0a747a;color:white;font-weight:750}
+@media(max-width:600px){:root[data-theme] .pdf-file-row{flex-wrap:wrap;gap:10px}.pdf-panel button{white-space:normal}.pdf-shell{min-width:0;max-width:100%}}
+@media(prefers-reduced-motion:reduce){*,*:before,*:after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition:none!important;scroll-behavior:auto!important}}
+
+:root[data-theme] :is(.glass,.field,#status,#toolbar){background:var(--tool-surface);color:var(--tool-ink);border-color:var(--tool-line)}
+:root[data-theme] .glass{border-radius:var(--tool-radius)}
+:root[data-theme] :is([class*=bg-white],[class*=bg-slate-50],[class*=bg-slate-100]){background-color:var(--tool-surface)}
+:root[data-theme] :is([class*=text-slate-700],[class*=text-slate-800],[class*=text-slate-900]){color:var(--tool-ink)}

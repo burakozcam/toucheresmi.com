@@ -1,5 +1,6 @@
 "use client";
 import {useEffect,useRef,useState} from 'react';
+import {IconBox} from './design-system';
 import UiIcon from './ui-icon';
 import AnnouncementTime from './announcement-time';
 import {answerKeyPath} from '../lib/answer-key';
@@ -65,7 +66,7 @@ function StudentWorkspaceSession({token,portal=false,onReport,onResults,showAnal
  return <section className="student-workspace" aria-label="Öğrenci çalışma alanı"><header className="student-workspace-heading"><div><span className="hero-tag">KENDİ SONUÇLARINLA ÇALIŞ</span><h2>{displayName?`Hoş geldin, ${displayName}.`:'Hoş geldin.'}</h2><PanelGreeting/><p>{welcome?.message??'Yayımlanmış sonuçların ve duyuruların kontrol ediliyor…'}</p></div><button className="button button-navy" disabled={busy} onClick={()=>void openAnalysis()} data-help-id="student-analysis-open">Analizim</button></header>
 
  <div className="student-assistant assistant-v169" data-has-conversation={chat.length>0||busy}><AssistantSurface name={displayName} role={role} conversation={chat.length>0||!!pendingQuestion}>
- <p className="assistant-introduction">Sonuçlarını incele, tekrar konularını ve ilgili konu videolarını bul.</p>
+ <div className="ks-coach-overview" aria-label="Öğrenme özeti"><article data-tone="purple"><IconBox icon="results" tone="purple"/><strong>{insights?`${insights.evidence.examCount} sınav · ${insights.evidence.questionCount} soru`:welcome?.latest?'Son sınavın hazır':'Sonuçlarınla başlayalım'}</strong><p>{welcome?.latest?new Date(welcome.latest.date).toLocaleDateString('tr-TR')+' tarihli sonuç':token?'Yayımlanmış verilerinden öneriler.':'Kendi sonuçlarınla giriş yap.'}</p></article><article data-tone="teal"><IconBox icon="book" tone="teal"/><strong>{insights?.outcomes.find(o=>o.status==='strong')?.lesson??'Güçlü yönlerini keşfet'}</strong><p>{insights?.outcomes.find(o=>o.status==='strong')?.name??'Analizim ile mevcut kazanım gözlemlerini incele.'}</p></article><article data-tone="blue"><IconBox icon="calendar" tone="blue"/><strong>{insights?.outcomes.find(o=>o.status==='repeat'||o.status==='practice')?.lesson??'Tekrar rotanı oluştur'}</strong><p>{insights?.outcomes.find(o=>o.status==='repeat'||o.status==='practice')?.name??'Yanlış ve boşlarından sonraki çalışma konunu seç.'}</p></article></div>
  {(examContextId||welcome?.latest)&&<span className="assistant-context">{examContextId?'Seçili sınav bağlamı':'Son sınavın'}</span>}
  <div className="assistant-quick-actions">{mainQuestions.map((q,i)=><button data-help-id="student-workspace-3" type="button" className="student-quick-option" data-example={i} key={q} disabled={busy} onClick={()=>void ask(q)}>{q}</button>)}</div>
  <details className="assistant-more-questions"><summary data-help-id="student-workspace-3x">Diğer örnek sorular</summary><StudentAssistantQuestionPicker onSelect={setMessage}/></details>

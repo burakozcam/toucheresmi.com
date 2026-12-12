@@ -1,6 +1,7 @@
 import toolPaths from '../lib/tool-icons.json';
 /** Small local SVG icons: consistent geometry, no icon font or external dependency. */
 const paths:Record<string,string>={
+ location:'M12 22s8-7 8-13A8 8 0 0 0 4 9c0 6 8 13 8 13Zm3-13a3 3 0 1 1-6 0 3 3 0 0 1 6 0Z',
  shield:'M12 2 3 6v6c0 5 4 8 9 10 5-2 9-5 9-10V6l-9-4Zm-4 10 3 3 5-6',
  megaphone:'M3 10h5l10-6v16l-10-6H3v-4Zm5 4 2 7h4l-3-6M21 9v6',
  tag:'M3 3h8l10 10-8 8L3 11V3Zm4 4h.01',
