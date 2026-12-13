@@ -16,6 +16,7 @@ export function institutionRequest(method:string,path:string,query:Record<string
  if(path==='/api/institution/exams')return method==='GET'?['viewResults']:method==='POST'?['addExam']:null;
  if(path==='/api/tools/authorize'&&method==='GET')return ['tools'];
  if(path==='/api/schools'&&method==='GET')return [];
+ if(/^\/api\/schools\/[^/]+\/logo$/.test(path)&&method==='GET')return [];
  const p=path.replace(/^\/api\/optical/,'');if(p===path)return null;
  if(method==='GET'){
   if(['/publishers','/evaluation-exams','/keys','/evaluation-catalog','/evaluation-catalog/index'].includes(p)||p.startsWith('/evaluation-catalog/'))return ['evaluate'];

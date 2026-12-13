@@ -19,3 +19,20 @@ export function institutionLoginCandidates(name:string,stableSuffix:string){
  return [...new Set(locals.map(local=>institutionLoginAddress(local)!))];
 }
 export const unusedInstitutionLogin=(candidates:string[],occupied:Set<string>)=>candidates.find(email=>!occupied.has(email.toLowerCase()));
+
+/** Never transliterate or discard a foreign domain when signing in. Legacy full addresses
+ * remain exact identifiers; new local identifiers use the same rules as account creation. */
+export function institutionSignInAddress(value:string){
+ const input=value.trim().toLowerCase();
+ if(!input.includes('@'))return institutionLoginAddress(input);
+ const parts=input.split('@');
+ if(parts.length!==2||!parts[0]||!parts[1]||/\s/.test(input))return null;
+ const full=/^[a-z0-9](?:[a-z0-9._%+'-]*[a-z0-9])?@[a-z0-9](?:[a-z0-9.-]*[a-z0-9])?\.[a-z]{2,}$/i.test(input)&&!input.includes('..')&&input.length<=254;
+ if(parts[1]===INSTITUTION_LOGIN_DOMAIN)return institutionLoginAddress(parts[0])??(full?input:null);
+ return full?input:null;
+}
+/** Strip only the exact canonical suffix. Invalid pasted text is kept for validation. */
+export function institutionSignInLocal(value:string){
+ const trimmed=value.trim();
+ return trimmed.toLowerCase().endsWith('@'+INSTITUTION_LOGIN_DOMAIN)&&trimmed.indexOf('@')===trimmed.lastIndexOf('@')?trimmed.slice(0,-INSTITUTION_LOGIN_DOMAIN.length-1):value;
+}

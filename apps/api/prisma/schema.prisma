@@ -107,6 +107,7 @@ model User {
   schoolDuplicateAttemptsReviewed SchoolDuplicateAttempt[] @relation("SchoolDuplicateAttemptReviewer")
   contactMessages                 ContactMessage[]
   auditLogs                       AuditLog[]
+  schoolLogoUpdates               SchoolLogo[]
 
   @@index([dealerId])
   @@index([schoolId])
@@ -178,6 +179,7 @@ model Dealer {
 }
 
 model School {
+  logo SchoolLogo?
   contactEmail String?
   institutionFmts OpticalTemplate[]
   institutionKeys OpticalKey[]
@@ -215,6 +217,23 @@ model School {
   @@index([dealerId])
   @@index([createdByUserId, active])
   @@index([name])
+}
+
+// Private raster files live in STORAGE_DIR/school-logos; only metadata is stored here.
+model SchoolLogo {
+  schoolId String @id
+  school School @relation(fields: [schoolId], references: [id], onDelete: Cascade)
+  storedName String @unique
+  checksum String
+  size Int
+  width Int
+  height Int
+  revision String
+  updatedById String
+  updatedBy User @relation(fields: [updatedById], references: [id], onDelete: Restrict)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @default(now()) @updatedAt
+  @@index([updatedById])
 }
 
 model OpticalTemplate {

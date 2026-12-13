@@ -12,7 +12,7 @@ import SiteFooter from "../site-footer";
 import ContactForm from "../contact-form";
 import ThemeToggle from "../theme-toggle";
 
-export type Publisher = { id: string; name: string };
+export type Publisher = { id: string; name: string; logo?:{updatedAt:string}|null };
 type AnswerKeyFile = { id: string; category: "ANSWER_KEY" | "LEARNING_OUTCOMES"; originalFileName: string; mimeType: string; size: number; createdAt: string };
 export type AnswerKeyRecord = {
   id: string;

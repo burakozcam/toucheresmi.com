@@ -1,4 +1,5 @@
 import {keyMetadata} from './optical-metadata';
+import {schoolLogoSelect} from './school-logo-storage';
 import {opticalQuestionsSchema} from "./optical-core";
 import {privateExamChoice} from "./optical-catalog";
 import {assertFreshAdmin} from "./auth-sessions";
@@ -26,7 +27,7 @@ institutionRouter.get('/api/admin/institution-accounts',requireAuth,requireRole(
  const city=q.query.city===undefined?'':z.string().max(80).parse(q.query.city),district=q.query.district===undefined?'':z.string().max(80).parse(q.query.district);
  const accountWhere:Prisma.UserWhereInput={role:'SCHOOL_ADMIN',...(state==='active'?{active:true}:state==='inactive'?{active:false}:state==='passwordless'?{setupExpiresAt:{not:null}}:{})};
  const where:Prisma.SchoolWhereInput={...(city?{city}:{}),...(district?{district}:{}),...(state==='empty'?{users:{none:{role:'SCHOOL_ADMIN'}}}:state!=='all'?{users:{some:accountWhere}}:{}),...(targetId?{id:targetId}:{}),...(typeof q.query.search==='string'&&q.query.search?{name:{contains:q.query.search.slice(0,100),mode:'insensitive' as const}}:{})};
- const [items,total]=await Promise.all([prisma.school.findMany({where,select:{id:true,name:true,active:true,city:true,district:true,contactEmail:true,capabilityOverrides:true,users:{where:{role:'SCHOOL_ADMIN'},select:accountSelect}},orderBy:{id:'asc'},skip:(page-1)*25,take:25}),prisma.school.count({where})]);
+ const [items,total]=await Promise.all([prisma.school.findMany({where,select:{id:true,name:true,active:true,city:true,district:true,contactEmail:true,capabilityOverrides:true,logo:{select:schoolLogoSelect},users:{where:{role:'SCHOOL_ADMIN'},select:accountSelect}},orderBy:{id:'asc'},skip:(page-1)*25,take:25}),prisma.school.count({where})]);
  r.setHeader('Cache-Control','private, no-store');
  r.json({items:items.map(s=>({...s,status:s.users.length>1?'CONFLICT':!s.users.length?'NO_ACCOUNT':s.users[0].setupExpiresAt?'PASSWORD_PENDING':s.users[0].mustChangePassword?'FIRST_PASSWORD_REQUIRED':s.users[0].active?'READY':'INACTIVE'})),total,page,pageSize:25,capabilities:institutionCapabilities});
 }));
@@ -107,7 +108,7 @@ async function updateAccount(q:AuthenticatedRequest,r:express.Response){
  });r.json(result);
 }
 institutionRouter.get('/api/institution',requireAuth,requireRole('SCHOOL_ADMIN'),wrap(async(q,r)=>{
- const school=await prisma.school.findUniqueOrThrow({where:{id:q.user!.schoolId!},select:{id:true,name:true,city:true,district:true,contactEmail:true,capabilityOverrides:true}});r.json({school,capabilities:institutionCapabilities});
+ const school=await prisma.school.findUniqueOrThrow({where:{id:q.user!.schoolId!},select:{id:true,name:true,city:true,district:true,contactEmail:true,capabilityOverrides:true,logo:{select:schoolLogoSelect}}});r.json({school,capabilities:institutionCapabilities});
 }));
 institutionRouter.get('/api/institution/students',requireAuth,requireRole('SCHOOL_ADMIN'),wrap(async(q,r)=>{
  const page=z.coerce.number().int().min(1).max(100000).default(1).parse(q.query.page);

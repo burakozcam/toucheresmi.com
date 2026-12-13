@@ -3,7 +3,7 @@ import UseMyLocation from "./use-my-location";
 import StudentLocationSelect from "./student-location-select";
 import StudentResultPanel,{type PublicEntry} from './student-result-panel';
 import {permittedFirstName} from '../../api/lib/student-notices';
-import StudentEntryVisual from './student-entry-visual';
+
 import SessionGate from './panel/session-gate';
 import HumanVerification from './human-verification';
 import {getHumanToken} from '../lib/human-token';
@@ -62,7 +62,7 @@ export default function StudentPortal(){
  // The panel owns readiness: its menu stays hidden until its initial data are ready.
  if(token||entry)return <StudentResultPanel token={token} publicEntry={entry??undefined} transitionName={transitionName} entering={transition} onReady={()=>setTransition(false)} onLogout={logout}/>;
  if(transition||loading)return <div className="student-entry-transition"><SessionGate verified={!!transitionName} displayName={transitionName} message="Öğrenci paneline geçiliyor…"/></div>;
- return <section className="student-entry-v158"><StudentEntryVisual/><div className="student-entry-card"><span className="student-entry-eyebrow">KURUMSALSINAV ÖĞRENCİ</span><h2>Merhaba, hoş geldin!</h2><p>Sonuçlarına ulaşmak için bir yöntem seç.</p><div className="student-entry-methods" role="group" aria-label="Öğrenci giriş yöntemi">{([['number','Öğrenci Numaramla','student'],['code','Erişim Kodumla','key']] as const).map(([id,label,icon])=><button data-help-id="student-portal-1" key={id} type="button" aria-pressed={method===id} disabled={busy} onClick={()=>{setMethod(id);setError('');setCode('');}}><UiIcon name={icon}/>{label}</button>)}</div>
+ return <section className="student-entry-v158"><div className="student-entry-card"><div className="student-entry-methods" role="group" aria-label="Öğrenci giriş yöntemi">{([['number','Öğrenci Numaramla','student'],['code','Erişim Kodumla','key']] as const).map(([id,label,icon])=><button data-help-id="student-portal-1" key={id} type="button" aria-pressed={method===id} disabled={busy} onClick={()=>{setMethod(id);setError('');setCode('');}}><UiIcon name={icon}/>{label}</button>)}</div>
  {error&&<p className="notice error" role="alert">{error}</p>}
  {method==='account'?<StudentLogin/>:<form className="student-entry-form" onSubmit={e=>{e.preventDefault();void submit();}}>
  {method==='code'?<label>Öğrenciye özel erişim kodu<input data-help-id="student-portal-2" aria-label="Öğrenciye özel erişim kodu" required type="password" autoComplete="off" maxLength={24} disabled={busy} autoCapitalize="none" spellCheck={false} value={code} onChange={e=>setCode(e.target.value)}/><small>Kurumunun verdiği kişisel kod veya sınav erişim kodu.</small></label>:<>

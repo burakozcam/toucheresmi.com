@@ -139,3 +139,6 @@ import './neon.test';
 import './v175.test';
 
 import "./v176.test";
+
+import './v177.test';
+import './v177-school-logo.test';

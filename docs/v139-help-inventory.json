@@ -50,7 +50,7 @@
     },
     {
       "file": "panel/bulk-answer-keys.tsx",
-      "controls": 35
+      "controls": 34
     },
     {
       "file": "panel/bulk-exams.tsx",
@@ -155,6 +155,10 @@
     {
       "file": "panel/file-drop.tsx",
       "controls": 2
+    },
+    {
+      "file": "panel/file-dropzone.tsx",
+      "controls": 1
     },
     {
       "file": "panel/file-management.tsx",
@@ -278,7 +282,7 @@
     },
     {
       "file": "panel/optical-evaluation.tsx",
-      "controls": 21
+      "controls": 20
     },
     {
       "file": "panel/optical-key-editor.tsx",
@@ -371,6 +375,10 @@
     {
       "file": "panel/school-location-select.tsx",
       "controls": 3
+    },
+    {
+      "file": "panel/school-logo-editor.tsx",
+      "controls": 7
     },
     {
       "file": "panel/school-management.tsx",
@@ -501,7 +509,7 @@
       "controls": 1
     }
   ],
-  "total": 1110,
+  "total": 1116,
   "needsLabelReview": [
     "panel-institution-home-1"
   ]

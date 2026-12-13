@@ -1,7 +1,10 @@
+import {institutionSignInAddress} from "../lib/institution-login";
 import {publicResponseCache} from './public-response-cache';
 import {keyMetadata,coverPresence,publicKeySummary} from './optical-metadata';
 import {actionItemsRouter} from './action-items';
 import {institutionRouter} from './institution-routes';
+import {schoolLogoRouter} from './school-logos';
+import {schoolLogoSelect} from './school-logo-storage';
 import {homeStatisticsRouter} from './home-statistics-routes';
 import {emailPreferencesRouter} from './email-preferences';
 import {isTransactionConflict} from './transaction-conflicts';
@@ -111,6 +114,7 @@ app.use((request:AuthenticatedRequest,response,next)=>{
  });next();
 });
 
+app.use(schoolLogoRouter);
 app.use(institutionRouter);
 app.use(examAuthoringRouter);
 // API responses may contain accounts or student results; CDN caching is never implicit.
@@ -354,7 +358,9 @@ app.use(async(req,res,next)=>{
 });
 
 app.post("/api/auth/login", async (request, response, next) => {
-  const parsed = loginSchema.safeParse(request.body);
+  const input=request.body;
+  const normalized=input?.role==='SCHOOL_ADMIN'&&typeof input?.email==='string'?{...input,email:institutionSignInAddress(input.email)??''}:input;
+  const parsed = loginSchema.safeParse(normalized);
   if (!parsed.success) {
     await recordAudit(null, "AUTH_LOGIN_FAILED", "AUTH", null, "Giriş formu geçersiz.");
     response.status(400).json({ error: "Giriş bilgileri geçersiz." });
@@ -1463,6 +1469,7 @@ app.get(
       const schools = await prisma.school.findMany({
         where: { ...activeFilter, ...ownership },
         select: request.query.compact==="true" ? {id:true,name:true,city:true,district:true} : {
+          logo: {select:schoolLogoSelect},
           id: true,
           name: true,
           code: true,
@@ -1717,7 +1724,7 @@ app.get(
         where,
         include: {
           school: { select: { id: true, name: true, city: true, district: true } },
-          publisher: { select: { id: true, name: true } },
+          publisher: { select: { id: true, name: true, logo: {select: {updatedAt: true}} } },
         },
         orderBy: { examDate: "desc" },
         take: 100,
@@ -1775,7 +1782,7 @@ app.post(
         },
         include: {
           school: { select: { id: true, name: true } },
-          publisher: { select: { id: true, name: true } },
+          publisher: { select: { id: true, name: true, logo: {select: {updatedAt: true}} } },
         },
       });
       response.status(201).json(exam);
@@ -1838,7 +1845,7 @@ app.get("/api/answer-keys", async (request, response, next) => {
         omit:{coverImage:true},
         include: {
           opticalKey: { select: { id: true } },
-          publisher: { select: { id: true, name: true } },
+          publisher: { select: { id: true, name: true, logo: {select: {updatedAt: true}} } },
           files: {
             orderBy: { createdAt: "desc" },
             select: { id: true, category: true, originalFileName: true, mimeType: true, size: true, createdAt: true,generated:true },
@@ -1868,7 +1875,7 @@ app.get("/api/answer-keys/:id", async (request, response, next) => {
     const item = await prisma.publishedAnswerKey.findFirst({
       where: { id: answerKeyId, published: true },
       include: {
-        publisher: { select: { id: true, name: true } },
+        publisher: { select: { id: true, name: true, logo: {select: {updatedAt: true}} } },
         opticalKey: {select:{id:true}},
         files: {
           orderBy: { createdAt: "desc" },

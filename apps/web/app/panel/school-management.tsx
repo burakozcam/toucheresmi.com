@@ -1,6 +1,7 @@
 "use client";
 import StudentCodeManagement from "./student-code-management";
 import ActionButton from "./action-button";
+import SchoolLogo,{type SchoolLogoData} from '../school-logo';
 
 import { useEffect, useMemo, useRef, useState } from "react";
 import type { FormEvent } from "react";
@@ -9,6 +10,7 @@ import LocationFields from "../location-fields";
 import { API_URL } from "../../lib/api";
 
 type School = {
+  logo: SchoolLogoData;
   id: string;
   name: string;
   city: string | null;
@@ -234,7 +236,7 @@ export default function SchoolManagement({ token, role, initialId="", displayMod
                 ) : (
                   <>
                     <div className="school-item-main">
-                      <strong>{school.name}</strong><button data-help-id="panel-school-management-12x" className="button button-quiet" onClick={()=>setAccessSchool(school.id)}>{school.publicNumberLookup?"Öğrenci erişimi ve yıl ayarları":"Erişim kodu ver"}</button>
+                      <SchoolLogo school={school} token={token}/><strong>{school.name}</strong><button data-help-id="panel-school-management-12x" className="button button-quiet" onClick={()=>setAccessSchool(school.id)}>{school.publicNumberLookup?"Öğrenci erişimi ve yıl ayarları":"Erişim kodu ver"}</button>
                       <span>{[school.district, school.city].filter(Boolean).join(" / ") || "Konum belirtilmemiş"}</span>
                       {role==="SUPER_ADMIN"?<label className="school-student-access">Öğrenci sonuç erişimi<select data-help-id="panel-school-student-access" aria-label={`${school.name} öğrenci sonuç erişimi`} value={school.publicNumberLookup?"number":"code"} disabled={!!savingAccess||!school.active} onChange={event=>void setStudentAccess(school,event.target.value==="number")}><option value="number">Öğrenci numarası (varsayılan)</option><option value="code">Erişim koduyla giriş</option></select>{savingAccess===school.id&&<small role="status">Kaydediliyor…</small>}</label>:<small>Öğrenci erişimi: {school.publicNumberLookup?"Öğrenci numarası":"Erişim kodu"}</small>}
                       <small>{school.code ? `Kod: ${school.code} · ` : ""}Kurum sistem durumu: {school.active ? "Aktif" : "Pasif"}</small>

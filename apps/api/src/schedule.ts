@@ -13,7 +13,7 @@ export const scheduleSchema = z.object({
   series: z.string().trim().max(191).nullable().optional(), sourcePublisher: z.string().trim().max(191).nullable().optional(),
   scope: z.string().trim().min(1).max(6000), answerKeyId: z.string().min(1).nullable().default(null), published: z.boolean().default(true),
 });
-const include = { publisher: { select: { id: true, name: true } }, answerKey: { select: { id: true, examName: true, grade: true, published: true, publisher: { select: { name: true } } } } } as const;
+const include = { publisher: { select: { id: true, name: true, logo: {select: {updatedAt: true}} } }, answerKey: { select: { id: true, examName: true, grade: true, published: true, publisher: { select: { name: true } } } } } as const;
 
 async function validateLinks(data: z.infer<typeof scheduleSchema>) {
   const publisher = await prisma.publisher.findFirst({ where: { id: data.publisherId, active: true }, select: { id: true } });

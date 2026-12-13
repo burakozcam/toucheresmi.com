@@ -16,8 +16,8 @@ export default function ContactPage() {
         <div className="header-actions"><ThemeToggle /><Link className="header-link" href="/"><UiIcon name="arrow-left"/> Ana sayfa</Link></div>
       </header>
       <section className="contact-intro">
-        <p className="hero-tag">BİZİMLE İLETİŞİME GEÇİN</p>
-        <h1>Size nasıl yardımcı<br /><span>olabiliriz?</span></h1>
+
+        <h1>İletişim</h1>
         <p>Sorularınız, önerileriniz veya destek talepleriniz için bize mesaj gönderin.</p>
       </section>
       <section className="contact-grid">

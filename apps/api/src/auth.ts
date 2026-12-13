@@ -3,6 +3,7 @@ import {requestSpan} from './request-timing';
 import {capabilityAllowed,requestCapabilities} from "../lib/dealer-capabilities";
 import {institutionRequest, institutionAllowed} from "../lib/institution-capabilities";
 import {institutionPrivacy} from "./institution-privacy";
+import {schoolLogoSelect} from './school-logo-storage';
 import jwt from "jsonwebtoken";
 import { Role } from "@prisma/client";
 import { env } from "./config";
@@ -38,8 +39,9 @@ export async function requireAuth(request: AuthenticatedRequest, response: Respo
   const authDone=requestSpan(request,"session_validation");
   try {
     const accountRequest=request.originalUrl?.split("?")[0]==="/api/account"&&request.method==='GET';
+    const brandingRequest=accountRequest&&['SCHOOL_ADMIN','STUDENT','PARENT'].includes(claims.role);
     const panelAccount=accountRequest&&request.query?.panel==='1',includeAvatar=accountRequest&&request.query?.session!=='1';
-    const session=await prisma.authSession.findUnique({where:{id:claims.jti},include:{user:{select:{id:true,email:true,firstName:accountRequest,lastName:accountRequest,phone:accountRequest,avatar:includeAvatar,emailVerifiedAt:true,active:true,role:true,passwordHash:true,twoFactorEnabled:true,mustChangePassword:true,dealerId:true,schoolId:true,dealer:{select:{active:true,capabilityOverrides:true,...(panelAccount?{canCreateSchool:true as const,canEditSchool:true as const,canEvaluate:true as const,canDeleteResult:true as const,canEditResult:true as const,canReevaluate:true as const,canExport:true as const,regions:true as const,restrictedRegions:true as const,dailyStudentLimit:true as const}:{})}},school:{select:{active:true,capabilityOverrides:true}}}}}});
+    const session=await prisma.authSession.findUnique({where:{id:claims.jti},include:{user:{select:{id:true,email:true,firstName:accountRequest,lastName:accountRequest,phone:accountRequest,avatar:includeAvatar,emailVerifiedAt:true,active:true,role:true,passwordHash:true,twoFactorEnabled:true,mustChangePassword:true,dealerId:true,schoolId:true,dealer:{select:{active:true,capabilityOverrides:true,...(panelAccount?{canCreateSchool:true as const,canEditSchool:true as const,canEvaluate:true as const,canDeleteResult:true as const,canEditResult:true as const,canReevaluate:true as const,canExport:true as const,regions:true as const,restrictedRegions:true as const,dailyStudentLimit:true as const}:{})}},school:{select:{active:true,capabilityOverrides:true,...(brandingRequest?{name:true,logo:{select:schoolLogoSelect}}:{})}}}}}});
     const user=session?.user;
     if(session?.userId===user?.id && session?.revokedAt && session.revokedReason==='SESSION_REPLACED'){
       response.status(401).json({code:'SESSION_REPLACED',error:'Bu hesabınızla başka bir cihazdan giriş yapıldığı için mevcut oturumunuz güvenliğiniz amacıyla sonlandırılmıştır. Tekrar giriş yapabilirsiniz.'});return;
@@ -71,7 +73,7 @@ export async function requireAuth(request: AuthenticatedRequest, response: Respo
     response.locals??={};
     if(panelAccount&&user.role==='DEALER')response.locals.panelAccess=user.dealer;
     if(user){const {id,email,firstName,lastName,phone,role,avatar,dealerId,schoolId,emailVerifiedAt,mustChangePassword}=user;
-      response.locals.accountProfile={id,email,firstName,lastName,phone,role,avatar,dealerId,schoolId,emailVerifiedAt,mustChangePassword,...(role==='SCHOOL_ADMIN'?{institutionCapabilities:user.school?.capabilityOverrides??{}}:{})};}
+      response.locals.accountProfile={id,email,firstName,lastName,phone,role,avatar,dealerId,schoolId,emailVerifiedAt,mustChangePassword,...(brandingRequest&&schoolId&&user.school&&user.school.active?{schoolBranding:{id:schoolId,name:user.school.name,logo:user.school.logo}}:{}),...(role==='SCHOOL_ADMIN'?{institutionCapabilities:user.school?.capabilityOverrides??{}}:{})};}
     request.user = { id: user.id, role: user.role, dealerId: user.dealerId, schoolId: user.schoolId, emailVerifiedAt:user.emailVerifiedAt, mustChangePassword: !!session.passwordOperationId || user.mustChangePassword, ...(session.passwordOperationId?{passwordOperationId:session.passwordOperationId}:{}), sessionId: session.id, ...(session.actorAdminId ? { actorAdminId: session.actorAdminId, parentSessionId: session.parentSessionId! } : {}) };
     const pathname = request.originalUrl?.split("?")[0];
     if (user.role === 'TEMPORARY') {

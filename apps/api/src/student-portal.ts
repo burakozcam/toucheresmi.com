@@ -13,6 +13,7 @@ import {lookupStudentResults,publicResultSummary} from "./public-results";
 import {studentNumberKey} from "./result-identity";
 import {studentInsights,studentExam} from './student-insights';
 import {studentAnnouncements,studentWeatherLocation,respondToStudent} from './student-services';
+import {schoolLogoSelect,sendSchoolLogo} from './school-logo-storage';
 import {enrichReportView} from "./report-metadata";
 import express from "express";
 import {studentCodesPdf} from "./student-code-pdf";
@@ -229,9 +230,10 @@ publicPortal.get('/tools/authorize',wrap(async(q,r)=>{
 }));
 publicPortal.get("/session",wrap(async(q,r)=>{
  const portal=await authorizedPortal(q,false);
- const [school,settings]=await Promise.all([prisma.school.findUniqueOrThrow({where:{id:portal.schoolId},select:{name:true}}),prisma.schoolResultYear.findUnique({where:{schoolId_academicYear:{schoolId:portal.schoolId,academicYear:portal.academicYear}}})]);
- r.json({schoolId:portal.schoolId,schoolName:school.name,academicYear:portal.academicYear,games:settings?.games??["bird","snake","blocks"]});
+ const [school,settings]=await Promise.all([prisma.school.findUniqueOrThrow({where:{id:portal.schoolId},select:{name:true,logo:{select:schoolLogoSelect}}}),prisma.schoolResultYear.findUnique({where:{schoolId_academicYear:{schoolId:portal.schoolId,academicYear:portal.academicYear}}})]);
+ r.json({schoolId:portal.schoolId,schoolName:school.name,schoolBranding:{id:portal.schoolId,name:school.name,logo:school.logo},academicYear:portal.academicYear,games:settings?.games??["bird","snake","blocks"]});
 }));
+publicPortal.get('/school-logo',wrap(async(q,r)=>{const portal=await authorizedPortal(q,false);const logo=await prisma.schoolLogo.findUnique({where:{schoolId:portal.schoolId}});await sendSchoolLogo(r,logo,q.query.v);}));
 publicPortal.get('/games/availability',wrap(async(q,r)=>{
  const data=z.object({schoolId:z.string().min(1).max(100),academicYear:year.optional(),game:z.string().max(30).optional()}).parse(q.query);
  const school=await prisma.school.findFirst({where:{id:data.schoolId,active:true},select:{activeAcademicYear:true}});if(!school)throw new SecurityError(404,'Etkin kurum bulunamadı.');
