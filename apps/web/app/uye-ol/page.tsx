@@ -1,4 +1,5 @@
 "use client";
+import {Illustration} from '../experience';
 import BrandMark from "../brand-mark";
 
 import Link from "next/link";
@@ -75,7 +76,7 @@ export default function MemberSignupPage(){
     <header className="member-signup-header"><Link className="brand" href="/"><BrandMark/><span>kurumsal<span className="brand-light">sinav.com</span></span></Link><ThemeToggle/></header>
     <section className="member-signup-card">
       <div className="member-signup-icon" aria-hidden="true">✦</div><p className="hero-tag">ÖĞRENCİ ARAÇLARI ÜYELİĞİ · {stage==="details"?"1 / 3":stage==="code"?"2 / 3":"3 / 3"}</p>
-      <h1 ref={heading} tabIndex={-1}>{title}</h1>
+      <div className="ks-route-intro"><div><h1 ref={heading} tabIndex={-1}>{title}</h1></div><Illustration name="study"/></div>
       <p className="member-signup-intro">{stage==="details"?"PDF ve görsel araçlarına erişmek için e-posta adresini doğrula. Üyelik ücretsizdir.":stage==="code"?`6 haneli kodu ${challenge?.email??""} adresine gönderdik.`:"E-posta adresin doğrulandı. Hesabın için güçlü bir şifre belirle."}</p>
       {notice&&<p className="member-signup-notice" role="status">{notice}</p>}
       {error&&<p className="notice error" role="alert">{error}</p>}

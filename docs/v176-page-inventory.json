@@ -1,0 +1,2290 @@
+{
+  "baseline": "59abced0b75e68000ac7df250e8ca4ace9470986",
+  "roles": [
+    "SUPER_ADMIN",
+    "DEALER",
+    "SCHOOL_ADMIN",
+    "MEMBER",
+    "STUDENT",
+    "PARENT",
+    "TEMPORARY"
+  ],
+  "routes": [
+    {
+      "file": "apps/web/app/araclar/page.tsx",
+      "path": "/araclar",
+      "roles": [
+        "PUBLIC",
+        "SUPER_ADMIN",
+        "DEALER",
+        "SCHOOL_ADMIN",
+        "MEMBER",
+        "STUDENT"
+      ],
+      "access": "Katalog herkese açık; işlem mevcut hesap/kurum araç iznine bağlı"
+    },
+    {
+      "file": "apps/web/app/blog/[id]/page.tsx",
+      "path": "/blog/[id]",
+      "roles": [
+        "PUBLIC",
+        "SUPER_ADMIN",
+        "DEALER",
+        "SCHOOL_ADMIN",
+        "MEMBER",
+        "STUDENT",
+        "PARENT",
+        "TEMPORARY"
+      ],
+      "access": "Yayımlanmış içerik ve mevcut erişim kapıları"
+    },
+    {
+      "file": "apps/web/app/blog/page.tsx",
+      "path": "/blog",
+      "roles": [
+        "PUBLIC",
+        "SUPER_ADMIN",
+        "DEALER",
+        "SCHOOL_ADMIN",
+        "MEMBER",
+        "STUDENT",
+        "PARENT",
+        "TEMPORARY"
+      ],
+      "access": "Yayımlanmış içerik ve mevcut erişim kapıları"
+    },
+    {
+      "file": "apps/web/app/calisma-plani/page.tsx",
+      "path": "/calisma-plani",
+      "roles": [
+        "PUBLIC",
+        "SUPER_ADMIN",
+        "DEALER",
+        "SCHOOL_ADMIN",
+        "MEMBER",
+        "STUDENT",
+        "PARENT",
+        "TEMPORARY"
+      ],
+      "access": "Yayımlanmış içerik ve mevcut erişim kapıları"
+    },
+    {
+      "file": "apps/web/app/cevap-anahtarlari/[slug]/page.tsx",
+      "path": "/cevap-anahtarlari/[slug]",
+      "roles": [
+        "PUBLIC",
+        "SUPER_ADMIN",
+        "DEALER",
+        "SCHOOL_ADMIN",
+        "MEMBER",
+        "STUDENT",
+        "PARENT",
+        "TEMPORARY"
+      ],
+      "access": "Yayımlanmış içerik ve mevcut erişim kapıları"
+    },
+    {
+      "file": "apps/web/app/cevap-anahtarlari/page.tsx",
+      "path": "/cevap-anahtarlari",
+      "roles": [
+        "PUBLIC",
+        "SUPER_ADMIN",
+        "DEALER",
+        "SCHOOL_ADMIN",
+        "MEMBER",
+        "STUDENT",
+        "PARENT",
+        "TEMPORARY"
+      ],
+      "access": "Yayımlanmış içerik ve mevcut erişim kapıları"
+    },
+    {
+      "file": "apps/web/app/contact/page.tsx",
+      "path": "/contact",
+      "roles": [
+        "PUBLIC",
+        "SUPER_ADMIN",
+        "DEALER",
+        "SCHOOL_ADMIN",
+        "MEMBER",
+        "STUDENT",
+        "PARENT",
+        "TEMPORARY"
+      ],
+      "access": "Yayımlanmış içerik ve mevcut erişim kapıları"
+    },
+    {
+      "file": "apps/web/app/dosya-paylasim/[id]/page.tsx",
+      "path": "/dosya-paylasim/[id]",
+      "roles": [
+        "PUBLIC",
+        "SUPER_ADMIN",
+        "DEALER",
+        "SCHOOL_ADMIN",
+        "MEMBER",
+        "STUDENT",
+        "PARENT",
+        "TEMPORARY"
+      ],
+      "access": "Herkese açık kabuk; özel içerik için geçerli bağlantı anahtarı gerekir"
+    },
+    {
+      "file": "apps/web/app/eposta-tercihleri/page.tsx",
+      "path": "/eposta-tercihleri",
+      "roles": [
+        "PUBLIC",
+        "SUPER_ADMIN",
+        "DEALER",
+        "SCHOOL_ADMIN",
+        "MEMBER",
+        "STUDENT",
+        "PARENT",
+        "TEMPORARY"
+      ],
+      "access": "Herkese açık kabuk; özel içerik için geçerli bağlantı anahtarı gerekir"
+    },
+    {
+      "file": "apps/web/app/fmt-paylasim/[id]/page.tsx",
+      "path": "/fmt-paylasim/[id]",
+      "roles": [
+        "PUBLIC",
+        "SUPER_ADMIN",
+        "DEALER",
+        "SCHOOL_ADMIN",
+        "MEMBER",
+        "STUDENT",
+        "PARENT",
+        "TEMPORARY"
+      ],
+      "access": "Herkese açık kabuk; özel içerik için geçerli bağlantı anahtarı gerekir"
+    },
+    {
+      "file": "apps/web/app/gecici-giris/page.tsx",
+      "path": "/gecici-giris",
+      "roles": [
+        "PUBLIC",
+        "SUPER_ADMIN",
+        "DEALER",
+        "SCHOOL_ADMIN",
+        "MEMBER",
+        "STUDENT",
+        "PARENT",
+        "TEMPORARY"
+      ],
+      "access": "Yayımlanmış içerik ve mevcut erişim kapıları"
+    },
+    {
+      "file": "apps/web/app/hesap-kur/page.tsx",
+      "path": "/hesap-kur",
+      "roles": [
+        "PUBLIC",
+        "SUPER_ADMIN",
+        "DEALER",
+        "SCHOOL_ADMIN",
+        "MEMBER",
+        "STUDENT",
+        "PARENT",
+        "TEMPORARY"
+      ],
+      "access": "Herkese açık kabuk; özel içerik için geçerli bağlantı anahtarı gerekir"
+    },
+    {
+      "file": "apps/web/app/kampus/page.tsx",
+      "path": "/kampus",
+      "roles": [
+        "PUBLIC",
+        "SUPER_ADMIN",
+        "DEALER",
+        "SCHOOL_ADMIN",
+        "MEMBER",
+        "STUDENT",
+        "PARENT",
+        "TEMPORARY"
+      ],
+      "access": "Yayın kapısı; kapalıyken SUPER_ADMIN yetkili önizlemesi"
+    },
+    {
+      "file": "apps/web/app/kullanim-kosullari/page.tsx",
+      "path": "/kullanim-kosullari",
+      "roles": [
+        "PUBLIC",
+        "SUPER_ADMIN",
+        "DEALER",
+        "SCHOOL_ADMIN",
+        "MEMBER",
+        "STUDENT",
+        "PARENT",
+        "TEMPORARY"
+      ],
+      "access": "Yayımlanmış içerik ve mevcut erişim kapıları"
+    },
+    {
+      "file": "apps/web/app/login/page.tsx",
+      "path": "/login",
+      "roles": [
+        "PUBLIC",
+        "SUPER_ADMIN",
+        "DEALER",
+        "SCHOOL_ADMIN",
+        "MEMBER",
+        "STUDENT",
+        "PARENT",
+        "TEMPORARY"
+      ],
+      "access": "Yayımlanmış içerik ve mevcut erişim kapıları"
+    },
+    {
+      "file": "apps/web/app/magaza/marka/[slug]/page.tsx",
+      "path": "/magaza/marka/[slug]",
+      "roles": [
+        "PUBLIC",
+        "SUPER_ADMIN",
+        "DEALER",
+        "SCHOOL_ADMIN",
+        "MEMBER",
+        "STUDENT",
+        "PARENT",
+        "TEMPORARY"
+      ],
+      "access": "Yayımlanmış içerik ve mevcut erişim kapıları"
+    },
+    {
+      "file": "apps/web/app/magaza/page.tsx",
+      "path": "/magaza",
+      "roles": [
+        "PUBLIC",
+        "SUPER_ADMIN",
+        "DEALER",
+        "SCHOOL_ADMIN",
+        "MEMBER",
+        "STUDENT",
+        "PARENT",
+        "TEMPORARY"
+      ],
+      "access": "Yayımlanmış içerik ve mevcut erişim kapıları"
+    },
+    {
+      "file": "apps/web/app/magaza/urun/[id]/page.tsx",
+      "path": "/magaza/urun/[id]",
+      "roles": [
+        "PUBLIC",
+        "SUPER_ADMIN",
+        "DEALER",
+        "SCHOOL_ADMIN",
+        "MEMBER",
+        "STUDENT",
+        "PARENT",
+        "TEMPORARY"
+      ],
+      "access": "Yayımlanmış içerik ve mevcut erişim kapıları"
+    },
+    {
+      "file": "apps/web/app/page.tsx",
+      "path": "/",
+      "roles": [
+        "PUBLIC",
+        "SUPER_ADMIN",
+        "DEALER",
+        "SCHOOL_ADMIN",
+        "MEMBER",
+        "STUDENT",
+        "PARENT",
+        "TEMPORARY"
+      ],
+      "access": "Yayımlanmış içerik ve mevcut erişim kapıları"
+    },
+    {
+      "file": "apps/web/app/panel/page.tsx",
+      "path": "/panel",
+      "roles": [
+        "SUPER_ADMIN",
+        "DEALER",
+        "SCHOOL_ADMIN",
+        "TEMPORARY"
+      ],
+      "access": "Sunucu oturumu, rol ve kurum kapsamı"
+    },
+    {
+      "file": "apps/web/app/pdf-duzenleyici/page.tsx",
+      "path": "/pdf-duzenleyici",
+      "roles": [
+        "PUBLIC",
+        "SUPER_ADMIN",
+        "DEALER",
+        "SCHOOL_ADMIN",
+        "MEMBER",
+        "STUDENT",
+        "PARENT",
+        "TEMPORARY"
+      ],
+      "access": "Yayımlanmış içerik ve mevcut erişim kapıları"
+    },
+    {
+      "file": "apps/web/app/pdf-paylasim/[id]/page.tsx",
+      "path": "/pdf-paylasim/[id]",
+      "roles": [
+        "PUBLIC",
+        "SUPER_ADMIN",
+        "DEALER",
+        "SCHOOL_ADMIN",
+        "MEMBER",
+        "STUDENT",
+        "PARENT",
+        "TEMPORARY"
+      ],
+      "access": "Herkese açık kabuk; özel içerik için geçerli bağlantı anahtarı gerekir"
+    },
+    {
+      "file": "apps/web/app/release-candidate/page.tsx",
+      "path": "/release-candidate",
+      "roles": [
+        "PUBLIC",
+        "SUPER_ADMIN",
+        "DEALER",
+        "SCHOOL_ADMIN",
+        "MEMBER",
+        "STUDENT",
+        "PARENT",
+        "TEMPORARY"
+      ],
+      "access": "Yayımlanmış içerik ve mevcut erişim kapıları"
+    },
+    {
+      "file": "apps/web/app/sifremi-unuttum/page.tsx",
+      "path": "/sifremi-unuttum",
+      "roles": [
+        "PUBLIC",
+        "SUPER_ADMIN",
+        "DEALER",
+        "SCHOOL_ADMIN",
+        "MEMBER",
+        "STUDENT",
+        "PARENT",
+        "TEMPORARY"
+      ],
+      "access": "Yayımlanmış içerik ve mevcut erişim kapıları"
+    },
+    {
+      "file": "apps/web/app/sinav-degerlendir/page.tsx",
+      "path": "/sinav-degerlendir",
+      "roles": [
+        "PUBLIC",
+        "SUPER_ADMIN",
+        "DEALER",
+        "SCHOOL_ADMIN",
+        "MEMBER",
+        "STUDENT",
+        "PARENT",
+        "TEMPORARY"
+      ],
+      "access": "Yayımlanmış içerik ve mevcut erişim kapıları"
+    },
+    {
+      "file": "apps/web/app/sinav-sozlugu/page.tsx",
+      "path": "/sinav-sozlugu",
+      "roles": [
+        "PUBLIC",
+        "SUPER_ADMIN",
+        "DEALER",
+        "SCHOOL_ADMIN",
+        "MEMBER",
+        "STUDENT",
+        "PARENT",
+        "TEMPORARY"
+      ],
+      "access": "Yayımlanmış içerik ve mevcut erişim kapıları"
+    },
+    {
+      "file": "apps/web/app/sinav-takvimi/[id]/page.tsx",
+      "path": "/sinav-takvimi/[id]",
+      "roles": [
+        "PUBLIC",
+        "SUPER_ADMIN",
+        "DEALER",
+        "SCHOOL_ADMIN",
+        "MEMBER",
+        "STUDENT",
+        "PARENT",
+        "TEMPORARY"
+      ],
+      "access": "Yayımlanmış içerik ve mevcut erişim kapıları"
+    },
+    {
+      "file": "apps/web/app/sinav-takvimi/page.tsx",
+      "path": "/sinav-takvimi",
+      "roles": [
+        "PUBLIC",
+        "SUPER_ADMIN",
+        "DEALER",
+        "SCHOOL_ADMIN",
+        "MEMBER",
+        "STUDENT",
+        "PARENT",
+        "TEMPORARY"
+      ],
+      "access": "Yayımlanmış içerik ve mevcut erişim kapıları"
+    },
+    {
+      "file": "apps/web/app/sonuclar/page.tsx",
+      "path": "/sonuclar",
+      "roles": [
+        "PUBLIC",
+        "SUPER_ADMIN",
+        "DEALER",
+        "SCHOOL_ADMIN",
+        "MEMBER",
+        "STUDENT",
+        "PARENT",
+        "TEMPORARY"
+      ],
+      "access": "Yayımlanmış içerik ve mevcut erişim kapıları"
+    },
+    {
+      "file": "apps/web/app/sonuclarim/page.tsx",
+      "path": "/sonuclarim",
+      "roles": [
+        "STUDENT",
+        "PARENT"
+      ],
+      "access": "Kişisel oturum; öğrenci kodu/numara oturumu ayrı capability"
+    },
+    {
+      "file": "apps/web/app/uye-ol/page.tsx",
+      "path": "/uye-ol",
+      "roles": [
+        "PUBLIC",
+        "SUPER_ADMIN",
+        "DEALER",
+        "SCHOOL_ADMIN",
+        "MEMBER",
+        "STUDENT",
+        "PARENT",
+        "TEMPORARY"
+      ],
+      "access": "Yayımlanmış içerik ve mevcut erişim kapıları"
+    },
+    {
+      "file": "apps/web/app/verilerinizin-guvenligi/page.tsx",
+      "path": "/verilerinizin-guvenligi",
+      "roles": [
+        "PUBLIC",
+        "SUPER_ADMIN",
+        "DEALER",
+        "SCHOOL_ADMIN",
+        "MEMBER",
+        "STUDENT",
+        "PARENT",
+        "TEMPORARY"
+      ],
+      "access": "Yayımlanmış içerik ve mevcut erişim kapıları"
+    },
+    {
+      "file": "apps/web/app/yayinevleri/[slug]/page.tsx",
+      "path": "/yayinevleri/[slug]",
+      "roles": [
+        "PUBLIC",
+        "SUPER_ADMIN",
+        "DEALER",
+        "SCHOOL_ADMIN",
+        "MEMBER",
+        "STUDENT",
+        "PARENT",
+        "TEMPORARY"
+      ],
+      "access": "Yayımlanmış içerik ve mevcut erişim kapıları"
+    }
+  ],
+  "sections": [
+    {
+      "id": "campus",
+      "title": "Kampüs Yayını",
+      "canonical": "campus",
+      "roles": [
+        "SUPER_ADMIN"
+      ]
+    },
+    {
+      "id": "support-create",
+      "title": "Destek Talebi Oluştur",
+      "canonical": "support-create",
+      "roles": [
+        "SUPER_ADMIN",
+        "DEALER"
+      ]
+    },
+    {
+      "id": "support-mine",
+      "title": "Destek Taleplerim",
+      "canonical": "support-mine",
+      "roles": [
+        "SUPER_ADMIN",
+        "DEALER"
+      ]
+    },
+    {
+      "id": "notes",
+      "title": "Notlar",
+      "canonical": "notes",
+      "roles": [
+        "SUPER_ADMIN"
+      ]
+    },
+    {
+      "id": "support-inbox",
+      "title": "Destek Gelen Kutusu",
+      "canonical": "support-inbox",
+      "roles": [
+        "SUPER_ADMIN"
+      ]
+    },
+    {
+      "id": "temporary-members",
+      "title": "Geçici Üyeler",
+      "canonical": "temporary-members",
+      "roles": [
+        "SUPER_ADMIN"
+      ]
+    },
+    {
+      "id": "export-center",
+      "title": "Dışa Aktarım Merkezi",
+      "canonical": "export-center",
+      "roles": [
+        "SUPER_ADMIN"
+      ]
+    },
+    {
+      "id": "backup-center",
+      "title": "Yedekleme ve Sürüm Kurtarma Merkezi",
+      "canonical": "backup-center",
+      "roles": [
+        "SUPER_ADMIN"
+      ]
+    },
+    {
+      "id": "reevaluate",
+      "title": "Tekrar Değerlendir",
+      "canonical": "reevaluate",
+      "roles": [
+        "SUPER_ADMIN",
+        "DEALER",
+        "TEMPORARY"
+      ]
+    },
+    {
+      "id": "search-history",
+      "title": "Arama Geçmişi",
+      "canonical": "search-history",
+      "roles": [
+        "SUPER_ADMIN"
+      ]
+    },
+    {
+      "id": "dealers",
+      "title": "Bayiler",
+      "canonical": "dealers",
+      "roles": [
+        "SUPER_ADMIN"
+      ]
+    },
+    {
+      "id": "dealer-activities",
+      "title": "Bayi Faaliyetleri",
+      "canonical": "dealer-activities",
+      "roles": [
+        "SUPER_ADMIN"
+      ]
+    },
+    {
+      "id": "e-students",
+      "title": "Öğrenciler",
+      "canonical": "e-students",
+      "roles": [
+        "SUPER_ADMIN",
+        "DEALER"
+      ]
+    },
+    {
+      "id": "e-exams",
+      "title": "Sınav Atamaları",
+      "canonical": "e-exams",
+      "roles": [
+        "SUPER_ADMIN",
+        "DEALER"
+      ]
+    },
+    {
+      "id": "e-files",
+      "title": "PDF Paylaşımı",
+      "canonical": "e-files",
+      "roles": [
+        "SUPER_ADMIN",
+        "DEALER"
+      ]
+    },
+    {
+      "id": "bulk-exams",
+      "title": "Toplu Sınav Ekle",
+      "canonical": "exam-records",
+      "roles": [
+        "SUPER_ADMIN"
+      ]
+    },
+    {
+      "id": "result-editor",
+      "title": "Sınav Verilerini Düzenle",
+      "canonical": "result-editor",
+      "roles": [
+        "SUPER_ADMIN",
+        "DEALER",
+        "TEMPORARY"
+      ]
+    },
+    {
+      "id": "announcements",
+      "title": "Duyurular",
+      "canonical": "announcements",
+      "roles": [
+        "SUPER_ADMIN",
+        "DEALER"
+      ]
+    },
+    {
+      "id": "welcome",
+      "title": "Yönetim paneline hoş geldiniz",
+      "canonical": "welcome",
+      "roles": [
+        "SUPER_ADMIN",
+        "DEALER",
+        "SCHOOL_ADMIN",
+        "TEMPORARY"
+      ]
+    },
+    {
+      "id": "publisher-logos",
+      "title": "Yayınevi Logoları",
+      "canonical": "publisher-logos",
+      "roles": [
+        "SUPER_ADMIN"
+      ]
+    },
+    {
+      "id": "system-center",
+      "title": "Sistem Merkezi",
+      "canonical": "system-center",
+      "roles": [
+        "SUPER_ADMIN"
+      ]
+    },
+    {
+      "id": "blog",
+      "title": "Blog",
+      "canonical": "blog",
+      "roles": [
+        "SUPER_ADMIN"
+      ]
+    },
+    {
+      "id": "files",
+      "title": "Dosya Yönetimi",
+      "canonical": "files",
+      "roles": [
+        "SUPER_ADMIN"
+      ]
+    },
+    {
+      "id": "fmt-share",
+      "title": "FMT Paylaş ve İndir",
+      "canonical": "fmt-upload",
+      "roles": [
+        "SUPER_ADMIN",
+        "DEALER",
+        "TEMPORARY"
+      ]
+    },
+    {
+      "id": "share-links",
+      "title": "Paylaşım Bağlantıları",
+      "canonical": "share-links",
+      "roles": [
+        "SUPER_ADMIN"
+      ]
+    },
+    {
+      "id": "fmt-download",
+      "title": "FMT Paylaş ve İndir",
+      "canonical": "fmt-upload",
+      "roles": [
+        "SUPER_ADMIN",
+        "DEALER",
+        "TEMPORARY"
+      ]
+    },
+    {
+      "id": "txt-converter",
+      "title": "FMT Merkezi",
+      "canonical": "txt-converter",
+      "roles": [
+        "SUPER_ADMIN",
+        "DEALER",
+        "TEMPORARY"
+      ]
+    },
+    {
+      "id": "results",
+      "title": "Sınav Sonuçları",
+      "canonical": "results",
+      "roles": [
+        "SUPER_ADMIN",
+        "DEALER",
+        "SCHOOL_ADMIN",
+        "TEMPORARY"
+      ]
+    },
+    {
+      "id": "exam",
+      "title": "Sınav Değerlendir",
+      "canonical": "exam",
+      "roles": [
+        "SUPER_ADMIN",
+        "DEALER",
+        "SCHOOL_ADMIN",
+        "TEMPORARY"
+      ]
+    },
+    {
+      "id": "data-delete",
+      "title": "Veri Silme",
+      "canonical": "data-delete",
+      "roles": [
+        "SUPER_ADMIN",
+        "DEALER",
+        "TEMPORARY"
+      ]
+    },
+    {
+      "id": "test-center",
+      "title": "Test Merkezi",
+      "canonical": "test-center",
+      "roles": [
+        "SUPER_ADMIN"
+      ]
+    },
+    {
+      "id": "exam-records",
+      "title": "Sınav ve Cevap Anahtarı Yönetimi",
+      "canonical": "exam-records",
+      "roles": [
+        "SUPER_ADMIN"
+      ]
+    },
+    {
+      "id": "optical-keys",
+      "title": "Değerlendirme Anahtarları",
+      "canonical": "fmt-upload",
+      "roles": [
+        "SUPER_ADMIN",
+        "DEALER",
+        "TEMPORARY"
+      ]
+    },
+    {
+      "id": "fmt-upload",
+      "title": "FMT Merkezi",
+      "canonical": "fmt-upload",
+      "roles": [
+        "SUPER_ADMIN",
+        "DEALER",
+        "TEMPORARY"
+      ]
+    },
+    {
+      "id": "fmt-edit",
+      "title": "FMT Merkezi",
+      "canonical": "fmt-upload",
+      "roles": [
+        "SUPER_ADMIN",
+        "DEALER",
+        "TEMPORARY"
+      ]
+    },
+    {
+      "id": "fmt-delete",
+      "title": "FMT Merkezi",
+      "canonical": "fmt-upload",
+      "roles": [
+        "SUPER_ADMIN",
+        "DEALER",
+        "TEMPORARY"
+      ]
+    },
+    {
+      "id": "home-statistics",
+      "title": "Ana Sayfa İstatistikleri",
+      "canonical": "home-statistics",
+      "roles": [
+        "SUPER_ADMIN"
+      ]
+    },
+    {
+      "id": "institution-accounts",
+      "title": "Kurum Hesapları",
+      "canonical": "school-add",
+      "roles": [
+        "SUPER_ADMIN"
+      ]
+    },
+    {
+      "id": "action-items",
+      "title": "Yapılacak İşler",
+      "canonical": "action-items",
+      "roles": [
+        "SUPER_ADMIN"
+      ]
+    },
+    {
+      "id": "school-add",
+      "title": "Kurum Yönetimi",
+      "canonical": "school-add",
+      "roles": [
+        "SUPER_ADMIN",
+        "DEALER"
+      ]
+    },
+    {
+      "id": "school-edit",
+      "title": "Kurum Düzenle",
+      "canonical": "school-add",
+      "roles": [
+        "SUPER_ADMIN",
+        "DEALER"
+      ]
+    },
+    {
+      "id": "school-delete",
+      "title": "Kurum Durumu",
+      "canonical": "school-add",
+      "roles": [
+        "SUPER_ADMIN",
+        "DEALER"
+      ]
+    },
+    {
+      "id": "students",
+      "title": "Öğrenci / Veli Hesapları",
+      "canonical": "students",
+      "roles": [
+        "SUPER_ADMIN",
+        "DEALER"
+      ]
+    },
+    {
+      "id": "calendar",
+      "title": "Takvim",
+      "canonical": "calendar",
+      "roles": [
+        "SUPER_ADMIN",
+        "DEALER",
+        "SCHOOL_ADMIN"
+      ]
+    },
+    {
+      "id": "bird",
+      "title": "K ile Uçma Zamanı",
+      "canonical": "bird",
+      "roles": [
+        "SUPER_ADMIN"
+      ]
+    },
+    {
+      "id": "blocks",
+      "title": "Blok Zamanı",
+      "canonical": "blocks",
+      "roles": [
+        "SUPER_ADMIN"
+      ]
+    },
+    {
+      "id": "snake",
+      "title": "Kıvrıla Kıvrıla K",
+      "canonical": "snake",
+      "roles": [
+        "SUPER_ADMIN"
+      ]
+    },
+    {
+      "id": "exam-schedule",
+      "title": "Sınav Takvimi",
+      "canonical": "exam-schedule",
+      "roles": [
+        "SUPER_ADMIN"
+      ]
+    },
+    {
+      "id": "rebuilder",
+      "title": "Sınav Listesi Düzenleyici",
+      "canonical": "rebuilder",
+      "roles": [
+        "SUPER_ADMIN",
+        "DEALER"
+      ]
+    },
+    {
+      "id": "pdf-tools",
+      "title": "PDF ve Belge Araçları",
+      "canonical": "pdf-tools",
+      "roles": [
+        "SUPER_ADMIN",
+        "DEALER",
+        "SCHOOL_ADMIN",
+        "TEMPORARY"
+      ]
+    },
+    {
+      "id": "student-codes",
+      "title": "Öğrenci Erişim Kodları",
+      "canonical": "student-codes",
+      "roles": [
+        "SUPER_ADMIN",
+        "DEALER"
+      ]
+    },
+    {
+      "id": "store",
+      "title": "Mağaza",
+      "canonical": "store",
+      "roles": [
+        "SUPER_ADMIN"
+      ]
+    },
+    {
+      "id": "publishers",
+      "title": "Yayınevleri",
+      "canonical": "publishers",
+      "roles": [
+        "SUPER_ADMIN",
+        "DEALER"
+      ]
+    },
+    {
+      "id": "publisher-requests",
+      "title": "Yayınevi Talepleri",
+      "canonical": "publisher-requests",
+      "roles": [
+        "SUPER_ADMIN"
+      ]
+    },
+    {
+      "id": "answer-keys",
+      "title": "Cevap Anahtarları",
+      "canonical": "answer-keys",
+      "roles": [
+        "SUPER_ADMIN",
+        "DEALER"
+      ]
+    },
+    {
+      "id": "system-users",
+      "title": "Üyeler",
+      "canonical": "system-users",
+      "roles": [
+        "SUPER_ADMIN"
+      ]
+    },
+    {
+      "id": "contact-inbox",
+      "title": "Gelen Kutusu",
+      "canonical": "contact-inbox",
+      "roles": [
+        "SUPER_ADMIN"
+      ]
+    },
+    {
+      "id": "audit-logs",
+      "title": "İşlem Kayıtları",
+      "canonical": "audit-logs",
+      "roles": [
+        "SUPER_ADMIN"
+      ]
+    },
+    {
+      "id": "account",
+      "title": "Hesap Ayarları",
+      "canonical": "account",
+      "roles": [
+        "SUPER_ADMIN",
+        "DEALER",
+        "SCHOOL_ADMIN"
+      ]
+    }
+  ],
+  "components": [
+    {
+      "file": "apps/web/app/panel/account-security.tsx",
+      "name": "account-security",
+      "headings": [
+        "Güvenlik → İki Adımlı Doğrulama",
+        "Aktif oturumlar",
+        "Güvenilir cihazlar"
+      ],
+      "dialogs": 0,
+      "details": 0,
+      "tabs": 0
+    },
+    {
+      "file": "apps/web/app/panel/action-button.tsx",
+      "name": "action-button",
+      "headings": [],
+      "dialogs": 0,
+      "details": 0,
+      "tabs": 0
+    },
+    {
+      "file": "apps/web/app/panel/action-items.tsx",
+      "name": "action-items",
+      "headings": [
+        "Önceliklerini tek yerden tamamla."
+      ],
+      "dialogs": 0,
+      "details": 0,
+      "tabs": 0
+    },
+    {
+      "file": "apps/web/app/panel/admin-dashboard.tsx",
+      "name": "admin-dashboard",
+      "headings": [
+        "Bugünün işlerine birlikte bakalım.",
+        "Hızlı işlemler",
+        "İşlem Bekleyenler",
+        "Özet",
+        "Son işlemler",
+        "Sistem durumu"
+      ],
+      "dialogs": 0,
+      "details": 0,
+      "tabs": 0
+    },
+    {
+      "file": "apps/web/app/panel/admin-notes.tsx",
+      "name": "admin-notes",
+      "headings": [],
+      "dialogs": 0,
+      "details": 0,
+      "tabs": 0
+    },
+    {
+      "file": "apps/web/app/panel/announcements.tsx",
+      "name": "announcements",
+      "headings": [
+        "Otomatik duyuru ayarları"
+      ],
+      "dialogs": 1,
+      "details": 2,
+      "tabs": 0
+    },
+    {
+      "file": "apps/web/app/panel/answer-archive-file-input.tsx",
+      "name": "answer-archive-file-input",
+      "headings": [],
+      "dialogs": 0,
+      "details": 0,
+      "tabs": 0
+    },
+    {
+      "file": "apps/web/app/panel/answer-key-file-input.tsx",
+      "name": "answer-key-file-input",
+      "headings": [],
+      "dialogs": 0,
+      "details": 1,
+      "tabs": 0
+    },
+    {
+      "file": "apps/web/app/panel/answer-key-management.tsx",
+      "name": "answer-key-management",
+      "headings": [
+        "Güncellenemeyen kayıtlar",
+        "Cevap anahtarı ekle"
+      ],
+      "dialogs": 0,
+      "details": 2,
+      "tabs": 0
+    },
+    {
+      "file": "apps/web/app/panel/audit-log-management.tsx",
+      "name": "audit-log-management",
+      "headings": [
+        "Saklama ve bakım"
+      ],
+      "dialogs": 0,
+      "details": 2,
+      "tabs": 0
+    },
+    {
+      "file": "apps/web/app/panel/backup-center.tsx",
+      "name": "backup-center",
+      "headings": [],
+      "dialogs": 0,
+      "details": 0,
+      "tabs": 0
+    },
+    {
+      "file": "apps/web/app/panel/block-game.tsx",
+      "name": "block-game",
+      "headings": [],
+      "dialogs": 0,
+      "details": 0,
+      "tabs": 0
+    },
+    {
+      "file": "apps/web/app/panel/blog-management.tsx",
+      "name": "blog-management",
+      "headings": [
+        "Yazılar"
+      ],
+      "dialogs": 0,
+      "details": 0,
+      "tabs": 0
+    },
+    {
+      "file": "apps/web/app/panel/break-game.tsx",
+      "name": "break-game",
+      "headings": [],
+      "dialogs": 0,
+      "details": 0,
+      "tabs": 0
+    },
+    {
+      "file": "apps/web/app/panel/bulk-answer-keys.tsx",
+      "name": "bulk-answer-keys",
+      "headings": [
+        "Toplu dosya ekle"
+      ],
+      "dialogs": 0,
+      "details": 5,
+      "tabs": 0
+    },
+    {
+      "file": "apps/web/app/panel/bulk-exams.tsx",
+      "name": "bulk-exams",
+      "headings": [],
+      "dialogs": 0,
+      "details": 1,
+      "tabs": 0
+    },
+    {
+      "file": "apps/web/app/panel/calendar.tsx",
+      "name": "calendar",
+      "headings": [],
+      "dialogs": 0,
+      "details": 0,
+      "tabs": 0
+    },
+    {
+      "file": "apps/web/app/panel/campus-settings.tsx",
+      "name": "campus-settings",
+      "headings": [],
+      "dialogs": 0,
+      "details": 0,
+      "tabs": 0
+    },
+    {
+      "file": "apps/web/app/panel/catalog-browser.tsx",
+      "name": "catalog-browser",
+      "headings": [],
+      "dialogs": 0,
+      "details": 0,
+      "tabs": 0
+    },
+    {
+      "file": "apps/web/app/panel/coefficient-choice.tsx",
+      "name": "coefficient-choice",
+      "headings": [],
+      "dialogs": 0,
+      "details": 0,
+      "tabs": 0
+    },
+    {
+      "file": "apps/web/app/panel/coefficient-help.tsx",
+      "name": "coefficient-help",
+      "headings": [],
+      "dialogs": 0,
+      "details": 1,
+      "tabs": 0
+    },
+    {
+      "file": "apps/web/app/panel/coefficient-profiles.tsx",
+      "name": "coefficient-profiles",
+      "headings": [],
+      "dialogs": 0,
+      "details": 0,
+      "tabs": 0
+    },
+    {
+      "file": "apps/web/app/panel/contact-inbox.tsx",
+      "name": "contact-inbox",
+      "headings": [],
+      "dialogs": 0,
+      "details": 0,
+      "tabs": 0
+    },
+    {
+      "file": "apps/web/app/panel/cover-editor.tsx",
+      "name": "cover-editor",
+      "headings": [],
+      "dialogs": 0,
+      "details": 1,
+      "tabs": 0
+    },
+    {
+      "file": "apps/web/app/panel/create-user.tsx",
+      "name": "create-user",
+      "headings": [
+        "Yönetici tarafından yeni hesap"
+      ],
+      "dialogs": 0,
+      "details": 0,
+      "tabs": 0
+    },
+    {
+      "file": "apps/web/app/panel/critical-confirmation.tsx",
+      "name": "critical-confirmation",
+      "headings": [],
+      "dialogs": 0,
+      "details": 0,
+      "tabs": 0
+    },
+    {
+      "file": "apps/web/app/panel/data-grid.tsx",
+      "name": "data-grid",
+      "headings": [],
+      "dialogs": 0,
+      "details": 0,
+      "tabs": 0
+    },
+    {
+      "file": "apps/web/app/panel/dealer-activities.tsx",
+      "name": "dealer-activities",
+      "headings": [],
+      "dialogs": 0,
+      "details": 0,
+      "tabs": 0
+    },
+    {
+      "file": "apps/web/app/panel/dealer-capabilities.tsx",
+      "name": "dealer-capabilities",
+      "headings": [
+        "Kullanıcı Yetkileri"
+      ],
+      "dialogs": 0,
+      "details": 1,
+      "tabs": 0
+    },
+    {
+      "file": "apps/web/app/panel/dealer-management.tsx",
+      "name": "dealer-management",
+      "headings": [
+        "Mevcut işlem yetkileri",
+        "Günlük öğrenci kotası",
+        "Yayınevi ve bölge yetkileri",
+        "Yetkili kullanıcılar",
+        "Çalışan hesabı oluştur",
+        "Bağlı kurumlar",
+        "İl / ilçe düzeltme talepleri"
+      ],
+      "dialogs": 0,
+      "details": 0,
+      "tabs": 0
+    },
+    {
+      "file": "apps/web/app/panel/dealer-status.tsx",
+      "name": "dealer-status",
+      "headings": [],
+      "dialogs": 0,
+      "details": 0,
+      "tabs": 0
+    },
+    {
+      "file": "apps/web/app/panel/e-exam-management.tsx",
+      "name": "e-exam-management",
+      "headings": [
+        "Önce kurum seçin",
+        "Öğrenci ekle",
+        "Yeni öğrenci",
+        "Excel önizlemesi",
+        "İşlem sonuçları ve ilk giriş bilgileri",
+        "1. Sınav seç",
+        "1. PDF seç",
+        "3. Süre ve tarih belirle",
+        "4. Kontrol et ve ata",
+        "Mevcut atamalar",
+        "3. Kontrol et ve paylaş",
+        "Paylaşılmış PDF’ler"
+      ],
+      "dialogs": 0,
+      "details": 4,
+      "tabs": 0
+    },
+    {
+      "file": "apps/web/app/panel/exam-analytics.tsx",
+      "name": "exam-analytics",
+      "headings": [
+        "Sınav Genel Analizi",
+        "Sınav Kalite Karnesi",
+        "Ders başarıları",
+        "Soru ve seçenek dağılımı",
+        "İnceleme geçmişi",
+        "Kazanım başarıları"
+      ],
+      "dialogs": 0,
+      "details": 1,
+      "tabs": 0
+    },
+    {
+      "file": "apps/web/app/panel/exam-management.tsx",
+      "name": "exam-management",
+      "headings": [
+        "Yeni sınav",
+        "Kayıtlı sınavlar"
+      ],
+      "dialogs": 0,
+      "details": 0,
+      "tabs": 0
+    },
+    {
+      "file": "apps/web/app/panel/exam-picker.tsx",
+      "name": "exam-picker",
+      "headings": [],
+      "dialogs": 1,
+      "details": 0,
+      "tabs": 0
+    },
+    {
+      "file": "apps/web/app/panel/exam-report-logo.tsx",
+      "name": "exam-report-logo",
+      "headings": [],
+      "dialogs": 0,
+      "details": 0,
+      "tabs": 0
+    },
+    {
+      "file": "apps/web/app/panel/exam-results.tsx",
+      "name": "exam-results",
+      "headings": [],
+      "dialogs": 0,
+      "details": 6,
+      "tabs": 0
+    },
+    {
+      "file": "apps/web/app/panel/exam-template-picker.tsx",
+      "name": "exam-template-picker",
+      "headings": [],
+      "dialogs": 0,
+      "details": 1,
+      "tabs": 0
+    },
+    {
+      "file": "apps/web/app/panel/exam-workspace.tsx",
+      "name": "exam-workspace",
+      "headings": [],
+      "dialogs": 0,
+      "details": 0,
+      "tabs": 0
+    },
+    {
+      "file": "apps/web/app/panel/export-center.tsx",
+      "name": "export-center",
+      "headings": [],
+      "dialogs": 0,
+      "details": 0,
+      "tabs": 0
+    },
+    {
+      "file": "apps/web/app/panel/file-drop.tsx",
+      "name": "file-drop",
+      "headings": [],
+      "dialogs": 0,
+      "details": 0,
+      "tabs": 0
+    },
+    {
+      "file": "apps/web/app/panel/file-management.tsx",
+      "name": "file-management",
+      "headings": [],
+      "dialogs": 0,
+      "details": 0,
+      "tabs": 0
+    },
+    {
+      "file": "apps/web/app/panel/floating-panel.tsx",
+      "name": "floating-panel",
+      "headings": [],
+      "dialogs": 0,
+      "details": 0,
+      "tabs": 0
+    },
+    {
+      "file": "apps/web/app/panel/fmt-authoring.tsx",
+      "name": "fmt-authoring",
+      "headings": [
+        "Ekle ve Test Et"
+      ],
+      "dialogs": 0,
+      "details": 1,
+      "tabs": 0
+    },
+    {
+      "file": "apps/web/app/panel/fmt-bulk-upload.tsx",
+      "name": "fmt-bulk-upload",
+      "headings": [
+        "Toplu FMT ekle"
+      ],
+      "dialogs": 0,
+      "details": 1,
+      "tabs": 0
+    },
+    {
+      "file": "apps/web/app/panel/fmt-downloads.tsx",
+      "name": "fmt-downloads",
+      "headings": [],
+      "dialogs": 0,
+      "details": 0,
+      "tabs": 0
+    },
+    {
+      "file": "apps/web/app/panel/fmt-guess.tsx",
+      "name": "fmt-guess",
+      "headings": [],
+      "dialogs": 0,
+      "details": 0,
+      "tabs": 0
+    },
+    {
+      "file": "apps/web/app/panel/fmt-manager.tsx",
+      "name": "fmt-manager",
+      "headings": [],
+      "dialogs": 0,
+      "details": 1,
+      "tabs": 0
+    },
+    {
+      "file": "apps/web/app/panel/fmt-mapping-table.tsx",
+      "name": "fmt-mapping-table",
+      "headings": [],
+      "dialogs": 0,
+      "details": 0,
+      "tabs": 0
+    },
+    {
+      "file": "apps/web/app/panel/fmt-sample-preview.tsx",
+      "name": "fmt-sample-preview",
+      "headings": [
+        "Örnek TXT ile alanları test et"
+      ],
+      "dialogs": 0,
+      "details": 1,
+      "tabs": 0
+    },
+    {
+      "file": "apps/web/app/panel/fmt-share-controls.tsx",
+      "name": "fmt-share-controls",
+      "headings": [],
+      "dialogs": 0,
+      "details": 0,
+      "tabs": 0
+    },
+    {
+      "file": "apps/web/app/panel/fmt-sharing.tsx",
+      "name": "fmt-sharing",
+      "headings": [],
+      "dialogs": 0,
+      "details": 1,
+      "tabs": 0
+    },
+    {
+      "file": "apps/web/app/panel/fmt-suggestions.tsx",
+      "name": "fmt-suggestions",
+      "headings": [],
+      "dialogs": 0,
+      "details": 1,
+      "tabs": 0
+    },
+    {
+      "file": "apps/web/app/panel/fmt-txt-inspector.tsx",
+      "name": "fmt-txt-inspector",
+      "headings": [
+        "TXT ile test et"
+      ],
+      "dialogs": 0,
+      "details": 2,
+      "tabs": 0
+    },
+    {
+      "file": "apps/web/app/panel/fmt-workspace.tsx",
+      "name": "fmt-workspace",
+      "headings": [],
+      "dialogs": 0,
+      "details": 0,
+      "tabs": 0
+    },
+    {
+      "file": "apps/web/app/panel/fresh-mfa-prompt.tsx",
+      "name": "fresh-mfa-prompt",
+      "headings": [],
+      "dialogs": 0,
+      "details": 0,
+      "tabs": 0
+    },
+    {
+      "file": "apps/web/app/panel/help-center.tsx",
+      "name": "help-center",
+      "headings": [
+        "İşlem akışı"
+      ],
+      "dialogs": 2,
+      "details": 1,
+      "tabs": 0
+    },
+    {
+      "file": "apps/web/app/panel/help-launcher.tsx",
+      "name": "help-launcher",
+      "headings": [],
+      "dialogs": 0,
+      "details": 0,
+      "tabs": 0
+    },
+    {
+      "file": "apps/web/app/panel/home-statistics-management.tsx",
+      "name": "home-statistics-management",
+      "headings": [
+        "Ana Sayfa İstatistikleri"
+      ],
+      "dialogs": 0,
+      "details": 0,
+      "tabs": 0
+    },
+    {
+      "file": "apps/web/app/panel/institution-accounts.tsx",
+      "name": "institution-accounts",
+      "headings": [],
+      "dialogs": 0,
+      "details": 1,
+      "tabs": 1
+    },
+    {
+      "file": "apps/web/app/panel/institution-exams.tsx",
+      "name": "institution-exams",
+      "headings": [],
+      "dialogs": 0,
+      "details": 1,
+      "tabs": 0
+    },
+    {
+      "file": "apps/web/app/panel/institution-formats.tsx",
+      "name": "institution-formats",
+      "headings": [],
+      "dialogs": 0,
+      "details": 1,
+      "tabs": 0
+    },
+    {
+      "file": "apps/web/app/panel/institution-home.tsx",
+      "name": "institution-home",
+      "headings": [],
+      "dialogs": 0,
+      "details": 0,
+      "tabs": 0
+    },
+    {
+      "file": "apps/web/app/panel/institution-management.tsx",
+      "name": "institution-management",
+      "headings": [],
+      "dialogs": 0,
+      "details": 0,
+      "tabs": 0
+    },
+    {
+      "file": "apps/web/app/panel/institution-roster.tsx",
+      "name": "institution-roster",
+      "headings": [
+        "Kurum öğrencileri"
+      ],
+      "dialogs": 0,
+      "details": 0,
+      "tabs": 0
+    },
+    {
+      "file": "apps/web/app/panel/layout.tsx",
+      "name": "layout",
+      "headings": [],
+      "dialogs": 0,
+      "details": 0,
+      "tabs": 0
+    },
+    {
+      "file": "apps/web/app/panel/legacy-key-link.tsx",
+      "name": "legacy-key-link",
+      "headings": [],
+      "dialogs": 0,
+      "details": 1,
+      "tabs": 0
+    },
+    {
+      "file": "apps/web/app/panel/manual-key-entry.tsx",
+      "name": "manual-key-entry",
+      "headings": [
+        "Optik cevap / kazanım oluştur"
+      ],
+      "dialogs": 0,
+      "details": 0,
+      "tabs": 0
+    },
+    {
+      "file": "apps/web/app/panel/match-meter.tsx",
+      "name": "match-meter",
+      "headings": [],
+      "dialogs": 0,
+      "details": 1,
+      "tabs": 0
+    },
+    {
+      "file": "apps/web/app/panel/motivation-banner.tsx",
+      "name": "motivation-banner",
+      "headings": [],
+      "dialogs": 0,
+      "details": 0,
+      "tabs": 0
+    },
+    {
+      "file": "apps/web/app/panel/optical-admin.tsx",
+      "name": "optical-admin",
+      "headings": [
+        "Kayıtlı şablonlar",
+        "Kayıtlı değerlendirme anahtarları"
+      ],
+      "dialogs": 0,
+      "details": 1,
+      "tabs": 0
+    },
+    {
+      "file": "apps/web/app/panel/optical-analysis.tsx",
+      "name": "optical-analysis",
+      "headings": [
+        "Sınıf / şube karşılaştırması",
+        "Ders sonuçları",
+        "En düşük başarı gösterilen sorular · İlk 20",
+        "Soru ve seçenek analizi",
+        "Kazanım analizi · Başarı oranına göre"
+      ],
+      "dialogs": 0,
+      "details": 0,
+      "tabs": 0
+    },
+    {
+      "file": "apps/web/app/panel/optical-checks.tsx",
+      "name": "optical-checks",
+      "headings": [
+        "Kontrol özeti"
+      ],
+      "dialogs": 0,
+      "details": 1,
+      "tabs": 0
+    },
+    {
+      "file": "apps/web/app/panel/optical-evaluation.tsx",
+      "name": "optical-evaluation",
+      "headings": [
+        "1. TXT dosyalarını sunucuya yükleyin",
+        "Sunucudaki TXT dosyaları",
+        "2. Seçilen dosyaları değerlendirin",
+        "Yeni kurum"
+      ],
+      "dialogs": 1,
+      "details": 4,
+      "tabs": 0
+    },
+    {
+      "file": "apps/web/app/panel/optical-key-editor.tsx",
+      "name": "optical-key-editor",
+      "headings": [],
+      "dialogs": 0,
+      "details": 3,
+      "tabs": 0
+    },
+    {
+      "file": "apps/web/app/panel/optical-layout-editor.tsx",
+      "name": "optical-layout-editor",
+      "headings": [
+        "Ders cevap alanları",
+        "Sabit metinler"
+      ],
+      "dialogs": 0,
+      "details": 0,
+      "tabs": 0
+    },
+    {
+      "file": "apps/web/app/panel/optical-question-row.tsx",
+      "name": "optical-question-row",
+      "headings": [],
+      "dialogs": 0,
+      "details": 0,
+      "tabs": 0
+    },
+    {
+      "file": "apps/web/app/panel/optical-revisions.tsx",
+      "name": "optical-revisions",
+      "headings": [],
+      "dialogs": 0,
+      "details": 0,
+      "tabs": 0
+    },
+    {
+      "file": "apps/web/app/panel/page.tsx",
+      "name": "page",
+      "headings": [
+        "Geçici erişiminize hoş geldiniz",
+        "404 — Sayfa Bulunamadı"
+      ],
+      "dialogs": 0,
+      "details": 0,
+      "tabs": 0
+    },
+    {
+      "file": "apps/web/app/panel/password-operations.tsx",
+      "name": "password-operations",
+      "headings": [
+        "Şifre işlemleri takibi"
+      ],
+      "dialogs": 0,
+      "details": 0,
+      "tabs": 0
+    },
+    {
+      "file": "apps/web/app/panel/password-setup.tsx",
+      "name": "password-setup",
+      "headings": [
+        "Kendi şifreni belirle."
+      ],
+      "dialogs": 0,
+      "details": 0,
+      "tabs": 0
+    },
+    {
+      "file": "apps/web/app/panel/pdf-share-controls.tsx",
+      "name": "pdf-share-controls",
+      "headings": [],
+      "dialogs": 0,
+      "details": 0,
+      "tabs": 0
+    },
+    {
+      "file": "apps/web/app/panel/publication-definition.tsx",
+      "name": "publication-definition",
+      "headings": [],
+      "dialogs": 0,
+      "details": 1,
+      "tabs": 0
+    },
+    {
+      "file": "apps/web/app/panel/publisher-logos.tsx",
+      "name": "publisher-logos",
+      "headings": [
+        "Mevcut yayınevleri"
+      ],
+      "dialogs": 0,
+      "details": 0,
+      "tabs": 0
+    },
+    {
+      "file": "apps/web/app/panel/publisher-management.tsx",
+      "name": "publisher-management",
+      "headings": [
+        "Kayıtlı yayınevleri",
+        "Talep durumu",
+        "Onay bekleyen yayınevleri"
+      ],
+      "dialogs": 1,
+      "details": 0,
+      "tabs": 0
+    },
+    {
+      "file": "apps/web/app/panel/publisher-select.tsx",
+      "name": "publisher-select",
+      "headings": [],
+      "dialogs": 0,
+      "details": 0,
+      "tabs": 0
+    },
+    {
+      "file": "apps/web/app/panel/publisher-transfer.tsx",
+      "name": "publisher-transfer",
+      "headings": [],
+      "dialogs": 0,
+      "details": 1,
+      "tabs": 0
+    },
+    {
+      "file": "apps/web/app/panel/reader-accounts.tsx",
+      "name": "reader-accounts",
+      "headings": [
+        "Yeni öğrenci / veli hesabı",
+        "Şifre belirleme daveti",
+        "Öğrenci / veli hesapları"
+      ],
+      "dialogs": 0,
+      "details": 0,
+      "tabs": 0
+    },
+    {
+      "file": "apps/web/app/panel/reevaluation-center.tsx",
+      "name": "reevaluation-center",
+      "headings": [],
+      "dialogs": 0,
+      "details": 1,
+      "tabs": 0
+    },
+    {
+      "file": "apps/web/app/panel/registration-requests.tsx",
+      "name": "registration-requests",
+      "headings": [],
+      "dialogs": 1,
+      "details": 0,
+      "tabs": 0
+    },
+    {
+      "file": "apps/web/app/panel/report-preview.tsx",
+      "name": "report-preview",
+      "headings": [],
+      "dialogs": 0,
+      "details": 0,
+      "tabs": 0
+    },
+    {
+      "file": "apps/web/app/panel/result-deletion.tsx",
+      "name": "result-deletion",
+      "headings": [],
+      "dialogs": 0,
+      "details": 0,
+      "tabs": 0
+    },
+    {
+      "file": "apps/web/app/panel/result-editor.tsx",
+      "name": "result-editor",
+      "headings": [
+        "Kaydetmeden önce kontrol"
+      ],
+      "dialogs": 0,
+      "details": 1,
+      "tabs": 0
+    },
+    {
+      "file": "apps/web/app/panel/role-quick-start.tsx",
+      "name": "role-quick-start",
+      "headings": [
+        "Hangi işle birlikte başlayalım?"
+      ],
+      "dialogs": 0,
+      "details": 0,
+      "tabs": 0
+    },
+    {
+      "file": "apps/web/app/panel/schedule-import.tsx",
+      "name": "schedule-import",
+      "headings": [
+        "Excel önizleme ve eşleştirme · 2.500 satır"
+      ],
+      "dialogs": 1,
+      "details": 2,
+      "tabs": 0
+    },
+    {
+      "file": "apps/web/app/panel/schedule-management.tsx",
+      "name": "schedule-management",
+      "headings": [
+        "Excel ile sınav takvimi ekle"
+      ],
+      "dialogs": 1,
+      "details": 1,
+      "tabs": 0
+    },
+    {
+      "file": "apps/web/app/panel/school-location-select.tsx",
+      "name": "school-location-select",
+      "headings": [],
+      "dialogs": 0,
+      "details": 0,
+      "tabs": 0
+    },
+    {
+      "file": "apps/web/app/panel/school-management.tsx",
+      "name": "school-management",
+      "headings": [
+        "Yeni kurum ekle",
+        "İncelenmesi gereken mükerrer kurum girişimleri"
+      ],
+      "dialogs": 0,
+      "details": 0,
+      "tabs": 0
+    },
+    {
+      "file": "apps/web/app/panel/scoring-settings.tsx",
+      "name": "scoring-settings",
+      "headings": [],
+      "dialogs": 0,
+      "details": 0,
+      "tabs": 0
+    },
+    {
+      "file": "apps/web/app/panel/search-history.tsx",
+      "name": "search-history",
+      "headings": [
+        "En çok aranan ifadeler"
+      ],
+      "dialogs": 0,
+      "details": 0,
+      "tabs": 0
+    },
+    {
+      "file": "apps/web/app/panel/searchable-select.tsx",
+      "name": "searchable-select",
+      "headings": [],
+      "dialogs": 0,
+      "details": 0,
+      "tabs": 0
+    },
+    {
+      "file": "apps/web/app/panel/session-gate.tsx",
+      "name": "session-gate",
+      "headings": [],
+      "dialogs": 0,
+      "details": 0,
+      "tabs": 0
+    },
+    {
+      "file": "apps/web/app/panel/share-links.tsx",
+      "name": "share-links",
+      "headings": [],
+      "dialogs": 0,
+      "details": 1,
+      "tabs": 0
+    },
+    {
+      "file": "apps/web/app/panel/share-schedule.tsx",
+      "name": "share-schedule",
+      "headings": [],
+      "dialogs": 0,
+      "details": 0,
+      "tabs": 0
+    },
+    {
+      "file": "apps/web/app/panel/sidebar-resize.tsx",
+      "name": "sidebar-resize",
+      "headings": [],
+      "dialogs": 0,
+      "details": 0,
+      "tabs": 0
+    },
+    {
+      "file": "apps/web/app/panel/store-management.tsx",
+      "name": "store-management",
+      "headings": [
+        "Halka açık katalog"
+      ],
+      "dialogs": 0,
+      "details": 0,
+      "tabs": 0
+    },
+    {
+      "file": "apps/web/app/panel/stored-key-editor.tsx",
+      "name": "stored-key-editor",
+      "headings": [
+        "Sorular ve kazanımlar"
+      ],
+      "dialogs": 0,
+      "details": 1,
+      "tabs": 0
+    },
+    {
+      "file": "apps/web/app/panel/student-code-management.tsx",
+      "name": "student-code-management",
+      "headings": [
+        "Yeni erişim kodları"
+      ],
+      "dialogs": 0,
+      "details": 2,
+      "tabs": 0
+    },
+    {
+      "file": "apps/web/app/panel/support-workspace.tsx",
+      "name": "support-workspace",
+      "headings": [
+        "Yanıtlar ve Durum Geçmişi"
+      ],
+      "dialogs": 0,
+      "details": 1,
+      "tabs": 0
+    },
+    {
+      "file": "apps/web/app/panel/system-center.tsx",
+      "name": "system-center",
+      "headings": [
+        "Kullanım",
+        "Yayınevi / kurum yoğunluğu",
+        "İşlem dönemleri · ilk sonuç kayıtları",
+        "Kaynaklar",
+        "Sürüm / bakım",
+        "Günlük trafik",
+        "En çok ziyaret edilen sayfalar",
+        "Yoğunluk saatleri · İstanbul",
+        "Şüpheli IP önerileri",
+        "Kısıtlama geçmişi"
+      ],
+      "dialogs": 0,
+      "details": 0,
+      "tabs": 0
+    },
+    {
+      "file": "apps/web/app/panel/temporary-fmt.tsx",
+      "name": "temporary-fmt",
+      "headings": [
+        "FMT Yönetimi · Deneme Alanı",
+        "Koordinat Önizlemesi"
+      ],
+      "dialogs": 0,
+      "details": 0,
+      "tabs": 0
+    },
+    {
+      "file": "apps/web/app/panel/temporary-members.tsx",
+      "name": "temporary-members",
+      "headings": [
+        "Kodunuz Hazır",
+        "Geçici Üyeler"
+      ],
+      "dialogs": 0,
+      "details": 0,
+      "tabs": 0
+    },
+    {
+      "file": "apps/web/app/panel/test-center.tsx",
+      "name": "test-center",
+      "headings": [],
+      "dialogs": 0,
+      "details": 2,
+      "tabs": 0
+    },
+    {
+      "file": "apps/web/app/panel/training-scene.tsx",
+      "name": "training-scene",
+      "headings": [],
+      "dialogs": 0,
+      "details": 0,
+      "tabs": 0
+    },
+    {
+      "file": "apps/web/app/panel/txt-converter.tsx",
+      "name": "txt-converter",
+      "headings": [
+        "Ders eşleştirmeleri",
+        "Dönüşüm kontrolü"
+      ],
+      "dialogs": 0,
+      "details": 0,
+      "tabs": 0
+    },
+    {
+      "file": "apps/web/app/panel/workspace-heading.tsx",
+      "name": "workspace-heading",
+      "headings": [],
+      "dialogs": 0,
+      "details": 0,
+      "tabs": 0
+    }
+  ],
+  "tools": [
+    {
+      "id": "text-edit",
+      "title": "PDF Metnini Düzenle",
+      "description": "Metin katmanlı PDF → seçili konumda metin değişikliği",
+      "icon": "▣",
+      "mode": "text-edit",
+      "group": "pdf",
+      "seoDescription": "Metin katmanı bulunan PDF belgelerinde seçilen alandaki metni değiştirin. Taranmış görüntülerde OCR veya metin tanıma yapmaz.",
+      "kind": "document"
+    },
+    {
+      "id": "edit",
+      "title": "PDF Düzenleyici",
+      "description": "PDF → sayfa sırası, metin ve resim ekleme",
+      "icon": "✎",
+      "mode": "edit",
+      "group": "pdf",
+      "seoDescription": "PDF sayfalarının sırasını düzenleyin; belgeye metin veya resim ekleyin.",
+      "kind": "document"
+    },
+    {
+      "id": "scan",
+      "title": "Belge Tarama",
+      "description": "Kamera / görsel → kırpılmış PDF veya görsel",
+      "icon": "▣",
+      "mode": "scan",
+      "group": "pdf",
+      "seoDescription": "Kamerayla belge tarayın veya görsel yükleyin; kırpma, döndürme, kontrast ve renk ayarlarıyla PDF, PNG, JPEG ya da WebP çıktısı hazırlayın. OCR içermez.",
+      "kind": "document"
+    },
+    {
+      "id": "merge",
+      "title": "PDF Birleştir",
+      "description": "PDF dosyaları → tek PDF",
+      "icon": "⊕",
+      "mode": "pdf",
+      "group": "pdf",
+      "seoDescription": "Birden fazla PDF dosyasını tek bir PDF belgesinde birleştirin.",
+      "kind": "document"
+    },
+    {
+      "id": "cutter",
+      "title": "PDF Soru Kesici",
+      "description": "PDF seçimi → derslere ayrılmış soru görselleri",
+      "icon": "✂",
+      "mode": "pdf",
+      "group": "pdf",
+      "seoDescription": "PDF üzerindeki soru alanlarını seçip kesin ve derslere göre soru görselleri oluşturun.",
+      "kind": "document"
+    },
+    {
+      "id": "split",
+      "title": "PDF Böl",
+      "description": "PDF sayfa aralıkları → ayrı PDF dosyaları",
+      "icon": "⤓",
+      "mode": "pdf",
+      "group": "pdf",
+      "seoDescription": "PDF sayfa aralıklarını seçerek belgeyi ayrı PDF dosyalarına ayırın.",
+      "kind": "document"
+    },
+    {
+      "id": "pdf-image",
+      "title": "PDF’den Görsel Oluşturma",
+      "description": "PDF sayfaları → PNG / JPEG",
+      "icon": "▧",
+      "mode": "pdf",
+      "group": "pdf",
+      "seoDescription": "PDF sayfalarını PNG veya JPEG görsel dosyalarına dönüştürün.",
+      "kind": "document"
+    },
+    {
+      "id": "image-pdf",
+      "title": "Görselden PDF Oluşturma",
+      "description": "Görseller → PDF sayfaları",
+      "icon": "▤",
+      "mode": "pdf",
+      "group": "pdf",
+      "seoDescription": "Görsel dosyalarını PDF sayfalarına dönüştürerek tek bir PDF belgesi hazırlayın.",
+      "kind": "document"
+    },
+    {
+      "id": "image-image",
+      "title": "Görsel Formatı Dönüştürme",
+      "description": "PNG / JPEG / WebP → seçili görsel formatı",
+      "icon": "⇄",
+      "mode": "image",
+      "group": "image",
+      "seoDescription": "PNG, JPEG ve WebP görsellerini ihtiyacınız olan desteklenen görsel formatına dönüştürün.",
+      "kind": "document"
+    },
+    {
+      "id": "excel-pdf",
+      "title": "Excel → PDF",
+      "description": "Excel çalışma sayfası → PDF tablo",
+      "icon": "▦",
+      "mode": "pdf",
+      "group": "pdf",
+      "seoDescription": "Excel çalışma sayfalarını PDF biçiminde dışa aktarın ve tabloları paylaşmaya hazır hale getirin.",
+      "kind": "document"
+    },
+    {
+      "id": "pdf-excel",
+      "title": "PDF → Excel",
+      "description": "Metin katmanlı PDF → Excel tablosu",
+      "icon": "▧",
+      "mode": "pdf",
+      "group": "pdf",
+      "seoDescription": "Metin katmanı bulunan PDF tablolarını Excel çalışma sayfasına aktarın. Görüntü olarak taranmış PDF'lerde OCR yapmaz.",
+      "kind": "document"
+    },
+    {
+      "id": "split-text",
+      "title": "Metne göre Böl",
+      "description": "Metin katmanlı PDF → aranan ada göre ayrı PDF",
+      "icon": "⌕",
+      "mode": "pdf",
+      "group": "pdf",
+      "seoDescription": "Metin katmanlı PDF belgesini, içinde aradığınız ad veya metin eşleşmelerine göre ayrı PDF dosyalarına ayırın.",
+      "kind": "document"
+    },
+    {
+      "id": "image-crop",
+      "title": "Resim Kırpıcı",
+      "description": "PNG / JPEG / WebP → kırpılmış görsel",
+      "icon": "✂",
+      "mode": "image",
+      "group": "image",
+      "seoDescription": "PNG, JPEG veya WebP görselinin istediğiniz bölümünü kırparak yeni bir görsel dosyası oluşturun.",
+      "kind": "document"
+    },
+    {
+      "id": "image-resize",
+      "title": "Resim Boyutlandırıcı",
+      "description": "Görsel → seçili piksel veya dosya boyutu",
+      "icon": "▧",
+      "mode": "image",
+      "group": "image",
+      "seoDescription": "Görselleri belirlediğiniz piksel ölçülerine veya hedef dosya boyutuna göre yeniden boyutlandırın.",
+      "kind": "document"
+    },
+    {
+      "id": "image-blur",
+      "title": "Resim Bulanıklaştırıcı",
+      "description": "PNG / JPEG / WebP → yüzdeyle ayarlanabilir bulanıklık",
+      "icon": "◌",
+      "mode": "image",
+      "group": "image",
+      "seoDescription": "Görselinizin bulanıklık düzeyini yüzdeyle ayarlayın ve yeni dosya olarak indirin.",
+      "kind": "document"
+    },
+    {
+      "id": "audio-cutter",
+      "title": "Müzik Kesici",
+      "description": "Ses dosyası → seçtiğiniz bölümü kesip indirin",
+      "icon": "♫",
+      "mode": "audio",
+      "group": "audio",
+      "seoDescription": "Ses dosyanızın başlangıç ve bitiş zamanlarını belirleyerek istediğiniz bölümü WAV olarak indirin.",
+      "kind": "document"
+    },
+    {
+      "id": "rebuilder",
+      "title": "Sınav Listesi Düzenleyici",
+      "kind": "data"
+    },
+    {
+      "id": "fmt-upload",
+      "title": "FMT Merkezi",
+      "kind": "data"
+    },
+    {
+      "id": "txt-converter",
+      "title": "TXT / FMT dönüştürme",
+      "kind": "data"
+    },
+    {
+      "id": "exam",
+      "title": "Sınav Değerlendir",
+      "kind": "exam"
+    },
+    {
+      "id": "calisma-plani",
+      "title": "Çalışma Planı",
+      "kind": "student"
+    }
+  ]
+}

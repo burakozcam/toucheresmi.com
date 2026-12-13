@@ -9,7 +9,7 @@ export function mergeControls(host, getFiles, refresh) {
   function labels(){
     name.textContent="Dosya adı · "+(directions.name===1?"A–Z":"Z–A");
     date.textContent="Değişiklik tarihi · "+(directions.date===-1?"Yeni → eski":"Eski → yeni");
-    toggle.textContent=open?"Önizlemeyi kapat":"Sayfaları önizle";
+    toggle.textContent=open?"Yalnız ilk sayfalar":"Tüm sayfaları önizle";
     toggle.setAttribute("aria-expanded",String(open));
   }
   for(const [key,b] of [["name",name],["date",date]])b.onclick=()=>{
@@ -21,8 +21,9 @@ export function mergeControls(host, getFiles, refresh) {
   async function render(active){
     clear();host.hidden=!active||!getFiles().length;
     if(!active){open=false;directions.name=1;directions.date=-1;}
-    labels();grid.hidden=!open;
-    if(!active||!open)return;
+    labels();grid.hidden=false;
+    if(!active)return;
+    let totalPages=0;
     const version=generation;
     observer=new IntersectionObserver(entries=>{for(const {target,isIntersecting} of entries){
       const canvas=target.querySelector("canvas");
@@ -40,14 +41,15 @@ export function mergeControls(host, getFiles, refresh) {
       try{
         const doc=await pdfjsLib.getDocument({data:await file.arrayBuffer()}).promise;
         if(version!==generation){await doc.destroy();return;}
-        documents.push(doc);
-        for(let i=1;i<=doc.numPages;i++){
+        documents.push(doc);totalPages+=doc.numPages;
+        for(let i=1;i<=(open?doc.numPages:1);i++){
           const tile=document.createElement("figure"),label=document.createElement("figcaption"),canvas=document.createElement("canvas");
           label.textContent=file.name+" · Sayfa "+i;tile.append(label,canvas);tile._doc=doc;tile._number=i;tile._pass=0;
           grid.append(tile);observer.observe(tile);
         }
       }catch{if(version===generation){const note=document.createElement("p");note.textContent=file.name+" önizlenemedi.";grid.append(note);}}
     }
+    if(version===generation){const stats=document.getElementById('file-summary');if(stats)stats.textContent=getFiles().length+' dosya · '+totalPages+' sayfa · '+(getFiles().reduce((n,f)=>n+f.size,0)/1024).toLocaleString('tr-TR',{maximumFractionDigits:1})+' KB';}
   }
   host.append(controls,grid);return render;
 }

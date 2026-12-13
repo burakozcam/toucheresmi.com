@@ -30,6 +30,8 @@ export function usePanelMenu(enabled:boolean) {
       target?.focus({preventScroll:true});target?.scrollIntoView({block:'nearest'});focusCategory.current=null;
     });
     const keydown=(e:KeyboardEvent)=>{
+      const modal=document.querySelector('dialog[open]');if(modal&&!sidebar.current?.contains(modal))return;
+      if(!compact&&!sidebar.current?.contains(e.target as Node))return;
       if(e.key==='Escape'){e.preventDefault();close();return;}
       if(!compact||e.key!=='Tab')return;
       const targets=Array.from(sidebar.current?.querySelectorAll<HTMLElement>('button:not(:disabled),a[href],[tabindex="0"]')??[]).filter(el=>!el.closest('[inert]')&&el.getClientRects().length);

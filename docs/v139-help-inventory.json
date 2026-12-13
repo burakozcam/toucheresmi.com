@@ -2,7 +2,7 @@
   "files": [
     {
       "file": "panel/account-security.tsx",
-      "controls": 10
+      "controls": 11
     },
     {
       "file": "panel/action-button.tsx",
@@ -34,7 +34,7 @@
     },
     {
       "file": "panel/answer-key-management.tsx",
-      "controls": 47
+      "controls": 52
     },
     {
       "file": "panel/audit-log-management.tsx",
@@ -166,7 +166,7 @@
     },
     {
       "file": "panel/fmt-authoring.tsx",
-      "controls": 15
+      "controls": 16
     },
     {
       "file": "panel/fmt-bulk-upload.tsx",
@@ -213,12 +213,16 @@
       "controls": 2
     },
     {
+      "file": "panel/fresh-mfa-prompt.tsx",
+      "controls": 1
+    },
+    {
       "file": "panel/home-statistics-management.tsx",
       "controls": 4
     },
     {
       "file": "panel/institution-accounts.tsx",
-      "controls": 17
+      "controls": 20
     },
     {
       "file": "panel/institution-exams.tsx",
@@ -230,7 +234,11 @@
     },
     {
       "file": "panel/institution-home.tsx",
-      "controls": 1
+      "controls": 4
+    },
+    {
+      "file": "panel/institution-management.tsx",
+      "controls": 3
     },
     {
       "file": "panel/institution-roster.tsx",
@@ -270,7 +278,7 @@
     },
     {
       "file": "panel/optical-evaluation.tsx",
-      "controls": 20
+      "controls": 21
     },
     {
       "file": "panel/optical-key-editor.tsx",
@@ -290,7 +298,7 @@
     },
     {
       "file": "panel/page.tsx",
-      "controls": 31
+      "controls": 27
     },
     {
       "file": "panel/password-operations.tsx",
@@ -347,6 +355,10 @@
     {
       "file": "panel/result-editor.tsx",
       "controls": 13
+    },
+    {
+      "file": "panel/role-quick-start.tsx",
+      "controls": 4
     },
     {
       "file": "panel/schedule-import.tsx",
@@ -418,7 +430,11 @@
     },
     {
       "file": "panel/txt-converter.tsx",
-      "controls": 12
+      "controls": 13
+    },
+    {
+      "file": "panel/workspace-heading.tsx",
+      "controls": 0
     },
     {
       "file": "design-system.tsx",
@@ -462,7 +478,7 @@
     },
     {
       "file": "report-type-buttons.tsx",
-      "controls": 3
+      "controls": 6
     },
     {
       "file": "answer-pdf-options.tsx",
@@ -470,7 +486,7 @@
     },
     {
       "file": "sinav-takvimi/schedule-calendar.tsx",
-      "controls": 10
+      "controls": 12
     },
     {
       "file": "sinav-degerlendir/report-card.tsx",
@@ -485,7 +501,7 @@
       "controls": 1
     }
   ],
-  "total": 1086,
+  "total": 1110,
   "needsLabelReview": [
     "panel-institution-home-1"
   ]

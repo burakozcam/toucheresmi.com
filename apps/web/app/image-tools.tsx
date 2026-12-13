@@ -1,4 +1,5 @@
 "use client";
+import {WorkflowSteps} from './experience';
 import UiIcon from './ui-icon';
 import {useEffect,useRef,useState} from "react";
 
@@ -8,8 +9,8 @@ const labels:Record<Mode,string>={crop:"Resim Kırpıcı",resize:"Resim Boyutlan
 const clamp=(n:number,min:number,max:number)=>Math.max(min,Math.min(max,n));
 const size=(n:number)=>n<1024*1024?`${(n/1024).toLocaleString('tr-TR',{maximumFractionDigits:1})} KB`:`${(n/1024/1024).toLocaleString('tr-TR',{maximumFractionDigits:2})} MB`;
 function encode(canvas:HTMLCanvasElement,type:string,quality:number){return new Promise<Blob>((resolve,reject)=>canvas.toBlob(blob=>blob&&blob.type===type?resolve(blob):reject(Error("Tarayıcınız seçilen formatta çıktı üretemedi.")),type,quality));}
-export default function ImageTools({initialMode="crop"}:{initialMode?:Mode}){
- useEffect(()=>{window.dispatchEvent(new Event('ks-tool-navigation-end'))},[]);
+export default function ImageTools({initialMode="crop",active=true}:{initialMode?:Mode;active?:boolean}){
+ useEffect(()=>{if(active)window.dispatchEvent(new Event('ks-tool-navigation-end'))},[active]);
  const [mode,setMode]=useState<Mode>(initialMode),[source,setSource]=useState<{url:string;name:string;w:number;h:number;bytes:number}|null>(null),[crop,setCrop]=useState<Crop>({x:0,y:0,w:1,h:1}),[ratio,setRatio]=useState("free"),[width,setWidth]=useState(800),[height,setHeight]=useState(600),[locked,setLocked]=useState(true),[kind,setKind]=useState("pixels"),[limit,setLimit]=useState(200),[unit,setUnit]=useState("KB"),[format,setFormat]=useState("image/png"),[background,setBackground]=useState("#ffffff"),[blurPercent,setBlurPercent]=useState(35),[busy,setBusy]=useState(false),[error,setError]=useState(""),[result,setResult]=useState<{url:string;blob:Blob;w:number;h:number;within:boolean}|null>(null);
  const bitmap=useRef<ImageBitmap|null>(null),sourceUrl=useRef(""),resultUrl=useRef(""),generation=useRef(0),anchor=useRef<{x:number;y:number;id:number}|null>(null),lock=useRef(false);
  useEffect(()=>setMode(initialMode),[initialMode]);
@@ -71,7 +72,7 @@ export default function ImageTools({initialMode="crop"}:{initialMode?:Mode}){
    if(blob.size>max)setError("Bu format ve boyut sınırıyla hedefe ulaşılamadı. Sınırı artırın veya başka format seçin.");
   }catch(e){if(version===generation.current)setError((e as Error).message);}finally{lock.current=false;if(version===generation.current)setBusy(false);}
  }
- return <section className="image-tools" aria-label="Görsel Araçları"><div className="image-tool-tabs" role="group" aria-label="Görsel aracı">{(Object.entries(labels) as [Mode,string][]).map(([id,label])=><button data-help-id="image-tools-1" type="button" key={id} aria-pressed={mode===id} disabled={busy} onClick={()=>{setMode(id);invalidate();}}><UiIcon name={`tool-${id==='convert'?'image-image':'image-'+id}`}/>{label}</button>)}</div><p>Görsel cihazınızda işlenir; sunucuya yüklenmez.</p>
+ return <section className="image-tools" aria-label="Görsel Araçları"><WorkflowSteps labels={['Görsel seç','Ayarla','Sonucu indir']} current={result?2:source?1:0}/><div className="image-tool-tabs" role="group" aria-label="Görsel aracı">{(Object.entries(labels) as [Mode,string][]).map(([id,label])=><button data-help-id="image-tools-1" type="button" key={id} aria-pressed={mode===id} disabled={busy} onClick={()=>{setMode(id);invalidate();}}><UiIcon name={`tool-${id==='convert'?'image-image':'image-'+id}`}/>{label}</button>)}</div><p>Görsel cihazınızda işlenir; sunucuya yüklenmez.</p>
  <label className="image-upload">PNG, JPG veya WebP seç<input data-help-id="image-tools-2" type="file" accept="image/png,image/jpeg,image/webp" disabled={busy} onChange={e=>{const file=e.target.files?.[0];if(file)void load(file);e.target.value='';}}/></label>
  {source&&<><p className="field-help">{source.name} · {source.w} × {source.h} piksel · {size(source.bytes)}</p><div className="image-tool-workspace"><div><h3>{mode==='crop'?'Kırpılacak alanı sürükleyerek seçin':'Kaynak önizleme'}</h3><div className="image-crop-stage" data-selecting={mode==='crop'} onPointerDown={e=>{if(mode!=='crop'||busy)return;e.preventDefault();invalidate();e.currentTarget.setPointerCapture(e.pointerId);const r=e.currentTarget.getBoundingClientRect();anchor.current={x:clamp((e.clientX-r.left)/r.width,0,1),y:clamp((e.clientY-r.top)/r.height,0,1),id:e.pointerId};}} onPointerMove={drawCrop} onPointerUp={e=>{if(anchor.current?.id===e.pointerId){drawCrop(e);anchor.current=null;}}} onPointerCancel={()=>{anchor.current=null;}}>
  <img src={source.url} alt="Yüklenen görsel önizlemesi" draggable={false}/>{mode==='crop'&&<div className="image-crop-selection" style={{left:crop.x*100+'%',top:crop.y*100+'%',width:crop.w*100+'%',height:crop.h*100+'%'}}/>}</div></div><div className="image-tool-settings">

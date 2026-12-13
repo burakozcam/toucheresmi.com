@@ -20,7 +20,7 @@ export const ICONS: Record<string, string> = {
 };
 export const ICON_LABELS = ['Kitap', 'Matematik', 'Deney', 'Dünya', 'Dil', 'Ay', 'Güneş', 'Fincan', 'Top', 'Film', 'Müzik', 'Sanat', 'Yıldız', 'Yaprak'];
 export type Activity = { id: string; name: string; color: string; icon: string };
-export type PlanEvent = Activity & { day: number; start: number; duration: number };
+export type PlanEvent = Activity & { day: number; start: number; duration: number; completed?:boolean };
 export type StudyPlan = { schema: 1; name: string; level: Level | null; start: number; end: number; custom: Activity[]; events: PlanEvent[] };
 export const STORAGE_KEY = 'kurumsal-study-plan-v1';
 export function emptyPlan(): StudyPlan { return { schema: 1, name: 'Haftalık Çalışma Planım', level: null, start: 8 * 60, end: 22 * 60, custom: [], events: [] }; }
@@ -55,7 +55,7 @@ export function readPlan(raw: string): StudyPlan {
   if (!plan || plan.schema !== 1 || typeof plan.name !== 'string' || plan.name.length > 100 || (plan.level !== null && !LEVELS.includes(plan.level)) || !Number.isInteger(plan.start) || !Number.isInteger(plan.end) || plan.start < 0 || plan.end > 1440 || plan.start >= plan.end || plan.start % 30 || plan.end % 30 || !Array.isArray(plan.custom) || !Array.isArray(plan.events) || plan.custom.length > 200 || plan.events.length > 336 || !plan.custom.every(activityValid) || new Set(plan.custom.map(a => a.id)).size !== plan.custom.length) throw Error('Kayıtlı plan okunamadı.');
   const seen: PlanEvent[] = [];
   for (const e of plan.events) {
-    if (!activityValid(e) || seen.some(x => x.id === e.id) || eventProblem(e, seen)) throw Error('Kayıtlı etkinlikler okunamadı.');
+    if (e.completed!==undefined&&typeof e.completed!=='boolean'||!activityValid(e) || seen.some(x => x.id === e.id) || eventProblem(e, seen)) throw Error('Kayıtlı etkinlikler okunamadı.');
     seen.push(e);
   }
   return plan;

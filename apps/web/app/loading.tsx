@@ -1,0 +1,1 @@
+export default function Loading(){return <main className="ks-route-skeleton" aria-busy="true" aria-label="Sayfa yükleniyor"><div/><div/><div/><span className="sr-only">Sayfa hazırlanıyor…</span></main>}

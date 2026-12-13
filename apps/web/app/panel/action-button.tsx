@@ -1,13 +1,14 @@
 "use client";
-import {Children,isValidElement,forwardRef,type ReactNode,type ButtonHTMLAttributes} from 'react';
+import {Children,isValidElement,forwardRef,useRef,type ReactNode,type ButtonHTMLAttributes} from 'react';
 import UiIcon from '../ui-icon';
 export type ActionIntent='evaluate'|'advanced'|'danger'|'save'|'manage'|'neutral'|'key'|'activate'|'refresh'|'pdf'|'excel'|'search'|'back'|'next'|'preview';
 const icons:Record<ActionIntent,string>={evaluate:'check',advanced:'sliders',danger:'trash',save:'check',manage:'document',neutral:'document',key:'key',activate:'users',refresh:'convert',pdf:'download',excel:'grid',search:'search',back:'arrow-left',next:'arrow-right',preview:'search'};
 type Props=ButtonHTMLAttributes<HTMLButtonElement>&{intent?:ActionIntent;loading?:boolean};
 /** Presentation only: callers keep their handlers, disabled conditions and role checks. */
 const ActionButton=forwardRef<HTMLButtonElement,Props>(function ActionButton({intent='neutral',loading=false,children,...props},ref){
+ const lastPress=useRef(-Infinity);
  const resolved=intent==='neutral'?semanticIntent(children):intent;
- return <button data-help-id="panel-action-button-1" {...props} ref={ref} disabled={props.disabled||loading} data-intent={resolved} aria-busy={loading||undefined}>
+ return <button data-help-id="panel-action-button-1" {...props} ref={ref} disabled={props.disabled||loading} data-intent={resolved} aria-busy={loading||undefined} onClick={event=>{if(['save','danger','key','activate','pdf'].includes(resolved)){const now=performance.now();if(now-lastPress.current<300){event.preventDefault();return;}lastPress.current=now;}props.onClick?.(event)}}>
   {loading?<span className="action-spinner" aria-hidden="true"/>:resolved!=='neutral'&&!hasIcon(children)?<UiIcon name={icons[resolved]}/>:null}{children}
  </button>;
 });

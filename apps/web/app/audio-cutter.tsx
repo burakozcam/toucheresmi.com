@@ -1,4 +1,5 @@
 "use client";
+import {WorkflowSteps} from './experience';
 import {useEffect,useRef,useState} from "react";
 
 type Loaded={name:string;url:string;duration:number;buffer:AudioBuffer};
@@ -13,8 +14,8 @@ function wav(buffer:AudioBuffer,start:number,end:number){
  for(let i=from;i<to;i++)for(let channel=0;channel<channels;channel++){const value=Math.max(-1,Math.min(1,input[channel][i]));view.setInt16(offset,value<0?value*32768:value*32767,true);offset+=2;}
  return new Blob([bytes],{type:"audio/wav"});
 }
-export default function AudioCutter(){
- useEffect(()=>{window.dispatchEvent(new Event('ks-tool-navigation-end'))},[]);
+export default function AudioCutter({active=true}:{active?:boolean}){
+ useEffect(()=>{if(active)window.dispatchEvent(new Event('ks-tool-navigation-end'))},[active]);
  const [loaded,setLoaded]=useState<Loaded|null>(null),[start,setStart]=useState(0),[end,setEnd]=useState(0),[error,setError]=useState(""),[output,setOutput]=useState<string>("");
  const generation=useRef(0),objectUrl=useRef("");
  useEffect(()=>()=>{if(output)URL.revokeObjectURL(output);},[output]);
@@ -28,7 +29,7 @@ export default function AudioCutter(){
   finally{await context?.close().catch(()=>{});}
  }
  function exportClip(){if(!loaded)return;try{const blob=wav(loaded.buffer,start,end),url=URL.createObjectURL(blob);if(output)URL.revokeObjectURL(output);setOutput(url);setError("");}catch(e){setError(e instanceof Error?e.message:"Ses bölümü oluşturulamadı.");}}
- return <section className="audio-cutter" aria-label="Müzik Kesici"><p>Ses dosyanız bu tarayıcıda işlenir ve sunucuya gönderilmez. WAV olarak dışa aktarılır.</p><label className="image-upload">Ses dosyası seç<input type="file" accept="audio/*" onChange={event=>{const file=event.target.files?.[0];if(file)void load(file);event.target.value="";}}/></label>
+ return <section className="audio-cutter" aria-label="Müzik Kesici"><WorkflowSteps labels={['Ses seç','Aralığı ayarla','WAV indir']} current={output?2:loaded?1:0}/><p>Ses dosyanız bu tarayıcıda işlenir ve sunucuya gönderilmez. WAV olarak dışa aktarılır.</p><label className="image-upload">Ses dosyası seç<input type="file" accept="audio/*" onChange={event=>{const file=event.target.files?.[0];if(file)void load(file);event.target.value="";}}/></label>
  {loaded&&<div className="audio-cutter-workspace"><p>{loaded.name} · {stamp(loaded.duration)} · {loaded.buffer.sampleRate.toLocaleString("tr-TR")} Hz</p><audio controls preload="metadata" src={loaded.url}/><div className="audio-cutter-range"><label>Başlangıç: {stamp(start)}<input type="range" min="0" max={loaded.duration} step="0.1" value={start} onChange={event=>{setOutput("");setStart(Math.min(Number(event.target.value),Math.max(0,end-.1)));}}/></label><label>Bitiş: {stamp(end)}<input type="range" min="0" max={loaded.duration} step="0.1" value={end} onChange={event=>{setOutput("");setEnd(Math.min(loaded.duration,Math.max(Number(event.target.value),start+.1)));}}/></label></div><p>Seçilen bölüm: {stamp(Math.max(0,end-start))}</p><button type="button" className="button button-navy" onClick={exportClip}>Kesilen müziği hazırla</button>{output&&<a className="button button-quiet" href={output} download={`${loaded.name.replace(/\.[^.]+$/i,"")}-kesildi.wav`}>WAV dosyasını indir</a>}</div>}
  {error&&<p className="notice error" role="alert">{error}</p>}</section>;
 }

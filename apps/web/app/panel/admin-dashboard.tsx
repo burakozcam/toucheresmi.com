@@ -3,6 +3,7 @@ import {useEffect,useState} from "react";
 import {adminRequest} from "../../lib/admin-request";
 import {API_URL} from "../../lib/api";
 import {SITE_VERSION,buildId} from "../../config/site";
+import {Illustration} from '../experience';
 import UiIcon from "../ui-icon";
 
 type Recent={title:string;time:string;actor?:string;school?:string;resultId?:string};
@@ -25,8 +26,9 @@ export default function AdminDashboard({token,navigate}:{token:string;navigate:(
    return <button data-help-id="panel-admin-dashboard-2" data-help-label={label} data-help-variant={label} className="studio-card admin-recent" onClick={()=>navigate(section)}><strong>{label}</strong><span>{row?.title??(summary?"Henüz kayıt yok":"—")}</span>{row&&<small>{new Date(row.time).toLocaleString("tr-TR",{timeZone:"Europe/Istanbul"})}{row.actor&&" · "+row.actor}{row.school&&" · "+row.school} · Kaydedildi</small>}</button>;
  }
  return <section className="management-panel admin-dashboard">
- <div className="studio-actions"><h2>Dashboard</h2><button data-help-id="panel-admin-dashboard-4x" className="button button-navy dashboard-inbox-shortcut" onClick={()=>navigate("contact-inbox","unread")}>✉ Gelen Kutusu <strong>{summary?.inbox?.unread??"…"} okunmamış</strong></button><label>Dönem<select data-help-id="panel-admin-dashboard-3" value={period} onChange={e=>setPeriod(e.target.value)}><option value="today">Bugün</option><option value="week">Son 7 gün</option></select></label></div>
+ <div className="studio-actions"><div className="ks-dashboard-intro"><div><p className="ks-overline">YÖNETİM ÇALIŞMA ALANI</p><h2>Bugünün işlerine birlikte bakalım.</h2><p>Önce bekleyen işlemleri kontrol edin, ardından sınav ve kayıt çalışmalarınıza devam edin.</p></div><Illustration name="institution"/></div><button data-help-id="panel-admin-dashboard-4x" className="button button-navy dashboard-inbox-shortcut" onClick={()=>navigate("contact-inbox","unread")}>✉ Gelen Kutusu <strong>{summary?.inbox?.unread??"…"} okunmamış</strong></button><label>Dönem<select data-help-id="panel-admin-dashboard-3" value={period} onChange={e=>setPeriod(e.target.value)}><option value="today">Bugün</option><option value="week">Son 7 gün</option></select></label></div>
  {error&&<p role="alert">Özet alınamadı. {error}</p>}
+ <h2>Hızlı işlemler</h2><div className="admin-quick-actions">{card("Sınav Değerlendir","blue","results","exam")}{card("e-Sınav Oluştur","teal","exam","e-exams")}{card("Excel’den Öğrenci Yükle","purple","users","e-students")}{card("Öğrenci Eşleştirme Sorunları","orange","alert","student-codes",undefined,summary?.matchIssues??0)}{card("Sınav Ekle","blue","add","exam-records","new")}{card("Toplu Dosya Ekle","teal","upload","exam-records","bulk")}{card("Duyuru Oluştur","orange","announcements","announcements","new")}{card("Notlarım","purple","document","notes",undefined,summary?.lastNote??undefined)}</div>
  <h2>İşlem Bekleyenler</h2><div className="admin-tiles">{card("Gelen Kutusu","orange","mail","contact-inbox","unread",summary?.inbox?.unread,"Okunmamış iletişim mesajları · Destek taleplerinden ayrıdır")}
  {metric("support","Açık destek talepleri","orange","support","support-inbox","beklemeye girip hâlâ açık / Şu an toplam açık","open")}
  {metric("members","Onay bekleyen üyelikler","orange","users","system-users","beklemeye girip hâlâ bekleyen / Şu an toplam bekleyen","pending")}
@@ -39,7 +41,6 @@ export default function AdminDashboard({token,navigate}:{token:string;navigate:(
  {metric("txt","Yüklenen TXT’ler","blue","upload","exam","yüklenen / Kayıtlı genel toplam")}
  </div>
  <h2>Son işlemler</h2><div className="admin-tiles">{recent("Son yayımlanan cevap anahtarı",summary?.recent.publication,"exam-records")}{recent("Son toplu yüklemede kaydedilen dosya",summary?.recent.bulk,"exam-records")}{recent("Son değerlendirilen sınav",summary?.recent.evaluation,"results")}</div>{summary?.lastRoster&&<button data-help-id="panel-admin-dashboard-6" className="studio-card admin-recent" onClick={()=>navigate("e-students",summary.lastRoster!.targetId)}><strong>Son Excel / öğrenci aktarımı</strong><span>{summary.lastRoster.summary}</span><small>{new Date(summary.lastRoster.createdAt).toLocaleString("tr-TR",{timeZone:"Europe/Istanbul"})} · Kaydedildi · Ayrıntıları aç →</small></button>}
- <h2>Hızlı işlemler</h2><div className="admin-quick-actions">{card("Sınav Değerlendir","blue","results","exam")}{card("e-Sınav Oluştur","teal","exam","e-exams")}{card("Excel’den Öğrenci Yükle","purple","users","e-students")}{card("Öğrenci Eşleştirme Sorunları","orange","alert","student-codes",undefined,summary?.matchIssues??0)}{card("Sınav Ekle","blue","add","exam-records","new")}{card("Toplu Dosya Ekle","teal","upload","exam-records","bulk")}{card("Duyuru Oluştur","orange","announcements","announcements","new")}{card("Notlarım","purple","document","notes",undefined,summary?.lastNote??undefined)}</div>
  <h2>Sistem durumu</h2><button data-help-id="panel-admin-dashboard-4" className="studio-card admin-recent" onClick={()=>navigate("system-center")}><strong>Web {SITE_VERSION} · API {health?.version??"sürümü alınamadı"}</strong><span>Derleme {buildId??"kimliği verilmedi"}</span><span>API sağlığı · {health===null?"Kontrol ediliyor…":health.status==="ok"?"Çalışıyor":"Doğrulanamadı"}</span></button>
  </section>;
 }

@@ -13,7 +13,7 @@ function roster() {
     return nodes.get(key);
   };
   node("#examName").value = "Test Denemesi"; node("#distributionMethod").value = "sequential"; node("#examDate").value = "2026-11-07";
-  const context = vm.createContext({ document: { querySelector: node, querySelectorAll: () => [] }, window: {}, setTimeout: () => 0, clearTimeout() {}, console });
+  const context = vm.createContext({ document: { querySelector: node, querySelectorAll: () => [] }, window: { addEventListener() {} }, setTimeout: () => 0, clearTimeout() {}, console });
   vm.runInContext(script + `
     renderTable = () => {}; renderStudentSelects = () => {}; renderRooms = () => {}; renderDistributionSummary = () => {};
     globalThis.api = {

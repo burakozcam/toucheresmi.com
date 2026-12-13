@@ -12,6 +12,19 @@
     "max": "",
     "review": false
   },
+  "panel-account-security-2x": {
+    "id": "panel-account-security-2x",
+    "file": "apps/web/app/panel/account-security.tsx",
+    "tag": "a",
+    "type": "a",
+    "label": "Önceki kurum işlemine dön →",
+    "options": [],
+    "accept": "",
+    "required": false,
+    "min": "",
+    "max": "",
+    "review": false
+  },
   "panel-account-security-1": {
     "id": "panel-account-security-1",
     "file": "apps/web/app/panel/account-security.tsx",
@@ -1359,6 +1372,37 @@
     "max": "",
     "review": false
   },
+  "panel-answer-key-management-19x": {
+    "id": "panel-answer-key-management-19x",
+    "file": "apps/web/app/panel/answer-key-management.tsx",
+    "tag": "select",
+    "type": "select",
+    "label": "Seçim alanı",
+    "options": [
+      "Tümü",
+      "Anahtar eksik",
+      "Hazır / yayımlanmamış",
+      "Yayımlanmış"
+    ],
+    "accept": "",
+    "required": false,
+    "min": "",
+    "max": "",
+    "review": false
+  },
+  "panel-answer-key-management-20xx": {
+    "id": "panel-answer-key-management-20xx",
+    "file": "apps/web/app/panel/answer-key-management.tsx",
+    "tag": "input",
+    "type": "date",
+    "label": "Başlangıç tarihi",
+    "options": [],
+    "accept": "",
+    "required": false,
+    "min": "",
+    "max": "",
+    "review": false
+  },
   "panel-answer-key-management-14": {
     "id": "panel-answer-key-management-14",
     "file": "apps/web/app/panel/answer-key-management.tsx",
@@ -1424,8 +1468,21 @@
     "max": "",
     "review": false
   },
-  "panel-answer-key-management-20x": {
-    "id": "panel-answer-key-management-20x",
+  "panel-answer-key-management-26x": {
+    "id": "panel-answer-key-management-26x",
+    "file": "apps/web/app/panel/answer-key-management.tsx",
+    "tag": "button",
+    "type": "button",
+    "label": "Detayı kapat / Detayı aç",
+    "options": [],
+    "accept": "",
+    "required": false,
+    "min": "",
+    "max": "",
+    "review": false
+  },
+  "panel-answer-key-management-27x": {
+    "id": "panel-answer-key-management-27x",
     "file": "apps/web/app/panel/answer-key-management.tsx",
     "tag": "summary",
     "type": "summary",
@@ -1735,6 +1792,32 @@
     "tag": "ActionButton",
     "type": "button",
     "label": "Sil",
+    "options": [],
+    "accept": "",
+    "required": false,
+    "min": "",
+    "max": "",
+    "review": false
+  },
+  "panel-answer-key-management-51": {
+    "id": "panel-answer-key-management-51",
+    "file": "apps/web/app/panel/answer-key-management.tsx",
+    "tag": "button",
+    "type": "button",
+    "label": "Önceki",
+    "options": [],
+    "accept": "",
+    "required": false,
+    "min": "",
+    "max": "",
+    "review": false
+  },
+  "panel-answer-key-management-52": {
+    "id": "panel-answer-key-management-52",
+    "file": "apps/web/app/panel/answer-key-management.tsx",
+    "tag": "button",
+    "type": "button",
+    "label": "Sonraki",
     "options": [],
     "accept": "",
     "required": false,
@@ -5809,6 +5892,19 @@
     "max": "",
     "review": false
   },
+  "panel-fmt-authoring-17": {
+    "id": "panel-fmt-authoring-17",
+    "file": "apps/web/app/panel/fmt-authoring.tsx",
+    "tag": "button",
+    "type": "button",
+    "label": "Yeniden başla",
+    "options": [],
+    "accept": "",
+    "required": false,
+    "min": "",
+    "max": "",
+    "review": false
+  },
   "panel-fmt-authoring-3": {
     "id": "panel-fmt-authoring-3",
     "file": "apps/web/app/panel/fmt-authoring.tsx",
@@ -6879,6 +6975,19 @@
     "max": "",
     "review": false
   },
+  "panel-fresh-mfa-prompt-1": {
+    "id": "panel-fresh-mfa-prompt-1",
+    "file": "apps/web/app/panel/fresh-mfa-prompt.tsx",
+    "tag": "a",
+    "type": "a",
+    "label": "Kritik işlem için yeniden doğrula →",
+    "options": [],
+    "accept": "",
+    "required": false,
+    "min": "",
+    "max": "",
+    "review": false
+  },
   "panel-home-statistics-management-3": {
     "id": "panel-home-statistics-management-3",
     "file": "apps/web/app/panel/home-statistics-management.tsx",
@@ -6957,6 +7066,38 @@
     "max": "",
     "review": false
   },
+  "panel-institution-accounts-3xx": {
+    "id": "panel-institution-accounts-3xx",
+    "file": "apps/web/app/panel/institution-accounts.tsx",
+    "tag": "summary",
+    "type": "summary",
+    "label": "Konum ve hesap durumuna göre filtrele",
+    "options": [],
+    "accept": "",
+    "required": false,
+    "min": "",
+    "max": "",
+    "review": false
+  },
+  "panel-institution-accounts-3x": {
+    "id": "panel-institution-accounts-3x",
+    "file": "apps/web/app/panel/institution-accounts.tsx",
+    "tag": "select",
+    "type": "select",
+    "label": "Seçim alanı",
+    "options": [
+      "Tüm hesaplar",
+      "Giriş açık",
+      "Giriş kapalı",
+      "Hesap hazırlanmamış",
+      "Şifre bekleyen"
+    ],
+    "accept": "",
+    "required": false,
+    "min": "",
+    "max": "",
+    "review": false
+  },
   "panel-institution-accounts-3": {
     "id": "panel-institution-accounts-3",
     "file": "apps/web/app/panel/institution-accounts.tsx",
@@ -7014,7 +7155,7 @@
     "file": "apps/web/app/panel/institution-accounts.tsx",
     "tag": "ActionButton",
     "type": "ActionButton",
-    "label": "Hesap ve yetkiler",
+    "label": "Kurumu yönet",
     "options": [],
     "accept": "",
     "required": false,
@@ -7061,12 +7202,12 @@
     "max": "",
     "review": false
   },
-  "panel-institution-accounts-11": {
-    "id": "panel-institution-accounts-11",
+  "panel-institution-accounts-12": {
+    "id": "panel-institution-accounts-12",
     "file": "apps/web/app/panel/institution-accounts.tsx",
-    "tag": "input",
-    "type": "input",
-    "label": "Kurum adı",
+    "tag": "button",
+    "type": "button",
+    "label": "Kayıt işlemi",
     "options": [],
     "accept": "",
     "required": false,
@@ -7074,12 +7215,12 @@
     "max": "",
     "review": false
   },
-  "panel-institution-accounts-12": {
-    "id": "panel-institution-accounts-12",
+  "panel-institution-accounts-11": {
+    "id": "panel-institution-accounts-11",
     "file": "apps/web/app/panel/institution-accounts.tsx",
-    "tag": "a",
-    "type": "a",
-    "label": "Kurum bilgilerini düzenle",
+    "tag": "input",
+    "type": "input",
+    "label": "Kurum adı",
     "options": [],
     "accept": "",
     "required": false,
@@ -7145,6 +7286,19 @@
     "tag": "ActionButton",
     "type": "button",
     "label": "Giriş adresini değiştir",
+    "options": [],
+    "accept": "",
+    "required": false,
+    "min": "",
+    "max": "",
+    "review": false
+  },
+  "panel-institution-accounts-19": {
+    "id": "panel-institution-accounts-19",
+    "file": "apps/web/app/panel/institution-accounts.tsx",
+    "tag": "ActionButton",
+    "type": "button",
+    "label": "Kurum hesabını pasife al / Kurum hesabını etkinleştir",
     "options": [],
     "accept": "",
     "required": false,
@@ -7287,6 +7441,84 @@
     "min": "",
     "max": "",
     "review": true
+  },
+  "panel-institution-home-2": {
+    "id": "panel-institution-home-2",
+    "file": "apps/web/app/panel/institution-home.tsx",
+    "tag": "button",
+    "type": "button",
+    "label": "Öğrenciler ve sınıflar",
+    "options": [],
+    "accept": "",
+    "required": false,
+    "min": "",
+    "max": "",
+    "review": false
+  },
+  "panel-institution-home-3": {
+    "id": "panel-institution-home-3",
+    "file": "apps/web/app/panel/institution-home.tsx",
+    "tag": "button",
+    "type": "button",
+    "label": "Kuruma özel sınavlar",
+    "options": [],
+    "accept": "",
+    "required": false,
+    "min": "",
+    "max": "",
+    "review": false
+  },
+  "panel-institution-home-4": {
+    "id": "panel-institution-home-4",
+    "file": "apps/web/app/panel/institution-home.tsx",
+    "tag": "button",
+    "type": "button",
+    "label": "Kurum formatları",
+    "options": [],
+    "accept": "",
+    "required": false,
+    "min": "",
+    "max": "",
+    "review": false
+  },
+  "panel-institution-management-1": {
+    "id": "panel-institution-management-1",
+    "file": "apps/web/app/panel/institution-management.tsx",
+    "tag": "button",
+    "type": "button",
+    "label": "Kurumlar",
+    "options": [],
+    "accept": "",
+    "required": false,
+    "min": "",
+    "max": "",
+    "review": false
+  },
+  "panel-institution-management-2": {
+    "id": "panel-institution-management-2",
+    "file": "apps/web/app/panel/institution-management.tsx",
+    "tag": "button",
+    "type": "button",
+    "label": "Yeni kurum ekle",
+    "options": [],
+    "accept": "",
+    "required": false,
+    "min": "",
+    "max": "",
+    "review": false
+  },
+  "panel-institution-management-3": {
+    "id": "panel-institution-management-3",
+    "file": "apps/web/app/panel/institution-management.tsx",
+    "tag": "button",
+    "type": "button",
+    "label": "Mükerrer kayıtları incele",
+    "options": [],
+    "accept": "",
+    "required": false,
+    "min": "",
+    "max": "",
+    "review": false
   },
   "panel-institution-roster-1": {
     "id": "panel-institution-roster-1",
@@ -7805,6 +8037,19 @@
     "tag": "ActionButton",
     "type": "button",
     "label": "Kapat",
+    "options": [],
+    "accept": "",
+    "required": false,
+    "min": "",
+    "max": "",
+    "review": false
+  },
+  "panel-optical-evaluation-4x": {
+    "id": "panel-optical-evaluation-4x",
+    "file": "apps/web/app/panel/optical-evaluation.tsx",
+    "tag": "summary",
+    "type": "summary",
+    "label": "Örnek bir satır nasıl okunur?",
     "options": [],
     "accept": "",
     "required": false,
@@ -8907,58 +9152,6 @@
     "tag": "button",
     "type": "button",
     "label": "PDF Araçlarını Aç",
-    "options": [],
-    "accept": "",
-    "required": false,
-    "min": "",
-    "max": "",
-    "review": false
-  },
-  "panel-page-12x": {
-    "id": "panel-page-12x",
-    "file": "apps/web/app/panel/page.tsx",
-    "tag": "Link",
-    "type": "Link",
-    "label": "İletişime geçin",
-    "options": [],
-    "accept": "",
-    "required": false,
-    "min": "",
-    "max": "",
-    "review": false
-  },
-  "panel-page-11": {
-    "id": "panel-page-11",
-    "file": "apps/web/app/panel/page.tsx",
-    "tag": "button",
-    "type": "button",
-    "label": "Yayınevlerini görüntüle",
-    "options": [],
-    "accept": "",
-    "required": false,
-    "min": "",
-    "max": "",
-    "review": false
-  },
-  "panel-page-14x": {
-    "id": "panel-page-14x",
-    "file": "apps/web/app/panel/page.tsx",
-    "tag": "Link",
-    "type": "Link",
-    "label": "Cevap anahtarlarını aç",
-    "options": [],
-    "accept": "",
-    "required": false,
-    "min": "",
-    "max": "",
-    "review": false
-  },
-  "panel-page-15x": {
-    "id": "panel-page-15x",
-    "file": "apps/web/app/panel/page.tsx",
-    "tag": "Link",
-    "type": "Link",
-    "label": "Takvimi aç",
     "options": [],
     "accept": "",
     "required": false,
@@ -10789,6 +10982,58 @@
     "max": "",
     "review": false
   },
+  "panel-role-quick-start-1": {
+    "id": "panel-role-quick-start-1",
+    "file": "apps/web/app/panel/role-quick-start.tsx",
+    "tag": "button",
+    "type": "button",
+    "label": "Çalışma alanını aç →",
+    "options": [],
+    "accept": "",
+    "required": false,
+    "min": "",
+    "max": "",
+    "review": false
+  },
+  "panel-role-quick-start-2": {
+    "id": "panel-role-quick-start-2",
+    "file": "apps/web/app/panel/role-quick-start.tsx",
+    "tag": "Link",
+    "type": "Link",
+    "label": "Yayımlanan cevap anahtarları",
+    "options": [],
+    "accept": "",
+    "required": false,
+    "min": "",
+    "max": "",
+    "review": false
+  },
+  "panel-role-quick-start-3": {
+    "id": "panel-role-quick-start-3",
+    "file": "apps/web/app/panel/role-quick-start.tsx",
+    "tag": "Link",
+    "type": "Link",
+    "label": "Sınav takvimi",
+    "options": [],
+    "accept": "",
+    "required": false,
+    "min": "",
+    "max": "",
+    "review": false
+  },
+  "panel-role-quick-start-4": {
+    "id": "panel-role-quick-start-4",
+    "file": "apps/web/app/panel/role-quick-start.tsx",
+    "tag": "Link",
+    "type": "Link",
+    "label": "Görüş ve öneriler",
+    "options": [],
+    "accept": "",
+    "required": false,
+    "min": "",
+    "max": "",
+    "review": false
+  },
   "panel-schedule-import-1": {
     "id": "panel-schedule-import-1",
     "file": "apps/web/app/panel/schedule-import.tsx",
@@ -11793,7 +12038,7 @@
     "file": "apps/web/app/panel/school-management.tsx",
     "tag": "ActionButton",
     "type": "button",
-    "label": "Pasife al / Yeniden aktifleştir",
+    "label": "Kurum kaydını pasife al / Kurum kaydını aktifleştir",
     "options": [],
     "accept": "",
     "required": false,
@@ -13148,6 +13393,19 @@
     "max": "",
     "review": false
   },
+  "panel-txt-converter-1x": {
+    "id": "panel-txt-converter-1x",
+    "file": "apps/web/app/panel/txt-converter.tsx",
+    "tag": "button",
+    "type": "button",
+    "label": "Yeniden başla",
+    "options": [],
+    "accept": "",
+    "required": false,
+    "min": "",
+    "max": "",
+    "review": false
+  },
   "panel-txt-converter-1": {
     "id": "panel-txt-converter-1",
     "file": "apps/web/app/panel/txt-converter.tsx",
@@ -13949,19 +14207,6 @@
     "max": "",
     "review": false
   },
-  "pdf-duzenleyici-editor-1xx": {
-    "id": "pdf-duzenleyici-editor-1xx",
-    "file": "apps/web/app/pdf-duzenleyici/editor.tsx",
-    "tag": "button",
-    "type": "button",
-    "label": "Kayıt işlemi",
-    "options": [],
-    "accept": "",
-    "required": false,
-    "min": "",
-    "max": "",
-    "review": false
-  },
   "pdf-duzenleyici-editor-1x": {
     "id": "pdf-duzenleyici-editor-1x",
     "file": "apps/web/app/pdf-duzenleyici/editor.tsx",
@@ -13981,6 +14226,19 @@
     "tag": "button",
     "type": "button",
     "label": "← Tüm Araçlar",
+    "options": [],
+    "accept": "",
+    "required": false,
+    "min": "",
+    "max": "",
+    "review": false
+  },
+  "pdf-duzenleyici-editor-3x": {
+    "id": "pdf-duzenleyici-editor-3x",
+    "file": "apps/web/app/pdf-duzenleyici/editor.tsx",
+    "tag": "button",
+    "type": "button",
+    "label": "Yeniden başla",
     "options": [],
     "accept": "",
     "required": false,
@@ -14288,6 +14546,45 @@
     "max": "",
     "review": false
   },
+  "report-type-buttons-4": {
+    "id": "report-type-buttons-4",
+    "file": "apps/web/app/report-type-buttons.tsx",
+    "tag": "button",
+    "type": "button",
+    "label": "Önizlemeyi büyüt",
+    "options": [],
+    "accept": "",
+    "required": false,
+    "min": "",
+    "max": "",
+    "review": false
+  },
+  "report-type-buttons-5": {
+    "id": "report-type-buttons-5",
+    "file": "apps/web/app/report-type-buttons.tsx",
+    "tag": "button",
+    "type": "button",
+    "label": "Önizlemeyi kapat",
+    "options": [],
+    "accept": "",
+    "required": false,
+    "min": "",
+    "max": "",
+    "review": false
+  },
+  "report-type-buttons-6": {
+    "id": "report-type-buttons-6",
+    "file": "apps/web/app/report-type-buttons.tsx",
+    "tag": "button",
+    "type": "button",
+    "label": "Bu tasarımı seç",
+    "options": [],
+    "accept": "",
+    "required": false,
+    "min": "",
+    "max": "",
+    "review": false
+  },
   "answer-pdf-options-1x": {
     "id": "answer-pdf-options-1x",
     "file": "apps/web/app/answer-pdf-options.tsx",
@@ -14387,6 +14684,39 @@
     "label": "Seçim alanı",
     "options": [
       "Tüm sınıflar"
+    ],
+    "accept": "",
+    "required": false,
+    "min": "",
+    "max": "",
+    "review": false
+  },
+  "sinav-takvimi-schedule-calendar-2x": {
+    "id": "sinav-takvimi-schedule-calendar-2x",
+    "file": "apps/web/app/sinav-takvimi/schedule-calendar.tsx",
+    "tag": "select",
+    "type": "select",
+    "label": "Seçim alanı",
+    "options": [
+      "Tüm yayınevleri"
+    ],
+    "accept": "",
+    "required": false,
+    "min": "",
+    "max": "",
+    "review": false
+  },
+  "sinav-takvimi-schedule-calendar-3x": {
+    "id": "sinav-takvimi-schedule-calendar-3x",
+    "file": "apps/web/app/sinav-takvimi/schedule-calendar.tsx",
+    "tag": "select",
+    "type": "select",
+    "label": "Seçim alanı",
+    "options": [
+      "Bütün sınavlar",
+      "Bugün",
+      "Yaklaşanlar",
+      "Geçmiş sınavlar"
     ],
     "accept": "",
     "required": false,

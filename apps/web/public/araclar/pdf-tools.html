@@ -101,7 +101,7 @@
           <span class="rounded-full border border-emerald-400/20 bg-emerald-400/5 px-3 py-1.5 text-[11px] font-medium text-emerald-200">🔒 %100 cihazında</span>
         </div>
         <div class="pdf-note mb-5 px-4 py-3" id="tool-note" hidden></div>
-        <div class="pdf-top-action"><button type="button" class="pdf-action" id="run-tool-top" disabled>PDF’leri birleştir →</button></div>
+        <ol class="ks-tool-steps" aria-label="İşlem aşamaları"><li>1 · Dosya seç</li><li>2 · Ayarla</li><li>3 · Hazırla</li><li>4 · İndir</li></ol><div id="file-summary" class="ks-file-summary" role="status"></div><div class="pdf-top-action"><button type="button" class="pdf-action" id="run-tool-top" disabled>PDF’leri birleştir →</button><button type="button" class="ks-tool-reset" id="reset-tool">Yeniden başla</button></div>
         <label class="pdf-dropzone" id="pdf-dropzone" for="tool-files">
           <span class="drop-icon" id="drop-icon">↑</span><strong id="drop-title">PDF dosyalarını buraya bırak</strong><span id="drop-description">veya cihazından seç · PDF · en fazla 100 MB / dosya</span>
           <input id="tool-files" disabled type="file" accept="application/pdf,.pdf" multiple>
@@ -114,6 +114,7 @@
           <button type="button" class="pdf-action w-full px-5 sm:w-auto" id="run-tool" disabled><span id="action-label">PDF'leri birleştir</span><span aria-hidden="true">→</span></button>
           <p class="pdf-status" id="pdf-status" role="status" aria-live="polite">Başlamak için dosya seç.</p>
         </div>
+        <section id="tool-result" class="ks-tool-result" hidden aria-label="İşlem sonucu"><h3>Dosyan hazır</h3><strong id="result-name"></strong><p id="result-meta"></p><a id="result-download" class="pdf-action">Dosyayı indir</a><button type="button" class="ks-tool-reset" id="new-tool-file">Yeni dosya seç</button></section>
       </section>
     </div>
   </main>
@@ -162,6 +163,12 @@
       var selectedFiles = [];
       var activeTool = "merge";
       var busy = false;
+      var cancelRequested=false,lastOutput=null,resultUrls=new Set();
+      function assertCurrent(){if(cancelRequested)throw new DOMException('İşlem iptal edildi.','AbortError');}
+      function resetTool(){if(busy){cancelRequested=true;cutter.clear();setStatus('İşlem güvenle iptal ediliyor…');return;}for(const u of resultUrls)URL.revokeObjectURL(u);resultUrls.clear();lastOutput=null;document.getElementById('tool-result').hidden=true;selectedFiles=[];fileInput.value='';if(splitTextDocument)void splitTextDocument.destroy();splitTextDocument=null;splitTextAnchor=null;splitTextPageNumber=1;splitTextRenderId++;cutter.clear();renderOptions(activeTool);renderFiles();setStatus('Yeni işlem için dosya seç.');}
+      document.getElementById('reset-tool').onclick=()=>{if(parent!==window){parent.postMessage({type:'kurumsal-tool-reset-request'},location.origin);return;}if((busy||lastOutput)&&!confirm('Devam eden işlem ve indirilmeyen sonuçlar temizlenecek. Yeniden başlansın mı?'))return;resetTool()};
+      document.getElementById('new-tool-file').onclick=()=>{resetTool();if(!busy)fileInput.click()};
+      window.addEventListener('pagehide',()=>{cancelRequested=true;cutter.clear();for(const u of resultUrls)URL.revokeObjectURL(u);if(splitTextDocument)void splitTextDocument.destroy();});
       var pendingTool = null;
       var maxFileSize = 100 * 1024 * 1024;
       var splitTextDocument = null;
@@ -185,16 +192,20 @@
       function renderFiles() {
         if(parent!==window)parent.postMessage({type:'kurumsal-split-state',ready:activeTool==='split-text'&&!!splitTextDocument,selected:!!splitTextAnchor,busy:busy},location.origin);
         void previewMerge(activeTool==="merge");
+        document.getElementById('file-summary').textContent=selectedFiles.length+' dosya · '+formatBytes(selectedFiles.reduce((n,f)=>n+f.size,0));
+        document.querySelectorAll('.ks-tool-steps li').forEach((el,i)=>el.setAttribute('aria-current',i===(lastOutput?3:busy?2:selectedFiles.length?1:0)?'step':'false'));
         fileList.replaceChildren();
         selectedFiles.forEach(function (file, index) {
           var row = document.createElement("div");
           row.className = "pdf-file-row";
+          if(activeTool==='merge'){row.draggable=!busy;row.setAttribute('aria-label',(index+1)+'. sırada '+file.name);row.addEventListener('dragstart',e=>e.dataTransfer.setData('text/plain',String(index)));row.addEventListener('dragover',e=>e.preventDefault());row.addEventListener('drop',e=>{e.preventDefault();if(busy)return;const from=Number(e.dataTransfer.getData('text/plain'));if(Number.isInteger(from)&&from>=0&&from<selectedFiles.length){selectedFiles.splice(index,0,selectedFiles.splice(from,1)[0]);renderFiles()}});}
+
           var kind = document.createElement("span");
           kind.className = "file-kind";
           kind.textContent = file.name.split(".").pop().slice(0, 4).toUpperCase();
           var name = document.createElement("span");
           name.className = "file-name";
-          name.textContent = file.name;
+          name.textContent = (index+1)+'. '+file.name;
           var size = document.createElement("span");
           size.className = "file-meta";
           size.textContent = formatBytes(file.size);
@@ -294,10 +305,11 @@
         if(busy){pendingTool=tool;return;}
         if(window.ksAllowedTools&&!window.ksAllowedTools.includes(tool)){setStatus('Bu aracın yetkisi kapatılmış.','error');return;}
         cutter.clear();
+        for(const u of resultUrls)URL.revokeObjectURL(u);resultUrls.clear();lastOutput=null;document.getElementById('tool-result').hidden=true;
         activeTool = tool;
         selectedFiles = [];
         fileInput.value = "";
-        splitTextDocument = null;
+        if(splitTextDocument)void splitTextDocument.destroy();splitTextDocument = null;
         splitTextAnchor = null;
         splitTextPageNumber = 1;
         splitTextRenderId += 1;
@@ -527,15 +539,18 @@
       });
       dropzone.addEventListener("drop", function (event) { addFiles(event.dataTransfer.files); });
 
-      function downloadBlob(blob, filename) {
-        var url = URL.createObjectURL(blob);
+      function downloadBlob(blob, filename, metadata) {
+        assertCurrent();
+
+        for(const previous of resultUrls)URL.revokeObjectURL(previous);resultUrls.clear();var url = URL.createObjectURL(blob);resultUrls.add(url);lastOutput={blob,filename,metadata};document.getElementById('tool-result').hidden=false;document.getElementById('result-name').textContent=filename;document.getElementById('result-meta').textContent=formatBytes(blob.size)+(metadata?.pages?' · '+metadata.pages+' sayfa':'');const output=document.getElementById('result-download');output.href=url;output.download=filename;output.textContent=blob.type==='application/pdf'?'PDF indir':'Dosyayı indir';
+
         var link = document.createElement("a");
         link.href = url;
         link.download = filename;
         document.body.appendChild(link);
         link.click();
         link.remove();
-        setTimeout(function () { URL.revokeObjectURL(url); }, 60000);
+        // Result URL remains available until the next reset or page close.
       }
 
       function safeBaseName(filename) {
@@ -543,7 +558,7 @@
       }
 
       async function readPdf(file) {
-        return PDFLib.PDFDocument.load(await file.arrayBuffer());
+        assertCurrent();const bytes=await file.arrayBuffer();assertCurrent();return PDFLib.PDFDocument.load(bytes);
       }
 
       async function mergePdfs() {
@@ -554,7 +569,7 @@
           var copiedPages = await merged.copyPages(source, source.getPageIndices());
           copiedPages.forEach(function (page) { merged.addPage(page); });
         }
-        downloadBlob(new Blob([await merged.save()], { type: "application/pdf" }), "birlesik-dosya.pdf");
+        downloadBlob(new Blob([await merged.save()], { type: "application/pdf" }), "birlesik-dosya.pdf",{pages:merged.getPageCount()});
       }
 
       function parseRanges(value, pageCount) {
@@ -763,19 +778,20 @@
           setStatus("Gerekli araç kütüphaneleri yüklenemedi. İnternet bağlantını kontrol edip sayfayı yenile.", "error");
           return;
         }
-        busy = true;renderFiles();
+        busy = true;cancelRequested=false;renderFiles();
         fileList.inert=true;document.getElementById("merge-controls").inert=true;
         actionButton.disabled = true;
         actionButton.classList.add("opacity-70");
         setStatus("Dosyan cihazında işleniyor…");
         try {
           await window.ksAuthorizeTool(activeTool);
-          var resultMessage = await actions[activeTool]();
+          assertCurrent();var resultMessage = await actions[activeTool]();assertCurrent();
           setStatus(resultMessage || "İşlem tamamlandı. Dosyan indirilmeye hazır.", "success");
         } catch (error) {
           setStatus(error && error.message ? error.message : "Dosya işlenirken bir hata oluştu.", "error");
         } finally {
           busy = false;
+          if(cancelRequested){cancelRequested=false;resetTool();}
           fileList.inert=false;document.getElementById("merge-controls").inert=false;
           actionButton.classList.remove("opacity-70");
           if(pendingTool&&pendingTool!==activeTool)selectTool(pendingTool);else renderFiles();

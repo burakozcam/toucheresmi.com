@@ -33,7 +33,7 @@ type SchoolForm = { name: string; city: string; district: string; code: string; 
 
 const emptyForm: SchoolForm = { name: "", city: "", district: "", code: "", dealerId: "" };
 
-export default function SchoolManagement({ token, role, initialId="" }: { initialId?:string; token: string; role: "SUPER_ADMIN" | "DEALER" }) {
+export default function SchoolManagement({ token, role, initialId="", displayMode="all" }: { displayMode?:"all"|"detail"|"create"|"reviews";initialId?:string; token: string; role: "SUPER_ADMIN" | "DEALER" }) {
   const [accessSchool,setAccessSchool]=useState(""),[savingAccess,setSavingAccess]=useState("");
   const accessLock=useRef(false);
   const [schools, setSchools] = useState<School[]>([]);
@@ -53,9 +53,9 @@ export default function SchoolManagement({ token, role, initialId="" }: { initia
 
   const visibleSchools = useMemo(() => schools.filter((school) => {
     const text = locationKey(`${school.name} ${school.city ?? ""} ${school.district ?? ""} ${school.dealer?.name ?? ""}`);
-    return (!search.trim() || text.includes(locationKey(search)))
+    return (displayMode!=="detail"||school.id===initialId)&&(!search.trim() || text.includes(locationKey(search)))
       && (status === "all" || (status === "active" ? school.active : !school.active));
-  }), [schools, search, status]);
+  }), [schools, search, status,displayMode,initialId]);
 
   async function loadData() {
     setLoading(true);
@@ -64,8 +64,8 @@ export default function SchoolManagement({ token, role, initialId="" }: { initia
       const headers = { Authorization: "Bearer " + token };
       const responses = await Promise.all([
         fetch(`${API_URL}/api/schools`, { headers }),
-        role === "SUPER_ADMIN" ? fetch(`${API_URL}/api/admin/dealers`, { headers }) : Promise.resolve(null),
-        role === "SUPER_ADMIN" ? fetch(`${API_URL}/api/admin/school-duplicate-attempts?reviewed=false`, { headers }) : Promise.resolve(null),
+        role === "SUPER_ADMIN" && ["all","create"].includes(displayMode) ? fetch(`${API_URL}/api/admin/dealers`, { headers }) : Promise.resolve(null),
+        role === "SUPER_ADMIN" && ["all","reviews"].includes(displayMode) ? fetch(`${API_URL}/api/admin/school-duplicate-attempts?reviewed=false`, { headers }) : Promise.resolve(null),
       ]);
       const schoolData = await responses[0].json() as School[] | { error?: string };
       if (!responses[0].ok || !Array.isArray(schoolData)) {
@@ -93,7 +93,7 @@ export default function SchoolManagement({ token, role, initialId="" }: { initia
     }
   }
 
-  useEffect(() => { void loadData(); }, [token, role]);
+  useEffect(() => { void loadData(); }, [token, role,displayMode]);
 
   async function submitSchool(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -182,14 +182,14 @@ export default function SchoolManagement({ token, role, initialId="" }: { initia
 
   if(accessSchool)return <section><button data-help-id="panel-school-management-1x" className="button button-quiet" onClick={()=>{setAccessSchool("");void loadData();}}>Kurumlara dön</button><StudentCodeManagement token={token} initialSchoolId={accessSchool}/></section>;
   return (
-    <section className="management-panel school-management">
+    <section className="management-panel school-management" aria-busy={loading}>
       <header className="panel-header">
         <div><p className="hero-tag">KURUM YÖNETİMİ</p></div>
       </header>
       {notice && <p className="notice success" role="status">{notice}</p>}
       {error && <p className="notice error" role="alert">{error}</p>}
 
-      <form className="school-form" onSubmit={submitSchool}>
+      {["all","create"].includes(displayMode)&&<form className="school-form" onSubmit={submitSchool}>
         <h3>Yeni kurum ekle</h3>
         {role === "DEALER" && <div className="school-duplicate-warning">
           <strong>Mevcut olan bir kurumu tekrar eklemeniz durumunda hesabınız askıya alınacaktır.</strong>
@@ -203,11 +203,11 @@ export default function SchoolManagement({ token, role, initialId="" }: { initia
         </div>
         <p className="school-duplicate-help">Aynı adlı kurumlar farklı il veya ilçelerde ayrı kayıt olarak eklenebilir. Yeni kurumlarda öğrenci erişimi varsayılan olarak öğrenci numarasıdır; sınav okutulunca sonuçlar bu yöntemle açılır. İsterseniz kurumun erişimini aşağıdan kodlu girişe çevirebilirsiniz.</p>
         <ActionButton data-help-id="panel-school-management-4" intent="manage" loading={submitting} className="button button-navy" type="submit" disabled={submitting}>{submitting ? "Kaydediliyor..." : "Kurumu ekle"}</ActionButton>
-      </form>
+      </form>}
 
-      <div className="school-list-panel">
+      {["all","detail"].includes(displayMode)&&<div className="school-list-panel">
         <div className="list-header-row">
-          <h3>{role === "SUPER_ADMIN" ? "Tüm kurumlar" : "Eklediğiniz kurumlar"}</h3>
+          <h3>{displayMode==='detail'?'Kurumun genel kaydı':role === "SUPER_ADMIN" ? "Tüm kurumlar" : "Eklediğiniz kurumlar"}</h3>
           <label className="search-field compact-search"><span>Kurum ara</span><input data-help-id="panel-school-management-5" value={search} onChange={(event) => setSearch(event.target.value)} placeholder="Ad, il, ilçe veya bayi..." /></label>
           <label className="school-status-filter"><span>Durum</span><select data-help-id="panel-school-management-6" value={status} onChange={(event) => setStatus(event.target.value)}><option value="all">Tümü</option><option value="active">Aktif</option><option value="inactive">Pasif</option></select></label>
         </div>
@@ -237,12 +237,12 @@ export default function SchoolManagement({ token, role, initialId="" }: { initia
                       <strong>{school.name}</strong><button data-help-id="panel-school-management-12x" className="button button-quiet" onClick={()=>setAccessSchool(school.id)}>{school.publicNumberLookup?"Öğrenci erişimi ve yıl ayarları":"Erişim kodu ver"}</button>
                       <span>{[school.district, school.city].filter(Boolean).join(" / ") || "Konum belirtilmemiş"}</span>
                       {role==="SUPER_ADMIN"?<label className="school-student-access">Öğrenci sonuç erişimi<select data-help-id="panel-school-student-access" aria-label={`${school.name} öğrenci sonuç erişimi`} value={school.publicNumberLookup?"number":"code"} disabled={!!savingAccess||!school.active} onChange={event=>void setStudentAccess(school,event.target.value==="number")}><option value="number">Öğrenci numarası (varsayılan)</option><option value="code">Erişim koduyla giriş</option></select>{savingAccess===school.id&&<small role="status">Kaydediliyor…</small>}</label>:<small>Öğrenci erişimi: {school.publicNumberLookup?"Öğrenci numarası":"Erişim kodu"}</small>}
-                      <small>{school.code ? `Kod: ${school.code} · ` : ""}{school.active ? "Aktif" : "Pasif"}</small>
+                      <small>{school.code ? `Kod: ${school.code} · ` : ""}Kurum sistem durumu: {school.active ? "Aktif" : "Pasif"}</small>
                       {role === "SUPER_ADMIN" && <small>Ekleyen: {school.createdBy ? `${school.createdBy.firstName} ${school.createdBy.lastName}` : school.dealer?.name ?? "Bilinmiyor"}{school.dealer ? ` · ${school.dealer.name}` : ""}</small>}
                     </div>
                     {<div className="school-admin-actions">
                       <ActionButton data-help-id="panel-school-management-11" intent="manage" type="button" className="button button-quiet" onClick={() => setEditing(school)}>Düzenle</ActionButton>
-                      {role==="SUPER_ADMIN"&&<ActionButton data-help-id="panel-school-management-12" intent={school.active?'danger':'save'} type="button" className="button button-quiet" onClick={() => void updateSchool(school.id, { active: !school.active })}>{school.active ? "Pasife al" : "Yeniden aktifleştir"}</ActionButton>}
+                      {role==="SUPER_ADMIN"&&<ActionButton data-help-id="panel-school-management-12" intent={school.active?'danger':'save'} type="button" className="button button-quiet" onClick={() => void updateSchool(school.id, { active: !school.active })}>{school.active ? "Kurum kaydını pasife al" : "Kurum kaydını aktifleştir"}</ActionButton>}
                     </div>}
                   </>
                 )}
@@ -250,8 +250,8 @@ export default function SchoolManagement({ token, role, initialId="" }: { initia
             ))}
           </div>
         )}
-      </div>
-      {role === "SUPER_ADMIN" && <div className="school-list-panel">
+      </div>}
+      {role === "SUPER_ADMIN" && ["all","reviews"].includes(displayMode) && <div className="school-list-panel">
         <h3>İncelenmesi gereken mükerrer kurum girişimleri</h3>
         {duplicateAttempts.length === 0 ? <p className="empty-state">Bekleyen inceleme kaydı bulunmuyor.</p> : (
           <div className="school-list">

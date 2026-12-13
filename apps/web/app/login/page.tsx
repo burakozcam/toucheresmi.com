@@ -1,4 +1,5 @@
 "use client";
+import {Illustration} from '../experience';
 import BrandMark from "../brand-mark";
 import {awaitWithSignal} from '../../lib/abortable';
 import {markPanelPreparation} from '../../lib/panel-preparation';
@@ -55,7 +56,7 @@ export default function LoginPage() {
     if(type==="institution")setSelectedType("institution");
     const notice=sessionStorage.getItem("ks-session-notice");if(notice){setMessage(notice);sessionStorage.removeItem("ks-session-notice");}
     if(type==="admin")setSelectedType("admin");
-    if(type==="member")setSelectedType("member");
+    if(type==="member")setSelectedType("member");else if(type==="institution")setSelectedType("institution");
     if(type==="temporary"){setSelectedType("temporary");return;}
     const token=sessionStorage.getItem("kurumsal-auth-token");
     if(!token)return;
@@ -178,7 +179,7 @@ export default function LoginPage() {
         <div className="auth-aside" data-role={selectedType??"dealer"}>
           <div className="auth-aside-icon"><BrandMark/></div>
           <p className="hero-tag">KURUMSAL SINAV PLATFORMU</p>
-          <h1>{presentation[0]}</h1>
+          <div className="ks-route-intro"><div><h1>{presentation[0]}</h1></div><Illustration name="institution"/></div>
           <p>KurumsalSınav ile çalışmalarınıza kaldığınız yerden devam edin.</p><ul className="login-role-features">{presentation.slice(1).map((item,i)=><li key={item}><span>0{i+1}</span>{item}<UiIcon name="tick"/></li>)}</ul>
           <div className="aside-decoration"><span><UiIcon name="tick"/></span> Güvenli oturum <i /> <span>▤</span> Kolay yönetim</div>
         </div>

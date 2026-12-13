@@ -1,3 +1,4 @@
+import {Illustration} from '../../experience';
 import BrandMark from "../../brand-mark";
 import UiIcon from "../../ui-icon";
 import PublisherLogo from "../../publisher-logo";
@@ -115,7 +116,7 @@ export default async function AnswerKeyDetailPage({
       </header>
       <article className="answer-detail">
         <p className="hero-tag">YAYIMLANMIŞ CEVAP ANAHTARI</p>
-        {item.coverImage&&<img className="detail-cover" src={item.coverImage} alt={`${item.examName} kapağı`} width="225" height="300"/>}<h1>{answerKeyTitle(item)}</h1>
+        {item.coverImage&&<img className="detail-cover" src={item.coverImage} alt={`${item.examName} kapağı`} width="225" height="300"/>}<div className="ks-route-intro"><div><h1>{answerKeyTitle(item)}</h1></div><Illustration name="exam"/></div>
         <AnswerPdfOptions key={item.id} id={item.id} name={item.examName} booklets={item.booklets}/>
         <dl className="answer-exam-facts"><div><dt>Yayınevi</dt><dd>{item.publisher.name}</dd></div><div><dt>Sınıf</dt><dd>{item.grade}. Sınıf</dd></div><div><dt>Sınav</dt><dd>{item.examName}</dd></div>{!!item.booklets?.length&&<div><dt>Kitapçık</dt><dd>{item.booklets.join(' / ')}</dd></div>}{item.examDate&&<div><dt>Sınav tarihi</dt><dd>{new Date(item.examDate).toLocaleDateString('tr-TR',{timeZone:'Europe/Istanbul'})}</dd></div>}</dl><p className="answer-detail-meta">Yayın tarihi: {new Intl.DateTimeFormat("tr-TR", { dateStyle: "long" }).format(new Date(item.publishedAt))}</p>
         <p className="answer-detail-description">{descriptionFor(item)}</p>

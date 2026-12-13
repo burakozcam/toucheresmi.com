@@ -15,16 +15,18 @@ import SessionGate from './panel/session-gate';
 import StudentExamOverview from './student-exam-overview';
 import UiIcon from './ui-icon';
 import {API_URL} from '../lib/api';
-const StudentWorkspace=dynamic(()=>import('./student-workspace'));
-const StudentExams=dynamic(()=>import('./student-exams'));
-const StudentArcade=dynamic(()=>import('./student-arcade'));
+const StudentWorkspace=dynamic(()=>import('./student-workspace'),{loading:()=> <p className="panel-loading" role="status">Çalışma alanı yükleniyor…</p>});
+const StudentExams=dynamic(()=>import('./student-exams'),{loading:()=> <p className="panel-loading" role="status">Çalışma alanı yükleniyor…</p>});
+const StudentArcade=dynamic(()=>import('./student-arcade'),{loading:()=> <p className="panel-loading" role="status">Çalışma alanı yükleniyor…</p>});
 const tabs=[['home','Ana Sayfa','grid'],['results','Sınavlarım','book'],['games','Oyunlar','bird']] as const;
 type Tab=typeof tabs[number][0];
 const publicRowId=(row:any)=>`${row.academicYear??'legacy'}:${row.keyId}`;
 const fmt=(value:number|null|undefined)=>value==null?'Hesaplanmadı':value.toLocaleString('tr-TR',{maximumFractionDigits:2});
 export type PublicEntry={results:any[];announcements:{id:string;title:string;summary:string;date?:string;updatedAt?:string}[];scope?:{schoolId:string;studentNo:string;city:string;district:string};legacy?:boolean};
 export default function StudentResultPanel({token:initialToken,publicEntry,transitionName='',entering=false,onReady,onLogout,account=false}:{token:string;publicEntry?:PublicEntry;transitionName?:string;entering?:boolean;onReady?:()=>void;onLogout:()=>void;account?:boolean}){
- const [token,setToken]=useState(initialToken),[tab,setTab]=useState<Tab>('home'),[menu,setMenu]=useState(false),[session,setSession]=useState<any>(null),[rows,setRows]=useState<any[]>([]),[ready,setReady]=useState(false),[error,setError]=useState(''),[template,setTemplate]=useState('detailed-card'),[selected,setSelected]=useState(''),[pdfBusy,setPdfBusy]=useState(false),[accountSettings,setAccountSettings]=useState(false),[examInsights,setExamInsights]=useState<any>(null),[gapsLoading,setGapsLoading]=useState(''),[gateName,setGateName]=useState(transitionName);
+ const [token,setToken]=useState(initialToken),[tab,updateTab]=useState<Tab>('home'),[menu,setMenu]=useState(false),[session,setSession]=useState<any>(null),[rows,setRows]=useState<any[]>([]),[ready,setReady]=useState(false),[error,setError]=useState(''),[template,setTemplate]=useState('detailed-card'),[selected,setSelected]=useState(''),[pdfBusy,setPdfBusy]=useState(false),[accountSettings,setAccountSettings]=useState(false),[examInsights,setExamInsights]=useState<any>(null),[gapsLoading,setGapsLoading]=useState(''),[gateName,setGateName]=useState(transitionName);
+ function setTab(next:Tab){if(next===tab)return;window.dispatchEvent(new Event('ks-panel-navigation-start'));updateTab(next);}
+ useEffect(()=>{window.dispatchEvent(new Event('ks-panel-navigation-ready'))},[tab]);
  const pdfLock=useRef(false),onReadyRef=useRef(onReady);onReadyRef.current=onReady;
  useEffect(()=>setGateName(transitionName),[transitionName]);
  async function request(path:string,body?:unknown,signal?:AbortSignal,sessionToken=token){

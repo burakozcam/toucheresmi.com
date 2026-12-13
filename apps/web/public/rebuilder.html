@@ -14,7 +14,7 @@
       }
     });
   </script>
-  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="/araclar/rebuilder.css">
   <script src="/vendor/xlsx.full.min.js"></script>
   <style>
     :root { color-scheme: light; --brand-navy: #172b4d; --brand-blue: #416eaf; --brand-soft: #edf3fc; --brand-line: #e5ebf2; }
@@ -31,8 +31,8 @@
     .cell-input:hover, .cell-input:focus { border-color: #dbe2ea; background: #fff; outline: none; }
     .btn { display: inline-flex; align-items: center; justify-content: center; gap: .5rem; border-radius: .7rem; padding: .65rem 1rem; font-size: .875rem; font-weight: 650; transition: .15s ease; }
     .btn:disabled { opacity: .48; cursor: not-allowed; }
-    .btn-primary { background: #203b65; color: white; }
-    .btn-primary:hover:not(:disabled) { background: #2b4d7e; }
+    :root[data-theme] .btn.btn-primary { background: #203b65; color: #fff; }
+    :root[data-theme] .btn.btn-primary:hover:not(:disabled) { background: #2b4d7e; color: #fff; }
     .btn-secondary { background: #fff; color: #334155; border: 1px solid #dbe2ea; }
     .btn-secondary:hover:not(:disabled) { background: #f8fafc; }
     .btn-soft { background: var(--brand-soft); color: #315b91; }
@@ -49,7 +49,9 @@
     [class~="shadow-indigo-200"] { --tw-shadow-color: #203b6520; }
     [class~="text-violet-700"] { color: #416eaf; }
     [class~="bg-violet-50"] { background-color: var(--brand-soft); }
-    html.embedded-tool, html.embedded-tool body { overflow: hidden; }
+    html.embedded-tool { overflow-x: hidden; overflow-y: auto; }
+    html.embedded-tool body { overflow: visible; }
+    html.embedded-tool body.min-h-screen { min-height: 0; }
     html[data-theme="dark"], html[data-theme="dark"] body { color-scheme: dark; }
     html[data-theme="dark"] body.min-h-screen { color: #e1e9f5 !important; background: #111c30 !important; }
     html[data-theme="dark"] body > header { border-color: #29364c !important; background: #17243a !important; }
@@ -331,7 +333,7 @@
         <div><p class="text-xs font-semibold uppercase tracking-wider text-indigo-600">05 · Öğrenci listesi</p><h2 class="mt-1 text-lg font-bold text-slate-900">Kayıtlar <span id="tableCount" class="ml-1 text-sm font-medium text-slate-400">0</span></h2></div>
         <div class="flex flex-wrap items-center gap-2">
           <button id="selectAllBtn" class="btn btn-secondary px-3 py-2 text-xs" disabled>Tümünü seç</button>
-          <button id="clearBtn" class="btn btn-secondary px-3 py-2 text-xs" disabled>Listeyi temizle</button>
+          <button id="clearBtn" class="btn btn-secondary px-3 py-2 text-xs" disabled>Yeniden başla</button>
         </div>
       </div>
       <div id="emptyState" class="px-6 py-14 text-center">
@@ -379,6 +381,8 @@
       let students = [];
       let rooms = [];
       let sourceWorkbook = null;
+      let fileGeneration = 0;
+      const resultUrls=new Set();window.addEventListener("pagehide",()=>{fileGeneration++;for(const url of resultUrls)URL.revokeObjectURL(url);resultUrls.clear()});
       let sourceRows = [];
       let sourceHeaders = [];
       let nextId = 1;
@@ -513,7 +517,7 @@
         $("#applySessionBtn").disabled = selectedCount === 0;
         $("#applyOtherCampusBtn").disabled = count === 0;
         $("#selectAllBtn").disabled = count === 0;
-        $("#clearBtn").disabled = count === 0;
+        $("#clearBtn").disabled = count === 0 && !sourceWorkbook && !$("#fileInput").value;
         $("#emptyState").classList.toggle("hidden", count > 0);
         $("#tableWrap").classList.toggle("hidden", count === 0);
         $("#tableFooter").classList.toggle("hidden", count === 0);
@@ -766,13 +770,14 @@
           showUploadMessage("Bu dosya türü desteklenmiyor. XLSX, XLS, CSV veya TSV dosyası seçin.", true);
           return;
         }
-        setFileName(file.name);
+        const version=++fileGeneration;$("#clearBtn").disabled=false;setFileName(file.name);
         $("#mappingPanel").classList.add("hidden");
         showUploadMessage("Dosya okunuyor…");
         const reader = new FileReader();
-        reader.onerror = () => showUploadMessage("Dosya okunamadı. Dosyanın bozuk olmadığını kontrol edin.", true);
+        reader.onerror = () => {if(version===fileGeneration)showUploadMessage("Dosya okunamadı. Dosyanın bozuk olmadığını kontrol edin.", true);};
         const isTextFile = extension === "csv" || extension === "tsv";
         reader.onload = (event) => {
+          if(version!==fileGeneration)return;
           try {
             sourceWorkbook = XLSX.read(event.target.result, { type: isTextFile ? "string" : "array", cellDates: true });
             if (!sourceWorkbook.SheetNames.length) throw new Error("Dosyada okunabilir bir çalışma sayfası bulunamadı.");
@@ -1276,7 +1281,7 @@
         worksheet["!cols"] = exportHeaders.map((label) => ({ wch: Math.max(label.length + 2, 15) }));
         const workbook = XLSX.utils.book_new();
         XLSX.utils.book_append_sheet(workbook, worksheet, "Sınav Listesi");
-        XLSX.writeFile(workbook, "sinav-listesi.xlsx");
+        downloadBlob(new Blob([XLSX.write(workbook,{type:"array",bookType:"xlsx"})],{type:"application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"}),"sinav-listesi.xlsx");
       }
       function printAttendanceSheets() {
         const placedStudents = students.filter((student) => student.roomId !== null && student.room);
@@ -1375,12 +1380,12 @@
       }
 
       function downloadBlob(blob, filename) {
-        const url = URL.createObjectURL(blob);
+        const url = URL.createObjectURL(blob);resultUrls.add(url);
         const link = document.createElement("a");
         link.href = url;
         link.download = filename;
         link.click();
-        setTimeout(() => URL.revokeObjectURL(url), 1000);
+        setTimeout(() => {URL.revokeObjectURL(url);resultUrls.delete(url)}, 1000);
       }
 
       $("#fileInput").addEventListener("change", (event) => readFile(event.target.files[0]));
@@ -1560,7 +1565,8 @@
         renderTable();
       });
       $("#clearBtn").addEventListener("click", async () => {
-        if (!await askUser("Listedeki tüm öğrenciler silinsin mi?")) return;
+        if (!await askUser("Mevcut liste, dosya önizlemesi ve işlem sonuçları temizlensin mi? Derslik ayarlarınız korunur.")) return;
+        fileGeneration++;for(const url of resultUrls)URL.revokeObjectURL(url);resultUrls.clear();sourceWorkbook=null;sourceRows=[];sourceHeaders=[];$("#mappingPanel").classList.add("hidden");for(const id of ["#sourcePreviewHead","#sourcePreviewBody","#sourceSheetSelect","#mappingFields"])$(id).replaceChildren();$("#sourceColumnCount").textContent="";$("#previewInfo").textContent="";$("#exportStatus").textContent="";$("#distributionSummary").classList.add("hidden");$("#fileInput").value="";setFileName("Yeni XLSX, XLS, CSV veya TSV dosyası seçin");showUploadMessage("");
         students = [];
         numericCreated = false;
         renderTable();
@@ -1729,7 +1735,7 @@
       $("#exportCsvBtn").addEventListener("click", downloadCsv);
       $("#exportXlsxBtn").addEventListener("click", downloadXlsx);
       $("#attendanceBtn").addEventListener("click", printAttendanceSheets);
-      $("#examDate").addEventListener("change", updateControls);
+      ["input","change"].forEach(type=>$("#examDate").addEventListener(type,updateControls));
       const dropZone = $("#dropZone");
       dropZone.addEventListener("dragover", (event) => { event.preventDefault(); dropZone.classList.add("dragover"); });
       dropZone.addEventListener("dragleave", () => dropZone.classList.remove("dragover"));
@@ -1748,11 +1754,11 @@
   <script>
     (() => {
       const reportHeight = () => {
-        const height = Math.ceil(Math.max(document.documentElement.scrollHeight, document.body.scrollHeight));
+        // Measure content, not the iframe viewport: reset must also shrink the host.
+        const height = Math.ceil(document.body.getBoundingClientRect().height) + 2;
         window.parent.postMessage({ type: "kurumsal-tool-height", height }, "*");
       };
       const observer = new ResizeObserver(reportHeight);
-      observer.observe(document.documentElement);
       observer.observe(document.body);
       new MutationObserver(reportHeight).observe(document.body, { childList: true, subtree: true, attributes: true });
       window.addEventListener("load", reportHeight);

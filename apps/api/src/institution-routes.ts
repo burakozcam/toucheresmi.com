@@ -6,6 +6,7 @@ import crypto from "node:crypto";
 import express from 'express';
 import {z} from 'zod';
 import {prisma} from './db';
+import type {Prisma} from '@prisma/client';
 import {requireAuth,requireRole,type AuthenticatedRequest} from './auth';
 import {hashPassword,rolePasswordProblem} from './passwords';
 import {invalidateCredentials,lockPasswordUser} from './password-recovery';
@@ -21,8 +22,12 @@ const accountSelect={id:true,email:true,active:true,mustChangePassword:true,setu
 institutionRouter.get('/api/admin/institution-accounts',requireAuth,requireRole('SUPER_ADMIN'),wrap(async(q,r)=>{
  const page=z.coerce.number().int().min(1).max(100000).default(1).parse(q.query.page);
  const targetId=q.query.id===undefined?undefined:z.string().min(1).max(100).parse(q.query.id);
- const where={...(targetId?{id:targetId}:{}),...(typeof q.query.search==='string'&&q.query.search?{name:{contains:q.query.search.slice(0,100),mode:'insensitive' as const}}:{})};
+ const state=z.enum(['all','active','inactive','empty','passwordless']).default('all').parse(q.query.accountState);
+ const city=q.query.city===undefined?'':z.string().max(80).parse(q.query.city),district=q.query.district===undefined?'':z.string().max(80).parse(q.query.district);
+ const accountWhere:Prisma.UserWhereInput={role:'SCHOOL_ADMIN',...(state==='active'?{active:true}:state==='inactive'?{active:false}:state==='passwordless'?{setupExpiresAt:{not:null}}:{})};
+ const where:Prisma.SchoolWhereInput={...(city?{city}:{}),...(district?{district}:{}),...(state==='empty'?{users:{none:{role:'SCHOOL_ADMIN'}}}:state!=='all'?{users:{some:accountWhere}}:{}),...(targetId?{id:targetId}:{}),...(typeof q.query.search==='string'&&q.query.search?{name:{contains:q.query.search.slice(0,100),mode:'insensitive' as const}}:{})};
  const [items,total]=await Promise.all([prisma.school.findMany({where,select:{id:true,name:true,active:true,city:true,district:true,contactEmail:true,capabilityOverrides:true,users:{where:{role:'SCHOOL_ADMIN'},select:accountSelect}},orderBy:{id:'asc'},skip:(page-1)*25,take:25}),prisma.school.count({where})]);
+ r.setHeader('Cache-Control','private, no-store');
  r.json({items:items.map(s=>({...s,status:s.users.length>1?'CONFLICT':!s.users.length?'NO_ACCOUNT':s.users[0].setupExpiresAt?'PASSWORD_PENDING':s.users[0].mustChangePassword?'FIRST_PASSWORD_REQUIRED':s.users[0].active?'READY':'INACTIVE'})),total,page,pageSize:25,capabilities:institutionCapabilities});
 }));
 // Suggestions are read-only and requested on selection, never per keystroke or page row.
