@@ -116,3 +116,91 @@
 .ks-app .login-page .ks-location-control .button{min-height:40px;padding:8px 12px;font-size:12px}
 .ks-app .login-page .student-account-link{margin:6px 0}
 .ks-app .login-page .student-entry-privacy{margin-top:6px}
+
+/* v1.7.9 — only the home header/hero and the login page. */
+.ks-app .landing.next-generation:has(>.ks-home-hero){overflow:visible}
+:root[data-theme] .ks-app .landing.next-generation>.landing-header{background:#172b4d;border-color:#ffffff16;box-shadow:none;border-radius:0}
+.landing.next-generation>.ks-home-hero{position:relative;isolation:isolate;overflow:hidden;width:100vw;max-width:none;margin-inline:calc(50% - 50vw);padding:38px max(24px,calc((100vw - 1180px)/2));border-radius:0;background:radial-gradient(ellipse at 8% 12%,#386eae66,transparent 58%),linear-gradient(125deg,#172b4d 8%,#1d406e 62%,#235487);color:#f4f8ff}
+.landing.next-generation>.ks-home-hero:before{content:"";position:absolute;z-index:-1;pointer-events:none;width:760px;height:640px;left:-180px;top:-240px;background:radial-gradient(ellipse,#9bcaff30,transparent 66%);animation:ks-brand-light 18s ease-in-out infinite alternate}
+.landing.next-generation .ks-home-hero>.hero-watermark{position:absolute;z-index:-1;pointer-events:none;left:-165px;top:-175px;width:clamp(500px,49vw,760px);height:auto;color:#8ebcff;opacity:.14;transform:rotate(-14deg)}
+.landing.next-generation .ks-home-hero .hero-copy{position:relative;z-index:1}
+.landing.next-generation .ks-home-hero .hero-search>label{color:#f3f7ff;font-size:19px;font-weight:700;margin-bottom:14px}
+.landing.next-generation .ks-home-hero .hero-search>div{background:#f8fbff;border-color:#e6efff;padding:7px 7px 7px 16px;box-shadow:0 14px 36px #061b3a30;color:#24446f}
+.landing.next-generation .ks-home-hero .hero-search input{color:#172b4d}
+.landing.next-generation .ks-home-hero .hero-search input::placeholder{color:#627b9c;opacity:1}
+.landing.next-generation .ks-home-hero .hero-search>div:focus-within{outline-color:#b4d5ff}
+.landing.next-generation .ks-home-hero .hero-search .search-privacy{color:#d1dff2;font-size:12px;line-height:1.6}
+.landing.next-generation .ks-home-hero .hero-shortcuts>a{background:#ffffff12;border:1px solid #bed5f345;color:#eff6ff;transition:background .18s ease}
+.landing.next-generation .ks-home-hero .hero-shortcuts>a:first-child{background:#edf4ff;color:#183c70;border-color:#edf4ff}
+.landing.next-generation .ks-home-hero .hero-shortcuts>a:hover{background:#dceaff;color:#183c70}
+.landing.next-generation .ks-home-hero .real-report-hero{border-color:#e0ebff;box-shadow:0 25px 60px #07172c55,0 1px 0 #ffffff70}
+.landing.next-generation .ks-home-hero .hero-report-arrows path{stroke:#c5dcff}
+.landing.next-generation .ks-home-hero .hero-report-narration .story-replay{color:#d1e3ff;background:transparent;border-color:#afcbed55}
+@keyframes ks-brand-light{from{opacity:.45;transform:translate3d(-2%,0,0)}to{opacity:.85;transform:translate3d(9%,4%,0)}}
+/* Fixed outer frame; the form pane alone scrolls when its content needs room. */
+.ks-app .login-page{padding:0 24px;background:#eaf0fa}
+.ks-app .login-page .auth-header{width:min(100%,1480px)}
+.ks-app .login-page .auth-layout{width:min(100%,1480px);max-width:1480px;height:calc(100svh - 124px);min-height:540px;max-height:820px;margin:12px auto;grid-template-columns:minmax(0,1.45fr) minmax(0,1fr);align-items:stretch;border:1px solid #cbd8eb;border-radius:24px;box-shadow:0 20px 60px #172b4d12}
+.ks-app .login-page .login-card{height:100%;min-height:0;align-self:stretch;display:grid;grid-template-columns:minmax(170px,.85fr) minmax(0,1.2fr);grid-template-rows:auto minmax(0,1fr);gap:22px 26px;padding:30px;overflow:hidden;background:var(--ks-surface)}
+.ks-app .login-page .login-card>h2{grid-column:1/-1;margin:0;font-size:25px;line-height:1.2}
+.ks-app .login-page .login-types{grid-column:1;grid-row:2;display:flex;flex-direction:column;align-self:start;gap:9px;margin:0;min-width:0}
+.ks-app .login-page .login-type{display:grid;grid-template-columns:24px minmax(0,1fr) 16px;align-items:center;justify-content:start;gap:10px;min-height:54px;padding:12px 13px;text-align:left;border:1px solid var(--ks-line);background:var(--ks-bg);border-radius:10px;transition:background .16s ease,border-color .16s ease}
+.ks-app .login-page .login-type-copy strong{font-size:13px;text-align:left;line-height:1.4}
+.ks-app .login-page .login-type-icon{width:22px;height:22px}
+.ks-app .login-page .login-type-arrow{display:block;color:var(--ks-muted)}
+.ks-app .login-page .login-type-arrow .ui-icon{width:16px;height:16px}
+.ks-app .login-page .login-type:hover{border-color:#719ddf;background:var(--ks-blue-soft)}
+.ks-app .login-page .login-type.active{border-color:var(--ks-blue);background:var(--ks-blue-soft);box-shadow:inset 3px 0 var(--ks-blue)}
+.ks-app .login-page .login-type:focus-visible{outline:3px solid #6496e4;outline-offset:3px}
+.ks-app .login-page .login-form-area{grid-column:2;grid-row:2;min-width:0;min-height:0;overflow-y:auto;overflow-x:hidden;overscroll-behavior:contain;scrollbar-gutter:stable;padding:2px 10px 10px 4px}
+.ks-app .login-page .login-form-area .login-form{margin:0;gap:14px}
+.ks-app .login-page .login-form-area label{font-size:13px;line-height:1.5}
+.ks-app .login-page .login-form-area .institution-address>span{font-size:11px}
+.ks-app .login-page .login-form-area .institution-legacy{font-size:11px;line-height:1.5}
+.ks-app .login-page .login-form-area .login-submit{margin-top:2px}
+.ks-app .login-page .login-form-area .field-help{margin:0 0 12px;font-size:12px;line-height:1.6}
+.ks-app .login-page .login-form-area .login-form+.field-help{margin-top:12px}
+.ks-app .login-page .login-form-prompt{display:flex;flex-direction:column;justify-content:center;align-items:flex-start;gap:12px;min-height:340px;max-width:260px;color:var(--ks-muted)}
+.ks-app .login-page .login-form-prompt>.ui-icon{width:32px;height:32px;color:var(--ks-blue)}
+.ks-app .login-page .login-form-prompt h3{font-size:19px;line-height:1.4;color:var(--ks-ink);margin:0}
+.ks-app .login-page .login-form-prompt p{font-size:14px;line-height:1.7;margin:0}
+.ks-app .login-page .login-card:has(.registration-form) .login-form-area{grid-column:1/-1;max-width:500px;width:100%;justify-self:center}
+.ks-app .login-page .login-visual-featured{position:relative;isolation:isolate;overflow:hidden;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:24px;padding:34px 28px;background:radial-gradient(ellipse at 100% 5%,#498ed65c,transparent 60%),linear-gradient(145deg,#172b4d,#204d86 75%,#2b619b);color:#f4f8ff}
+.ks-app .login-page .login-visual-featured:after{content:"";position:absolute;z-index:-1;inset:0;pointer-events:none;background:repeating-linear-gradient(135deg,#ffffff06 0,#ffffff06 1px,transparent 1px,transparent 26px)}
+.ks-app .login-page .login-watermark{position:absolute;z-index:-1;width:490px;right:-155px;top:-165px;transform:rotate(-14deg);color:#b6d7ff;opacity:.07;pointer-events:none}
+.ks-app .login-page .login-visual-copy{position:relative;width:100%;text-align:center}
+.ks-app .login-page .login-visual-copy h2{color:#f6f9ff;font-size:clamp(24px,2.3vw,34px);line-height:1.2;letter-spacing:-.6px;margin:0 0 14px}
+.ks-app .login-page .login-visual-copy p{color:#d7e5f8;font-size:14px;line-height:1.6;margin:0;min-height:45px;text-wrap:balance}
+.ks-app .login-page .login-art-stack{position:relative;width:100%;max-width:520px;aspect-ratio:520/440}
+.ks-app .login-page .login-art-stack img{position:absolute;inset:0;display:block;width:100%;height:100%;object-fit:contain;opacity:0;transition:opacity .18s ease;pointer-events:none}
+.ks-app .login-page .login-art-stack img[data-active=true]{opacity:1}
+.ks-app .login-page .auth-layout:has(.student-panel-v158){display:block;height:auto;max-height:none}
+.ks-app .login-page .login-card:has(.student-panel-v158){display:block;height:auto}
+@media(max-width:1100px) and (min-width:761px){
+ .ks-app .login-page{padding-inline:16px}
+ .ks-app .login-page .auth-layout{grid-template-columns:minmax(0,1.8fr) minmax(0,1fr)}
+ .ks-app .login-page .login-card{padding:24px 18px;gap:20px 16px;grid-template-columns:minmax(155px,.8fr) minmax(0,1.2fr)}
+ .ks-app .login-page .login-type{padding-inline:9px;gap:7px}
+ .ks-app .login-page .login-type-copy strong{font-size:12px}
+ .ks-app .login-page .login-visual-featured{padding-inline:18px}
+ .ks-app .login-page .login-visual-copy p{font-size:13px}
+}
+@media(max-width:760px){
+ .landing.next-generation>.ks-home-hero{width:100vw;grid-template-columns:minmax(0,1fr);padding:40px 24px 30px;gap:30px;min-height:0}
+ .landing.next-generation .ks-home-hero>.hero-watermark{width:430px;left:-135px;top:-150px;opacity:.1}
+ .landing.next-generation .ks-home-hero .hero-search>label{font-size:18px}
+ .landing.next-generation .ks-home-hero .hero-search .search-privacy{font-size:11px}
+ .ks-app .login-page{padding-inline:12px}
+ .ks-app .login-page .auth-layout{height:auto;min-height:0;max-height:none;margin:12px auto;display:block}
+ .ks-app .login-page .login-card{height:auto;display:block;overflow:visible;padding:24px 18px}
+ .ks-app .login-page .login-card>h2{margin-bottom:18px;font-size:24px}
+ .ks-app .login-page .login-types{gap:7px;margin-bottom:22px}
+ .ks-app .login-page .login-type{min-height:50px;padding:10px 12px}
+ .ks-app .login-page .login-form-area{overflow:visible;max-height:none;scrollbar-gutter:auto;padding:0}
+ .ks-app .login-page .login-form-prompt{min-height:0;max-width:none;gap:10px}
+ .ks-app .login-page .login-visual-featured{display:none}
+}
+@media(prefers-reduced-motion:reduce){
+ .landing.next-generation>.ks-home-hero:before{animation:none}
+ .ks-app .login-page .login-art-stack img,.ks-app .login-page .login-type{transition:none}
+}

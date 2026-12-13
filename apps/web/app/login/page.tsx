@@ -41,6 +41,7 @@ export default function LoginPage() {
   const [humanToken,setHumanToken]=useState("");
   const [attempt,setAttempt]=useState(0);
   const [selectedType, setSelectedType] = useState<LoginType | null>(null);
+  const [previewType,setPreviewType]=useState<LoginType|null>(null);
   const [registering, setRegistering] = useState(false);
   const [submitting, setSubmitting] = useState(false);
   const [message, setMessage] = useState("");
@@ -185,12 +186,14 @@ export default function LoginPage() {
           <h2>{registering ? "Bayi Üyelik Talebi" : "Giriş Yap"}</h2>
 
           {!registering && <div className="login-types">
-            {loginTypes.filter(t=>t.id!=="parent").map((type) => <button className={`login-type ${selectedType === type.id ? "active" : ""} ${!type.available ? "unavailable" : ""}`} key={type.id} data-login-type={type.id} aria-pressed={selectedType===type.id} onClick={() => selectType(type.id, type.available)} type="button">
+            {loginTypes.filter(t=>t.id!=="parent").map((type) => <button className={`login-type ${selectedType === type.id ? "active" : ""} ${!type.available ? "unavailable" : ""}`} key={type.id} data-login-type={type.id} aria-pressed={selectedType===type.id} onPointerEnter={event=>{if(event.pointerType==="mouse")setPreviewType(type.id);}} onPointerLeave={()=>setPreviewType(null)} onFocus={event=>{if(event.currentTarget.matches(":focus-visible"))setPreviewType(type.id);}} onBlur={()=>setPreviewType(null)} onClick={() => {setPreviewType(null);selectType(type.id, type.available);}} type="button">
               <span className="login-type-icon"><UiIcon name={type.id==="dealer"?"book":type.id==="member"?"document":type.id==="admin"?"settings":type.id==="institution"?"school":type.id==="temporary"?"key-clock":"student"}/></span>
               <span className="login-type-copy"><strong>{type.title}</strong></span>
-              <span className="login-type-arrow">{selectedType === type.id ? "●" : "○"}</span>
+              <span className="login-type-arrow" aria-hidden="true"><UiIcon name="arrow-right"/></span>
             </button>)}
           </div>}
+          <div className="login-form-area">
+          {!registering&&!selectedType&&<div className="login-form-prompt"><UiIcon name="key"/><h3>Giriş türünüzü seçin</h3><p>Hesabınıza uygun seçeneğe tıklayarak devam edin.</p></div>}
           {registering ? <form className="login-form registration-form" onSubmit={submitRegistration}>
             <label>Ad<div className="input-wrap"><input name="firstName" autoComplete="given-name" maxLength={80} required /></div></label>
             <label>Soyad<div className="input-wrap"><input name="lastName" autoComplete="family-name" maxLength={80} required /></div></label>
@@ -210,8 +213,9 @@ export default function LoginPage() {
           {(selectedType==="dealer"||selectedType===null)&&<p className="login-help">{registering ? "Zaten hesabınız var?" : "Bayi olmak mı istiyorsunuz?"} <button type="button" className="auth-switch" onClick={() => { setRegistering(!registering); setMessage(""); setSuccess(false); }}>{registering ? "Giriş yapın" : "Bayi üyelik talebi"}</button></p>}
           {!registering && <p className="login-help">Girişle ilgili desteğe mi ihtiyacınız var? <Link href="/contact#contact-form">Bize ulaşın</Link></p>}
 
+          </div>
         </section>
-        <LoginVisual type={selectedType}/>
+        <LoginVisual type={previewType??selectedType} featured/>
       </section>
       <footer className="auth-footer">© 2026 kurumsalsinav.com · <ReleaseMark/></footer>
     </main>
