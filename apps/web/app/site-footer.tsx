@@ -8,7 +8,7 @@ import {buildId} from "../config/site";
 export default function SiteFooter({home=false}:{home?:boolean}) {
   return (
     <footer className={`site-footer ${home?"home-brand-finale":""}`}>
-      <Link className="brand" href="/" aria-label="Kurumsal Sınav ana sayfa">
+      <div className="footer-identity"><Link className="brand" href="/" aria-label="Kurumsal Sınav ana sayfa">
         <BrandMark/>
         <span>kurumsal<span className="brand-light">sinav.com</span></span>
       </Link>
@@ -16,16 +16,21 @@ export default function SiteFooter({home=false}:{home?:boolean}) {
 
       </p>
       {home && buildId && <details className="footer-build-details"><summary>Derleme ayrıntıları</summary><code>{buildId}</code></details>}
+      </div>
       <nav aria-label="Alt menü">
+        <div className="footer-link-column">
         <Link href="/cevap-anahtarlari">Cevap Anahtarları</Link>
         <Link href="/sinav-degerlendir">Sınav Değerlendir</Link>
         <Link href="/sinav-sozlugu">Sınav Sözlüğü</Link><Link href="/blog">Blog</Link><Link href="/sinav-takvimi">Sınav Takvimi</Link>
+        </div><div className="footer-link-column">
         <Link href="/verilerinizin-guvenligi">Verilerinizin Güvenliği</Link>
         <Link href="/pdf-duzenleyici">PDF ve Belge Araçları</Link>
+        </div><div className="footer-link-column">
         <Link href="/contact">İletişim</Link>
         <a href="/contact#contact-form">destek@kurumsalsinav.com</a>
         <a className="footer-maker" href="https://burakweb.com" target="_blank" rel="noopener noreferrer">burakweb.com</a><ConsentPreferences/>
         {home && <a href="/seasonal/music-credit.txt">Noel müziği: Musicphrase</a>}
+        </div>
       </nav>
     </footer>
   );

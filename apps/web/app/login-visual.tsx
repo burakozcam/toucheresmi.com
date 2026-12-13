@@ -1,4 +1,6 @@
-import HeroReport from './hero-report';
-import {OpticalStory} from './home-scenes';
-/** The original report and optical scene use the same finite animation clocks as home. */
-export default function LoginVisual(){return <aside className="login-visual landing next-generation" aria-label="Örnek karne ve değerlendirme görünümü"><div className="login-report-display ks-home-hero"><HeroReport/></div><div className="login-optical-display"><OpticalStory/></div></aside>}
+type EntryType='dealer'|'institution'|'member'|'temporary'|'student'|'parent'|'admin';
+const descriptions={general:'Eğitim ve öğrenme ortamı',dealer:'Eğitim yayınları ve kurumlar arası iş birliği',institution:'Modern bir eğitim kurumu',member:'Bilgisayarında eğitim araçlarını kullanan üye',temporary:'Zaman sınırlı erişim ve saat',student:'Kitaplarıyla ders çalışan öğrenci',admin:'Kod editörü ve sistem yönetimi'};
+export default function LoginVisual({type}:{type?:EntryType|null}){
+ const illustration=type==='parent'?'student':type??'general';
+ return <aside className="login-visual" data-illustration={illustration} aria-label={descriptions[illustration]}><img src={`/illustrations/v178/login-${illustration}.svg`} width={520} height={440} alt="" fetchPriority="high"/></aside>;
+}

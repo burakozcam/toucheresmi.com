@@ -1,5 +1,6 @@
 "use client";
 import LoginVisual from '../login-visual';
+import StudentPortal from '../student-portal';
 import InstitutionLoginField from '../institution-login-field';
 import {institutionLoginAddress,institutionSignInLocal,institutionSignInAddress} from '../../../api/lib/institution-login';
 import BrandMark from "../brand-mark";
@@ -54,7 +55,8 @@ export default function LoginPage() {
 
   useEffect(()=>{
     const params=new URLSearchParams(location.search);const type=params.get("type")??params.get("role");
-    if(["student","parent","STUDENT","PARENT"].includes(type??"")){location.replace("/sonuclar#ogrenci-girisi");return;}
+    if(["parent","PARENT"].includes(type??"")){location.replace("/sonuclar#ogrenci-girisi");return;}
+    if(type==="student"||type==="STUDENT")setSelectedType("student");
     if(type==="institution")setSelectedType("institution");
     const notice=sessionStorage.getItem("ks-session-notice");if(notice){setMessage(notice);sessionStorage.removeItem("ks-session-notice");}
     if(type==="admin")setSelectedType("admin");
@@ -183,7 +185,7 @@ export default function LoginPage() {
           <h2>{registering ? "Bayi Üyelik Talebi" : "Giriş Yap"}</h2>
 
           {!registering && <div className="login-types">
-            {loginTypes.filter(t=>t.id!=="parent").map((type) => <button className={`login-type ${selectedType === type.id ? "active" : ""} ${!type.available ? "unavailable" : ""}`} key={type.id} data-login-type={type.id} aria-pressed={selectedType===type.id} onClick={() => type.id==="student" ? location.assign("/sonuclar") : selectType(type.id, type.available)} type="button">
+            {loginTypes.filter(t=>t.id!=="parent").map((type) => <button className={`login-type ${selectedType === type.id ? "active" : ""} ${!type.available ? "unavailable" : ""}`} key={type.id} data-login-type={type.id} aria-pressed={selectedType===type.id} onClick={() => selectType(type.id, type.available)} type="button">
               <span className="login-type-icon"><UiIcon name={type.id==="dealer"?"book":type.id==="member"?"document":type.id==="admin"?"settings":type.id==="institution"?"school":type.id==="temporary"?"key-clock":"student"}/></span>
               <span className="login-type-copy"><strong>{type.title}</strong></span>
               <span className="login-type-arrow">{selectedType === type.id ? "●" : "○"}</span>
@@ -196,7 +198,7 @@ export default function LoginPage() {
             <label>E-posta<div className="input-wrap"><input name="email" type="email" autoComplete="email" maxLength={254} required /></div></label>
             <label>Şifre <small>(en az 6 karakter)</small><PasswordField name="password" newPassword/></label>
             <HumanVerification key={attempt} action={registering?"register":"login"} onToken={setHumanToken}/><button className="button button-navy login-submit" type="submit" disabled={submitting}>{submitting ? "Gönderiliyor..." : "Üyelik talebi gönder"} <span><UiIcon name="arrow-right"/></span></button>
-          </form> : selectedType === "temporary" ? <TemporaryLogin/> : selectedType ? <form key={selectedType} className="login-form" onSubmit={submitLogin}>{selectedType==="admin"&&<p className="field-help">Yalnızca sistem yöneticileri içindir.</p>}
+          </form> : selectedType === "student" ? <StudentPortal/> : selectedType === "temporary" ? <TemporaryLogin/> : selectedType ? <form key={selectedType} className="login-form" onSubmit={submitLogin}>{selectedType==="admin"&&<p className="field-help">Yalnızca sistem yöneticileri içindir.</p>}
             {selectedType==="institution"?<InstitutionLoginField/>:<label>E-posta<div className="input-wrap"><input name="email" type="email" autoComplete="username" placeholder="E-posta adresiniz" required /></div></label>}
             <label>Şifre<PasswordField pending={submitting} name="password" placeholder="Şifrenizi girin"/></label>
             {(selectedType==="dealer"||selectedType==="member")&&<Link href="/sifremi-unuttum">Şifremi unuttum</Link>}
@@ -209,7 +211,7 @@ export default function LoginPage() {
           {!registering && <p className="login-help">Girişle ilgili desteğe mi ihtiyacınız var? <Link href="/contact#contact-form">Bize ulaşın</Link></p>}
 
         </section>
-        <LoginVisual/>
+        <LoginVisual type={selectedType}/>
       </section>
       <footer className="auth-footer">© 2026 kurumsalsinav.com · <ReleaseMark/></footer>
     </main>
