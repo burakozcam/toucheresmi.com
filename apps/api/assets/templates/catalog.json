@@ -1,58 +1,112 @@
 [
   {
     "code": "7108",
-    "name": "7108",
+    "name": "7108 – Ortaokul",
     "file": "7108.fmt",
     "downloadName": "7108.fmt",
-    "requiresVerification": false
+    "requiresVerification": false,
+    "publisher": "",
+    "session": "Tek / parçalı",
+    "educationLevel": "Ortaokul",
+    "reader": "SEKONIC"
   },
   {
     "code": "8050",
-    "name": "8050",
+    "name": "8050 – Ortaokul",
     "file": "8050.fmt",
     "downloadName": "8050.fmt",
-    "requiresVerification": false
+    "requiresVerification": false,
+    "publisher": "Palme",
+    "session": "Tek / parçalı",
+    "educationLevel": "Ortaokul",
+    "reader": "SEKONIC"
   },
   {
     "code": "kurmay-fenomen-1858",
-    "name": "Kurmay Fenomen Ortaokul",
-    "file": "kurmay-fenomen-1858.fmt",
-    "downloadName": "Kurmay Fenomen Ortaokul.fmt",
-    "requiresVerification": true
+    "name": "Kurmay Yayınları – Ortaokul – SEKONIC 1858",
+    "file": "kurmay-fenomen-1858.bldm",
+    "downloadName": "Kurmay Yayınları – Ortaokul – SEKONIC 1858.bldm",
+    "requiresVerification": true,
+    "publisher": "Kurmay Yayınları",
+    "session": "O / S",
+    "educationLevel": "Ortaokul",
+    "reader": "SEKONIC"
   },
   {
     "code": "hiz-1923",
-    "name": "Hız Yayınları 1923 Ortaokul Optiği",
+    "name": "Hız Yayınları – Ortaokul – SEKONIC 1923 (2026/2027)",
     "file": "hiz-1923.fmt",
     "downloadName": "Hız Yayınları 1923 Ortaokul Optiği.fmt",
-    "requiresVerification": true
+    "requiresVerification": true,
+    "publisher": "Hız Yayınları",
+    "session": "1 / 2",
+    "educationLevel": "Ortaokul",
+    "reader": "SEKONIC"
   },
   {
     "code": "dakika-karekok",
-    "name": "Dakika / Karekök Yayınları Ortaokul Optik",
-    "file": "dakika-karekok.fmt",
-    "downloadName": "Dakika - Karekök Yayınları Ortaokul Optik.fmt",
-    "requiresVerification": true
+    "name": "Dakika Yayınları – Ortaokul – LGS SEKONIC",
+    "file": "dakika-karekok.bldm",
+    "downloadName": "Dakika Yayınları – Ortaokul – LGS SEKONIC.bldm",
+    "requiresVerification": true,
+    "publisher": "Dakika Yayınları",
+    "session": "5 / ~",
+    "educationLevel": "Ortaokul",
+    "reader": "SEKONIC"
   },
   {
     "code": "ozdebir-ortaokul-tek-oturum",
-    "name": "Özdebir Tek Oturum",
+    "name": "Özdebir – Ortaokul – SEKONIC Tek Oturum",
     "file": "ozdebir-ortaokul-tek-oturum.bldm",
     "downloadName": "Özdebir 5-6-7-8 Ortaokul Tek Oturum.bldm",
-    "requiresVerification": false
+    "requiresVerification": false,
+    "publisher": "Özdebir",
+    "session": "9 · Tek",
+    "educationLevel": "Ortaokul",
+    "reader": "SEKONIC"
   },
   {
     "code": "ozdebir-ortaokul-sozel",
-    "name": "Özdebir Sözel",
+    "name": "Özdebir – Ortaokul – SEKONIC Sözel",
     "file": "ozdebir-ortaokul-sozel.fmt",
     "downloadName": "Özdebir Sözel.fmt",
-    "requiresVerification": false
+    "requiresVerification": false,
+    "publisher": "Özdebir",
+    "session": "1 · Sözel",
+    "educationLevel": "Ortaokul",
+    "reader": "SEKONIC"
   },
   {
     "code": "ozdebir-ortaokul-sayisal",
-    "name": "Özdebir Sayısal",
+    "name": "Özdebir – Ortaokul – SEKONIC Sayısal",
     "file": "ozdebir-ortaokul-sayisal.fmt",
     "downloadName": "Özdebir Sayısal.fmt",
-    "requiresVerification": false
+    "requiresVerification": false,
+    "publisher": "Özdebir",
+    "session": "2 · Sayısal",
+    "educationLevel": "Ortaokul",
+    "reader": "SEKONIC"
+  },
+  {
+    "code": "muba-502",
+    "name": "MUBA Yayınları – Ortaokul – SEKONIC 502",
+    "file": "muba-502.bldm",
+    "downloadName": "MUBA Yayınları – Ortaokul – SEKONIC 502.bldm",
+    "requiresVerification": true,
+    "publisher": "MUBA Yayınları",
+    "educationLevel": "Ortaokul",
+    "reader": "SEKONIC",
+    "session": "1 / 2"
+  },
+  {
+    "code": "3d-ortaokul",
+    "name": "3D Yayınları – Ortaokul – SEKONIC",
+    "file": "3d-ortaokul.bldm",
+    "downloadName": "3D Yayınları – Ortaokul – SEKONIC.bldm",
+    "requiresVerification": true,
+    "publisher": "3D Yayınları",
+    "educationLevel": "Ortaokul",
+    "reader": "SEKONIC",
+    "session": "Tek"
   }
 ]

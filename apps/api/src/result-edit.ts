@@ -42,7 +42,7 @@ for(const mode of ['edit-preview','edit'])resultEditRouter.post(`/result-exams/:
    const offset=current.rows.slice(0,sourceIndex).reduce((sum:number,row:any)=>sum+((row.snapshot as any).data.lineCount??0),0),sourceLines=new Set<number>(source.sourceLines.map((l:number)=>l+offset));
    const people=current.view.data.students.filter(s=>compatibleStudent(s,source)||s.sourceLines.some(line=>sourceLines.has(line)));
    if(people.length!==1)throw Error('Hesap bağlantısında belirsiz öğrenci eşleşmesi var; kayıt değiştirilmedi.');
-   const after=updated.data.students.find(s=>s.id===people[0].id)!;return {userId:g.userId,resultId:main.id,studentNo:after.id,studentName:after.name};
+   const after=updated.data.students.find(s=>s.id===people[0].id||s.mergedFromIds?.includes(people[0].id))!;return {userId:g.userId,resultId:main.id,studentNo:after.id,studentName:after.name};
   });
   const grantPeople=new Map<string,string>();for(const g of nextGrants){const id=`${g.userId}:${g.studentNo}`,previous=grantPeople.get(id);if(previous&&previous!==g.studentName)throw Error('Hesap bağlantıları çelişiyor; kayıt değiştirilmedi.');grantPeople.set(id,g.studentName);}
   if(nextGrants.length)await tx.studentResultAccess.createMany({data:nextGrants,skipDuplicates:true});

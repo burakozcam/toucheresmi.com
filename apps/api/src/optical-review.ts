@@ -1,3 +1,4 @@
+import {generalMiddleProfile} from "../lib/score-profile-selection";
 import crypto from "node:crypto";
 import { opticalQuestionsSchema, opticalSummary, type OpticalData } from "./optical-core";
 export type Snapshot = {data:OpticalData;penalty:number;summary:ReturnType<typeof opticalSummary>;schoolName:string;templateName:string;keyName:string;expectedGrade?:number;keyFingerprint?:string};
@@ -17,7 +18,8 @@ export function reviewSnapshot(snapshot:Snapshot){
   const multiple=data.students.reduce((n,s)=>n+s.answers.filter(a=>a==="*").length,0);
   const blankMultiple=data.students.reduce((n,s)=>n+s.answers.filter((a,i)=>a==="*"&&data.questions[i].multipleMark==="blank").length,0);
   if(multiple)warnings.push(`${multiple} çoklu / okunamayan işaret: ${blankMultiple} boş, ${multiple-blankMultiple} yanlış olarak sınav profiline göre değerlendirilecek.`);
-  if(data.questions.some(q=>q.weight===null))warnings.push("Katsayı tanımlanmamış: doğru, yanlış, boş ve net hesaplanır; puan ve puan sıralaması hesaplanmaz.");
+  if(data.questions.some(q=>q.weight===null)&&snapshot.summary.some(s=>s.score===null&&!data.students.find(p=>p.id===s.id)?.missingLessons?.length))warnings.push("Katsayı tanımlanmamış: doğru, yanlış, boş ve net hesaplanır; puan ve puan sıralaması hesaplanmaz.");
+  if(snapshot.summary.some(s=>s.scoreMethod?.startsWith("Genel 500")))warnings.push("Genel 500 deneme tahmini: başlangıç 100; 5–7. sınıf eşit, 8. sınıf Türkçe/Matematik/Fen 4 ve diğer dersler 1 katsayı, sınavın soru sayısına göre normalize edilir. Resmî LGS puanı değildir.");
   const missing=data.questions.filter(q=>!q.outcomeCode||!q.outcomeName).length;
   if(missing)warnings.push(`${missing} soruda kazanım bilgisi eksik.`);
   // A booklet hint is a review aid only; never change a student's recorded booklet.
@@ -34,7 +36,7 @@ export function reviewSnapshot(snapshot:Snapshot){
   return {studentCount:data.students.length,lineCount:data.lineCount,classCount:new Set(data.students.map(s=>s.branch)).size,questionCount:data.questions.length,multipleMarks:multiple,allCorrectQuestions:data.questions.filter(q=>q.answer==="H").length,cancelledQuestions:data.questions.filter(q=>q.answer==="X").length,blockers:[...new Set(blockers)],warnings:[...new Set(warnings)]};
 }
 export function reEvaluate(snapshot:Snapshot,questions:unknown,penalty:number):Snapshot{
-  const next=opticalQuestionsSchema.parse(questions),old=snapshot.data.questions;
+  const next=generalMiddleProfile(opticalQuestionsSchema.parse(questions),snapshot.data.generalScoreGrade??0),old=snapshot.data.questions;
   const identity=(q:{lesson:string;number:number})=>`${q.lesson}\0${q.number}`;
   const oldIndex=new Map(old.map((q,i)=>[identity(q),i]));
   if(next.length!==old.length||next.some(q=>!oldIndex.has(identity(q))))throw new Error("Ders veya soru sayısı değişmiş. Özgün TXT’yi yeniden yükleyin.");

@@ -31,11 +31,11 @@ test("v125 yalnız sözel / yalnız sayısal: olmayan oturum null, mevcut boş c
  for(const [row,missing]of [[verbal,["MATEMATİK","FEN"]],[numeric,["TÜRKÇE","SOSYAL","İNGİLİZCE","DİN"]]]as const){const d=parse(row),s=d.students[0];assert.deepEqual(new Set(s.missingLessons),new Set(missing));assert.equal(opticalSummary(d,3)[0].score,null);}
  const blank=verbal.slice(0,51)+" ".repeat(80),d=parse(blank);assert.equal(opticalSummary(d,3)[0].lessons.find(l=>l.lesson==="TÜRKÇE")!.net,0);
 });
-test("v125 mükerrer oturumda bütün kayıt seçilir; farklı dersler iki satırdan karıştırılmaz",async()=>{
+test("v125 çelişen oturum mevcut bütün kaydı korur; yalnız açık güncelleme yeni kaydı seçer",async()=>{
  const {mergeStudentData}=await merging();
  let a=verbal.slice(0,51)+"A".repeat(20)+" ".repeat(60),b=verbal.slice(0,51)+" ".repeat(20)+"B".repeat(10)+" ".repeat(10)+"C".repeat(10)+" ".repeat(10)+"D".repeat(10)+" ".repeat(10);
- const d=parse(a+"\n"+b+"\n"+numeric);assert.equal(d.students.length,1);assert.equal(d.diagnostics?.duplicateRecords,1);assert.equal(d.students[0].answers[0],"");assert.equal(d.students[0].booklets.TÜRKÇE,verbal[27]);
- assert.deepEqual(mergeStudentData(parse(a),parse(b)).students[0].answers,parse(b).students[0].answers);
+ const d=parse(a+"\n"+b+"\n"+numeric);assert.equal(d.students.length,1);assert.equal(d.diagnostics?.duplicateRecords,1);assert.equal(d.students[0].answers[0],"A");assert.equal(d.students[0].booklets.TÜRKÇE,verbal[27]);
+ assert.deepEqual(mergeStudentData(parse(a),parse(b)).students[0].answers,parse(a).students[0].answers);assert.deepEqual(mergeStudentData(parse(a),parse(b),()=>true).students[0].answers,parse(b).students[0].answers);
  const tie=put(a,52,20,"B".repeat(20));assert.deepEqual(parse(a+"\n"+tie).students[0].answers,parse(a).students[0].answers);
 });
 test("v125 aynı numara: kurum, TC ve ad çelişkileri ayrı tutulur; belirsizlik başkalarını durdurmaz",async()=>{
@@ -45,8 +45,8 @@ test("v125 aynı numara: kurum, TC ve ad çelişkileri ayrı tutulur; belirsizli
   assert.equal(mergeStudentData(parse(a),parse(changed)).students.length,2);
  }
 });
-test("v125 yanlış FMT: doğrulanmış yapısal alternatif kullanılır, bozuk / kısa satırlar ayrıntıyla bildirilir",()=>{
- const r=evaluationReader(lines.join("\n"),layout7108,systemEvaluationTemplates());assert.ok(r.warning);assert.deepEqual(r.layout,layout);
+test("v125 yanlış FMT korunur; açık doğru seçimde bozuk/kısa satırlar ayrı bildirilir",()=>{
+ const r=evaluationReader(lines.join("\n"),layout7108,systemEvaluationTemplates());assert.equal(r.warning,null);assert.equal(r.matched,0);assert.deepEqual(r.layout,layout7108);
  const d=parse(verbal+"\nbozuk\n\n"+numeric.slice(0,70)+"\n"+numeric);assert.equal(d.students.length,1);assert.equal(d.diagnostics?.rejectedLines.length,3);assert.equal(d.status,"completed_with_warnings");
  assert.deepEqual(d.students[0].answers,parse(verbal+"\n"+numeric).students[0].answers);assert.equal(parse("bozuk").status,"failed");
 });
@@ -63,15 +63,16 @@ test("v125 üç özgün SEKONIC FMT: S alanları, sabit kayıt türü, sınıf, 
  const d=previewFmt(lines.join("\n"),layout);assert.equal(d.canSave,true);assert.deepEqual(d.lengths,[{length:131,count:105},{length:91,count:104}]);
 });
 
-test("v125 API gerçek kayıt düzenleriyle önizler: yanlış FMT düzeltilir, tek bozuk kayıt diğer 105 karneyi engellemez",async()=>{
+test("v125 API tek FMT uygular; yanlış seçimi reddeder, doğru seçimde sağlam 105 kaydı önizler",async()=>{
  process.env.DATABASE_URL??="postgresql://test:test@127.0.0.1:1/test";process.env.JWT_SECRET??="v125-api-test-secret-at-least-32-characters";
  const {prisma}=await import("../apps/api/src/db"),{opticalRouter}=await import("../apps/api/src/optical-routes");
  const originals=[prisma.school.findFirst,prisma.opticalKey.findFirst,prisma.opticalResult.findFirst,prisma.opticalResult.findMany,prisma.opticalResult.create,prisma.opticalTemplate.findMany,prisma.opticalTemplate.findFirst];let writes=0;
  prisma.opticalTemplate.findFirst=(async()=>null)as any;prisma.opticalTemplate.findMany=(async()=>[])as any;prisma.school.findFirst=(async()=>({id:"school",name:"Anonim Kurum"}))as any;prisma.opticalKey.findFirst=(async()=>({id:"key",questions:qs,penalty:3,publication:{grade:8}}))as any;prisma.opticalResult.findFirst=(async()=>null)as any;prisma.opticalResult.findMany=(async()=>[])as any;prisma.opticalResult.create=(async()=>{writes++;})as any;
  const handle=(opticalRouter as any).stack.find((l:any)=>l.route?.path==="/preview").route.stack.at(-1).handle;
- async function preview(text:string,missingBooklet?:string){let status=200,value:any;await handle({user:{id:"user",role:"DEALER",dealerId:"dealer"},body:{schoolId:"school",keyId:"key",templateId:"system-fmt-7108",...(missingBooklet?{missingBooklet}:{})},file:{originalname:"anonim.txt",buffer:Buffer.from(text)}},{status(n:number){status=n;return this;},json(v:any){value=v;}},(e:any)=>{if(e)throw e;});return {status,value};}
+ async function preview(text:string,missingBooklet?:string,templateId="system-fmt-ozdebir-ortaokul-sozel"){let status=200,value:any;await handle({user:{id:"user",role:"DEALER",dealerId:"dealer"},body:{schoolId:"school",keyId:"key",templateId,...(missingBooklet?{missingBooklet}:{})},file:{originalname:"anonim.txt",buffer:Buffer.from(text)}},{status(n:number){status=n;return this;},json(v:any){value=v;}},(e:any)=>{if(e)throw e;});return {status,value};}
  try{
-  const good=await preview(lines.join("\n")+"\nbozuk");assert.equal(good.status,200);assert.equal(good.value.data.students.length,105);assert.equal(good.value.data.diagnostics.rejectedLines.length,1);assert.equal(good.value.data.diagnostics.missingNumeric,1);assert.equal(good.value.data.status,"completed_with_warnings");assert.ok(good.value.previewToken);
+  const wrong=await preview(lines.join("\n"),undefined,"system-fmt-7108");assert.equal(wrong.status,422);assert.equal(wrong.value.previewToken,undefined);
+  const good=await preview(lines.join("\n")+"\nbozuk");assert.equal(good.status,200);assert.equal(good.value.data.students.length,105);assert.equal(good.value.data.diagnostics.rejectedLines.length,1);assert.equal(good.value.data.diagnostics.missingNumeric,1);assert.equal(good.value.data.status,"completed_with_warnings");assert.equal(good.value.uploadReview.rejectedRecords,1);assert.equal(good.value.uploadReview.files[0].rejected[0].line,210);assert.ok(good.value.previewToken);
   const empty=await preview("bozuk");assert.equal(empty.status,422);assert.equal(empty.value.status,"failed");assert.match(empty.value.error,/satır 1/);
   const single=await preview(read("single-anonymous.txt"),"A");assert.equal(single.status,200);assert.equal(single.value.data.students.length,1);assert.equal(single.value.data.students[0].missingLessons.length,0);
   assert.equal(writes,0);
@@ -81,7 +82,7 @@ test("v125 API gerçek kayıt düzenleriyle önizler: yanlış FMT düzeltilir, 
 test("Özdebir üç ayrı sistem seçimi: özgün FMT indirme, doğru tekil öneri ve karma oturum birleştirme korunur",async()=>{
  const {libraryFmtBytes,fmtLibrary}=await import("../apps/api/src/fmt-library"),{inferFmt}=await import("../apps/api/src/fmt-inference");
  const templates=systemEvaluationTemplates(),oz=templates.filter(t=>t.id.includes("ozdebir"));
- assert.deepEqual(oz.map(t=>t.name),["Özdebir Tek Oturum","Özdebir Sözel","Özdebir Sayısal"]);assert.equal(fmtLibrary.filter(t=>t.code.startsWith("ozdebir")).length,3);
+ assert.deepEqual(oz.map(t=>t.name),["Özdebir – Ortaokul – SEKONIC Tek Oturum","Özdebir – Ortaokul – SEKONIC Sözel","Özdebir – Ortaokul – SEKONIC Sayısal"]);assert.equal(fmtLibrary.filter(t=>t.code.startsWith("ozdebir")).length,3);
  for(const [code,fixture,prefix,width]of [["sozel","verbal.fmt","1",131],["sayisal","numeric.fmt","2",91]]as const){
   const t=oz.find(t=>t.id.endsWith(code))!;assert.equal(t.layout.lineLength,width);assert.deepEqual(libraryFmtBytes(`ozdebir-ortaokul-${code}`),fs.readFileSync(new URL(`./fixtures/ozdebir/${fixture}`,import.meta.url)));
   const suggestion=inferFmt(lines.filter(r=>r[0]===prefix).join("\n"),templates);assert.equal(suggestion.candidates[0].id,t.id);assert.equal(suggestion.confidence,"strong");

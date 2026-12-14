@@ -13,14 +13,15 @@ for(const [kind,format,txt,reference] of [
    const bytes=fs.readFileSync(format),source={kind,bytes:bytes.toString("base64")};
    const {layout,candidates}=inspectAuthoringSource(source);
    if(kind==="bldm"){
-     assert.deepEqual(candidates.grade.map(c=>[c.start,c.values]),[[1,"9"],[26,"8"]]);
-     assert.deepEqual(candidates.booklet.map(c=>[c.start,c.values]),[[28,"A B"],[29,"E K"]]);
-     assert.equal(layout.fields.grade,undefined);assert.equal(layout.fields.booklet,undefined);
-     layout.fields.grade={start:26,length:1};layout.fields.booklet={start:28,length:1};
+     assert.deepEqual(candidates.grade.map(c=>[c.start,c.values]),[[26,"8"]]);
+     assert.deepEqual(candidates.booklet.map(c=>[c.start,c.values]),[[28,"A B"]]);
+     assert.deepEqual(candidates.gender.map(c=>[c.start,c.values]),[[29,"E K"]]);
+     assert.deepEqual(layout.fields.grade,{start:26,length:1});assert.deepEqual(layout.fields.booklet,{start:28,length:1});
+     assert.deepEqual(layout.literals,[{start:1,text:'9'}]);
      const input={name:"Test",grade:8,layout,source,choices:{},confirmed:true as const};
-     assert.throws(()=>authoredMetadata(input),/seçin/);
-     assert.equal(authoredMetadata({...input,choices:{grade:1,booklet:0}}).bookletValues,"A B");
-     assert.deepEqual(layout.lessons.map(l=>l.name),["TURKCE","MATEMATIK","FEN","SOSYAL","INGILIZCE","DIN KULT"]);
+     assert.equal(authoredMetadata(input).bookletValues,"A B");
+     assert.deepEqual(layout.lessons,layoutOzdebirSingle.lessons);
+
    }
    opticalLayoutSchema.parse(layout);
    const rows=decodeOptical(fs.readFileSync(txt)).trimEnd().split(/\r?\n/);

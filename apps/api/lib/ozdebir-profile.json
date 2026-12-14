@@ -14,5 +14,6 @@
     "INGILIZCE": 1.418961
   },
   "multipleMark": "blank",
-  "verification": "427 O8126 cards: maximum coefficient residual 0.000526; 422/427 scores agree after rounding to 3 decimals. Derived, not universal official coefficients."
+  "verification": "427 O8126 cards: maximum coefficient residual 0.000526; 422/427 scores agree after rounding to 3 decimals. Derived, not universal official coefficients.",
+  "examCode": "O8126"
 }

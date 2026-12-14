@@ -113,3 +113,13 @@
  .ks-app .login-shooting-stars{display:none}
  .ks-app .login-twinkle-stars i{animation:none;opacity:.65}
 }
+
+/* v1.8.2 — homepage and login share the same night palette in both themes. */
+:root[data-theme] .ks-app .landing.next-generation>.landing-header{background:var(--ks-night-blue);border-color:#a9d8ff26}
+:root[data-theme] .ks-app .landing.next-generation>.ks-home-hero{background:var(--ks-night-sky)}
+:root[data-theme] .ks-app .landing.next-generation{--ks-navy:var(--ks-night-blue);--ks-blue:#2457cc;--ks-blue-soft:#e9efff}
+:root[data-theme=dark] .ks-app .landing.next-generation{--ks-blue:#91bfff;--ks-blue-soft:#12366f}
+:root[data-theme] .ks-app .landing.next-generation .button-navy{background:linear-gradient(115deg,var(--ks-night-middle),var(--ks-night-edge));border-color:#96d0ff66;color:#eff8ff}
+:root[data-theme] .ks-app .landing.next-generation .ks-role-paths>a{border-color:color-mix(in srgb,var(--ks-night-middle) 25%,var(--ks-line))}
+:root[data-theme] .ks-app .landing.next-generation .ks-home-hero .hero-shortcuts>a{border-color:#a9d8ff50;background:#2457cc20;color:#eff8ff}
+:root[data-theme] .ks-app .landing.next-generation .ks-home-hero .hero-shortcuts>a:hover{background:#dceaff;color:var(--ks-night-blue)}

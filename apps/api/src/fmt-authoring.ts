@@ -19,7 +19,7 @@ export function inspectAuthoringSource(source:z.infer<typeof sourceInput>){
   const candidates:Record<string,Array<{sourceLine:number;coordinates:string;name:string;start:number;length:number;values:string}>>={};
   const layout=structuredClone(report.layout), warnings:string[]=[];
   const lessons=report.mappings.flatMap(mapping=>{
-    const key=fmtFieldKey(mapping.sourceName);
+    const key=mapping.target.startsWith("field:")?mapping.target.slice(6):mapping.target==="literal"?undefined:fmtFieldKey(mapping.sourceName);
     if(key){
       (candidates[key]??=[]).push({name:mapping.sourceName,start:mapping.start,length:mapping.length,values:mapping.values,sourceLine:mapping.sourceLine,coordinates:mapping.coordinates});
       return [];
@@ -27,7 +27,7 @@ export function inspectAuthoringSource(source:z.infer<typeof sourceInput>){
     if(mapping.target.startsWith("lesson:")){
       const verified=layout.lessons.find(row=>row.start===mapping.start);
       if(verified&&normalizeFmtLabel(verified.name)!==normalizeFmtLabel(mapping.sourceName))warnings.push(`${mapping.sourceName} · Mevcut okuyucu bu konumu ${verified.name} olarak yorumluyor. Ders adını ve TXT örneğini kontrol edin.`);
-      const name=/[ÝýÞþÐð]/.test(mapping.sourceName)?mapping.target.slice("lesson:".length):mapping.sourceName;
+      const name=verified?.name??(/[ÝýÞþÐð]/.test(mapping.sourceName)?mapping.target.slice("lesson:".length):mapping.sourceName);
       return [{name,start:mapping.start,length:verified?.length??mapping.length}];
     }
     if(mapping.target==="ignore")warnings.push(`${mapping.sourceName} · Alan tanınamadı (TXT konumu ${mapping.start}).`);

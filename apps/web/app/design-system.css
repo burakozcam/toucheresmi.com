@@ -129,7 +129,7 @@
 .ks-app .ks-hero-eyebrow{display:inline-flex;align-items:center;gap:9px;color:#c6b9f5;font-size:10px;letter-spacing:.1em;font-weight:750;margin:0 0 20px;padding:8px 12px;border:1px solid #a095d456;border-radius:10px;background:#6451a52b}
 .ks-app .ks-hero-route{display:flex;gap:18px;margin-top:28px;color:#c2cee5;flex-wrap:wrap}.ks-hero-route>span{display:flex;align-items:center;gap:6px;font-size:10px}.ks-hero-route b{color:#b9a4fb;font-size:10px;padding:3px 6px;border:1px solid #a095d445;border-radius:6px}
 :root[data-theme] .ks-app .landing.next-generation .landing-hero{background:radial-gradient(ellipse at 85% 10%,#52439b33,transparent 55%),linear-gradient(125deg,#172b4d,#23345c);border-bottom:1px solid #7b6bac4d}
-:root[data-theme] .ks-app .landing.next-generation .landing-header{background:#1b2d4c;color:#e6edfb;border-color:#3c5072}
+:root[data-theme] .ks-app .landing.next-generation .landing-header{background:var(--ks-night-blue,#1b2d4c);color:#e6edfb;border-color:#3c5072}
 :root[data-theme] .ks-app .landing.next-generation .landing-header .button-quiet{background:#263c60;color:#d4dff2}
 :root[data-theme] .ks-app .institution-privacy{background:var(--ks-amber-soft);border-color:color-mix(in srgb,var(--ks-amber) 35%,var(--ks-line));color:var(--ks-amber)}
 @media(max-width:650px){.ks-app .ks-hero-route{gap:12px}.ks-app .ks-hero-eyebrow{font-size:9px;letter-spacing:.03em}}

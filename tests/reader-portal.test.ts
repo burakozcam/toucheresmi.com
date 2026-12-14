@@ -1,3 +1,4 @@
+import {synthetic7108Identities} from "./synthetic-optical-identity";
 import test from "node:test";
 import assert from "node:assert/strict";
 import fs from "node:fs";
@@ -9,7 +10,7 @@ import { layout7108, parseOptical, opticalSummary } from "../apps/api/src/optica
 import { parseOpticalKeyRows } from "../apps/web/lib/optical";
 import rows from "../apps/web/data/nartest-8-optical.json";
 import fmt from "../apps/web/data/optical-7108.json";
-const data=parseOptical(fs.readFileSync(path.join(__dirname,"fixtures/7108-anonymous.txt"),"utf8"),layout7108,parseOpticalKeyRows(rows),"Örnek Kurum");
+const data=parseOptical(synthetic7108Identities(fs.readFileSync(path.join(__dirname,"fixtures/7108-anonymous.txt"),"utf8")),layout7108,parseOpticalKeyRows(rows),"Örnek Kurum");
 const snapshot={data,summary:opticalSummary(data,3),penalty:3,schoolName:"Örnek Kurum",keyName:"Nartest",templateName:"7108"};
 test("öğrenci karnesi yalnızca kendi cevaplarını ve toplu sıralamayı içerir; diğer öğrenci kaydı sızmaz",()=>{
   const own=privateResult(snapshot,"00001"),serialized=JSON.stringify(own);
@@ -82,4 +83,24 @@ test("FMT indirme ve sonuç yayımlama API'de etkin şablon ve bayi kurumuyla s�
   prisma.opticalTemplate.findFirst=(async({where}:any)=>{assert.equal(where.active,true);return{id:"fmt",name:"7108",originalFmt:fmt.originalFmt};}) as any;
   prisma.opticalResult.updateMany=(async({where,data}:any)=>{assert.equal(where.school.dealerId,"dealer-1");assert.equal(data.studentPublished,false);return{count:0};}) as any;
   try{await route(r,"/templates/:id/download").at(-1).handle({user:{role:"DEALER",dealerId:"dealer-1"},params:{id:"fmt"}},{setHeader(){},attachment(){return this;},type(){return this;},send(b:Buffer){content=b;}},(e:any)=>{if(e)throw e;});assert.equal(new TextDecoder("windows-1254").decode(content),fmt.originalFmt);assert.equal((await invoke(r,"/results/:id/publication",{user:{id:"dealer-user",role:"DEALER",dealerId:"dealer-1"},body:{published:false}},"patch")).status,404);}finally{prisma.opticalTemplate.findFirst=original;prisma.opticalResult.updateMany=originalUpdate;}
+});
+
+test('v182 private report whitelist excludes every peer identifier, protected field and nested metadata',()=>{
+ const enriched=structuredClone(snapshot) as any,peer=enriched.data.students.find((s:any)=>s.id==='00002');
+ const sentinels=['PEER-PRIVATE-ADDRESS','PEER-PROTECTED-CIPHER','PEER-ROSTER-KEY','PEER-NESTED-NOTE'];
+ peer.name=sentinels[0];peer.identityEncrypted=sentinels[1];peer.identityHash='PEER-HMAC';peer.rosterKey=sentinels[2];peer.privateMetadata={note:sentinels[3]};
+ enriched.rankings={peerMetadata:peer};enriched.extra={peer};enriched.summary.find((r:any)=>r.id===peer.id).privateMetadata=peer;
+ const own=privateResult(enriched,'00001'),serialized=JSON.stringify(own);
+ assert.equal(own.data.students.length,1);assert.equal(own.summary.length,1);assert.equal(own.summary[0].id,'00001');
+ assert.deepEqual(Object.keys(own.data.students[0]).sort(),['id','name','school','branch','answers'].sort());
+ for(const sentinel of [...sentinels,'PEER-HMAC','privateMetadata','00002','sourceLines','identityEncrypted','rosterKey'])assert.equal(serialized.includes(sentinel),false,sentinel);
+ assert.equal(own.comparison.schoolCount,2);assert.equal(own.summary[0].net,78);
+});
+
+test('v182 generated private PDF contains the selected pupil and no peer personal data',async()=>{
+ const source=structuredClone(snapshot) as any,peer=source.data.students.find((s:any)=>s.id==='00002');peer.name='PEER PRIVATE PDF SENTINEL';peer.identityEncrypted='PEER-CIPHER-SENTINEL';peer.contact={address:'PEER-ADDRESS-SENTINEL'};
+ const own=privateResult(source,'00001') as any;own.rankings={'00001':{schoolRank:null,schoolCount:2,classRank:null,classCount:2}};
+ const {reportPdf}=await import('../apps/api/src/result-pdf'),{readPdfText}=require('../apps/api/lib/pdf-text.cjs');const bytes=await reportPdf(own,{kind:'cards',hideIdentity:true,order:'name',templateId:'summary-card'});
+ const text=(await readPdfText(bytes)).flat().map((item:any)=>item.text).join(' ');assert.ok(text.length>100);assert.match(text,/ORNEK BIR/);assert.match(text,/78/);
+ for(const value of ['PEER PRIVATE PDF SENTINEL','PEER-CIPHER-SENTINEL','PEER-ADDRESS-SENTINEL','ORNEK IKI','00002'])assert.equal(text.includes(value),false,value);
 });

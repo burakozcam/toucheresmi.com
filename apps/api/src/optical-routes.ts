@@ -1,3 +1,5 @@
+import {reviewOpticalUpload,restoreUploadSources} from "./optical-upload-validation";
+import {resolveInstitutionStudents} from "./optical-student-matching";
 import {keyMetadata} from './optical-metadata';
 import {resultListMetadata} from './result-snapshot-storage';
 import {resultGroupRemovalRouter} from "./result-group-removal";
@@ -119,7 +121,7 @@ opticalRouter.get('/fmt-inspect/:id',wrap(async(req,res)=>{
 opticalRouter.get("/evaluation-templates", wrap(async(req,res)=>{
   const system=systemEvaluationTemplates();
   const saved=await prisma.opticalTemplate.findMany({where:{AND:[fmtScope(req.user!)],OR:[{active:true},...(req.user!.role===Role.SCHOOL_ADMIN?[{ownerSchoolId:req.user!.schoolId!,institutionEnabled:true}]:[]),{id:{in:system.flatMap(t=>[t.id,systemStorageId(t)])}}]},select:{id:true,name:true,layout:true,grade:true,active:true,ownerSchoolId:true,institutionEnabled:true,publisher:{select:{id:true,name:true}}},orderBy:{createdAt:"desc"}});
-  res.json(evaluationTemplateChoices(saved.map(presentFmt)).map(({originalFmt,...metadata}:any)=>metadata));
+  res.json(evaluationTemplateChoices(saved.map(presentFmt)).map(({originalFmt,originalBase64,...metadata}:any)=>metadata));
 }));
 opticalRouter.get("/templates/examples/:code/download",wrap(async(req,res)=>{
  const code=String(req.params.code),entry=findLibraryFmt(code);if(!entry){res.status(404).json({error:"Sistem FMT dosyası bulunamadı."});return;}
@@ -353,7 +355,7 @@ async function evaluationTemplate(id:string,req:AuthenticatedRequest){
 }
 for(const endpoint of ["preview","evaluate"]){
   opticalRouter.post(`/${endpoint}`,uploadLimit,upload.fields([{name:"file",maxCount:1},{name:"files",maxCount:10}]),wrap(async(req,res)=>{
-    const input=z.object({fileIds:z.array(z.string().min(1).max(100)).min(1).max(10).refine(ids=>new Set(ids).size===ids.length,"Aynı TXT iki kez seçilemez.").optional(),missingBooklet:z.enum(["A","B","C","D"]).optional(),mergeSessions:z.enum(["true","false"]).default("true"),schoolId:z.string().min(1).max(100),templateId:z.string().min(1).max(100),keyId:z.string().min(1).max(100),encoding:z.enum(["auto","utf-8","windows-1254"]).default("auto"),confirmWarnings:z.enum(["true","false"]).optional(),previewToken:z.string().max(3000).optional()}).parse(req.body);
+    const input=z.object({fileIds:z.array(z.string().min(1).max(100)).min(1).max(10).refine(ids=>new Set(ids).size===ids.length,"Aynı TXT iki kez seçilemez.").optional(),missingBooklet:z.enum(["A","B","C","D"]).optional(),mergeSessions:z.enum(["true","false"]).default("true"),replaceConflicts:z.enum(["true","false"]).default("false"),confirmRejectedRecords:z.enum(["true","false"]).default("false"),schoolId:z.string().min(1).max(100),templateId:z.string().min(1).max(100),keyId:z.string().min(1).max(100),encoding:z.enum(["auto","utf-8","windows-1254"]).default("auto"),confirmWarnings:z.enum(["true","false"]).optional(),previewToken:z.string().max(3000).optional()}).parse(req.body);
     let archived:Awaited<ReturnType<typeof readArchivedTxts>>=[];
     if(input.fileIds){try{archived=await readArchivedTxts(req.user!,input.fileIds);}catch(error){if(error instanceof SecurityError)throw error;if(error instanceof Prisma.PrismaClientKnownRequestError&&["P2021","P2022"].includes(error.code)){res.status(503).json({error:"TXT arşivi migration’ı henüz uygulanmamış: 20261111010000_optical_txt_archive."});return;}res.status(400).json({error:(error as Error).message});return;}}
     const files=archived.length?archived.map(item=>item.file):req.file?[req.file]:Object.values(req.files??{}).flat() as Express.Multer.File[];
@@ -364,20 +366,24 @@ for(const endpoint of ["preview","evaluate"]){
     const [template,key]=await Promise.all([evaluationTemplate(input.templateId,req),prisma.opticalKey.findFirst({where:{id:input.keyId,...evaluationKeyWhere(school.id)},include:{publication:{select:{examName:true,grade:true,publisherId:true}}}})]);
     if(!template || !key){res.status(400).json({error:"Etkin bir FMT ve cevap anahtarı seçin."});return;}
     (req as any).evaluationContext={schoolId:school.id,keyId:key.id,publisherId:key.publication?.publisherId??null,city:school.city,district:school.district};
-    let data,decoded="";
-    try {decoded=files.map(file=>decodeOptical(file.buffer,input.encoding).replace(/[\r\n]+$/g,"")).join("\n");const readParse=(templates:Parameters<typeof evaluationReader>[2],deferOnUnmatched=false)=>cpuJob<{reader:ReturnType<typeof evaluationReader>;data:ReturnType<typeof parseOptical>|null}>({kind:'readParse',deferOnUnmatched,text:decoded,selected:opticalLayoutSchema.parse(template.layout),templates,questions:evaluationQuestions(key.questions),school:school.name,options:{missingBooklet:input.missingBooklet,allowMismatch:true,mergeSessions:input.mergeSessions==="true"}});
-      let parsed=await readParse(systemEvaluationTemplates(),true),reader=parsed.reader,libraryWarning="";
-      if(reader.matched<decoded.split(/\r\n|\r|\n/).filter(l=>l.trim()).length){
-        const alternatives=await prisma.opticalTemplate.findMany({where:fmtAvailable(req.user!),select:{id:true,name:true,active:true,layout:true}}).catch(()=>{libraryWarning="Kayıtlı alternatif FMT listesi alınamadı; seçili ve doğrulanmış sistem düzenleri denendi.";return null;});
-        parsed=await readParse(alternatives?evaluationTemplateChoices(alternatives):systemEvaluationTemplates());reader=parsed.reader;
-      }
-      data=parsed.data!;if(reader.warning||libraryWarning){data.warnings.unshift(...[reader.warning,libraryWarning].filter((w):w is string=>!!w));data.status="completed_with_warnings";}if(!data.students.length){res.status(422).json({error:"Değerlendirilemedi: güvenilir biçimde değerlendirilebilecek kayıt yok. "+data.warnings.slice(0,5).join(" "),status:"failed",diagnostics:data.diagnostics,warnings:data.warnings});return;}}
+    let data,decoded="",uploadPlan:ReturnType<typeof reviewOpticalUpload>;
+    try {
+      const selected=opticalLayoutSchema.parse(template.layout),questions=evaluationQuestions(key.questions);
+      const texts=files.map(file=>decodeOptical(file.buffer,input.encoding).replace(/[\r\n]+$/g,""));
+      decoded=texts.join("\n");
+      uploadPlan=reviewOpticalUpload(files.map((file,i)=>({name:file.originalname,text:texts[i]})),selected);
+      if(!uploadPlan.review.acceptedRecords){res.status(422).json({status:"failed",error:"Seçilen FMT ile güvenilir kayıt okunamadı. "+uploadPlan.review.files.flatMap(f=>f.rejected.slice(0,5).map(r=>`${f.name} / satır ${r.line}: ${r.reasons.join(' ')}`)).join(' | '),uploadReview:uploadPlan.review});return;}
+      data=restoreUploadSources(await cpuParse(uploadPlan.text,selected,questions,school.name,{institutionId:school.id,expectedGrade:key.publication?.grade??key.institutionGrade??undefined,missingBooklet:input.missingBooklet,allowMismatch:true,mergeSessions:input.mergeSessions==="true"}),uploadPlan);
+      if(!data.students.length){res.status(422).json({error:"Değerlendirilemedi: güvenilir biçimde değerlendirilebilecek kayıt yok. "+data.warnings.slice(0,5).join(" "),status:"failed",diagnostics:data.diagnostics,warnings:data.warnings,uploadReview:uploadPlan.review});return;}
+    }
     catch(error){
       if(error instanceof SecurityError)throw error;
       const inference=decoded?await cpuInfer(decoded,systemEvaluationTemplates()):null,best=inference?.candidates[0];
       const suggested=inference?.confidence==="strong"&&best&&!best.aliases.includes(template.id)&&canonicalJson(opticalLayoutSchema.parse(template.layout))!==canonicalJson(systemEvaluationTemplate(best.id)?.layout)?best:undefined;
       res.status(400).json({status:"failed",error:(error instanceof Error?error.message:"TXT okunamadı.")+(suggested?` İçerik ${suggested.name} ile uyumlu görünüyor. Seçili kayıtlı FMT'nin alan konumlarını kontrol edin veya önerilen sistem FMT'sini açıkça seçip yeniden önizleyin.`:""),...(suggested?{fmtSuggestion:{id:suggested.id,name:suggested.name}}:{})});return;
     }
+    const portals=await prisma.studentPortal.findMany({where:{schoolId:school.id,academicYear,disabledAt:null},select:{id:true,studentNo:true,studentName:true,identityHash:true}});
+    data=resolveInstitutionStudents(data,portals,school.id,academicYear);
     const inputStudentCount=data.students.length;
     const uploadChecksum=checksum(decoded+"\nmerge:"+input.mergeSessions+"\nbook:"+(input.missingBooklet??""));
     const duplicateItem=await prisma.opticalResult.findFirst({where:{schoolId:school.id,academicYear,keyId:key.id,templateId:template.id,uploadChecksum},select:{id:true}});
@@ -385,20 +391,21 @@ for(const endpoint of ["preview","evaluate"]){
     const previousRows=await withResultSnapshots(prisma,await prisma.opticalResult.findMany({where:{schoolId:school.id,academicYear,keyId:key.id,nextRevision:null},omit:{snapshot:true},orderBy:{createdAt:"desc"}}));
     const replaceKeys=new Set<string>();
     for(const item of archived.filter(item=>evaluatedContext(item,school.id,key.id))){
-      try{const original=await cpuParse(decodeOptical(item.file.buffer,input.encoding),opticalLayoutSchema.parse(template.layout),evaluationQuestions(key.questions),school.name,{missingBooklet:input.missingBooklet,allowMismatch:true,mergeSessions:true},false);for(const student of original.students){if(student.identityHash)replaceKeys.add(student.identityHash);replaceKeys.add(`${student.branch.split("-")[0]}:${studentNumberKey(student.studentNo??student.id)}`);}}catch(error){res.status(400).json({error:(error as Error).message});return;}
+      try{const original=await cpuParse(decodeOptical(item.file.buffer,input.encoding),opticalLayoutSchema.parse(template.layout),evaluationQuestions(key.questions),school.name,{institutionId:school.id,expectedGrade:key.publication?.grade??key.institutionGrade??undefined,missingBooklet:input.missingBooklet,allowMismatch:true,mergeSessions:true},false);for(const student of original.students){if(student.identityHash)replaceKeys.add(student.identityHash);replaceKeys.add(`${student.branch.split("-")[0]}:${studentNumberKey(student.studentNo??student.id)}`);}}catch(error){res.status(400).json({error:(error as Error).message});return;}
     }
     const reprocessing=replaceKeys.size>0;
     if(archived.length>1&&input.mergeSessions==="false"){res.status(400).json({error:"Ayrı oturum modunda dosyalar sırayla değerlendirilmelidir."});return;}
     const activeRows=previousRows.filter(row=>!isDeleted(row.snapshot));
     const separateParent=input.mergeSessions==="false"&&reprocessing?activeRows.find(row=>archived.some(item=>{const context=evaluatedContext(item,school.id,key.id);return context?.id===row.id||context?.seriesId===row.seriesId;})):undefined;
     if(separateParent&&(separateParent.snapshot as any).mergeSessions!==false){res.status(400).json({error:"Bu dosya birleştirilmiş oturumda değerlendirildi. Birleştirme modunu kullanın veya önceki değerlendirmeyi kaldırın."});return;}
+    for(const row of activeRows)for(const student of (row.snapshot as any).data.students)student.institutionId=school.id;
     const parent=input.mergeSessions==="true"?activeRows[0]:separateParent;
-    const calculated=await cpuJob<{data:typeof data;summary:ReturnType<typeof opticalSummary>}>({kind:'summary',data,previous:parent&&input.mergeSessions==="true"?(parent.snapshot as any).data:undefined,replaceKeys:[...replaceKeys],preferIncoming:true,penalty:key.penalty});data=calculated.data;
-    const snapshot={mergeSessions:input.mergeSessions==="true",expectedGrade:key.publication?.grade??key.institutionGrade??undefined,keyFingerprint:keyFingerprint(key.questions,key.penalty),data,summary:calculated.summary,penalty:key.penalty,schoolName:school.name,templateName:template.name,keyName:key.publication?.examName??key.institutionTitle??key.name};
+    const calculated=await cpuJob<{data:typeof data;summary:ReturnType<typeof opticalSummary>}>({kind:'summary',data,previous:parent&&input.mergeSessions==="true"?(parent.snapshot as any).data:undefined,replaceKeys:[...replaceKeys],preferIncoming:input.replaceConflicts==="true",penalty:key.penalty});data=calculated.data;
+    const snapshot={uploadReview:uploadPlan!.review,mergeSessions:input.mergeSessions==="true",expectedGrade:key.publication?.grade??key.institutionGrade??undefined,keyFingerprint:keyFingerprint(key.questions,key.penalty),data,summary:calculated.summary,penalty:key.penalty,schoolName:school.name,templateName:template.name,keyName:key.publication?.examName??key.institutionTitle??key.name};
     const changes=evaluationChanges(parent?(parent.snapshot as any).data:undefined,data);
     const checks=reviewSnapshot(snapshot);
     if(input.mergeSessions==="false"&&duplicate&&!isDeleted((duplicate as any).snapshot)&&!reprocessing)checks.blockers.push("Bu TXT aynı kurum ve sınav için zaten yüklendi. Sonuç Al ekranından mevcut kaydı açın.");
-    const uploadFingerprint=checksum(canonicalJson({schoolId:school.id,academicYear,fileIds:input.fileIds,template:opticalLayoutSchema.parse(template.layout),key:snapshot.keyFingerprint,uploadChecksum,parent:parent?.id,merged:checksum(canonicalJson(safeSnapshot(snapshot).data))}));
+    const uploadFingerprint=checksum(canonicalJson({schoolId:school.id,academicYear,fileIds:input.fileIds,template:opticalLayoutSchema.parse(template.layout),key:snapshot.keyFingerprint,uploadChecksum,review:uploadPlan!.review,parent:parent?.id,merged:checksum(canonicalJson(safeSnapshot(snapshot).data))}));
     if(endpoint==="preview"){
       const dealer=await dealerPermission(req.user!,"canEvaluate");
       // Preview enforces region for new students too, but never reserves quota.
@@ -408,6 +415,7 @@ for(const endpoint of ["preview","evaluate"]){
       }
       res.json({...safeSnapshot(snapshot),changes,resourceManagement:{enabled:true,scope:"shared-storage-and-process-memory",persistentQueue:false},checks,previewToken:seal("upload",req.user!.id,school.id,uploadFingerprint)});return;}
     if(!input.previewToken||!validSeal(input.previewToken,"upload",req.user!.id,school.id,uploadFingerprint)){res.status(409).json({error:"Önce TXT’yi kontrol edin. Anahtar veya dosya değiştiyse önizlemeyi yenileyin."});return;}
+    if(uploadPlan!.review.rejectedRecords&&input.confirmRejectedRecords!=="true"){res.status(409).json({error:"Reddedilen dosya/satırları inceleyip yalnız sağlam kayıtları kaydetmeyi açıkça onaylayın.",uploadReview:uploadPlan!.review});return;}
     if(checks.blockers.length){res.status(409).json({error:checks.blockers.join(" ")});return;}
     if(checks.warnings.length && input.confirmWarnings!=="true"){res.status(400).json({error:"Kontrol özetindeki uyarıları önizlemede inceleyip onaylayın."});return;}
     res.locals.evaluationStep="authorize";

@@ -1,3 +1,4 @@
+import {synthetic7108Identities} from "./synthetic-optical-identity";
 import test from "node:test";
 import assert from "node:assert/strict";
 import fs from "node:fs";
@@ -7,7 +8,7 @@ import rows from "../apps/web/data/nartest-8-optical.json";
 import { canonicalJson } from "../apps/api/src/canonical-json";
 import { compatibleEvaluation } from "../apps/api/lib/evaluation-compatibility";
 
-const txt=fs.readFileSync(new URL("./fixtures/7108-anonymous.txt",import.meta.url),"utf8");
+const txt=synthetic7108Identities(fs.readFileSync(new URL("./fixtures/7108-anonymous.txt",import.meta.url),"utf8"));
 const questions=parseOpticalKeyRows(rows);
 const names:Record<string,string>={SOSYAL:"T.C. İnkılap Tarihi ve Atatürkçülük",DİN:"Din Kültürü ve Ahlak Bilgisi",FEN:"Fen Bilimleri"};
 const renamed=questions.map(q=>({...q,lesson:names[q.lesson]??q.lesson}));
@@ -50,7 +51,7 @@ test("yükleme API: boş FMT deposunda sistem FMT seçilir, sınıf/soru dağıl
     return{status,body:value};
   }
   try{
-    const library=await call("/evaluation-templates");assert.deepEqual(library.body.map((t:any)=>t.id),["system-fmt-7108","system-fmt-8050","system-fmt-ozdebir-ortaokul-tek-oturum","system-fmt-ozdebir-ortaokul-sozel","system-fmt-ozdebir-ortaokul-sayisal"]);
+    const library=await call("/evaluation-templates");assert.deepEqual(library.body.map((t:any)=>t.id),["system-fmt-7108","system-fmt-8050","system-fmt-kurmay-fenomen-1858","system-fmt-hiz-1923","system-fmt-dakika-karekok","system-fmt-ozdebir-ortaokul-tek-oturum","system-fmt-ozdebir-ortaokul-sozel","system-fmt-ozdebir-ortaokul-sayisal","system-fmt-muba-502","system-fmt-3d-ortaokul"]);
     const preview=await call("/preview");assert.equal(preview.status,200);assert.equal(results.length,0);assert.equal(templates.length,0);assert.equal(preview.body.data.students.length,2);assert.equal(preview.body.checks.blockers.length,0);assert.ok(preview.body.checks.warnings.some((w:string)=>w.includes("TXT sınıfı")));assert.ok(preview.body.checks.warnings.some((w:string)=>w.includes("sonraki işaretlemeler")));
     assert.equal((await call("/evaluate")).status,409);
     assert.equal((await call("/evaluate",{...body,schoolId:"forbidden",previewToken:preview.body.previewToken})).status,403);
@@ -61,7 +62,7 @@ test("yükleme API: boş FMT deposunda sistem FMT seçilir, sınıf/soru dağıl
     const previousSummary=structuredClone(opened.body.summary);key.questions=[];
     const missingKey=await call("/results/:id/checks");assert.equal(missingKey.status,200);assert.ok(missingKey.body.blockers.some((message:string)=>message.includes("Güncel cevap anahtarı")));
     assert.deepEqual((await call("/results/:id")).body.summary,previousSummary);
-    templates[0].active=false;assert.deepEqual((await call("/evaluation-templates")).body.map((t:any)=>t.id),["system-fmt-8050","system-fmt-ozdebir-ortaokul-tek-oturum","system-fmt-ozdebir-ortaokul-sozel","system-fmt-ozdebir-ortaokul-sayisal"]);assert.equal((await call("/preview")).status,400);
+    templates[0].active=false;assert.deepEqual((await call("/evaluation-templates")).body.map((t:any)=>t.id),["system-fmt-8050","system-fmt-kurmay-fenomen-1858","system-fmt-hiz-1923","system-fmt-dakika-karekok","system-fmt-ozdebir-ortaokul-tek-oturum","system-fmt-ozdebir-ortaokul-sozel","system-fmt-ozdebir-ortaokul-sayisal","system-fmt-muba-502","system-fmt-3d-ortaokul"]);assert.equal((await call("/preview")).status,400);
   }finally{for(const [o,k,v]of originals.reverse())o[k]=v;}
 });
 

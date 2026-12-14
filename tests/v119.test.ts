@@ -1,3 +1,4 @@
+import {synthetic7108Identities} from "./synthetic-optical-identity";
 import test from "node:test";
 import assert from "node:assert/strict";
 import fs from "node:fs";
@@ -9,7 +10,7 @@ import {reportTemplate} from "../apps/api/lib/report-templates";
 import {resultGrade} from "../apps/api/lib/result-grade";
 import {parseOpticalKeyRows} from "../apps/web/lib/optical";
 import rows from "../apps/web/data/nartest-8-optical.json";
-const txt=fs.readFileSync(new URL("./fixtures/7108-anonymous.txt",import.meta.url),"utf8"),q=parseOpticalKeyRows(rows);
+const txt=synthetic7108Identities(fs.readFileSync(new URL("./fixtures/7108-anonymous.txt",import.meta.url),"utf8")),q=parseOpticalKeyRows(rows);
 const templates=[{id:"7108",name:"Sistem FMT 7108",layout:layout7108},{id:"8050",name:"Sistem FMT 8050",layout:layout8050}];
 
 test("v119 FMT inference: 7108/8050, confidence, aliases, ambiguity and misleading prefixes",()=>{
@@ -110,7 +111,7 @@ test("v119 inference/converter API accepts system layouts and keeps archived fil
 test("v119 supplied 7108 bytes: anonymous Windows-1254 preserves four records and session join",()=>{
  const bytes=fs.readFileSync(new URL("./fixtures/7108-windows1254-anonymous.txt",import.meta.url));
  assert.equal(bytes.length,692);assert.throws(()=>new TextDecoder("utf-8",{fatal:true}).decode(bytes));
- const decoded=decodeOptical(bytes),data=parseOptical(decoded,layout7108,q,"Anonim Kurum");
+ const decoded=synthetic7108Identities(decodeOptical(bytes)),data=parseOptical(decoded,layout7108,q,"Anonim Kurum");
  assert.equal(data.lineCount,4);assert.equal(data.students.length,2);
  assert.deepEqual(data.students.map(s=>s.sourceLines),[[1,2],[3,4]]);
  assert.equal(data.students[1].id,"00002");assert.equal(data.students[0].name,"ÇAĞRI ÖRNEK");
@@ -118,7 +119,7 @@ test("v119 supplied 7108 bytes: anonymous Windows-1254 preserves four records an
  assert.equal(inferFmt(decoded,templates).confidence,"strong");
 });
 
-test("v119 wrong saved 7108 booklet position is evaluated with an explicit fallback warning",async()=>{
+test("v119 wrong saved 7108 booklet position is rejected without substituting another FMT",async()=>{
  const {prisma}=await import("../apps/api/src/db"),{opticalRouter}=await import("../apps/api/src/optical-routes");
  const original=[prisma.school.findFirst,prisma.opticalTemplate.findFirst,prisma.opticalKey.findFirst,prisma.opticalResult.findFirst,prisma.opticalResult.findMany];
  prisma.opticalResult.findFirst=(async()=>null) as any;prisma.opticalResult.findMany=(async()=>[]) as any;
@@ -128,7 +129,7 @@ test("v119 wrong saved 7108 booklet position is evaluated with an explicit fallb
  prisma.opticalKey.findFirst=(async()=>({id:"key",questions:q,penalty:3,publication:{grade:8}})) as any;
  try{const route=(opticalRouter as any).stack.find((l:any)=>l.route?.path==="/preview").route.stack.at(-1).handle;let status=200,value:any;
  await route({user:{id:"dealer-user",role:"DEALER",dealerId:"dealer"},body:{schoolId:"school",templateId:"wrong-saved",keyId:"key"},file:{originalname:"input.txt",buffer:fs.readFileSync(new URL("./fixtures/7108-windows1254-anonymous.txt",import.meta.url))}}, {status(n:number){status=n;return this;},json(v:any){value=v;}},(e:any)=>{if(e)throw e;});
- assert.equal(status,200);assert.ok(value.data.warnings.some((w:string)=>w.includes("Seçilen FMT yerine")));assert.ok(value.previewToken);
+ assert.equal(status,422);assert.match(value.error,/eski FMT/);assert.equal(value.previewToken,undefined);assert.equal(value.data,undefined);
  }finally{prisma.school.findFirst=original[0] as any;prisma.opticalTemplate.findFirst=original[1] as any;prisma.opticalKey.findFirst=original[2] as any;prisma.opticalResult.findFirst=original[3] as any;prisma.opticalResult.findMany=original[4] as any;}
 });
 
@@ -136,7 +137,7 @@ test("v119 original 7108 FMT analysis and Windows-1254 TXT use identical executa
  const {analyzeFmt}=await import("../apps/api/src/fmt-analyze");
  const {previewFmt}=await import("../apps/api/src/fmt-preview");
  const original=decodeOptical(fs.readFileSync(new URL("../apps/api/assets/templates/7108.fmt",import.meta.url)));
- const txt=decodeOptical(fs.readFileSync(new URL("./fixtures/7108-windows1254-anonymous.txt",import.meta.url)));
+ const txt=synthetic7108Identities(decodeOptical(fs.readFileSync(new URL("./fixtures/7108-windows1254-anonymous.txt",import.meta.url))));
  const analysis=analyzeFmt(original);
  assert.deepEqual(analysis.issues,[]);
  assert.equal(analysis.layout.lineLength,171);

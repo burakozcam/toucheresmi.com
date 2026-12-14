@@ -1,4 +1,4 @@
-import {canonicalJson} from "./canonical-json";
+import {lessonIdentity} from "../lib/evaluation-compatibility";
 import type {OpticalLayout} from "./optical-core";
 import {layoutOzdebirSingle,layoutOzdebirVerbal,layoutOzdebirNumeric} from "./ozdebir-layout";
 /** Add verified publisher families here; discriminators have meaning only inside a family. */
@@ -7,7 +7,20 @@ export const readerFamilies=[{id:"ozdebir-middle",records:[
  {session:"verbal",label:"sözel",layout:layoutOzdebirVerbal},
  {session:"numeric",label:"sayısal",layout:layoutOzdebirNumeric},
 ]}];
-export function readerFamily(layout:OpticalLayout){const key=canonicalJson(layout);return readerFamilies.find(f=>f.records.some(r=>canonicalJson(r.layout)===key));}
+/** Labels, object order and alignment hints cannot disable a verified physical reader.
+ * Identity/header positions, answer spans, subjects and discriminator must all agree. */
+export function readerFamily(layout:OpticalLayout){
+ const span=(f?:{start:number;length:number})=>f?`${f.start}:${f.length}`:'';
+ return readerFamilies.find(f=>f.records.some(r=>{
+  const expected=r.layout;
+  if(layout.lineLength!==expected.lineLength)return false;
+  if(Object.keys(expected.fields).some(k=>span(layout.fields[k as keyof typeof layout.fields])!==span(expected.fields[k as keyof typeof expected.fields])))return false;
+  if(Object.keys(layout.fields).some(k=>span(layout.fields[k as keyof typeof layout.fields])!==span(expected.fields[k as keyof typeof expected.fields])))return false;
+  if(layout.lessons.length!==expected.lessons.length||!expected.lessons.every(l=>layout.lessons.some(v=>v.start===l.start&&v.length<=l.length&&v.length>0&&lessonIdentity(v.name)===lessonIdentity(l.name))))return false;
+  const chars=(l:OpticalLayout)=>(l.literals??[]).flatMap(v=>[...v.text].map((c,i)=>`${v.start+i}:${c}`)).sort().join('|');
+  return chars(layout)===chars(expected);
+ }));
+}
 export function recordLayout(layout:OpticalLayout,line:string,family:ReturnType<typeof readerFamily>|null=readerFamily(layout)){
  if(!family)return undefined;
  const marked=family.records.find(r=>(r.layout.literals??[]).every(l=>line.slice(l.start-1,l.start-1+l.text.length)===l.text));

@@ -1,3 +1,4 @@
+import profile from "../apps/api/lib/ozdebir-profile.json";
 import test from "node:test";
 import assert from "node:assert/strict";
 import fs from "node:fs";
@@ -15,8 +16,8 @@ test('v126 gerçek anonim TXT: Din 72, Sosyal 92, İngilizce 112; altı ders ve 
  for(const s of data.students){const row=source.split('\n')[s.sessions!.verbal.sourceLine-1];for(const [lesson,start]of [['DİN',72],['SOSYAL',92],['İNGİLİZCE',112]]as const){assert.deepEqual(data.questions.flatMap((q,i)=>q.lesson===lesson?[s.answers[i]]:[]),row.slice(start-1,start+9).split('').map(c=>c.trim()));}}
 });
 test('v126 profili sınava özel, değiştirilebilir, mevcut katsayıları değiştirmez; ham netle affine puan',()=>{
- const weights=newExamProfile(qs,'Özdebir',8);assert.equal(weights[0].weight,4.112247);assert.equal(weights[0].scoreBase,203.052560);
- assert.equal(newExamProfile(qs,'Başka',8),qs);assert.equal(newExamProfile(qs,'Özdebir',7),qs);assert.equal(newExamProfile(weights,'Özdebir',8),weights);
+ const weights=newExamProfile(qs,'Özdebir',8,profile);assert.equal(weights[0].weight,4.112247);assert.equal(weights[0].scoreBase,203.052560);
+ assert.equal(newExamProfile(qs,'Başka',8,profile),qs);assert.equal(newExamProfile(qs,'Özdebir',7,profile),qs);assert.equal(newExamProfile(weights,'Özdebir',8),weights);
  const data=parseOptical(source,single,weights,'Anonim',{allowMismatch:true});for(const s of data.students){const r=opticalSummary(data,3).find(r=>r.id===s.id)!;assert.equal(scaledScore(data.questions,s,3,{},500),r.score);if(!s.missingLessons?.length)assert.equal(r.score,203.052560+r.lessons.reduce((sum,l)=>sum+l.weighted!,0));else assert.equal(r.score,null);}
  assert.equal(new Set(['İNG','İngilizce','Yabancı Dil','English'].map(lessonIdentity)).size,1);
  assert.equal(opticalQuestionsSchema.parse([{lesson:'FEN',number:1,answer:'T',weight:1,positions:{A:1}}])[0].answer,'H');

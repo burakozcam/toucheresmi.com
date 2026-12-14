@@ -1,5 +1,5 @@
 /* Homepage opening only. The logo's established navy is #192e53. */
-.landing.next-generation{--opening-navy:#192e53;max-width:none;padding-inline:max(56px,calc((100vw - 1328px)/2));overflow:clip;margin-top:0;padding-top:0}
+.landing.next-generation{--opening-navy:var(--ks-night-blue,#192e53);max-width:none;padding-inline:max(56px,calc((100vw - 1328px)/2));overflow:clip;margin-top:0;padding-top:0}
 .next-generation .landing-header{position:sticky;top:10px;height:72px;min-height:72px;flex-wrap:nowrap;margin:0 -14px;padding:0 14px;border:1px solid transparent;background:transparent;backdrop-filter:none;color:#fff;transition:background .4s ease,box-shadow .4s ease,border-color .4s ease;isolation:isolate}
 .next-generation .landing-header::before{content:"";position:absolute;z-index:-2;top:-11px;bottom:-1px;left:50%;width:100vw;transform:translateX(-50%);background:var(--opening-navy);pointer-events:none;transition:opacity .35s ease}
 .next-generation .landing-header :is(.brand,.header-link,.theme-toggle){color:#eef5ff}
@@ -7,7 +7,7 @@
 .next-generation .landing-header .brand-mark{background:#192e53;border:1px solid #91afd966;color:white}
 .next-generation .landing-header .button-navy{background:#f3f7ff;color:#192e53}
 .next-generation .landing-header .theme-toggle{background:#ffffff12;border-color:#b7cdf040}
-.next-generation .landing-header[data-scrolled=true]{background:#192e53d9;border-color:#9aabd957;box-shadow:0 8px 28px #0d183b29;backdrop-filter:blur(12px)}
+.next-generation .landing-header[data-scrolled=true]{background:color-mix(in srgb,var(--ks-night-blue) 85%,transparent);border-color:#9aabd957;box-shadow:0 8px 28px #0d183b29;backdrop-filter:blur(12px)}
 .next-generation .landing-header[data-scrolled=true]::before{opacity:0}
 .next-generation .landing-header::after{content:"";position:absolute;inset:-1px;z-index:-1;border-radius:inherit;padding:1px;background:linear-gradient(110deg,#497fff,#a57bff,#54e4d0,#497fff);background-size:300% 100%;mask:linear-gradient(#fff 0 0) content-box,linear-gradient(#fff 0 0);mask-composite:exclude;opacity:0;pointer-events:none}
 .next-generation .landing-header[data-scrolled=true]::after{animation:home-glass-glint .95s ease-out both}

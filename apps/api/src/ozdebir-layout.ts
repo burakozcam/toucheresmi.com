@@ -13,7 +13,7 @@ export const layoutOzdebirSingle:OpticalLayout={
  * are legacy labels: physical columns and the real 1/2 TXT establish the LGS order.
  * These are publisher-specific record variants, not global 1/2/9 semantics. */
 export const layoutOzdebirVerbal:OpticalLayout={...layoutOzdebirSingle,lineLength:131,
- lessons:[{name:"TÜRKÇE",start:52,length:20},{name:"DİN",start:72,length:10},{name:"SOSYAL",start:92,length:10},{name:"İNGİLİZCE",start:112,length:10}],literals:[{start:1,text:"1"}]};
+ lessons:[{name:"TÜRKÇE",start:52,length:20},{name:"DİN",start:72,length:20},{name:"SOSYAL",start:92,length:20},{name:"İNGİLİZCE",start:112,length:20}],literals:[{start:1,text:"1"}]};
 export const layoutOzdebirNumeric:OpticalLayout={...layoutOzdebirSingle,lineLength:91,
  lessons:["MATEMATİK","FEN"].map((name,i)=>({name,start:52+i*20,length:20})),literals:[{start:1,text:"2"}]};
 

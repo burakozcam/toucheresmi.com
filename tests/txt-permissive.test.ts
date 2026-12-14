@@ -1,10 +1,11 @@
+import {synthetic7108Identities} from "./synthetic-optical-identity";
 import test from "node:test";
 import assert from "node:assert/strict";
 import fs from "node:fs";
 import {layout7108, parseOptical, opticalSummary} from "../apps/api/src/optical-core";
 import {matchExamAnswers} from "../apps/api/src/optical-exam-matching";
 import {reviewSnapshot} from "../apps/api/src/optical-review";
-const original=fs.readFileSync(new URL("./fixtures/7108-anonymous.txt",import.meta.url),"utf8").trimEnd().split(/\r?\n/)[0].padEnd(171);
+const original=synthetic7108Identities(fs.readFileSync(new URL("./fixtures/7108-anonymous.txt",import.meta.url),"utf8")).trimEnd().split(/\r?\n/)[0].padEnd(171);
 const questions=Array.from({length:10},(_,i)=>({lesson:"TÜRKÇE",number:i+1,answer:"A",weight:null,positions:{A:i+1,B:10-i}}));
 const put=(txt:string,start:number,value:string)=>txt.slice(0,start-1)+value+txt.slice(start-1+value.length);
 const line=put(put(original,51,"B"),52,"AAAAAAAAAAAAAAAAAAAA");
@@ -38,23 +39,23 @@ test("v123: 131 karakterlik satır durmaz; eksik cevaplar boş, konumlar sabit k
  const missing=parseOptical(short,layout7108,fullQuestions,"Kurum",{allowMismatch:true});
  assert.equal(missing.students.length,0);assert.equal(missing.status,"failed");assert.ok(missing.diagnostics!.rejectedLines.length);
 });
-test("v123: kimliği çelişen oturumlarda daha dolu ders, kendi kitapçığıyla kullanılır; eşitlikte ilk kalır",()=>{
+test("v123: güvenilir TC ad farkını bildirir; cevap çelişkisinde mevcut bütün oturum kalır",()=>{
  let sparse=put(put(line,51,"A"),52,"A         "+" ".repeat(10));
  let dense=put(put(put(line,16,"YENI AD   "),51,"B"),52,"BBBBBBBBBB"+" ".repeat(10));
  const data=parseOptical(sparse+"\n"+dense+"\n"+dense,layout7108,questions,"Kurum",{allowMismatch:true});
- assert.equal(data.students.length,1);assert.deepEqual(data.students[0].answers,Array(10).fill("B"));
- assert.equal(data.students[0].booklets.TÜRKÇE,"B");assert.ok(data.students[0].name.startsWith("ORNEK"));
+ assert.equal(data.students.length,1);assert.deepEqual(data.students[0].answers,["A",...Array(9).fill("")]);assert.ok(data.warnings.some(w=>w.includes("çelişkili oturum")));
+ assert.equal(data.students[0].booklets.TÜRKÇE,"A");assert.ok(data.students[0].name.startsWith("ORNEK"));
  assert.deepEqual(data.students[0].sourceLines,[1,2]);assert.ok(data.warnings.some(w=>w.includes("ad bilgileri çelişiyor")));assert.ok(data.warnings.some(w=>w.includes("yinelenen TXT satırı atlandı")));
  const tied=put(dense,52,"CCCCCCCCCC"+" ".repeat(10));
  assert.deepEqual(parseOptical(dense+"\n"+tied,layout7108,questions,"Kurum",{allowMismatch:true}).students[0].answers,Array(10).fill("B"));
  const separate=parseOptical(sparse+"\n"+dense,layout7108,questions,"Kurum",{allowMismatch:true,mergeSessions:false});assert.equal(separate.students.length,2);
 });
-test("v123: ayrı yüklemelerde daha dolu ders korunur, oturum kitapçığı ve uyarılar kaybolmaz",async()=>{
+test("v123: ayrı yüklemelerde çelişki mevcut cevabı korur; açık güncelleme ve uyarılar sınanır",async()=>{
  const {mergeStudentData}=await import("../apps/api/src/result-data");
  const sparse=parseOptical(put(line,52,"B         "+" ".repeat(10)),layout7108,questions,"Kurum",{allowMismatch:true});
  const dense=parseOptical(put(line,52,"CCCCCCCCCC"+" ".repeat(10)),layout7108,questions,"Kurum",{allowMismatch:true});
  sparse.warnings.push("Önceki satır uzunluğu uyarısı");dense.warnings.push("Yeni kodlama uyarısı");
- const merged=mergeStudentData(sparse,dense);assert.deepEqual(merged.students[0].answers,Array(10).fill("C"));
+ const merged=mergeStudentData(sparse,dense);assert.deepEqual(merged.students[0].answers,sparse.students[0].answers);assert.ok(merged.warnings.some(w=>w.includes("çelişkili cevaplar")));assert.deepEqual(mergeStudentData(sparse,dense,()=>true).students[0].answers,dense.students[0].answers);
  assert.ok(merged.warnings.includes("Önceki satır uzunluğu uyarısı"));assert.ok(merged.warnings.includes("Yeni kodlama uyarısı"));
  assert.deepEqual(mergeStudentData(dense,sparse).students[0].answers,Array(10).fill("C"));
 });
@@ -82,19 +83,19 @@ test("v123: sınav önerisi sunucuya yüklemeden yerel TXT ile de alınır",asyn
 });
 
 
-test("v124: birleştirme katı okumada da durmaz; daha dolu kayıt, boş olmayan alanlar ve kitapçık korunur",async()=>{
+test("v124: birleştirme kimliği korur; cevap ve kitapçık ancak kontrollü güncellemede değişir",async()=>{
  const layout={...layout7108,lessons:[layout7108.lessons[0]]};
  const qs=Array.from({length:20},(_,i)=>({...questions[0],number:i+1,positions:{A:i+1,B:20-i}}));
  let sparse=put(put(put(put(original,16,"KISA      "),37,"A"),51,"A"),52,"A"+" ".repeat(19));
  const dense=put(put(put(put(sparse,16,"UZUN AD   "),37," "),51,"B"),52,"BC"+" ".repeat(18));
  const parsed=parseOptical(sparse+"\n"+dense+"\n"+dense,layout,qs,"Kurum");
  assert.equal(parsed.students.length,1);assert.ok(parsed.students[0].name.startsWith("KISA"));
- assert.equal(parsed.students[0].branch,"8-A");assert.equal(parsed.students[0].booklets.TÜRKÇE,"B");
- assert.deepEqual(parsed.students[0].answers.slice(-2),["C","B"]);assert.deepEqual(parsed.students[0].sourceLines,[1,2]);
+ assert.equal(parsed.students[0].branch,"8-A");assert.equal(parsed.students[0].booklets.TÜRKÇE,"A");
+ assert.deepEqual(parsed.students[0].answers,["A",...Array(19).fill("")]);assert.deepEqual(parsed.students[0].sourceLines,[1,2]);
  const {mergeStudentData}=await import("../apps/api/src/result-data");
  const first=parseOptical(sparse,layout,qs,"Kurum",{hashIdentity:v=>`test-${v}`}),second=parseOptical(dense,layout,qs,"Kurum",{hashIdentity:v=>`test-${v}`});
  const merged=mergeStudentData(first,second);
- assert.deepEqual(merged.students[0].answers,parsed.students[0].answers);assert.equal(merged.students[0].branch,"8-A");
+ assert.deepEqual(merged.students[0].answers,parsed.students[0].answers);assert.deepEqual(mergeStudentData(first,second,()=>true).students[0].answers.slice(-2),["C","B"]);assert.equal(merged.students[0].branch,"8-A");
  const blankName=put(sparse,16," ".repeat(20));
  assert.ok(parseOptical(blankName+"\n"+dense,layout,qs,"Kurum").students[0].name.startsWith("UZUN AD"));
  assert.equal(parseOptical(sparse+"\n"+dense,layout,qs,"Kurum",{mergeSessions:false}).students.length,2);

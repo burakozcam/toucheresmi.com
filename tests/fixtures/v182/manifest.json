@@ -1,0 +1,79 @@
+[
+  {
+    "source": "fb5syslozdebir.txt",
+    "sourceSha256": "88818e73310042cb263a74b6df8ca5bac0f3dad0a3ae2d8367e97d3cb256296b",
+    "fixture": "grade-5-numeric.txt",
+    "records": 22,
+    "widths": [
+      91
+    ],
+    "changes": "School/number/name replaced; TC replaced by opaque nonnumeric tokens; choices rotated A→C B→D C→A D→B; widths, blanks, booklet, discriminator and original fixed grade retained."
+  },
+  {
+    "source": "fb6sozozdebir.txt",
+    "sourceSha256": "1f27d5041dce0f829b33525ec46e9a7bf4b4b3025858a8537526ba535d4c3cc0",
+    "fixture": "grade-6-verbal.txt",
+    "records": 75,
+    "widths": [
+      131
+    ],
+    "changes": "School/number/name replaced; TC replaced by opaque nonnumeric tokens; choices rotated A→C B→D C→A D→B; widths, blanks, booklet, discriminator and original fixed grade retained."
+  },
+  {
+    "source": "fb6syslozdebir.txt",
+    "sourceSha256": "b97626376954dfa7db0e39bf3d75f42ef6876880229fe784992494f2f5a1547a",
+    "fixture": "grade-6-numeric.txt",
+    "records": 84,
+    "widths": [
+      91
+    ],
+    "changes": "School/number/name replaced; TC replaced by opaque nonnumeric tokens; choices rotated A→C B→D C→A D→B; widths, blanks, booklet, discriminator and original fixed grade retained."
+  },
+  {
+    "source": "fb7sozozdebir.txt",
+    "sourceSha256": "76f3e7324cf16f4976f48c0f0c422ca06430860d8db01dd43ff30ce5a76edf19",
+    "fixture": "grade-7-verbal.txt",
+    "records": 300,
+    "widths": [
+      131
+    ],
+    "changes": "School/number/name replaced; TC replaced by opaque nonnumeric tokens; choices rotated A→C B→D C→A D→B; widths, blanks, booklet, discriminator and original fixed grade retained."
+  },
+  {
+    "source": "fb7syslozdebir.txt",
+    "sourceSha256": "beb8d809009c42eddcb649f2f53176e3d873dbc912e6048052c16e73b272f023",
+    "fixture": "grade-7-numeric.txt",
+    "records": 289,
+    "widths": [
+      91
+    ],
+    "changes": "School/number/name replaced; TC replaced by opaque nonnumeric tokens; choices rotated A→C B→D C→A D→B; widths, blanks, booklet, discriminator and original fixed grade retained."
+  },
+  {
+    "source": "fb8sozozdebir.txt",
+    "sourceSha256": "853592676a8de29bc22ebb9451e05a044cae52b42d95728daa4b047cc2650edb",
+    "fixture": "grade-8-verbal.txt",
+    "records": 340,
+    "widths": [
+      131
+    ],
+    "changes": "School/number/name replaced; TC replaced by opaque nonnumeric tokens; choices rotated A→C B→D C→A D→B; widths, blanks, booklet, discriminator and original fixed grade retained."
+  },
+  {
+    "source": "fb8syslozdebir.txt",
+    "sourceSha256": "af7648eab70bf6236aeb0fd3c72ba8ffcb3d47ee934bc374b15ab2b88be84113",
+    "fixture": "grade-8-numeric.txt",
+    "records": 342,
+    "widths": [
+      91
+    ],
+    "changes": "School/number/name replaced; TC replaced by opaque nonnumeric tokens; choices rotated A→C B→D C→A D→B; widths, blanks, booklet, discriminator and original fixed grade retained."
+  },
+  {
+    "source": "downloadreport.pdf · O8126",
+    "sourceSha256": "df57df3be0ae7816c110d50dee56c4dcf249e01338a45bce8a81a11e943c1cf0",
+    "fixture": "first-exam-cards-anonymous.json",
+    "pages": 67,
+    "changes": "Only page ordinal, D/W counts, score and rotated answer slots; no name, number, TC, institution or header."
+  }
+]

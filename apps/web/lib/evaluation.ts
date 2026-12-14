@@ -89,7 +89,7 @@ export function scaledScore(questions: Question[], student: Candidate, penalty: 
   const maximum = questions.reduce((total, q) => total + (q.answer === "X" ? 0 : ((Object.hasOwn(weights,q.lesson)?weights[q.lesson]:q.weight)??0)), 0);
   const total = evaluate(questions, student, penalty, weights).reduce((n, r) => n + (r.weighted??0), 0);
   const score=questions[0]?.scoreBase!==undefined?questions[0].scoreBase+total:maximum > 0 ? Math.min(scale, Math.max(0, total / maximum * scale)) : null;
-  return score!==null&&Math.abs(score-500)<1e-9?500:score;
+  return score===null?null:Math.abs(score-500)<1e-6?500:Math.max(0,Math.min(scale,score));
 }
 export function buildCohortContext(data: EvaluationData, penalty: number, weights: Record<string, number|null>, scale: 100 | 500): CohortContext {
   const groups: CohortContext = new Map();

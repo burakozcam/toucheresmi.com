@@ -4,13 +4,13 @@ import crypto from "node:crypto";
 import { fmtLibrary, findLibraryFmt, libraryFmtBytes } from "../apps/api/src/fmt-library";
 import { safeFilename, renamedFilename, uploadFilename } from "../apps/api/src/file-names";
 const expected:Record<string,{name:string;hash:string}>={
- "kurmay-fenomen-1858":{name:"Kurmay Fenomen Ortaokul",hash:"86faec74b3f1272b931a4a8a5f5d051dd06580cd1ab6a53e9c6728d8f2b6dbc4"},
- "hiz-1923":{name:"Hız Yayınları 1923 Ortaokul Optiği",hash:"9f0ff72e81dec86f8c16db6e30efeee5a548612e2ec1785dede0c6dd0c368d29"},
- "dakika-karekok":{name:"Dakika / Karekök Yayınları Ortaokul Optik",hash:"bddcc16c587bb819cad9aba3fddabdeada416e62740c681b739d51b811a1aaca"},
+ "kurmay-fenomen-1858":{name:"Kurmay Yayınları – Ortaokul – SEKONIC 1858",hash:"86faec74b3f1272b931a4a8a5f5d051dd06580cd1ab6a53e9c6728d8f2b6dbc4"},
+ "hiz-1923":{name:"Hız Yayınları – Ortaokul – SEKONIC 1923 (2026/2027)",hash:"9f0ff72e81dec86f8c16db6e30efeee5a548612e2ec1785dede0c6dd0c368d29"},
+ "dakika-karekok":{name:"Dakika Yayınları – Ortaokul – LGS SEKONIC",hash:"bddcc16c587bb819cad9aba3fddabdeada416e62740c681b739d51b811a1aaca"},
 };
 test("FMT kütüphanesi: yayınevi adları doğru, üç yeni dosyanın özgün baytları ve kodlaması korunur",()=>{
  assert.equal(new Set(fmtLibrary.map(v=>v.code)).size,fmtLibrary.length);
- for(const [code,{name,hash}]of Object.entries(expected)){const entry=findLibraryFmt(code)!;assert.equal(entry.name,name);assert.equal(entry.requiresVerification,true);assert.ok(entry.downloadName.endsWith(".fmt"));assert.ok(!entry.downloadName.includes("/"));const bytes=libraryFmtBytes(code);assert.equal(crypto.createHash("sha256").update(bytes).digest("hex"),hash);assert.throws(()=>new TextDecoder("utf-8",{fatal:true}).decode(bytes));assert.ok(new TextDecoder("windows-1254").decode(bytes).includes("=K="));}
+ for(const [code,{name,hash}]of Object.entries(expected)){const entry=findLibraryFmt(code)!;assert.equal(entry.name,name);assert.equal(entry.requiresVerification,true);assert.ok(/\.(fmt|bldm)$/.test(entry.downloadName));assert.ok(!entry.downloadName.includes("/"));const bytes=libraryFmtBytes(code);assert.equal(crypto.createHash("sha256").update(bytes).digest("hex"),hash);assert.throws(()=>new TextDecoder("utf-8",{fatal:true}).decode(bytes));assert.ok(new TextDecoder("windows-1254").decode(bytes).includes("=K="));}
  assert.equal(findLibraryFmt("../../config"),undefined);assert.throws(()=>libraryFmtBytes("../../config"));
 });
 test("FMT indirme API: yeni dosyaları bayi de aynı baytlarla ve .fmt adıyla alır; bilinmeyen kod reddedilir",async()=>{
@@ -51,7 +51,7 @@ test("Dosya paylaşımı bilgisi: yalnızca geçerli anahtar ve zaman penceresin
 
 test("Özdebir BLDM: özgün baytlar korunur; doğrulanan tek oturum yerleşimi listelenir",async()=>{
  const code="ozdebir-ortaokul-tek-oturum",entry=findLibraryFmt(code)!;
- assert.equal(entry.name,"Özdebir Tek Oturum");assert.equal(entry.requiresVerification,false);
+ assert.equal(entry.name,"Özdebir – Ortaokul – SEKONIC Tek Oturum");assert.equal(entry.requiresVerification,false);
  assert.ok(entry.file.endsWith(".bldm"));assert.ok(entry.downloadName.endsWith(".bldm"));
  const bytes=libraryFmtBytes(code);assert.equal(bytes.length,574);assert.equal(crypto.createHash("sha256").update(bytes).digest("hex"),"dd3cbc08d0808abfe1dadd6e6e595364d68df1f396c26d160c5e68261623a226");
  const text=new TextDecoder("windows-1254").decode(bytes);

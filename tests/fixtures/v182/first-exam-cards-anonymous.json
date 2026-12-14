@@ -1,0 +1,3486 @@
+[
+  {
+    "page": 1,
+    "correct": [
+      11,
+      11,
+      9,
+      17,
+      9,
+      4
+    ],
+    "wrong": [
+      9,
+      9,
+      1,
+      3,
+      1,
+      6
+    ],
+    "score": 365.997,
+    "lessons": [
+      {
+        "lesson": "TÜRKÇE",
+        "key": "CBDCADBABCDACBABACAB",
+        "answers": "CBDCABCABABAABCCDAAB"
+      },
+      {
+        "lesson": "MATEMATİK",
+        "key": "BDAACDACACBABACDCDBD",
+        "answers": "BDCAADDBAABABAACCDAC"
+      },
+      {
+        "lesson": "DİN",
+        "key": "ACBACBDDBA",
+        "answers": "ACBACBDCBA"
+      },
+      {
+        "lesson": "FEN",
+        "key": "BTBCDAABBCTDADADDDCB",
+        "answers": "BDAADADBBCDDADADDDCB"
+      },
+      {
+        "lesson": "SOSYAL",
+        "key": "ABCABDCBDA",
+        "answers": "ABDABDCBDA"
+      },
+      {
+        "lesson": "İNGİLİZCE",
+        "key": "ADCDABDBCC",
+        "answers": "ADADBDACCB"
+      }
+    ]
+  },
+  {
+    "page": 2,
+    "correct": [
+      16,
+      14,
+      8,
+      15,
+      7,
+      8
+    ],
+    "wrong": [
+      4,
+      3,
+      2,
+      4,
+      2,
+      2
+    ],
+    "score": 407.791,
+    "lessons": [
+      {
+        "lesson": "TÜRKÇE",
+        "key": "CBDCADBABCDACBABACAB",
+        "answers": "CBDCABBABCCACBADADAB"
+      },
+      {
+        "lesson": "MATEMATİK",
+        "key": "BDAACDACACBABACDCDBD",
+        "answers": "B ABDDA B BABACDCDBD"
+      },
+      {
+        "lesson": "DİN",
+        "key": "ACBACBDDBA",
+        "answers": "ACBADBDCBA"
+      },
+      {
+        "lesson": "FEN",
+        "key": "BTBCDAABBCTDADADDDCB",
+        "answers": "BDBCCAABB CADDADDDCA"
+      },
+      {
+        "lesson": "SOSYAL",
+        "key": "ABCABDCBDA",
+        "answers": "ABCABAABD "
+      },
+      {
+        "lesson": "İNGİLİZCE",
+        "key": "ADCDABDBCC",
+        "answers": "DDCDCBDBCC"
+      }
+    ]
+  },
+  {
+    "page": 3,
+    "correct": [
+      16,
+      17,
+      9,
+      20,
+      8,
+      10
+    ],
+    "wrong": [
+      3,
+      3,
+      1,
+      0,
+      2,
+      0
+    ],
+    "score": 454.401,
+    "lessons": [
+      {
+        "lesson": "TÜRKÇE",
+        "key": "CBDCADBABCDACBABACAB",
+        "answers": "CBDCADBABCCACACBA AB"
+      },
+      {
+        "lesson": "MATEMATİK",
+        "key": "BDAACDACACBABACDCDBD",
+        "answers": "BDAAAAACACBABACDCDBB"
+      },
+      {
+        "lesson": "DİN",
+        "key": "ACBACBDDBA",
+        "answers": "ACBACBDDBD"
+      },
+      {
+        "lesson": "FEN",
+        "key": "BTBCDAABBCTDADADDDCB",
+        "answers": "BDBCDAABBCCDADADDDCB"
+      },
+      {
+        "lesson": "SOSYAL",
+        "key": "ABCABDCBDA",
+        "answers": "ABCABDCDDD"
+      },
+      {
+        "lesson": "İNGİLİZCE",
+        "key": "ADCDABDBCC",
+        "answers": "ADCDABDBCC"
+      }
+    ]
+  },
+  {
+    "page": 4,
+    "correct": [
+      20,
+      20,
+      10,
+      19,
+      10,
+      10
+    ],
+    "wrong": [
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+    ],
+    "score": 496.224,
+    "lessons": [
+      {
+        "lesson": "TÜRKÇE",
+        "key": "DCBCBADBABCACDBACABA",
+        "answers": "DCBCBADBABCACDBACABA"
+      },
+      {
+        "lesson": "MATEMATİK",
+        "key": "ABDBCDACDCBDADCABAAC",
+        "answers": "ABDBCDACDCBDADCABAAC"
+      },
+      {
+        "lesson": "DİN",
+        "key": "ABCDBCABAD",
+        "answers": "ABCDBCABAD"
+      },
+      {
+        "lesson": "FEN",
+        "key": "BAADCBTBCADDDTBACDBD",
+        "answers": "BAADCBDBCADD CBACDBD"
+      },
+      {
+        "lesson": "SOSYAL",
+        "key": "CDBABADABC",
+        "answers": "CDBABADABC"
+      },
+      {
+        "lesson": "İNGİLİZCE",
+        "key": "AABDCDCCBD",
+        "answers": "AABDCDCCBD"
+      }
+    ]
+  },
+  {
+    "page": 5,
+    "correct": [
+      17,
+      19,
+      9,
+      20,
+      10,
+      9
+    ],
+    "wrong": [
+      2,
+      1,
+      0,
+      0,
+      0,
+      1
+    ],
+    "score": 475.328,
+    "lessons": [
+      {
+        "lesson": "TÜRKÇE",
+        "key": "CBDCADBABCDACBABACAB",
+        "answers": "CADCAD ABCDACBCBACAB"
+      },
+      {
+        "lesson": "MATEMATİK",
+        "key": "BDAACDACACBABACDCDBD",
+        "answers": "BDAACAACACBABACDCDBD"
+      },
+      {
+        "lesson": "DİN",
+        "key": "ACBACBDDBA",
+        "answers": "ACBA BDDBA"
+      },
+      {
+        "lesson": "FEN",
+        "key": "BTBCDAABBCTDADADDDCB",
+        "answers": "BDBCDAABBCCDADADDDCB"
+      },
+      {
+        "lesson": "SOSYAL",
+        "key": "ABCABDCBDA",
+        "answers": "ABCABDCBDA"
+      },
+      {
+        "lesson": "İNGİLİZCE",
+        "key": "ADCDABDBCC",
+        "answers": "ADCDABABCC"
+      }
+    ]
+  },
+  {
+    "page": 6,
+    "correct": [
+      17,
+      13,
+      6,
+      18,
+      8,
+      8
+    ],
+    "wrong": [
+      3,
+      4,
+      4,
+      1,
+      2,
+      2
+    ],
+    "score": 419.56,
+    "lessons": [
+      {
+        "lesson": "TÜRKÇE",
+        "key": "DCBCBADBABCACDBACABA",
+        "answers": "DCACDADBABCACDBCCABA"
+      },
+      {
+        "lesson": "MATEMATİK",
+        "key": "ABDBCDACDCBDADCABAAC",
+        "answers": "AB BADDCDCBBC CABAA "
+      },
+      {
+        "lesson": "DİN",
+        "key": "ABCDBCABAD",
+        "answers": "ABCABDABCC"
+      },
+      {
+        "lesson": "FEN",
+        "key": "BAADCBTBCADDDTBACDBD",
+        "answers": "BBADCBDBCADD CBACDBD"
+      },
+      {
+        "lesson": "SOSYAL",
+        "key": "CDBABADABC",
+        "answers": "CDBABADDCC"
+      },
+      {
+        "lesson": "İNGİLİZCE",
+        "key": "AABDCDCCBD",
+        "answers": "AABDCDCDBA"
+      }
+    ]
+  },
+  {
+    "page": 7,
+    "correct": [
+      19,
+      20,
+      9,
+      20,
+      10,
+      10
+    ],
+    "wrong": [
+      1,
+      0,
+      1,
+      0,
+      0,
+      0
+    ],
+    "score": 492.159,
+    "lessons": [
+      {
+        "lesson": "TÜRKÇE",
+        "key": "DCBCBADBABCACDBACABA",
+        "answers": "DCBCBADBABCACDBCCABA"
+      },
+      {
+        "lesson": "MATEMATİK",
+        "key": "ABDBCDACDCBDADCABAAC",
+        "answers": "ABDBCDACDCBDADCABAAC"
+      },
+      {
+        "lesson": "DİN",
+        "key": "ABCDBCABAD",
+        "answers": "ABCDBCABAC"
+      },
+      {
+        "lesson": "FEN",
+        "key": "BAADCBTBCADDDTBACDBD",
+        "answers": "BAADCBDBCADDDCBACDBD"
+      },
+      {
+        "lesson": "SOSYAL",
+        "key": "CDBABADABC",
+        "answers": "CDBABADABC"
+      },
+      {
+        "lesson": "İNGİLİZCE",
+        "key": "AABDCDCCBD",
+        "answers": "AABDCDCCBD"
+      }
+    ]
+  },
+  {
+    "page": 8,
+    "correct": [
+      18,
+      20,
+      10,
+      20,
+      10,
+      9
+    ],
+    "wrong": [
+      2,
+      0,
+      0,
+      0,
+      0,
+      1
+    ],
+    "score": 487.142,
+    "lessons": [
+      {
+        "lesson": "TÜRKÇE",
+        "key": "CBDCADBABCDACBABACAB",
+        "answers": "CBDCADBABCDACBABBCAD"
+      },
+      {
+        "lesson": "MATEMATİK",
+        "key": "BDAACDACACBABACDCDBD",
+        "answers": "BDAACDACACBABACDCDBD"
+      },
+      {
+        "lesson": "DİN",
+        "key": "ACBACBDDBA",
+        "answers": "ACBACBDDBA"
+      },
+      {
+        "lesson": "FEN",
+        "key": "BTBCDAABBCTDADADDDCB",
+        "answers": "BDBCDAABBCADADADDDCB"
+      },
+      {
+        "lesson": "SOSYAL",
+        "key": "ABCABDCBDA",
+        "answers": "ABCABDCBDA"
+      },
+      {
+        "lesson": "İNGİLİZCE",
+        "key": "ADCDABDBCC",
+        "answers": "ADDDABDBCC"
+      }
+    ]
+  },
+  {
+    "page": 9,
+    "correct": [
+      19,
+      20,
+      10,
+      19,
+      10,
+      10
+    ],
+    "wrong": [
+      1,
+      0,
+      0,
+      1,
+      0,
+      0
+    ],
+    "score": 489.482,
+    "lessons": [
+      {
+        "lesson": "TÜRKÇE",
+        "key": "CBDCADBABCDACBABACAB",
+        "answers": "CBDCADBABCDADBABACAB"
+      },
+      {
+        "lesson": "MATEMATİK",
+        "key": "BDAACDACACBABACDCDBD",
+        "answers": "BDAACDACACBABACDCDBD"
+      },
+      {
+        "lesson": "DİN",
+        "key": "ACBACBDDBA",
+        "answers": "ACBACBDDBA"
+      },
+      {
+        "lesson": "FEN",
+        "key": "BTBCDAABBCTDADADDDCB",
+        "answers": "BDBCDAABBC DADADDDCC"
+      },
+      {
+        "lesson": "SOSYAL",
+        "key": "ABCABDCBDA",
+        "answers": "ABCABDCBDA"
+      },
+      {
+        "lesson": "İNGİLİZCE",
+        "key": "ADCDABDBCC",
+        "answers": "ADCDABDBCC"
+      }
+    ]
+  },
+  {
+    "page": 10,
+    "correct": [
+      14,
+      12,
+      7,
+      16,
+      8,
+      10
+    ],
+    "wrong": [
+      6,
+      5,
+      3,
+      3,
+      2,
+      0
+    ],
+    "score": 393.249,
+    "lessons": [
+      {
+        "lesson": "TÜRKÇE",
+        "key": "CBDCADBABCDACBABACAB",
+        "answers": "CBDCBABABCADCACBACAB"
+      },
+      {
+        "lesson": "MATEMATİK",
+        "key": "BDAACDACACBABACDCDBD",
+        "answers": "BDABCBA ACB DACDDBB "
+      },
+      {
+        "lesson": "DİN",
+        "key": "ACBACBDDBA",
+        "answers": "ACBADBDBBB"
+      },
+      {
+        "lesson": "FEN",
+        "key": "BTBCDAABBCTDADADDDCB",
+        "answers": "BD CDAABBBCCDDADDDCB"
+      },
+      {
+        "lesson": "SOSYAL",
+        "key": "ABCABDCBDA",
+        "answers": "ABCABACBDD"
+      },
+      {
+        "lesson": "İNGİLİZCE",
+        "key": "ADCDABDBCC",
+        "answers": "ADCDABDBCC"
+      }
+    ]
+  },
+  {
+    "page": 11,
+    "correct": [
+      18,
+      18,
+      8,
+      19,
+      10,
+      10
+    ],
+    "wrong": [
+      2,
+      0,
+      2,
+      1,
+      0,
+      0
+    ],
+    "score": 470.383,
+    "lessons": [
+      {
+        "lesson": "TÜRKÇE",
+        "key": "CBDCADBABCDACBABACAB",
+        "answers": "CBDCAABABCDACBCBACAB"
+      },
+      {
+        "lesson": "MATEMATİK",
+        "key": "BDAACDACACBABACDCDBD",
+        "answers": "BDAAC A ACBABACDCDBD"
+      },
+      {
+        "lesson": "DİN",
+        "key": "ACBACBDDBA",
+        "answers": "ACAACBDCBA"
+      },
+      {
+        "lesson": "FEN",
+        "key": "BTBCDAABBCTDADADDDCB",
+        "answers": "BDBCDAABBC DDDADDDCB"
+      },
+      {
+        "lesson": "SOSYAL",
+        "key": "ABCABDCBDA",
+        "answers": "ABCABDCBDA"
+      },
+      {
+        "lesson": "İNGİLİZCE",
+        "key": "ADCDABDBCC",
+        "answers": "ADCDABDBCC"
+      }
+    ]
+  },
+  {
+    "page": 12,
+    "correct": [
+      19,
+      17,
+      9,
+      20,
+      9,
+      10
+    ],
+    "wrong": [
+      1,
+      2,
+      1,
+      0,
+      1,
+      0
+    ],
+    "score": 473.402,
+    "lessons": [
+      {
+        "lesson": "TÜRKÇE",
+        "key": "CBDCADBABCDACBABACAB",
+        "answers": "CBDCADBABCDACBCBACAB"
+      },
+      {
+        "lesson": "MATEMATİK",
+        "key": "BDAACDACACBABACDCDBD",
+        "answers": "BDAACDAAACBABAC ADBD"
+      },
+      {
+        "lesson": "DİN",
+        "key": "ACBACBDDBA",
+        "answers": "ACBADBDDBA"
+      },
+      {
+        "lesson": "FEN",
+        "key": "BTBCDAABBCTDADADDDCB",
+        "answers": "BDBCDAABBCCDADADDDCB"
+      },
+      {
+        "lesson": "SOSYAL",
+        "key": "ABCABDCBDA",
+        "answers": "ABCABDCBCA"
+      },
+      {
+        "lesson": "İNGİLİZCE",
+        "key": "ADCDABDBCC",
+        "answers": "ADCDABDBCC"
+      }
+    ]
+  },
+  {
+    "page": 13,
+    "correct": [
+      15,
+      17,
+      6,
+      18,
+      9,
+      10
+    ],
+    "wrong": [
+      5,
+      3,
+      4,
+      2,
+      1,
+      0
+    ],
+    "score": 432.843,
+    "lessons": [
+      {
+        "lesson": "TÜRKÇE",
+        "key": "CBDCADBABCDACBABACAB",
+        "answers": "ABDCAABCBCDACAADACAB"
+      },
+      {
+        "lesson": "MATEMATİK",
+        "key": "BDAACDACACBABACDCDBD",
+        "answers": "BCAACDACCCBABAADCDBD"
+      },
+      {
+        "lesson": "DİN",
+        "key": "ACBACBDDBA",
+        "answers": "ABCABCDDBA"
+      },
+      {
+        "lesson": "FEN",
+        "key": "BTBCDAABBCTDADADDDCB",
+        "answers": "BCBCDDABBCCDDDADDDCB"
+      },
+      {
+        "lesson": "SOSYAL",
+        "key": "ABCABDCBDA",
+        "answers": "ABCCBDCBDA"
+      },
+      {
+        "lesson": "İNGİLİZCE",
+        "key": "ADCDABDBCC",
+        "answers": "ADCDABDBCC"
+      }
+    ]
+  },
+  {
+    "page": 14,
+    "correct": [
+      19,
+      18,
+      10,
+      20,
+      9,
+      10
+    ],
+    "wrong": [
+      1,
+      2,
+      0,
+      0,
+      1,
+      0
+    ],
+    "score": 480.21,
+    "lessons": [
+      {
+        "lesson": "TÜRKÇE",
+        "key": "CBDCADBABCDACBABACAB",
+        "answers": "CBDCADBDBCDACBABACAB"
+      },
+      {
+        "lesson": "MATEMATİK",
+        "key": "BDAACDACACBABACDCDBD",
+        "answers": "BDAACDACACBAAACDDDBD"
+      },
+      {
+        "lesson": "DİN",
+        "key": "ACBACBDDBA",
+        "answers": "ACBACBDDBA"
+      },
+      {
+        "lesson": "FEN",
+        "key": "BTBCDAABBCTDADADDDCB",
+        "answers": "BDBCDAABBCCDADADDDCB"
+      },
+      {
+        "lesson": "SOSYAL",
+        "key": "ABCABDCBDA",
+        "answers": "ABCABDCBDC"
+      },
+      {
+        "lesson": "İNGİLİZCE",
+        "key": "ADCDABDBCC",
+        "answers": "ADCDABDBCC"
+      }
+    ]
+  },
+  {
+    "page": 15,
+    "correct": [
+      16,
+      9,
+      7,
+      19,
+      7,
+      8
+    ],
+    "wrong": [
+      3,
+      8,
+      3,
+      1,
+      2,
+      2
+    ],
+    "score": 396.018,
+    "lessons": [
+      {
+        "lesson": "TÜRKÇE",
+        "key": "DCBCBADBABCACDBACABA",
+        "answers": "DCBCBADBABBACDBCA BA"
+      },
+      {
+        "lesson": "MATEMATİK",
+        "key": "ABDBCDACDCBDADCABAAC",
+        "answers": "CBBBCDDCBDBCCD BB  C"
+      },
+      {
+        "lesson": "DİN",
+        "key": "ABCDBCABAD",
+        "answers": "ABCDBDABCC"
+      },
+      {
+        "lesson": "FEN",
+        "key": "BAADCBTBCADDDTBACDBD",
+        "answers": "BAAACBDBCADDDCBACDBD"
+      },
+      {
+        "lesson": "SOSYAL",
+        "key": "CDBABADABC",
+        "answers": "CDBABAC AC"
+      },
+      {
+        "lesson": "İNGİLİZCE",
+        "key": "AABDCDCCBD",
+        "answers": "DABDDDCCBD"
+      }
+    ]
+  },
+  {
+    "page": 16,
+    "correct": [
+      19,
+      18,
+      8,
+      19,
+      10,
+      9
+    ],
+    "wrong": [
+      1,
+      2,
+      1,
+      1,
+      0,
+      1
+    ],
+    "score": 471.597,
+    "lessons": [
+      {
+        "lesson": "TÜRKÇE",
+        "key": "CBDCADBABCDACBABACAB",
+        "answers": "CBDCADBABCDACBCBACAB"
+      },
+      {
+        "lesson": "MATEMATİK",
+        "key": "BDAACDACACBABACDCDBD",
+        "answers": "BDAACDBCDCBABACDCDBD"
+      },
+      {
+        "lesson": "DİN",
+        "key": "ACBACBDDBA",
+        "answers": "ACBA BADBA"
+      },
+      {
+        "lesson": "FEN",
+        "key": "BTBCDAABBCTDADADDDCB",
+        "answers": "BDBCDAABDCCDADADDDCB"
+      },
+      {
+        "lesson": "SOSYAL",
+        "key": "ABCABDCBDA",
+        "answers": "ABCABDCBDA"
+      },
+      {
+        "lesson": "İNGİLİZCE",
+        "key": "ADCDABDBCC",
+        "answers": "ADCDABDBDC"
+      }
+    ]
+  },
+  {
+    "page": 17,
+    "correct": [
+      18,
+      16,
+      10,
+      19,
+      7,
+      7
+    ],
+    "wrong": [
+      2,
+      4,
+      0,
+      1,
+      3,
+      3
+    ],
+    "score": 447.27,
+    "lessons": [
+      {
+        "lesson": "TÜRKÇE",
+        "key": "DCBCBADBABCACDBACABA",
+        "answers": "ACBCBADBABCACDBCCABA"
+      },
+      {
+        "lesson": "MATEMATİK",
+        "key": "ABDBCDACDCBDADCABAAC",
+        "answers": "ABDBCAACABBDADAABAAC"
+      },
+      {
+        "lesson": "DİN",
+        "key": "ABCDBCABAD",
+        "answers": "ABCDBCABAD"
+      },
+      {
+        "lesson": "FEN",
+        "key": "BAADCBTBCADDDTBACDBD",
+        "answers": "BAADCBDBCACDDCBACDBD"
+      },
+      {
+        "lesson": "SOSYAL",
+        "key": "CDBABADABC",
+        "answers": "AABABADABA"
+      },
+      {
+        "lesson": "İNGİLİZCE",
+        "key": "AABDCDCCBD",
+        "answers": "BABDCCCCBC"
+      }
+    ]
+  },
+  {
+    "page": 18,
+    "correct": [
+      19,
+      18,
+      9,
+      20,
+      10,
+      10
+    ],
+    "wrong": [
+      0,
+      1,
+      1,
+      0,
+      0,
+      0
+    ],
+    "score": 483.146,
+    "lessons": [
+      {
+        "lesson": "TÜRKÇE",
+        "key": "CBDCADBABCDACBABACAB",
+        "answers": "CBDCADBABCDACBABA AB"
+      },
+      {
+        "lesson": "MATEMATİK",
+        "key": "BDAACDACACBABACDCDBD",
+        "answers": "BDAACAA ACBABACDCDBD"
+      },
+      {
+        "lesson": "DİN",
+        "key": "ACBACBDDBA",
+        "answers": "ACBACBDBBA"
+      },
+      {
+        "lesson": "FEN",
+        "key": "BTBCDAABBCTDADADDDCB",
+        "answers": "BDBCDAABBCADADADDDCB"
+      },
+      {
+        "lesson": "SOSYAL",
+        "key": "ABCABDCBDA",
+        "answers": "ABCABDCBDA"
+      },
+      {
+        "lesson": "İNGİLİZCE",
+        "key": "ADCDABDBCC",
+        "answers": "ADCDABDBCC"
+      }
+    ]
+  },
+  {
+    "page": 19,
+    "correct": [
+      13,
+      6,
+      6,
+      18,
+      7,
+      1
+    ],
+    "wrong": [
+      7,
+      10,
+      4,
+      2,
+      3,
+      3
+    ],
+    "score": 343.473,
+    "lessons": [
+      {
+        "lesson": "TÜRKÇE",
+        "key": "DCBCBADBABCACDBACABA",
+        "answers": "DDBCADABABCACCAADABA"
+      },
+      {
+        "lesson": "MATEMATİK",
+        "key": "ABDBCDACDCBDADCABAAC",
+        "answers": " BCBCAB B A CDDABDCB"
+      },
+      {
+        "lesson": "DİN",
+        "key": "ABCDBCABAD",
+        "answers": "ABCABABBAC"
+      },
+      {
+        "lesson": "FEN",
+        "key": "BAADCBTBCADDDTBACDBD",
+        "answers": "BDADCBDBCADDBCBACDBD"
+      },
+      {
+        "lesson": "SOSYAL",
+        "key": "CDBABADABC",
+        "answers": "CDBABCABBC"
+      },
+      {
+        "lesson": "İNGİLİZCE",
+        "key": "AABDCDCCBD",
+        "answers": "  B  CD A "
+      }
+    ]
+  },
+  {
+    "page": 20,
+    "correct": [
+      20,
+      20,
+      10,
+      20,
+      10,
+      10
+    ],
+    "wrong": [
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+    ],
+    "score": 500.0,
+    "lessons": [
+      {
+        "lesson": "TÜRKÇE",
+        "key": "CBDCADBABCDACBABACAB",
+        "answers": "CBDCADBABCDACBABACAB"
+      },
+      {
+        "lesson": "MATEMATİK",
+        "key": "BDAACDACACBABACDCDBD",
+        "answers": "BDAACDACACBABACDCDBD"
+      },
+      {
+        "lesson": "DİN",
+        "key": "ACBACBDDBA",
+        "answers": "ACBACBDDBA"
+      },
+      {
+        "lesson": "FEN",
+        "key": "BTBCDAABBCTDADADDDCB",
+        "answers": "BDBCDAABBCCDADADDDCB"
+      },
+      {
+        "lesson": "SOSYAL",
+        "key": "ABCABDCBDA",
+        "answers": "ABCABDCBDA"
+      },
+      {
+        "lesson": "İNGİLİZCE",
+        "key": "ADCDABDBCC",
+        "answers": "ADCDABDBCC"
+      }
+    ]
+  },
+  {
+    "page": 21,
+    "correct": [
+      18,
+      17,
+      9,
+      19,
+      10,
+      10
+    ],
+    "wrong": [
+      2,
+      3,
+      1,
+      1,
+      0,
+      0
+    ],
+    "score": 463.841,
+    "lessons": [
+      {
+        "lesson": "TÜRKÇE",
+        "key": "DCBCBADBABCACDBACABA",
+        "answers": "DCBCBADBABCACCBADABA"
+      },
+      {
+        "lesson": "MATEMATİK",
+        "key": "ABDBCDACDCBDADCABAAC",
+        "answers": "ABBBCDACDCBDADDABAAA"
+      },
+      {
+        "lesson": "DİN",
+        "key": "ABCDBCABAD",
+        "answers": "ABCDBAABAD"
+      },
+      {
+        "lesson": "FEN",
+        "key": "BAADCBTBCADDDTBACDBD",
+        "answers": "BAADCBDBCADDDCBCCDBD"
+      },
+      {
+        "lesson": "SOSYAL",
+        "key": "CDBABADABC",
+        "answers": "CDBABADABC"
+      },
+      {
+        "lesson": "İNGİLİZCE",
+        "key": "AABDCDCCBD",
+        "answers": "AABDCDCCBD"
+      }
+    ]
+  },
+  {
+    "page": 22,
+    "correct": [
+      19,
+      19,
+      8,
+      19,
+      10,
+      10
+    ],
+    "wrong": [
+      1,
+      1,
+      2,
+      1,
+      0,
+      0
+    ],
+    "score": 478.833,
+    "lessons": [
+      {
+        "lesson": "TÜRKÇE",
+        "key": "DCBCBADBABCACDBACABA",
+        "answers": "DCBCBADBABCACCBACABA"
+      },
+      {
+        "lesson": "MATEMATİK",
+        "key": "ABDBCDACDCBDADCABAAC",
+        "answers": "ABBBCDACDCBDADCABAAC"
+      },
+      {
+        "lesson": "DİN",
+        "key": "ABCDBCABAD",
+        "answers": "DBCDBCABAC"
+      },
+      {
+        "lesson": "FEN",
+        "key": "BAADCBTBCADDDTBACDBD",
+        "answers": "BAADCBDBCADDDCBBCDBD"
+      },
+      {
+        "lesson": "SOSYAL",
+        "key": "CDBABADABC",
+        "answers": "CDBABADABC"
+      },
+      {
+        "lesson": "İNGİLİZCE",
+        "key": "AABDCDCCBD",
+        "answers": "AABDCDCCBD"
+      }
+    ]
+  },
+  {
+    "page": 23,
+    "correct": [
+      19,
+      15,
+      10,
+      20,
+      10,
+      10
+    ],
+    "wrong": [
+      0,
+      5,
+      0,
+      0,
+      0,
+      0
+    ],
+    "score": 466.22,
+    "lessons": [
+      {
+        "lesson": "TÜRKÇE",
+        "key": "CBDCADBABCDACBABACAB",
+        "answers": "CBDC DBABCDACBABACAB"
+      },
+      {
+        "lesson": "MATEMATİK",
+        "key": "BDAACDACACBABACDCDBD",
+        "answers": "BDAACDADADBDBACDADBA"
+      },
+      {
+        "lesson": "DİN",
+        "key": "ACBACBDDBA",
+        "answers": "ACBACBDDBA"
+      },
+      {
+        "lesson": "FEN",
+        "key": "BTBCDAABBCTDADADDDCB",
+        "answers": "BDBCDAABBCDDADADDDCB"
+      },
+      {
+        "lesson": "SOSYAL",
+        "key": "ABCABDCBDA",
+        "answers": "ABCABDCBDA"
+      },
+      {
+        "lesson": "İNGİLİZCE",
+        "key": "ADCDABDBCC",
+        "answers": "ADCDABDBCC"
+      }
+    ]
+  },
+  {
+    "page": 24,
+    "correct": [
+      18,
+      19,
+      10,
+      19,
+      10,
+      8
+    ],
+    "wrong": [
+      2,
+      1,
+      0,
+      1,
+      0,
+      2
+    ],
+    "score": 474.281,
+    "lessons": [
+      {
+        "lesson": "TÜRKÇE",
+        "key": "CBDCADBABCDACBABACAB",
+        "answers": "CBDCADBBACDACBABACAB"
+      },
+      {
+        "lesson": "MATEMATİK",
+        "key": "BDAACDACACBABACDCDBD",
+        "answers": "BDAACDACABBABACDCDBD"
+      },
+      {
+        "lesson": "DİN",
+        "key": "ACBACBDDBA",
+        "answers": "ACBACBDDBA"
+      },
+      {
+        "lesson": "FEN",
+        "key": "BTBCDAABBCTDADADDDCB",
+        "answers": "BDBCDAABBCADADADDACB"
+      },
+      {
+        "lesson": "SOSYAL",
+        "key": "ABCABDCBDA",
+        "answers": "ABCABDCBDA"
+      },
+      {
+        "lesson": "İNGİLİZCE",
+        "key": "ADCDABDBCC",
+        "answers": "ADBDDBDBCC"
+      }
+    ]
+  },
+  {
+    "page": 25,
+    "correct": [
+      17,
+      17,
+      8,
+      19,
+      6,
+      10
+    ],
+    "wrong": [
+      3,
+      1,
+      2,
+      1,
+      4,
+      0
+    ],
+    "score": 449.207,
+    "lessons": [
+      {
+        "lesson": "TÜRKÇE",
+        "key": "CBDCADBABCDACBABACAB",
+        "answers": "CADCAABABCBACBABACAB"
+      },
+      {
+        "lesson": "MATEMATİK",
+        "key": "BDAACDACACBABACDCDBD",
+        "answers": "B AACDA ACBABACDDDBD"
+      },
+      {
+        "lesson": "DİN",
+        "key": "ACBACBDDBA",
+        "answers": "ACBAABDCBA"
+      },
+      {
+        "lesson": "FEN",
+        "key": "BTBCDAABBCTDADADDDCB",
+        "answers": "BDBCDADBBCADADADDDCB"
+      },
+      {
+        "lesson": "SOSYAL",
+        "key": "ABCABDCBDA",
+        "answers": "ADCABDBBCB"
+      },
+      {
+        "lesson": "İNGİLİZCE",
+        "key": "ADCDABDBCC",
+        "answers": "ADCDABDBCC"
+      }
+    ]
+  },
+  {
+    "page": 26,
+    "correct": [
+      20,
+      19,
+      10,
+      20,
+      9,
+      10
+    ],
+    "wrong": [
+      0,
+      1,
+      0,
+      0,
+      1,
+      0
+    ],
+    "score": 491.627,
+    "lessons": [
+      {
+        "lesson": "TÜRKÇE",
+        "key": "CBDCADBABCDACBABACAB",
+        "answers": "CBDCADBABCDACBABACAB"
+      },
+      {
+        "lesson": "MATEMATİK",
+        "key": "BDAACDACACBABACDCDBD",
+        "answers": "BDAACDACACBABACDCDBB"
+      },
+      {
+        "lesson": "DİN",
+        "key": "ACBACBDDBA",
+        "answers": "ACBACBDDBA"
+      },
+      {
+        "lesson": "FEN",
+        "key": "BTBCDAABBCTDADADDDCB",
+        "answers": "BDBCDAABBCCDADADDDCB"
+      },
+      {
+        "lesson": "SOSYAL",
+        "key": "ABCABDCBDA",
+        "answers": "BBCABDCBDA"
+      },
+      {
+        "lesson": "İNGİLİZCE",
+        "key": "ADCDABDBCC",
+        "answers": "ADCDABDBCC"
+      }
+    ]
+  },
+  {
+    "page": 27,
+    "correct": [
+      14,
+      6,
+      8,
+      13,
+      8,
+      1
+    ],
+    "wrong": [
+      2,
+      4,
+      1,
+      5,
+      1,
+      2
+    ],
+    "score": 349.509,
+    "lessons": [
+      {
+        "lesson": "TÜRKÇE",
+        "key": "DCBCBADBABCACDBACABA",
+        "answers": "DCBC DDBABCAC BC  BA"
+      },
+      {
+        "lesson": "MATEMATİK",
+        "key": "ABDBCDACDCBDADCABAAC",
+        "answers": "CB BCD CBB  C  A    "
+      },
+      {
+        "lesson": "DİN",
+        "key": "ABCDBCABAD",
+        "answers": "ABCDB ABAC"
+      },
+      {
+        "lesson": "FEN",
+        "key": "BAADCBTBCADDDTBACDBD",
+        "answers": "BDCC CDBCADDCCBACD D"
+      },
+      {
+        "lesson": "SOSYAL",
+        "key": "CDBABADABC",
+        "answers": "CDBABBDAB "
+      },
+      {
+        "lesson": "İNGİLİZCE",
+        "key": "AABDCDCCBD",
+        "answers": " BB    D  "
+      }
+    ]
+  },
+  {
+    "page": 28,
+    "correct": [
+      15,
+      4,
+      8,
+      16,
+      7,
+      5
+    ],
+    "wrong": [
+      4,
+      2,
+      2,
+      3,
+      1,
+      2
+    ],
+    "score": 362.049,
+    "lessons": [
+      {
+        "lesson": "TÜRKÇE",
+        "key": "DCBCBADBABCACDBACABA",
+        "answers": "DCACBABBABAACABA ABA"
+      },
+      {
+        "lesson": "MATEMATİK",
+        "key": "ABDBCDACDCBDADCABAAC",
+        "answers": " B B      B    BDA  "
+      },
+      {
+        "lesson": "DİN",
+        "key": "ABCDBCABAD",
+        "answers": "ABCDBAABAC"
+      },
+      {
+        "lesson": "FEN",
+        "key": "BAADCBTBCADDDTBACDBD",
+        "answers": "BDADCBDBBCDDD BACD D"
+      },
+      {
+        "lesson": "SOSYAL",
+        "key": "CDBABADABC",
+        "answers": " DCABADAB "
+      },
+      {
+        "lesson": "İNGİLİZCE",
+        "key": "AABDCDCCBD",
+        "answers": "CDBD  CC D"
+      }
+    ]
+  },
+  {
+    "page": 29,
+    "correct": [
+      20,
+      20,
+      10,
+      20,
+      10,
+      10
+    ],
+    "wrong": [
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+    ],
+    "score": 500.0,
+    "lessons": [
+      {
+        "lesson": "TÜRKÇE",
+        "key": "CBDCADBABCDACBABACAB",
+        "answers": "CBDCADBABCDACBABACAB"
+      },
+      {
+        "lesson": "MATEMATİK",
+        "key": "BDAACDACACBABACDCDBD",
+        "answers": "BDAACDACACBABACDCDBD"
+      },
+      {
+        "lesson": "DİN",
+        "key": "ACBACBDDBA",
+        "answers": "ACBACBDDBA"
+      },
+      {
+        "lesson": "FEN",
+        "key": "BTBCDAABBCTDADADDDCB",
+        "answers": "BDBCDAABBCCDADADDDCB"
+      },
+      {
+        "lesson": "SOSYAL",
+        "key": "ABCABDCBDA",
+        "answers": "ABCABDCBDA"
+      },
+      {
+        "lesson": "İNGİLİZCE",
+        "key": "ADCDABDBCC",
+        "answers": "ADCDABDBCC"
+      }
+    ]
+  },
+  {
+    "page": 30,
+    "correct": [
+      20,
+      19,
+      10,
+      20,
+      10,
+      10
+    ],
+    "wrong": [
+      0,
+      1,
+      0,
+      0,
+      0,
+      0
+    ],
+    "score": 494.067,
+    "lessons": [
+      {
+        "lesson": "TÜRKÇE",
+        "key": "DCBCBADBABCACDBACABA",
+        "answers": "DCBCBADBABCACDBACABA"
+      },
+      {
+        "lesson": "MATEMATİK",
+        "key": "ABDBCDACDCBDADCABAAC",
+        "answers": "ABDBCDACDCBDADCBBAAC"
+      },
+      {
+        "lesson": "DİN",
+        "key": "ABCDBCABAD",
+        "answers": "ABCDBCABAD"
+      },
+      {
+        "lesson": "FEN",
+        "key": "BAADCBTBCADDDTBACDBD",
+        "answers": "BAADCBDBCADDDCBACDBD"
+      },
+      {
+        "lesson": "SOSYAL",
+        "key": "CDBABADABC",
+        "answers": "CDBABADABC"
+      },
+      {
+        "lesson": "İNGİLİZCE",
+        "key": "AABDCDCCBD",
+        "answers": "AABDCDCCBD"
+      }
+    ]
+  },
+  {
+    "page": 31,
+    "correct": [
+      19,
+      14,
+      9,
+      18,
+      8,
+      10
+    ],
+    "wrong": [
+      1,
+      4,
+      1,
+      2,
+      2,
+      0
+    ],
+    "score": 444.575,
+    "lessons": [
+      {
+        "lesson": "TÜRKÇE",
+        "key": "CBDCADBABCDACBABACAB",
+        "answers": "CBDCADBABCDACBCBACAB"
+      },
+      {
+        "lesson": "MATEMATİK",
+        "key": "BDAACDACACBABACDCDBD",
+        "answers": "BDA DDADACBABCDD DBD"
+      },
+      {
+        "lesson": "DİN",
+        "key": "ACBACBDDBA",
+        "answers": "ACBACBDDBB"
+      },
+      {
+        "lesson": "FEN",
+        "key": "BTBCDAABBCTDADADDDCB",
+        "answers": "BDBCDDABBCCDDDADDDCB"
+      },
+      {
+        "lesson": "SOSYAL",
+        "key": "ABCABDCBDA",
+        "answers": "ABCBBDDBDA"
+      },
+      {
+        "lesson": "İNGİLİZCE",
+        "key": "ADCDABDBCC",
+        "answers": "ADCDABDBCC"
+      }
+    ]
+  },
+  {
+    "page": 32,
+    "correct": [
+      19,
+      19,
+      9,
+      19,
+      10,
+      10
+    ],
+    "wrong": [
+      1,
+      0,
+      1,
+      1,
+      0,
+      0
+    ],
+    "score": 482.674,
+    "lessons": [
+      {
+        "lesson": "TÜRKÇE",
+        "key": "DCBCBADBABCACDBACABA",
+        "answers": "DCBCBADBABCACDBCCABA"
+      },
+      {
+        "lesson": "MATEMATİK",
+        "key": "ABDBCDACDCBDADCABAAC",
+        "answers": "ABDBCDACDCBDADCAB AC"
+      },
+      {
+        "lesson": "DİN",
+        "key": "ABCDBCABAD",
+        "answers": "ABCDBCABAC"
+      },
+      {
+        "lesson": "FEN",
+        "key": "BAADCBTBCADDDTBACDBD",
+        "answers": "BAADCBDBBADDDCBACDBD"
+      },
+      {
+        "lesson": "SOSYAL",
+        "key": "CDBABADABC",
+        "answers": "CDBABADABC"
+      },
+      {
+        "lesson": "İNGİLİZCE",
+        "key": "AABDCDCCBD",
+        "answers": "AABDCDCCBD"
+      }
+    ]
+  },
+  {
+    "page": 33,
+    "correct": [
+      16,
+      16,
+      9,
+      20,
+      9,
+      8
+    ],
+    "wrong": [
+      3,
+      2,
+      1,
+      0,
+      1,
+      2
+    ],
+    "score": 450.09,
+    "lessons": [
+      {
+        "lesson": "TÜRKÇE",
+        "key": "CBDCADBABCDACBABACAB",
+        "answers": "CBDCBDBABCDBCBCBA AB"
+      },
+      {
+        "lesson": "MATEMATİK",
+        "key": "BDAACDACACBABACDCDBD",
+        "answers": "BDAACDACACBAB CDADD "
+      },
+      {
+        "lesson": "DİN",
+        "key": "ACBACBDDBA",
+        "answers": "ACBACBDCBA"
+      },
+      {
+        "lesson": "FEN",
+        "key": "BTBCDAABBCTDADADDDCB",
+        "answers": "BDBCDAABBCCDADADDDCB"
+      },
+      {
+        "lesson": "SOSYAL",
+        "key": "ABCABDCBDA",
+        "answers": "ABCABDABDA"
+      },
+      {
+        "lesson": "İNGİLİZCE",
+        "key": "ADCDABDBCC",
+        "answers": "DDCDABABCC"
+      }
+    ]
+  },
+  {
+    "page": 34,
+    "correct": [
+      15,
+      16,
+      9,
+      18,
+      8,
+      9
+    ],
+    "wrong": [
+      5,
+      4,
+      1,
+      2,
+      2,
+      1
+    ],
+    "score": 429.651,
+    "lessons": [
+      {
+        "lesson": "TÜRKÇE",
+        "key": "CBDCADBABCDACBABACAB",
+        "answers": "CADCADBABCCAABBBADAB"
+      },
+      {
+        "lesson": "MATEMATİK",
+        "key": "BDAACDACACBABACDCDBD",
+        "answers": "BBDACCACACBABACDDDBD"
+      },
+      {
+        "lesson": "DİN",
+        "key": "ACBACBDDBA",
+        "answers": "ACBADBDDBA"
+      },
+      {
+        "lesson": "FEN",
+        "key": "BTBCDAABBCTDADADDDCB",
+        "answers": "BDBCDAABBCCCADCDDDCB"
+      },
+      {
+        "lesson": "SOSYAL",
+        "key": "ABCABDCBDA",
+        "answers": "CBCABDCBDB"
+      },
+      {
+        "lesson": "İNGİLİZCE",
+        "key": "ADCDABDBCC",
+        "answers": "ADCBABDBCC"
+      }
+    ]
+  },
+  {
+    "page": 35,
+    "correct": [
+      18,
+      20,
+      9,
+      20,
+      9,
+      10
+    ],
+    "wrong": [
+      2,
+      0,
+      1,
+      0,
+      1,
+      0
+    ],
+    "score": 484.236,
+    "lessons": [
+      {
+        "lesson": "TÜRKÇE",
+        "key": "CBDCADBABCDACBABACAB",
+        "answers": "CBDBADDABCDACBABACAB"
+      },
+      {
+        "lesson": "MATEMATİK",
+        "key": "BDAACDACACBABACDCDBD",
+        "answers": "BDAACDACACBABACDCDBD"
+      },
+      {
+        "lesson": "DİN",
+        "key": "ACBACBDDBA",
+        "answers": "ACBAABDDBA"
+      },
+      {
+        "lesson": "FEN",
+        "key": "BTBCDAABBCTDADADDDCB",
+        "answers": "BDBCDAABBC DADADDDCB"
+      },
+      {
+        "lesson": "SOSYAL",
+        "key": "ABCABDCBDA",
+        "answers": "ABCABDABDA"
+      },
+      {
+        "lesson": "İNGİLİZCE",
+        "key": "ADCDABDBCC",
+        "answers": "ADCDABDBCC"
+      }
+    ]
+  },
+  {
+    "page": 36,
+    "correct": [
+      14,
+      18,
+      9,
+      16,
+      9,
+      9
+    ],
+    "wrong": [
+      6,
+      1,
+      1,
+      4,
+      1,
+      1
+    ],
+    "score": 429.888,
+    "lessons": [
+      {
+        "lesson": "TÜRKÇE",
+        "key": "CBDCADBABCDACBABACAB",
+        "answers": "CBDCADBCBCCAABCDAAAB"
+      },
+      {
+        "lesson": "MATEMATİK",
+        "key": "BDAACDACACBABACDCDBD",
+        "answers": "BDAACDACACBABCCD DBD"
+      },
+      {
+        "lesson": "DİN",
+        "key": "ACBACBDDBA",
+        "answers": "ACBACBDCBA"
+      },
+      {
+        "lesson": "FEN",
+        "key": "BTBCDAABBCTDADADDDCB",
+        "answers": "BDCADCABBBDDADADDDCB"
+      },
+      {
+        "lesson": "SOSYAL",
+        "key": "ABCABDCBDA",
+        "answers": "ABCABDCBCA"
+      },
+      {
+        "lesson": "İNGİLİZCE",
+        "key": "ADCDABDBCC",
+        "answers": "ADCBABDBCC"
+      }
+    ]
+  },
+  {
+    "page": 37,
+    "correct": [
+      13,
+      16,
+      8,
+      20,
+      9,
+      9
+    ],
+    "wrong": [
+      7,
+      3,
+      2,
+      0,
+      1,
+      1
+    ],
+    "score": 430.321,
+    "lessons": [
+      {
+        "lesson": "TÜRKÇE",
+        "key": "CBDCADBABCDACBABACAB",
+        "answers": "CBDBDBAABCCACBCBACAC"
+      },
+      {
+        "lesson": "MATEMATİK",
+        "key": "BDAACDACACBABACDCDBD",
+        "answers": "BBBAADA ACBABACDCDBD"
+      },
+      {
+        "lesson": "DİN",
+        "key": "ACBACBDDBA",
+        "answers": "ACBAABDCBA"
+      },
+      {
+        "lesson": "FEN",
+        "key": "BTBCDAABBCTDADADDDCB",
+        "answers": "BDBCDAABBCCDADADDDCB"
+      },
+      {
+        "lesson": "SOSYAL",
+        "key": "ABCABDCBDA",
+        "answers": "ABCABDCBCA"
+      },
+      {
+        "lesson": "İNGİLİZCE",
+        "key": "ADCDABDBCC",
+        "answers": "ADCBABDBCC"
+      }
+    ]
+  },
+  {
+    "page": 38,
+    "correct": [
+      17,
+      16,
+      7,
+      19,
+      10,
+      9
+    ],
+    "wrong": [
+      3,
+      3,
+      3,
+      1,
+      0,
+      1
+    ],
+    "score": 447.3,
+    "lessons": [
+      {
+        "lesson": "TÜRKÇE",
+        "key": "CBDCADBABCDACBABACAB",
+        "answers": "CBDCADBABCCACBCDACAB"
+      },
+      {
+        "lesson": "MATEMATİK",
+        "key": "BDAACDACACBABACDCDBD",
+        "answers": "BDDABDA ACBABACDCDBB"
+      },
+      {
+        "lesson": "DİN",
+        "key": "ACBACBDDBA",
+        "answers": "DCBADBDCBA"
+      },
+      {
+        "lesson": "FEN",
+        "key": "BTBCDAABBCTDADADDDCB",
+        "answers": "BDBCDAABBBCDADADDDCB"
+      },
+      {
+        "lesson": "SOSYAL",
+        "key": "ABCABDCBDA",
+        "answers": "ABCABDCBDA"
+      },
+      {
+        "lesson": "İNGİLİZCE",
+        "key": "ADCDABDBCC",
+        "answers": "ADCDBBDBCC"
+      }
+    ]
+  },
+  {
+    "page": 39,
+    "correct": [
+      16,
+      18,
+      8,
+      18,
+      8,
+      7
+    ],
+    "wrong": [
+      4,
+      2,
+      2,
+      2,
+      2,
+      3
+    ],
+    "score": 440.859,
+    "lessons": [
+      {
+        "lesson": "TÜRKÇE",
+        "key": "DCBCBADBABCACDBACABA",
+        "answers": "DCBCAAABABCACCBDCABA"
+      },
+      {
+        "lesson": "MATEMATİK",
+        "key": "ABDBCDACDCBDADCABAAC",
+        "answers": "ABDBCDACDCADADCCBAAC"
+      },
+      {
+        "lesson": "DİN",
+        "key": "ABCDBCABAD",
+        "answers": "ABCDBBABAC"
+      },
+      {
+        "lesson": "FEN",
+        "key": "BAADCBTBCADDDTBACDBD",
+        "answers": "BAADCBDBBADDDCBACDDD"
+      },
+      {
+        "lesson": "SOSYAL",
+        "key": "CDBABADABC",
+        "answers": "CDBABADBCC"
+      },
+      {
+        "lesson": "İNGİLİZCE",
+        "key": "AABDCDCCBD",
+        "answers": "AABBBCCCBD"
+      }
+    ]
+  },
+  {
+    "page": 40,
+    "correct": [
+      18,
+      19,
+      9,
+      18,
+      10,
+      10
+    ],
+    "wrong": [
+      2,
+      1,
+      1,
+      2,
+      0,
+      0
+    ],
+    "score": 470.672,
+    "lessons": [
+      {
+        "lesson": "TÜRKÇE",
+        "key": "CBDCADBABCDACBABACAB",
+        "answers": "CBDCABBABCCACBABACAB"
+      },
+      {
+        "lesson": "MATEMATİK",
+        "key": "BDAACDACACBABACDCDBD",
+        "answers": "BCAACDACACBABACDCDBD"
+      },
+      {
+        "lesson": "DİN",
+        "key": "ACBACBDDBA",
+        "answers": "ACBABBDDBA"
+      },
+      {
+        "lesson": "FEN",
+        "key": "BTBCDAABBCTDADADDDCB",
+        "answers": "BDBCDAABBBADDDADDDCB"
+      },
+      {
+        "lesson": "SOSYAL",
+        "key": "ABCABDCBDA",
+        "answers": "ABCABDCBDA"
+      },
+      {
+        "lesson": "İNGİLİZCE",
+        "key": "ADCDABDBCC",
+        "answers": "ADCDABDBCC"
+      }
+    ]
+  },
+  {
+    "page": 41,
+    "correct": [
+      18,
+      19,
+      10,
+      20,
+      10,
+      9
+    ],
+    "wrong": [
+      2,
+      0,
+      0,
+      0,
+      0,
+      1
+    ],
+    "score": 482.692,
+    "lessons": [
+      {
+        "lesson": "TÜRKÇE",
+        "key": "CBDCADBABCDACBABACAB",
+        "answers": "CBDCCDBABCDACBCBACAB"
+      },
+      {
+        "lesson": "MATEMATİK",
+        "key": "BDAACDACACBABACDCDBD",
+        "answers": "BDAACDA ACBABACDCDBD"
+      },
+      {
+        "lesson": "DİN",
+        "key": "ACBACBDDBA",
+        "answers": "ACBACBDDBA"
+      },
+      {
+        "lesson": "FEN",
+        "key": "BTBCDAABBCTDADADDDCB",
+        "answers": "BDBCDAABBCCDADADDDCB"
+      },
+      {
+        "lesson": "SOSYAL",
+        "key": "ABCABDCBDA",
+        "answers": "ABCABDCBDA"
+      },
+      {
+        "lesson": "İNGİLİZCE",
+        "key": "ADCDABDBCC",
+        "answers": "ADCDABABCC"
+      }
+    ]
+  },
+  {
+    "page": 42,
+    "correct": [
+      18,
+      19,
+      9,
+      20,
+      10,
+      10
+    ],
+    "wrong": [
+      2,
+      1,
+      0,
+      0,
+      0,
+      0
+    ],
+    "score": 481.332,
+    "lessons": [
+      {
+        "lesson": "TÜRKÇE",
+        "key": "CBDCADBABCDACBABACAB",
+        "answers": "CBDCADBABCDAABCBACAB"
+      },
+      {
+        "lesson": "MATEMATİK",
+        "key": "BDAACDACACBABACDCDBD",
+        "answers": "BDAACDADACBABACDCDBD"
+      },
+      {
+        "lesson": "DİN",
+        "key": "ACBACBDDBA",
+        "answers": "ACBAC DDBA"
+      },
+      {
+        "lesson": "FEN",
+        "key": "BTBCDAABBCTDADADDDCB",
+        "answers": "BDBCDAABBCCDADADDDCB"
+      },
+      {
+        "lesson": "SOSYAL",
+        "key": "ABCABDCBDA",
+        "answers": "ABCABDCBDA"
+      },
+      {
+        "lesson": "İNGİLİZCE",
+        "key": "ADCDABDBCC",
+        "answers": "ADCDABDBCC"
+      }
+    ]
+  },
+  {
+    "page": 43,
+    "correct": [
+      18,
+      20,
+      8,
+      20,
+      8,
+      10
+    ],
+    "wrong": [
+      2,
+      0,
+      2,
+      0,
+      2,
+      0
+    ],
+    "score": 479.439,
+    "lessons": [
+      {
+        "lesson": "TÜRKÇE",
+        "key": "DCBCBADBABCACDBACABA",
+        "answers": "DCBCBADBABCACCBCCABA"
+      },
+      {
+        "lesson": "MATEMATİK",
+        "key": "ABDBCDACDCBDADCABAAC",
+        "answers": "ABDBCDACDCBDADCABAAC"
+      },
+      {
+        "lesson": "DİN",
+        "key": "ABCDBCABAD",
+        "answers": "ABCDBAABAC"
+      },
+      {
+        "lesson": "FEN",
+        "key": "BAADCBTBCADDDTBACDBD",
+        "answers": "BAADCBDBCADDDCBACDBD"
+      },
+      {
+        "lesson": "SOSYAL",
+        "key": "CDBABADABC",
+        "answers": "CDBABBDBBC"
+      },
+      {
+        "lesson": "İNGİLİZCE",
+        "key": "AABDCDCCBD",
+        "answers": "AABDCDCCBD"
+      }
+    ]
+  },
+  {
+    "page": 44,
+    "correct": [
+      14,
+      16,
+      7,
+      19,
+      10,
+      10
+    ],
+    "wrong": [
+      6,
+      3,
+      3,
+      1,
+      0,
+      0
+    ],
+    "score": 432.743,
+    "lessons": [
+      {
+        "lesson": "TÜRKÇE",
+        "key": "CBDCADBABCDACBABACAB",
+        "answers": "CBDCABBBCCDACACBADAB"
+      },
+      {
+        "lesson": "MATEMATİK",
+        "key": "BDAACDACACBABACDCDBD",
+        "answers": "BDAACAA ACBABACDCDAB"
+      },
+      {
+        "lesson": "DİN",
+        "key": "ACBACBDDBA",
+        "answers": "ACBBDBADBA"
+      },
+      {
+        "lesson": "FEN",
+        "key": "BTBCDAABBCTDADADDDCB",
+        "answers": "BDBCDAABBCCDCDADDDCB"
+      },
+      {
+        "lesson": "SOSYAL",
+        "key": "ABCABDCBDA",
+        "answers": "ABCABDCBDA"
+      },
+      {
+        "lesson": "İNGİLİZCE",
+        "key": "ADCDABDBCC",
+        "answers": "ADCDABDBCC"
+      }
+    ]
+  },
+  {
+    "page": 45,
+    "correct": [
+      19,
+      15,
+      9,
+      20,
+      10,
+      10
+    ],
+    "wrong": [
+      1,
+      5,
+      1,
+      0,
+      0,
+      0
+    ],
+    "score": 462.492,
+    "lessons": [
+      {
+        "lesson": "TÜRKÇE",
+        "key": "CBDCADBABCDACBABACAB",
+        "answers": "CBDCADBABCBACBABACAB"
+      },
+      {
+        "lesson": "MATEMATİK",
+        "key": "BDAACDACACBABACDCDBD",
+        "answers": "BDAACDACABABADCDCDBD"
+      },
+      {
+        "lesson": "DİN",
+        "key": "ACBACBDDBA",
+        "answers": "ACAACBDDBA"
+      },
+      {
+        "lesson": "FEN",
+        "key": "BTBCDAABBCTDADADDDCB",
+        "answers": "BDBCDAABBCCDADADDDCB"
+      },
+      {
+        "lesson": "SOSYAL",
+        "key": "ABCABDCBDA",
+        "answers": "ABCABDCBDA"
+      },
+      {
+        "lesson": "İNGİLİZCE",
+        "key": "ADCDABDBCC",
+        "answers": "ADCDABDBCC"
+      }
+    ]
+  },
+  {
+    "page": 46,
+    "correct": [
+      16,
+      15,
+      8,
+      16,
+      8,
+      8
+    ],
+    "wrong": [
+      4,
+      5,
+      2,
+      4,
+      2,
+      2
+    ],
+    "score": 414.881,
+    "lessons": [
+      {
+        "lesson": "TÜRKÇE",
+        "key": "CBDCADBABCDACBABACAB",
+        "answers": "CBDCADBABACADBABACDB"
+      },
+      {
+        "lesson": "MATEMATİK",
+        "key": "BDAACDACACBABACDCDBD",
+        "answers": "BDAABDAAACBABCCBCDBC"
+      },
+      {
+        "lesson": "DİN",
+        "key": "ACBACBDDBA",
+        "answers": "CCBACBDCBA"
+      },
+      {
+        "lesson": "FEN",
+        "key": "BTBCDAABBCTDADADDDCB",
+        "answers": "BDBCDAADBBCCCDADDDCB"
+      },
+      {
+        "lesson": "SOSYAL",
+        "key": "ABCABDCBDA",
+        "answers": "ABCABDABAA"
+      },
+      {
+        "lesson": "İNGİLİZCE",
+        "key": "ADCDABDBCC",
+        "answers": "ADCDCBDBBC"
+      }
+    ]
+  },
+  {
+    "page": 47,
+    "correct": [
+      18,
+      18,
+      8,
+      19,
+      10,
+      9
+    ],
+    "wrong": [
+      2,
+      2,
+      2,
+      1,
+      0,
+      1
+    ],
+    "score": 465.524,
+    "lessons": [
+      {
+        "lesson": "TÜRKÇE",
+        "key": "DCBCBADBABCACDBACABA",
+        "answers": "DCACBADBABCACDBCCABA"
+      },
+      {
+        "lesson": "MATEMATİK",
+        "key": "ABDBCDACDCBDADCABAAC",
+        "answers": "ABBBCDDCDCBDADCABAAC"
+      },
+      {
+        "lesson": "DİN",
+        "key": "ABCDBCABAD",
+        "answers": "ABCDBCABDA"
+      },
+      {
+        "lesson": "FEN",
+        "key": "BAADCBTBCADDDTBACDBD",
+        "answers": "BAADCBDBCADDDCBACDAD"
+      },
+      {
+        "lesson": "SOSYAL",
+        "key": "CDBABADABC",
+        "answers": "CDBABADABC"
+      },
+      {
+        "lesson": "İNGİLİZCE",
+        "key": "AABDCDCCBD",
+        "answers": "AABDCDCABD"
+      }
+    ]
+  },
+  {
+    "page": 48,
+    "correct": [
+      10,
+      9,
+      7,
+      18,
+      8,
+      4
+    ],
+    "wrong": [
+      10,
+      11,
+      3,
+      2,
+      2,
+      6
+    ],
+    "score": 346.526,
+    "lessons": [
+      {
+        "lesson": "TÜRKÇE",
+        "key": "CBDCADBABCDACBABACAB",
+        "answers": "CBDBDDBCBBCDABCCABAB"
+      },
+      {
+        "lesson": "MATEMATİK",
+        "key": "BDAACDACACBABACDCDBD",
+        "answers": "BCDAABBAACBBBCCCADBB"
+      },
+      {
+        "lesson": "DİN",
+        "key": "ACBACBDDBA",
+        "answers": "ACBDCBACBA"
+      },
+      {
+        "lesson": "FEN",
+        "key": "BTBCDAABBCTDADADDDCB",
+        "answers": "BDCCDAABBCCBADADDDCB"
+      },
+      {
+        "lesson": "SOSYAL",
+        "key": "ABCABDCBDA",
+        "answers": "ABCABBABDA"
+      },
+      {
+        "lesson": "İNGİLİZCE",
+        "key": "ADCDABDBCC",
+        "answers": "BDACABCCCD"
+      }
+    ]
+  },
+  {
+    "page": 49,
+    "correct": [
+      17,
+      16,
+      10,
+      20,
+      9,
+      10
+    ],
+    "wrong": [
+      2,
+      3,
+      0,
+      0,
+      1,
+      0
+    ],
+    "score": 460.231,
+    "lessons": [
+      {
+        "lesson": "TÜRKÇE",
+        "key": "DCBCBADBABCACDBACABA",
+        "answers": "DCBCB DBABCACDBCDABA"
+      },
+      {
+        "lesson": "MATEMATİK",
+        "key": "ABDBCDACDCBDADCABAAC",
+        "answers": "ABDBCADCDCBDAD ABAAA"
+      },
+      {
+        "lesson": "DİN",
+        "key": "ABCDBCABAD",
+        "answers": "ABCDBCABAD"
+      },
+      {
+        "lesson": "FEN",
+        "key": "BAADCBTBCADDDTBACDBD",
+        "answers": "BAADCBDBCADDDCBACDBD"
+      },
+      {
+        "lesson": "SOSYAL",
+        "key": "CDBABADABC",
+        "answers": "DDBABADABC"
+      },
+      {
+        "lesson": "İNGİLİZCE",
+        "key": "AABDCDCCBD",
+        "answers": "AABDCDCCBD"
+      }
+    ]
+  },
+  {
+    "page": 50,
+    "correct": [
+      17,
+      17,
+      6,
+      14,
+      7,
+      10
+    ],
+    "wrong": [
+      3,
+      3,
+      4,
+      6,
+      3,
+      0
+    ],
+    "score": 418.788,
+    "lessons": [
+      {
+        "lesson": "TÜRKÇE",
+        "key": "CBDCADBABCDACBABACAB",
+        "answers": "CBDCAADABCCACBABACAB"
+      },
+      {
+        "lesson": "MATEMATİK",
+        "key": "BDAACDACACBABACDCDBD",
+        "answers": "BAAACCACACBABAADCDBD"
+      },
+      {
+        "lesson": "DİN",
+        "key": "ACBACBDDBA",
+        "answers": "ACABDBDCBA"
+      },
+      {
+        "lesson": "FEN",
+        "key": "BTBCDAABBCTDADADDDCB",
+        "answers": "AAABAAABBCDDDDADBDCB"
+      },
+      {
+        "lesson": "SOSYAL",
+        "key": "ABCABDCBDA",
+        "answers": "AAAABDCBDB"
+      },
+      {
+        "lesson": "İNGİLİZCE",
+        "key": "ADCDABDBCC",
+        "answers": "ADCDABDBCC"
+      }
+    ]
+  },
+  {
+    "page": 51,
+    "correct": [
+      17,
+      6,
+      8,
+      14,
+      5,
+      0
+    ],
+    "wrong": [
+      3,
+      4,
+      2,
+      6,
+      2,
+      0
+    ],
+    "score": 355.83,
+    "lessons": [
+      {
+        "lesson": "TÜRKÇE",
+        "key": "CBDCADBABCDACBABACAB",
+        "answers": "CBDCAABABCCACBCBACAB"
+      },
+      {
+        "lesson": "MATEMATİK",
+        "key": "BDAACDACACBABACDCDBD",
+        "answers": " BAA BA   B  C A DB "
+      },
+      {
+        "lesson": "DİN",
+        "key": "ACBACBDDBA",
+        "answers": "ACBAABDBBA"
+      },
+      {
+        "lesson": "FEN",
+        "key": "BTBCDAABBCTDADADDDCB",
+        "answers": "ADBCCADBDBCDADADDDCD"
+      },
+      {
+        "lesson": "SOSYAL",
+        "key": "ABCABDCBDA",
+        "answers": "ADDABD B  "
+      },
+      {
+        "lesson": "İNGİLİZCE",
+        "key": "ADCDABDBCC",
+        "answers": "          "
+      }
+    ]
+  },
+  {
+    "page": 52,
+    "correct": [
+      15,
+      12,
+      9,
+      18,
+      10,
+      7
+    ],
+    "wrong": [
+      4,
+      5,
+      1,
+      2,
+      0,
+      3
+    ],
+    "score": 412.834,
+    "lessons": [
+      {
+        "lesson": "TÜRKÇE",
+        "key": "DCBCBADBABCACDBACABA",
+        "answers": "DCBCBAABABCACCDC ABA"
+      },
+      {
+        "lesson": "MATEMATİK",
+        "key": "ABDBCDACDCBDADCABAAC",
+        "answers": "CBDAC CCDBBAAD ABAA "
+      },
+      {
+        "lesson": "DİN",
+        "key": "ABCDBCABAD",
+        "answers": "ABCDBDABAD"
+      },
+      {
+        "lesson": "FEN",
+        "key": "BAADCBTBCADDDTBACDBD",
+        "answers": "BAADCBDBCADDACBCCDBD"
+      },
+      {
+        "lesson": "SOSYAL",
+        "key": "CDBABADABC",
+        "answers": "CDBABADABC"
+      },
+      {
+        "lesson": "İNGİLİZCE",
+        "key": "AABDCDCCBD",
+        "answers": "AABDCACCAA"
+      }
+    ]
+  },
+  {
+    "page": 53,
+    "correct": [
+      14,
+      12,
+      3,
+      17,
+      6,
+      9
+    ],
+    "wrong": [
+      6,
+      5,
+      7,
+      3,
+      4,
+      1
+    ],
+    "score": 380.822,
+    "lessons": [
+      {
+        "lesson": "TÜRKÇE",
+        "key": "CBDCADBABCDACBABACAB",
+        "answers": "CBDCADBACACAABCBABAB"
+      },
+      {
+        "lesson": "MATEMATİK",
+        "key": "BDAACDACACBABACDCDBD",
+        "answers": "BBAACAA ACBD ACCCD B"
+      },
+      {
+        "lesson": "DİN",
+        "key": "ACBACBDDBA",
+        "answers": "ADCDABDBDC"
+      },
+      {
+        "lesson": "FEN",
+        "key": "BTBCDAABBCTDADADDDCB",
+        "answers": "BDBCDDDBBACDADADDDCB"
+      },
+      {
+        "lesson": "SOSYAL",
+        "key": "ABCABDCBDA",
+        "answers": "ABCABADBAB"
+      },
+      {
+        "lesson": "İNGİLİZCE",
+        "key": "ADCDABDBCC",
+        "answers": "ADCDABDBDC"
+      }
+    ]
+  },
+  {
+    "page": 54,
+    "correct": [
+      18,
+      18,
+      10,
+      19,
+      9,
+      9
+    ],
+    "wrong": [
+      2,
+      2,
+      0,
+      1,
+      1,
+      1
+    ],
+    "score": 467.8,
+    "lessons": [
+      {
+        "lesson": "TÜRKÇE",
+        "key": "DCBCBADBABCACDBACABA",
+        "answers": "DCBCBADBABAACDBCCABA"
+      },
+      {
+        "lesson": "MATEMATİK",
+        "key": "ABDBCDACDCBDADCABAAC",
+        "answers": "DBDACDACDCBDADCABAAC"
+      },
+      {
+        "lesson": "DİN",
+        "key": "ABCDBCABAD",
+        "answers": "ABCDBCABAD"
+      },
+      {
+        "lesson": "FEN",
+        "key": "BAADCBTBCADDDTBACDBD",
+        "answers": "BAADCBDBCADDCCBACDBD"
+      },
+      {
+        "lesson": "SOSYAL",
+        "key": "CDBABADABC",
+        "answers": "CDBABADACC"
+      },
+      {
+        "lesson": "İNGİLİZCE",
+        "key": "AABDCDCCBD",
+        "answers": "AABDCDCCBA"
+      }
+    ]
+  },
+  {
+    "page": 55,
+    "correct": [
+      14,
+      15,
+      10,
+      15,
+      8,
+      9
+    ],
+    "wrong": [
+      6,
+      4,
+      0,
+      5,
+      2,
+      1
+    ],
+    "score": 406.97,
+    "lessons": [
+      {
+        "lesson": "TÜRKÇE",
+        "key": "CBDCADBABCDACBABACAB",
+        "answers": "CADCDDBBBACACBCBACAB"
+      },
+      {
+        "lesson": "MATEMATİK",
+        "key": "BDAACDACACBABACDCDBD",
+        "answers": "BDAACDB BCBABACDADAD"
+      },
+      {
+        "lesson": "DİN",
+        "key": "ACBACBDDBA",
+        "answers": "ACBACBDDBA"
+      },
+      {
+        "lesson": "FEN",
+        "key": "BTBCDAABBCTDADADDDCB",
+        "answers": "BDBCDADBBBDDDDCDDDCA"
+      },
+      {
+        "lesson": "SOSYAL",
+        "key": "ABCABDCBDA",
+        "answers": "ABCABACBCA"
+      },
+      {
+        "lesson": "İNGİLİZCE",
+        "key": "ADCDABDBCC",
+        "answers": "ADBDABDBCC"
+      }
+    ]
+  },
+  {
+    "page": 56,
+    "correct": [
+      15,
+      15,
+      6,
+      14,
+      6,
+      6
+    ],
+    "wrong": [
+      5,
+      5,
+      4,
+      6,
+      4,
+      3
+    ],
+    "score": 386.421,
+    "lessons": [
+      {
+        "lesson": "TÜRKÇE",
+        "key": "CBDCADBABCDACBABACAB",
+        "answers": "CADCADBABDDACACBABAB"
+      },
+      {
+        "lesson": "MATEMATİK",
+        "key": "BDAACDACACBABACDCDBD",
+        "answers": "BDBACDADBCBCAACDCDBD"
+      },
+      {
+        "lesson": "DİN",
+        "key": "ACBACBDDBA",
+        "answers": "ACBCDBDCBD"
+      },
+      {
+        "lesson": "FEN",
+        "key": "BTBCDAABBCTDADADDDCB",
+        "answers": "BDCBDCABBBDAADADDDCC"
+      },
+      {
+        "lesson": "SOSYAL",
+        "key": "ABCABDCBDA",
+        "answers": "DDDABDCBDC"
+      },
+      {
+        "lesson": "İNGİLİZCE",
+        "key": "ADCDABDBCC",
+        "answers": "ADC ACDBAD"
+      }
+    ]
+  },
+  {
+    "page": 57,
+    "correct": [
+      20,
+      6,
+      9,
+      13,
+      7,
+      8
+    ],
+    "wrong": [
+      0,
+      14,
+      1,
+      7,
+      3,
+      2
+    ],
+    "score": 368.224,
+    "lessons": [
+      {
+        "lesson": "TÜRKÇE",
+        "key": "CBDCADBABCDACBABACAB",
+        "answers": "CBDCADBABCDACBABACAB"
+      },
+      {
+        "lesson": "MATEMATİK",
+        "key": "BDAACDACACBABACDCDBD",
+        "answers": "BDCDABDBCCAACDBACAAD"
+      },
+      {
+        "lesson": "DİN",
+        "key": "ACBACBDDBA",
+        "answers": "ACCACBDDBA"
+      },
+      {
+        "lesson": "FEN",
+        "key": "BTBCDAABBCTDADADDDCB",
+        "answers": "BDBCDAABACBABDCDCDBD"
+      },
+      {
+        "lesson": "SOSYAL",
+        "key": "ABCABDCBDA",
+        "answers": "ADCABCCBAA"
+      },
+      {
+        "lesson": "İNGİLİZCE",
+        "key": "ADCDABDBCC",
+        "answers": "ACCDADDBCC"
+      }
+    ]
+  },
+  {
+    "page": 58,
+    "correct": [
+      19,
+      19,
+      10,
+      20,
+      10,
+      10
+    ],
+    "wrong": [
+      1,
+      1,
+      0,
+      0,
+      0,
+      0
+    ],
+    "score": 488.584,
+    "lessons": [
+      {
+        "lesson": "TÜRKÇE",
+        "key": "CBDCADBABCDACBABACAB",
+        "answers": "CBDCADBABCDACBCBACAB"
+      },
+      {
+        "lesson": "MATEMATİK",
+        "key": "BDAACDACACBABACDCDBD",
+        "answers": "BAAACDACACBABACDCDBD"
+      },
+      {
+        "lesson": "DİN",
+        "key": "ACBACBDDBA",
+        "answers": "ACBACBDDBA"
+      },
+      {
+        "lesson": "FEN",
+        "key": "BTBCDAABBCTDADADDDCB",
+        "answers": "BDBCDAABBCCDADADDDCB"
+      },
+      {
+        "lesson": "SOSYAL",
+        "key": "ABCABDCBDA",
+        "answers": "ABCABDCBDA"
+      },
+      {
+        "lesson": "İNGİLİZCE",
+        "key": "ADCDABDBCC",
+        "answers": "ADCDABDBCC"
+      }
+    ]
+  },
+  {
+    "page": 59,
+    "correct": [
+      14,
+      13,
+      8,
+      16,
+      8,
+      10
+    ],
+    "wrong": [
+      5,
+      5,
+      2,
+      4,
+      1,
+      0
+    ],
+    "score": 400.779,
+    "lessons": [
+      {
+        "lesson": "TÜRKÇE",
+        "key": "CBDCADBABCDACBABACAB",
+        "answers": "ABDCAA ABCCABBDBACAB"
+      },
+      {
+        "lesson": "MATEMATİK",
+        "key": "BDAACDACACBABACDCDBD",
+        "answers": "BDABCDAB CDABA CCDBB"
+      },
+      {
+        "lesson": "DİN",
+        "key": "ACBACBDDBA",
+        "answers": "ACBACBDCBB"
+      },
+      {
+        "lesson": "FEN",
+        "key": "BTBCDAABBCTDADADDDCB",
+        "answers": "BDBCCADBBBCDADCDDDCB"
+      },
+      {
+        "lesson": "SOSYAL",
+        "key": "ABCABDCBDA",
+        "answers": "A AABDCBDA"
+      },
+      {
+        "lesson": "İNGİLİZCE",
+        "key": "ADCDABDBCC",
+        "answers": "ADCDABDBCC"
+      }
+    ]
+  },
+  {
+    "page": 60,
+    "correct": [
+      11,
+      13,
+      10,
+      18,
+      3,
+      8
+    ],
+    "wrong": [
+      9,
+      6,
+      0,
+      2,
+      7,
+      2
+    ],
+    "score": 379.669,
+    "lessons": [
+      {
+        "lesson": "TÜRKÇE",
+        "key": "DCBCBADBABCACDBACABA",
+        "answers": "DCBBCADBADAACCACBACA"
+      },
+      {
+        "lesson": "MATEMATİK",
+        "key": "ABDBCDACDCBDADCABAAC",
+        "answers": "DBDBCCDC ABCADDABAAC"
+      },
+      {
+        "lesson": "DİN",
+        "key": "ABCDBCABAD",
+        "answers": "ABCDBCABAD"
+      },
+      {
+        "lesson": "FEN",
+        "key": "BAADCBTBCADDDTBACDBD",
+        "answers": "BACDCBDBBADDDABACDBD"
+      },
+      {
+        "lesson": "SOSYAL",
+        "key": "CDBABADABC",
+        "answers": "BDBADBABCD"
+      },
+      {
+        "lesson": "İNGİLİZCE",
+        "key": "AABDCDCCBD",
+        "answers": "AABDCBACBD"
+      }
+    ]
+  },
+  {
+    "page": 61,
+    "correct": [
+      20,
+      20,
+      10,
+      20,
+      10,
+      10
+    ],
+    "wrong": [
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+    ],
+    "score": 500.0,
+    "lessons": [
+      {
+        "lesson": "TÜRKÇE",
+        "key": "CBDCADBABCDACBABACAB",
+        "answers": "CBDCADBABCDACBABACAB"
+      },
+      {
+        "lesson": "MATEMATİK",
+        "key": "BDAACDACACBABACDCDBD",
+        "answers": "BDAACDACACBABACDCDBD"
+      },
+      {
+        "lesson": "DİN",
+        "key": "ACBACBDDBA",
+        "answers": "ACBACBDDBA"
+      },
+      {
+        "lesson": "FEN",
+        "key": "BTBCDAABBCTDADADDDCB",
+        "answers": "BDBCDAABBCBDADADDDCB"
+      },
+      {
+        "lesson": "SOSYAL",
+        "key": "ABCABDCBDA",
+        "answers": "ABCABDCBDA"
+      },
+      {
+        "lesson": "İNGİLİZCE",
+        "key": "ADCDABDBCC",
+        "answers": "ADCDABDBCC"
+      }
+    ]
+  },
+  {
+    "page": 62,
+    "correct": [
+      20,
+      19,
+      8,
+      20,
+      9,
+      10
+    ],
+    "wrong": [
+      0,
+      1,
+      1,
+      0,
+      1,
+      0
+    ],
+    "score": 487.5,
+    "lessons": [
+      {
+        "lesson": "TÜRKÇE",
+        "key": "DCBCBADBABCACDBACABA",
+        "answers": "DCBCBADBABCACDBACABA"
+      },
+      {
+        "lesson": "MATEMATİK",
+        "key": "ABDBCDACDCBDADCABAAC",
+        "answers": "ABDBCDADDCBDADCABAAC"
+      },
+      {
+        "lesson": "DİN",
+        "key": "ABCDBCABAD",
+        "answers": "ABCD AABAD"
+      },
+      {
+        "lesson": "FEN",
+        "key": "BAADCBTBCADDDTBACDBD",
+        "answers": "BAADCBDBCADDDCBACDBD"
+      },
+      {
+        "lesson": "SOSYAL",
+        "key": "CDBABADABC",
+        "answers": "CABABADABC"
+      },
+      {
+        "lesson": "İNGİLİZCE",
+        "key": "AABDCDCCBD",
+        "answers": "AABDCDCCBD"
+      }
+    ]
+  },
+  {
+    "page": 63,
+    "correct": [
+      19,
+      20,
+      9,
+      20,
+      10,
+      8
+    ],
+    "wrong": [
+      1,
+      0,
+      1,
+      0,
+      0,
+      2
+    ],
+    "score": 488.375,
+    "lessons": [
+      {
+        "lesson": "TÜRKÇE",
+        "key": "DCBCBADBABCACDBACABA",
+        "answers": "DCBCBADBABCACDBCCABA"
+      },
+      {
+        "lesson": "MATEMATİK",
+        "key": "ABDBCDACDCBDADCABAAC",
+        "answers": "ABDBCDACDCBDADCABAAC"
+      },
+      {
+        "lesson": "DİN",
+        "key": "ABCDBCABAD",
+        "answers": "ABCDBCABBD"
+      },
+      {
+        "lesson": "FEN",
+        "key": "BAADCBTBCADDDTBACDBD",
+        "answers": "BAADCBDBCADDDCBACDBD"
+      },
+      {
+        "lesson": "SOSYAL",
+        "key": "CDBABADABC",
+        "answers": "CDBABADABC"
+      },
+      {
+        "lesson": "İNGİLİZCE",
+        "key": "AABDCDCCBD",
+        "answers": "BABDCBCCBD"
+      }
+    ]
+  },
+  {
+    "page": 64,
+    "correct": [
+      3,
+      20,
+      1,
+      19,
+      2,
+      2
+    ],
+    "wrong": [
+      17,
+      0,
+      9,
+      1,
+      8,
+      8
+    ],
+    "score": 345.879,
+    "lessons": [
+      {
+        "lesson": "TÜRKÇE",
+        "key": "DCBCBADBABCACDBACABA",
+        "answers": "CBDCADBABCDACBABACAB"
+      },
+      {
+        "lesson": "MATEMATİK",
+        "key": "ABDBCDACDCBDADCABAAC",
+        "answers": "ABDBCDACDCBDADCABAAC"
+      },
+      {
+        "lesson": "DİN",
+        "key": "ABCDBCABAD",
+        "answers": "ACBACBDDBA"
+      },
+      {
+        "lesson": "FEN",
+        "key": "BAADCBTBCADDDTBACDBD",
+        "answers": "BAADCBDBBADDDCBACDBD"
+      },
+      {
+        "lesson": "SOSYAL",
+        "key": "CDBABADABC",
+        "answers": "ABCABDCBDA"
+      },
+      {
+        "lesson": "İNGİLİZCE",
+        "key": "AABDCDCCBD",
+        "answers": "ADCDABDBCC"
+      }
+    ]
+  },
+  {
+    "page": 65,
+    "correct": [
+      19,
+      16,
+      10,
+      20,
+      9,
+      10
+    ],
+    "wrong": [
+      1,
+      4,
+      0,
+      0,
+      1,
+      0
+    ],
+    "score": 468.343,
+    "lessons": [
+      {
+        "lesson": "TÜRKÇE",
+        "key": "CBDCADBABCDACBABACAB",
+        "answers": "CBDCADBABCDACBCBACAB"
+      },
+      {
+        "lesson": "MATEMATİK",
+        "key": "BDAACDACACBABACDCDBD",
+        "answers": "BDDABDACACBABACCDDBD"
+      },
+      {
+        "lesson": "DİN",
+        "key": "ACBACBDDBA",
+        "answers": "ACBACBDDBA"
+      },
+      {
+        "lesson": "FEN",
+        "key": "BTBCDAABBCTDADADDDCB",
+        "answers": "BDBCDAABBCCDADADDDCB"
+      },
+      {
+        "lesson": "SOSYAL",
+        "key": "ABCABDCBDA",
+        "answers": "ABCABDDBDA"
+      },
+      {
+        "lesson": "İNGİLİZCE",
+        "key": "ADCDABDBCC",
+        "answers": "ADCDABDBCC"
+      }
+    ]
+  },
+  {
+    "page": 66,
+    "correct": [
+      20,
+      20,
+      10,
+      20,
+      10,
+      9
+    ],
+    "wrong": [
+      0,
+      0,
+      0,
+      0,
+      0,
+      1
+    ],
+    "score": 498.108,
+    "lessons": [
+      {
+        "lesson": "TÜRKÇE",
+        "key": "CBDCADBABCDACBABACAB",
+        "answers": "CBDCADBABCDACBABACAB"
+      },
+      {
+        "lesson": "MATEMATİK",
+        "key": "BDAACDACACBABACDCDBD",
+        "answers": "BDAACDACACBABACDCDBD"
+      },
+      {
+        "lesson": "DİN",
+        "key": "ACBACBDDBA",
+        "answers": "ACBACBDDBA"
+      },
+      {
+        "lesson": "FEN",
+        "key": "BTBCDAABBCTDADADDDCB",
+        "answers": "BDBCDAABBCDDADADDDCB"
+      },
+      {
+        "lesson": "SOSYAL",
+        "key": "ABCABDCBDA",
+        "answers": "ABCABDCBDA"
+      },
+      {
+        "lesson": "İNGİLİZCE",
+        "key": "ADCDABDBCC",
+        "answers": "ADCDABDDCC"
+      }
+    ]
+  },
+  {
+    "page": 67,
+    "correct": [
+      20,
+      20,
+      9,
+      20,
+      10,
+      8
+    ],
+    "wrong": [
+      0,
+      0,
+      1,
+      0,
+      0,
+      2
+    ],
+    "score": 493.858,
+    "lessons": [
+      {
+        "lesson": "TÜRKÇE",
+        "key": "CBDCADBABCDACBABACAB",
+        "answers": "CBDCADBABCDACBABACAB"
+      },
+      {
+        "lesson": "MATEMATİK",
+        "key": "BDAACDACACBABACDCDBD",
+        "answers": "BDAACDACACBABACDCDBD"
+      },
+      {
+        "lesson": "DİN",
+        "key": "ACBACBDDBA",
+        "answers": "DCBACBDDBA"
+      },
+      {
+        "lesson": "FEN",
+        "key": "BTBCDAABBCTDADADDDCB",
+        "answers": "BDBCDAABBC DADADDDCB"
+      },
+      {
+        "lesson": "SOSYAL",
+        "key": "ABCABDCBDA",
+        "answers": "ABCABDCBDA"
+      },
+      {
+        "lesson": "İNGİLİZCE",
+        "key": "ADCDABDBCC",
+        "answers": "ADCDABDACB"
+      }
+    ]
+  }
+]

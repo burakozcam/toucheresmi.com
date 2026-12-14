@@ -1,3 +1,4 @@
+import profile from "../apps/api/lib/ozdebir-profile.json";
 import test from "node:test";
 import assert from "node:assert/strict";
 import fs from "node:fs";
@@ -17,18 +18,18 @@ const {parseWorkbook}=require('../apps/api/lib/optical-import');
 const workbook=JSON.parse(read('o8126-workbook.json').toString());
 const rotate=(s:string)=>s.replace(/[ABCD]/g,c=>({A:'C',B:'D',C:'A',D:'B'}[c]!));
 const imported=()=>parseWorkbook(structuredClone(workbook),'auto');
-const key=()=>newExamProfile(imported().questions.map((q:any)=>({...q,answer:rotate(q.answer)})),'Özdebir',8);
+const key=()=>newExamProfile(imported().questions.map((q:any)=>({...q,answer:rotate(q.answer)})),'Özdebir',8,profile);
 
 test('v127 orijinal 2022 BLDM imzası ve eski manuel FMT aynı karakter konumlarıyla düzeltilir',()=>{
  const source=decodeOptical(read('single-original-2022.bldm')),analyzed=analyzeFmt(source);
  assert.deepEqual(analyzed.layout,layoutOzdebirSingle);assert.equal(analyzed.layout.fields.grade!.start,26);
  const text=decodeOptical(read('single-anonymous.txt'));
  const old=opticalLayoutSchema.parse(legacyOzdebirSingle);
- const chosen=evaluationReader(text,old,systemEvaluationTemplates());assert.ok(chosen.warning);assert.deepEqual(chosen.layout,layoutOzdebirSingle);
+ const chosen=evaluationReader(text,old,systemEvaluationTemplates());assert.equal(chosen.warning,null);assert.deepEqual(chosen.layout,old);
  const unrelated={...old,lessons:old.lessons.map(l=>({...l,name:l.name+' X'}))};assert.equal(evaluationReader(text.slice(0,27)+"A"+text.slice(28),unrelated,systemEvaluationTemplates()).warning,null);
  const preview=previewFmt(text,analyzed.layout);assert.equal(preview.canSave,true);assert.match(preview.warnings.join(' '),/varsayılan A/);
- const d=parseOptical(text,chosen.layout,key(),'Anonim',{allowMismatch:true});assert.equal(d.students.length,1);assert.equal(d.students[0].answers.length,90);assert.equal(d.students[0].branch.split('-')[0],'8');
- assert.ok(matchExamAnswers(text,chosen.layout,key()));
+ const d=parseOptical(text,analyzed.layout,key(),'Anonim',{allowMismatch:true});assert.equal(d.students.length,1);assert.equal(d.students[0].answers.length,90);assert.equal(d.students[0].branch.split('-')[0],'8');
+ assert.ok(matchExamAnswers(text,analyzed.layout,key()));
 });
 
 test('v127 gerçek O8126 Excel: 90 soru, kazanım ve ayrı A/B anahtarlarıyla doğrulanan çaprazlar',()=>{
@@ -81,11 +82,12 @@ test('v127 gerçek kaynaklı anonim TXT ve Excel, API önizleme/onay/kayıt akı
  const {prisma}=await import('../apps/api/src/db'),{opticalRouter}=await import('../apps/api/src/optical-routes');
  const savedTemplate={id:'original-2022',name:'Özdebir 2022 BLDM',layout:structuredClone(legacyOzdebirSingle),active:true};
  const questions=key(),school={id:'anonymous-school',name:'Anonim'},exam={id:'anonymous-key',questions,penalty:3,publication:{grade:8,examName:'O8126'}};
- const targets:any[]=[[prisma.opticalTemplate,'findFirst'],[prisma.school,'findFirst'],[prisma.opticalKey,'findFirst'],[prisma.opticalResult,'findFirst'],[prisma.opticalResult,'findMany'],[prisma.opticalResult,'create'],[prisma,'$transaction']];const originals=targets.map(([o,k])=>o[k]);let writes=0;
- prisma.opticalTemplate.findFirst=(async()=>savedTemplate)as any;prisma.school.findFirst=(async()=>school)as any;prisma.opticalKey.findFirst=(async()=>exam)as any;prisma.opticalResult.findFirst=(async()=>null)as any;prisma.opticalResult.findMany=(async()=>[])as any;prisma.opticalResult.create=(async({data}:any)=>{writes++;return{id:'isolated-result',createdAt:new Date(),revision:1,seriesId:'isolated-series',studentPublished:false,...data};})as any;prisma.$transaction=(async(fn:any)=>fn(prisma))as any;
+ const targets:any[]=[[prisma.opticalTemplate,'findFirst'],[prisma.school,'findFirst'],[prisma.opticalKey,'findFirst'],[prisma.opticalResult,'findFirst'],[prisma.opticalResult,'findMany'],[prisma.opticalResult,'create'],[prisma,'$transaction'],[prisma.opticalTemplate,'upsert']];const originals=targets.map(([o,k])=>o[k]);let writes=0;
+ prisma.opticalTemplate.findFirst=(async({where}:any)=>where.id===savedTemplate.id?savedTemplate:null)as any;prisma.opticalTemplate.upsert=(async({create}:any)=>create)as any;prisma.school.findFirst=(async()=>school)as any;prisma.opticalKey.findFirst=(async()=>exam)as any;prisma.opticalResult.findFirst=(async()=>null)as any;prisma.opticalResult.findMany=(async()=>[])as any;prisma.opticalResult.create=(async({data}:any)=>{writes++;return{id:'isolated-result',createdAt:new Date(),revision:1,seriesId:'isolated-series',studentPublished:false,...data};})as any;prisma.$transaction=(async(fn:any)=>fn(prisma))as any;
  try{
   const body:any={schoolId:school.id,keyId:exam.id,templateId:savedTemplate.id};const file={originalname:'anonymous-source.txt',buffer:read('single-anonymous.txt')};
   const invoke=async(endpoint:string)=>{let status=200,value:any;const handler=(opticalRouter as any).stack.find((l:any)=>l.route?.path==='/'+endpoint).route.stack.at(-1).handle;await handler({user:{id:'anonymous-user',role:'DEALER',dealerId:'anonymous-dealer'},body,file},{status(n:number){status=n;return this;},json(v:any){value=v;}},(e:any)=>{if(e)throw e;});return{status,value};};
+  const rejected=await invoke('preview');assert.equal(rejected.status,422);assert.equal(rejected.value.previewToken,undefined);assert.equal(writes,0);body.templateId='system-fmt-ozdebir-ortaokul-tek-oturum';
   const preview=await invoke('preview');assert.equal(preview.status,200);assert.equal(preview.value.data.students.length,1);assert.equal(preview.value.data.students[0].answers.length,90);assert.equal(preview.value.summary[0].score,225.26170733333333);assert.equal(preview.value.summary[0].net,5);assert.equal(writes,0);assert.deepEqual(preview.value.checks.blockers,[]);
   const noToken=await invoke('evaluate');assert.equal(noToken.status,409);assert.equal(writes,0);
   body.previewToken=preview.value.previewToken;body.confirmWarnings='true';const evaluated=await invoke('evaluate');assert.equal(evaluated.status,201);assert.equal(writes,1);assert.deepEqual(evaluated.value.summary,preview.value.summary);assert.deepEqual(savedTemplate.layout,legacyOzdebirSingle);

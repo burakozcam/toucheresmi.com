@@ -1,3 +1,4 @@
+import "./test-environment";
 import "./unit-security-fixtures";
 import "./auth.test";
 import "./evaluation.test";
@@ -142,3 +143,5 @@ import "./v176.test";
 
 import './v177.test';
 import './v177-school-logo.test';
+
+import "./v182.test";

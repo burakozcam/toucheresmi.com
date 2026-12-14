@@ -8164,6 +8164,19 @@
     "max": "",
     "review": false
   },
+  "panel-optical-evaluation-replace-conflicts": {
+    "id": "panel-optical-evaluation-replace-conflicts",
+    "file": "apps/web/app/panel/optical-evaluation.tsx",
+    "tag": "input",
+    "type": "checkbox",
+    "label": "Çelişen ders cevaplarını bu yüklemeyle güncelle (önceki sürüm korunur)",
+    "options": [],
+    "accept": "",
+    "required": false,
+    "min": "",
+    "max": "",
+    "review": false
+  },
   "panel-optical-evaluation-11": {
     "id": "panel-optical-evaluation-11",
     "file": "apps/web/app/panel/optical-evaluation.tsx",
@@ -10841,6 +10854,64 @@
     "tag": "ActionButton",
     "type": "ActionButton",
     "label": "Verileri aç",
+    "options": [],
+    "accept": "",
+    "required": false,
+    "min": "",
+    "max": "",
+    "review": false
+  },
+  "panel-result-editor-5x": {
+    "id": "panel-result-editor-5x",
+    "file": "apps/web/app/panel/result-editor.tsx",
+    "tag": "summary",
+    "type": "summary",
+    "label": "Manuel öğrenci / oturum eşleştirme",
+    "options": [],
+    "accept": "",
+    "required": false,
+    "min": "",
+    "max": "",
+    "review": false
+  },
+  "panel-result-editor-6x": {
+    "id": "panel-result-editor-6x",
+    "file": "apps/web/app/panel/result-editor.tsx",
+    "tag": "select",
+    "type": "select",
+    "label": "Seçim alanı",
+    "options": [
+      "Kayıt seçin",
+      " ·  · "
+    ],
+    "accept": "",
+    "required": false,
+    "min": "",
+    "max": "",
+    "review": false
+  },
+  "panel-result-editor-7x": {
+    "id": "panel-result-editor-7x",
+    "file": "apps/web/app/panel/result-editor.tsx",
+    "tag": "select",
+    "type": "select",
+    "label": "Seçim alanı",
+    "options": [
+      "Öğrenci seçin",
+      " ·  · "
+    ],
+    "accept": "",
+    "required": false,
+    "min": "",
+    "max": "",
+    "review": false
+  },
+  "panel-result-editor-8x": {
+    "id": "panel-result-editor-8x",
+    "file": "apps/web/app/panel/result-editor.tsx",
+    "tag": "ActionButton",
+    "type": "ActionButton",
+    "label": "Eşleştirmeyi önizlemeye ekle",
     "options": [],
     "accept": "",
     "required": false,
@@ -14938,6 +15009,32 @@
     "tag": "a",
     "type": "a",
     "label": "Gizlilik bilgisi",
+    "options": [],
+    "accept": "",
+    "required": false,
+    "min": "",
+    "max": "",
+    "review": false
+  },
+  "panel-optical-evaluation-approve-partial": {
+    "id": "panel-optical-evaluation-approve-partial",
+    "file": "apps/web/app/panel/optical-evaluation.tsx",
+    "tag": "input",
+    "type": "checkbox",
+    "label": "Bu satırları dışarıda bırakarak yalnız sağlam kayıtların kaydedilmesini onaylıyorum.",
+    "options": [],
+    "accept": "",
+    "required": false,
+    "min": "",
+    "max": "",
+    "review": false
+  },
+  "panel-optical-evaluation-save-partial": {
+    "id": "panel-optical-evaluation-save-partial",
+    "file": "apps/web/app/panel/optical-evaluation.tsx",
+    "tag": "ActionButton",
+    "type": "ActionButton",
+    "label": "Onaylanan sağlam kayıtları kaydet",
     "options": [],
     "accept": "",
     "required": false,

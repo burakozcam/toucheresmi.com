@@ -1,3 +1,4 @@
+import {synthetic7108Identities} from "./synthetic-optical-identity";
 import test from "node:test";
 import assert from "node:assert/strict";
 import fs from "node:fs";
@@ -7,7 +8,7 @@ import { layout7108 as clientLayout, parseOpticalKeyRows } from "../apps/web/lib
 import { evaluate, scaledScore } from "../apps/web/lib/evaluation";
 import { decodeOptical, layout7108, opticalLayoutSchema, opticalQuestionsSchema, opticalSummary, parseOptical } from "../apps/api/src/optical-core";
 
-const txt=fs.readFileSync(path.join(__dirname,"fixtures/7108-anonymous.txt"),"utf8");
+const txt=synthetic7108Identities(fs.readFileSync(path.join(__dirname,"fixtures/7108-anonymous.txt"),"utf8"));
 const questions=()=>parseOpticalKeyRows(rows);
 const parse=(text=txt,qs=questions())=>parseOptical(text,layout7108,qs,"Örnek Kurum");
 const replace=(line:number,start:number,value:string)=>{const ls=txt.split(/\r?\n/);ls[line]=ls[line].slice(0,start-1)+value+ls[line].slice(start-1+value.length);return ls.join("\r\n");};
@@ -40,7 +41,7 @@ test("7108: yinelenen ve çelişkili oturum birleşir; çelişkili kimlikler ayr
   const first=txt.split(/\r?\n/)[0];
   assert.equal(parse(txt+first+"\r\n").students.length,2);
   assert.equal(parse(replace(0,16,"FARKLI    ")).students.length,2);
-  const conflicted=parse(replace(3,11,"00001"));assert.equal(conflicted.students.length,2);assert.equal(new Set(conflicted.students.map(s=>s.id)).size,2);
+  const conflicted=parse(replace(3,11,"00001"));assert.equal(conflicted.students.length,3);assert.equal(new Set(conflicted.students.map(s=>s.id)).size,3);assert.ok(conflicted.warnings.some(w=>w.includes("manuel eşleştirme")));
   assert.ok(parse(replace(3,11,"     ")).students.some(s=>s.studentNo===""));
   assert.equal(ls.length,4);
 });

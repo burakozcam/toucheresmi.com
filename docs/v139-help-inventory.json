@@ -282,7 +282,7 @@
     },
     {
       "file": "panel/optical-evaluation.tsx",
-      "controls": 20
+      "controls": 23
     },
     {
       "file": "panel/optical-key-editor.tsx",
@@ -358,7 +358,7 @@
     },
     {
       "file": "panel/result-editor.tsx",
-      "controls": 13
+      "controls": 17
     },
     {
       "file": "panel/role-quick-start.tsx",
@@ -509,7 +509,7 @@
       "controls": 1
     }
   ],
-  "total": 1116,
+  "total": 1123,
   "needsLabelReview": [
     "panel-institution-home-1"
   ]

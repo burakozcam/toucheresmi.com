@@ -10,10 +10,10 @@ import type {matchExamAnswers} from './optical-exam-matching';
 import type {Snapshot} from './optical-review';
 export type CpuJob=
  |{kind:'reevaluate';snapshot:Snapshot;questions:OpticalQuestion[];penalty:number}
- |{kind:'readParse';deferOnUnmatched?:boolean;text:string;selected:OpticalLayout;templates:Parameters<typeof evaluationReader>[2];questions:OpticalQuestion[];school:string;options:{missingBooklet?:'A'|'B'|'C'|'D';allowMismatch?:boolean;mergeSessions?:boolean}}
+ |{kind:'readParse';deferOnUnmatched?:boolean;text:string;selected:OpticalLayout;templates:Parameters<typeof evaluationReader>[2];questions:OpticalQuestion[];school:string;options:{institutionId?:string;expectedGrade?:number;missingBooklet?:'A'|'B'|'C'|'D';allowMismatch?:boolean;mergeSessions?:boolean}}
  |{kind:'infer';text:string;templates:Parameters<typeof inferFmt>[1]}
  |{kind:'reader';text:string;selected:OpticalLayout;templates:Parameters<typeof evaluationReader>[2];missingBooklet?:string}
- |{kind:'parse';text:string;layout:OpticalLayout;questions:OpticalQuestion[];school:string;options:{missingBooklet?:'A'|'B'|'C'|'D';allowMismatch?:boolean;mergeSessions?:boolean};encrypt:boolean}
+ |{kind:'parse';text:string;layout:OpticalLayout;questions:OpticalQuestion[];school:string;options:{institutionId?:string;expectedGrade?:number;missingBooklet?:'A'|'B'|'C'|'D';allowMismatch?:boolean;mergeSessions?:boolean};encrypt:boolean}
  |{kind:'match';text:string;layout:OpticalLayout;questions:OpticalQuestion[]}
  |{kind:'summary';data:OpticalData;previous?:OpticalData;replaceKeys:string[];preferIncoming?:boolean;penalty:number};
 // Bounded process-local pool. No Redis, background daemon, permanent queue or DB client.
