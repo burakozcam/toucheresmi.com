@@ -1323,10 +1323,10 @@ app.get(
   requireRole(Role.SUPER_ADMIN),
   async (_request: AuthenticatedRequest, response, next) => {
     try {
-      if(_request.query.page!==undefined){const p=publisherPage(_request.query,true,normalizePublisherName);const [rows,total]=await Promise.all([prisma.publisher.findMany({where:p.where,take:p.take,skip:p.skip,orderBy:[{name:'asc'},{id:'asc'}],select:{id:true,name:true,active:true,description:true,email:true,phone:true,createdAt:true,updatedAt:true}}),prisma.publisher.count({where:p.where})]);response.json({rows,total,page:p.page,pageSize:p.pageSize});return;}
+      if(_request.query.page!==undefined){const p=publisherPage(_request.query,true,normalizePublisherName);const [rows,total]=await Promise.all([prisma.publisher.findMany({where:p.where,take:p.take,skip:p.skip,orderBy:[{name:'asc'},{id:'asc'}],select:{id:true,name:true,active:true,description:true,email:true,phone:true,createdAt:true,updatedAt:true,logo:{select:{updatedAt:true}}}}),prisma.publisher.count({where:p.where})]);response.json({rows,total,page:p.page,pageSize:p.pageSize});return;}
       const publishers = await prisma.publisher.findMany({
         orderBy: { name: "asc" },
-        select: { id: true, name: true, normalizedName: true, active: true, description:true, email:true, phone:true, createdAt: true, updatedAt: true },
+        select: { id: true, name: true, normalizedName: true, active: true, description:true, email:true, phone:true, createdAt: true, updatedAt: true, logo:{select:{updatedAt:true}} },
       });
       response.json([...publishers].sort((left, right) => left.name.localeCompare(right.name, "tr-TR")));
     } catch (error) {

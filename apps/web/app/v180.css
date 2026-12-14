@@ -1,0 +1,229 @@
+/* v1.8.0 — entry, publisher forms, report selection and student page flow. */
+:root[data-theme] .ks-app .login-page:not(:has(.student-panel-v158)){
+ --ks-ink:#eef6ff;--ks-muted:#b9cce5;--ks-blue:#9cceff;--ks-line:#a6d4ff30;--ks-surface:#102d4a;--ks-bg:#0b203b;--ks-raised:#183c60;--ks-blue-soft:#418cd626;
+ --ink:#eef6ff;--muted:#b9cce5;--surface:#102d4a;--canvas:#0b203b;--line:#a6d4ff30;--blue:#9cceff;--navy:#e5f2ff;
+ position:relative;isolation:isolate;min-height:100svh;padding:0 28px;overflow:hidden;color:#eef6ff;
+ background:radial-gradient(ellipse at 84% 34%,#1c5a8959,transparent 49%),radial-gradient(ellipse at 18% 0,#284e7860,transparent 50%),linear-gradient(142deg,#09172c 0%,#0b2340 48%,#0b1a31 100%);
+}
+:root[data-theme=dark] .ks-app .login-page:not(:has(.student-panel-v158)){background:radial-gradient(ellipse at 84% 34%,#16426a59,transparent 49%),radial-gradient(ellipse at 18% 0,#24426850,transparent 50%),linear-gradient(142deg,#050f20,#091c35 48%,#081429)}
+.ks-app .login-sky{position:absolute;z-index:-1;inset:0;overflow:hidden;pointer-events:none;border-radius:inherit}
+.login-fixed-stars{position:absolute;inset:0;background:url('/illustrations/v180/sky.svg') repeat;background-size:1440px 1000px;opacity:.85}
+.login-twinkle-stars i{position:absolute;left:var(--x);top:var(--y);width:var(--size);height:var(--size);border-radius:50%;background:#d9efff;box-shadow:0 0 9px 2px #80c5ff55;opacity:.3;animation:ks-sky-twinkle var(--duration) ease-in-out var(--delay) infinite}
+.login-twinkle-stars i:nth-child(3n):after{content:"";position:absolute;inset:-3px;background:linear-gradient(90deg,transparent,#bde8ff,transparent);height:1px;top:1px;left:-4px;right:-4px}
+.login-shooting-stars i{position:absolute;left:18%;top:8%;width:100px;height:1px;opacity:0;background:linear-gradient(90deg,transparent,#80bfff88,#e7f5ff);border-radius:100%;transform:rotate(31deg);animation:ks-sky-shoot 23s linear 3s infinite}
+.login-shooting-stars i:nth-child(2){left:62%;top:18%;width:80px;animation-duration:31s;animation-delay:12s}
+.login-shooting-stars i:nth-child(3){left:37%;top:45%;width:65px;animation-duration:37s;animation-delay:21s}
+.login-shooting-stars i:nth-child(4){left:77%;top:4%;width:85px;animation-duration:43s;animation-delay:29s}
+@keyframes ks-sky-twinkle{0%,100%{opacity:.2;transform:scale(.8)}48%{opacity:.88;transform:scale(1.15)}65%{opacity:.4}}
+@keyframes ks-sky-shoot{0%,91%{opacity:0;transform:translate3d(-60px,-36px,0) rotate(31deg) scaleX(.5)}92%{opacity:.7}96%{opacity:.45}99%,100%{opacity:0;transform:translate3d(270px,164px,0) rotate(31deg) scaleX(.8)}}
+:root[data-theme] .ks-app .login-page:not(:has(.student-panel-v158)) .auth-header{position:relative;z-index:1;background:transparent;border:0;box-shadow:none;color:#e8f3ff}
+:root[data-theme] .ks-app .login-page:not(:has(.student-panel-v158)) .auth-header :is(.brand,.header-link){color:#e8f3ff}
+.ks-app .login-page:not(:has(.student-panel-v158)) .brand-light{color:#adcbe9}
+.ks-app .login-page:not(:has(.student-panel-v158)) .auth-header .header-actions{gap:18px;min-width:0}
+:root[data-theme] .ks-app .login-page:not(:has(.student-panel-v158)) .auth-header .theme-toggle{background:#b6dfff12;border:1px solid #b6dfff30;color:#dbedff}
+:root[data-theme] .ks-app .login-page:not(:has(.student-panel-v158)) .auth-layout{position:relative;isolation:isolate;gap:0;background:linear-gradient(120deg,#a1caff0b,#0b2a4c12 45%,#8ecfff08);border:1px solid #b3d8ff29;box-shadow:0 30px 90px #01091545,inset 0 1px #e8f6ff17;border-radius:26px;overflow:hidden}
+:root[data-theme] .ks-app .login-page:not(:has(.student-panel-v158)) .login-card{position:relative;isolation:isolate;background:transparent;color:#eaf4ff;padding:30px;gap:22px 28px;border:0;box-shadow:none}
+:root[data-theme] .ks-app .login-page:not(:has(.student-panel-v158)) .login-card>h2{font-size:27px;font-weight:650;letter-spacing:-.7px;color:#f1f7ff}
+:root[data-theme] .ks-app .login-page:not(:has(.student-panel-v158)) .login-type{position:relative;isolation:isolate;overflow:hidden;min-height:58px;padding:14px 13px;border:1px solid #abd6ff36;border-radius:13px;color:#e7f3ff;background:linear-gradient(118deg,#c5e7ff14,#3c7bb115 48%,#173d6559);box-shadow:inset 0 1px #ffffff20,inset 0 -1px #aad5ff0a,0 6px 18px #000b211c;backdrop-filter:blur(8px);transition:background .2s,border-color .2s,box-shadow .2s}
+/* Masked conic highlight travels along the border without covering content. */
+@property --ks-glass-angle{syntax:'<angle>';initial-value:0deg;inherits:false}
+.ks-app .login-page:not(:has(.student-panel-v158)) .login-type:before{content:"";position:absolute;inset:0;border-radius:inherit;padding:1px;pointer-events:none;background:conic-gradient(from var(--ks-glass-angle),transparent 0deg 265deg,#9edcff15 287deg,#c7eeffb3 311deg,transparent 335deg);mask:linear-gradient(#fff 0 0) content-box,linear-gradient(#fff 0 0);mask-composite:exclude;animation:ks-glass-orbit 11s linear infinite;opacity:.55}
+.ks-app .login-page:not(:has(.student-panel-v158)) .login-type:nth-child(2):before{animation-delay:-3s;animation-duration:13s}.ks-app .login-page:not(:has(.student-panel-v158)) .login-type:nth-child(3):before{animation-delay:-7s;animation-duration:14s}.ks-app .login-page:not(:has(.student-panel-v158)) .login-type:nth-child(4):before{animation-delay:-2s;animation-duration:12s}.ks-app .login-page:not(:has(.student-panel-v158)) .login-type:nth-child(5):before{animation-delay:-9s;animation-duration:15s}.ks-app .login-page:not(:has(.student-panel-v158)) .login-type:nth-child(6):before{animation-delay:-5s;animation-duration:16s}
+@keyframes ks-glass-orbit{to{--ks-glass-angle:360deg}}
+:root[data-theme] .ks-app .login-page:not(:has(.student-panel-v158)) .login-type:is(:hover,:focus-visible){background:linear-gradient(118deg,#c7ebff26,#3b83c62b 48%,#2c659b3b);border-color:#b3dfff80;box-shadow:inset 0 1px #ffffff30,0 7px 24px #020c252b}
+.ks-app .login-page:not(:has(.student-panel-v158)) .login-type:is(:hover,:focus-visible):before{opacity:1}
+:root[data-theme] .ks-app .login-page:not(:has(.student-panel-v158)) .login-type.active{border-color:#a8d9ffc4;background:linear-gradient(110deg,#6ab6fa3d,#3287cf29 55%,#163d63a6);box-shadow:inset 3px 0 #a5deff,inset 0 1px #ffffff35,0 0 23px #4c9ce61a}
+.ks-app .login-page:not(:has(.student-panel-v158)) .login-type-icon{color:#b2dfff}.ks-app .login-page:not(:has(.student-panel-v158)) .login-type-arrow{color:#8eb4d9}
+.ks-app .login-page:not(:has(.student-panel-v158)) .login-type:focus-visible{outline:2px solid #cceaff;outline-offset:4px}
+:root[data-theme] .ks-app .login-page:not(:has(.student-panel-v158)) .login-form-area{align-self:stretch;padding:20px 16px;scrollbar-color:#81b9df66 transparent;border:1px solid #c4e6ff24;border-radius:18px;background:linear-gradient(145deg,#acd8ff0e,#122c4929);box-shadow:inset 0 1px #ebf6ff0c}
+.ks-app .login-page:not(:has(.student-panel-v158)) .login-form-area :is(label,h3){color:#eaf4ff}
+.ks-app .login-page:not(:has(.student-panel-v158)) .login-form-area :is(p,.field-help,.login-help,small){color:#bdd0e7}
+.ks-app .login-page:not(:has(.student-panel-v158)) .login-form-area :is(a,.text-link,.auth-switch){color:#b2dfff}
+.ks-app .login-page:not(:has(.student-panel-v158)) .login-form-prompt{min-height:300px;gap:15px}
+.ks-app .login-page:not(:has(.student-panel-v158)) .login-form-prompt>.ui-icon{width:36px;height:36px;color:#addaff;padding:14px;box-sizing:content-box;border:1px solid #b5ddff30;border-radius:17px;background:linear-gradient(135deg,#b1ddff18,#366b9a18)}
+:root[data-theme] .ks-app .login-page:not(:has(.student-panel-v158)) :is(.input-wrap,.password-field,.institution-address){background:#05172e80;border:1px solid #a9d8ff42;border-radius:11px;box-shadow:inset 0 1px 6px #000b2120;transition:border-color .18s,box-shadow .18s}
+:root[data-theme] .ks-app .login-page:not(:has(.student-panel-v158)) .login-form-area :is(input:not([type=checkbox]):not([type=hidden]),select,textarea){background:#061b33a6;color:#eaf4ff;border:1px solid #a9d8ff42;border-radius:10px;caret-color:#c6ebff}
+:root[data-theme] .ks-app .login-page:not(:has(.student-panel-v158)) :is(.input-wrap,.password-field,.institution-address) input{background:transparent;color:#eaf4ff}
+.ks-app .login-page:not(:has(.student-panel-v158)) .login-form-area input::placeholder{color:#99b2d0;opacity:1}
+:root[data-theme] .ks-app .login-page:not(:has(.student-panel-v158)) :is(.input-wrap,.password-field,.institution-address):focus-within{border-color:#9bd9ff;outline:2px solid #91ccff75;outline-offset:2px;box-shadow:0 0 18px #5ab5ff22,inset 0 1px #c1e6ff10}
+:root[data-theme] .ks-app .login-page:not(:has(.student-panel-v158)) .login-form-area :is(input,select,textarea):focus-visible{outline:2px solid #9bd9ff;outline-offset:2px;box-shadow:0 0 16px #5ab5ff22}
+:root[data-theme] .ks-app .login-page:not(:has(.student-panel-v158)) :is(.input-wrap,.institution-address):has(input:not(:placeholder-shown)):focus-within{box-shadow:0 0 23px #5ab5ff38}
+:root[data-theme] .ks-app .login-page:not(:has(.student-panel-v158)) :is(input,select,textarea)[aria-invalid=true],:root[data-theme] .ks-app .login-page:not(:has(.student-panel-v158)) input:user-invalid{border-color:#ff9d8e;outline-color:#ff9d8e}
+.ks-app .login-page:not(:has(.student-panel-v158)) .institution-address>span{color:#badfff;text-shadow:0 0 12px #64bbff80;background:linear-gradient(90deg,transparent,#5eacff10);padding-block:13px}
+:root[data-theme] .ks-app .login-page:not(:has(.student-panel-v158)) button.institution-legacy{color:#b0cce9}
+.ks-app .login-page:not(:has(.student-panel-v158)) input:-webkit-autofill{-webkit-text-fill-color:#eff8ff;box-shadow:0 0 0 100px #142f4d inset!important;caret-color:#e8f5ff}
+:root[data-theme] .ks-app .login-page:not(:has(.student-panel-v158)) .login-form-area .button-navy{color:#fff;background:linear-gradient(115deg,#2469aa,#1b528b);border:1px solid #96d0ff66;box-shadow:inset 0 1px #d4eeff30,0 5px 15px #020e2233}
+:root[data-theme] .ks-app .login-page:not(:has(.student-panel-v158)) :is(.student-entry-methods button,.button-quiet){background:#2f629b21;border:1px solid #b5dfff35;color:#c9e8ff}
+:root[data-theme] .ks-app .login-page:not(:has(.student-panel-v158)) .student-entry-methods button[aria-pressed=true]{background:#69b5f231;border-color:#a8dcff;color:#eef8ff}
+:root[data-theme] .ks-app .login-page:not(:has(.student-panel-v158)) .login-message.message-error,:root[data-theme] .ks-app .login-page:not(:has(.student-panel-v158)) .notice.error{background:#652e253d;color:#ffd5ca;border:1px solid #e6a39950;border-radius:10px;padding:12px}
+:root[data-theme] .ks-app .login-page:not(:has(.student-panel-v158)) .login-message.message-success{color:#b7e9d7;background:#1a54464a}
+:root[data-theme] .ks-app .login-page:not(:has(.student-panel-v158)) .login-visual-featured{background:transparent;padding:34px 28px;gap:25px;border:0;box-shadow:none}
+.ks-app .login-page:not(:has(.student-panel-v158)) .login-visual-featured:after{inset:15% -25% -25%;background:radial-gradient(ellipse at 50% 48%,#4a9fe833,transparent 63%);border:0}
+.ks-app .login-page:not(:has(.student-panel-v158)) .login-watermark{opacity:.035}
+.ks-app .login-page:not(:has(.student-panel-v158)) .login-visual-copy h2{font-weight:650;font-size:clamp(25px,2.5vw,36px);letter-spacing:-.7px}
+.ks-app .login-page:not(:has(.student-panel-v158)) .login-visual-copy p{color:#c4d9ef}
+.ks-app .login-page:not(:has(.student-panel-v158)) .login-art-stack{border:1px solid #b8deff2d;border-radius:30px;background:linear-gradient(140deg,#c4e6ff18,#7abfff06 50%,#27649424);box-shadow:inset 0 1px #e0f3ff35,inset 0 -1px #9fd7ff12,0 22px 45px #020d252e;transform:rotate(-2deg);max-width:500px}
+.ks-app .login-page:not(:has(.student-panel-v158)) .login-art-stack img{padding:14px;transform:rotate(2deg);filter:drop-shadow(0 12px 18px #041a3433)}
+.ks-app .login-page:not(:has(.student-panel-v158)) .auth-footer{position:relative;margin:0;color:#9fb9d8;background:transparent;border:0}
+.ks-app .login-page:not(:has(.student-panel-v158)) .auth-footer .version-badge{color:#c0ddf7;border-color:#c7e7ff28;background:#b1dfff0e}
+.ks-app .login-mfa-page>.mfa-login{position:relative}
+/* Existing lock/timing stays intact; only its surfaces and text change. */
+:root[data-theme] .ks-app :is(.panel-session-screen,.student-entry-transition){background:radial-gradient(ellipse at 65% 20%,#235b87,#0c2543 55%,#09172c);color:#e8f4ff}
+:root[data-theme] .ks-app .panel-session-gate{background:linear-gradient(145deg,#e7f5ffef,#cce4f5e6);color:#173959;border:1px solid #c1e4ff80;border-radius:24px;box-shadow:0 22px 70px #010b2445,inset 0 1px #fff9}
+:root[data-theme] .ks-app .panel-session-gate :is(p,.session-demo,.session-greeting,.session-time-greeting){color:#21496e}
+:root[data-theme] .ks-app .panel-session-gate>.security-lock{color:#1f517b;filter:drop-shadow(0 0 14px #51adff55)}
+/* Results: filters share the first row, report designs use the full next row. */
+.ks-app .exam-results-desk .report-workspace{grid-template-columns:repeat(2,minmax(0,1fr));align-items:start;gap:20px}
+.ks-app .exam-results-desk .report-workspace>.report-options{grid-column:1/-1}
+.ks-app .exam-results-desk .report-options>fieldset{min-width:0}
+.ks-app .report-type-choice{padding:18px;min-width:0}
+.ks-app .report-template-thumbnails{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:20px;overflow:visible;align-items:stretch}
+.ks-app .report-template-thumbnails>article{display:flex;flex-direction:column;min-width:0;max-width:none;width:auto;padding:14px;border:1px solid var(--ks-line);border-radius:16px;background:var(--ks-surface)}
+.ks-app .report-template-thumbnails>article[data-selected=true]{border-color:var(--ks-blue);box-shadow:inset 0 0 0 1px var(--ks-blue);background:var(--ks-blue-soft)}
+.ks-app .report-template-thumbnails>article>button:first-child{display:grid;gap:12px;width:100%;max-width:none;min-width:0;padding:0;border:0;border-radius:6px;background:transparent;box-shadow:none}
+.ks-app .report-template-thumbnails img{width:100%;height:auto;max-height:330px;aspect-ratio:460/650;object-fit:contain;object-position:top;border:1px solid var(--ks-line);background:#fff;border-radius:6px}
+.ks-app .report-template-thumbnails button strong{font-size:15px;line-height:1.5;word-break:normal;overflow-wrap:normal;hyphens:none;text-align:left}
+.ks-app .report-template-thumbnails small{font-size:12px;text-align:left;color:var(--ks-blue)}
+.ks-app .report-template-thumbnails p{font-size:13px;line-height:1.6;word-break:normal;overflow-wrap:normal;margin:12px 0 18px}
+.ks-app .report-template-thumbnails>article>.button{margin-top:auto;width:100%;max-width:none;white-space:normal;word-break:normal;overflow-wrap:normal;padding:10px;font-size:13px}
+.ks-app .report-type-choice>summary{overflow-wrap:normal;color:var(--ks-blue)}
+/* Publisher editing has explicit fields and a shared action row. */
+.ks-app .publisher-management .publisher-grid{display:block}
+.ks-app .publisher-management .publisher-item{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:start;gap:16px;padding:20px;min-width:0}
+.publisher-management .publisher-item-identity{display:flex;align-items:center;gap:14px;min-width:0}
+.publisher-management .publisher-item-logo{width:72px;height:48px;flex:0 0 72px;background:var(--ks-raised);border-radius:8px;overflow:hidden}
+.publisher-management .publisher-item-logo img{width:100%;height:100%;object-fit:contain}
+.publisher-management .publisher-item-logo .publisher-logo-fallback{font-size:12px}
+.publisher-management .publisher-state{justify-self:end;padding:5px 10px;border:1px solid var(--ks-line);border-radius:20px;font-size:12px;background:var(--ks-raised);white-space:nowrap}
+.publisher-management .publisher-state[data-active=true]{color:var(--ks-teal);background:var(--ks-teal-soft)}
+.ks-app .publisher-management .publisher-inline-edit{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));align-items:start;gap:16px;width:100%;min-width:0}
+.publisher-management .publisher-inline-edit label{display:grid;gap:7px;font-size:13px;min-width:0;margin:0}
+.publisher-management .publisher-field-wide,.publisher-management .publisher-logo-field,.publisher-management .publisher-edit-actions{grid-column:1/-1}
+.publisher-management .publisher-inline-edit :is(input,textarea){width:100%;min-width:0;margin:0;box-sizing:border-box}
+.publisher-management .publisher-inline-edit textarea{min-height:94px;resize:vertical}
+.publisher-management :is(.publisher-edit-actions,.publisher-logo-actions,.publisher-admin-actions){display:flex;align-items:center;flex-wrap:wrap;gap:10px}
+.publisher-management .publisher-admin-actions{grid-column:1/-1;justify-content:flex-end}
+.publisher-management .publisher-item>.notice{grid-column:1/-1}
+.publisher-management .publisher-create-dialog{width:min(620px,calc(100vw - 28px));max-height:90svh;overflow:auto}
+.publisher-management .publisher-form{max-width:none;min-width:0}
+.publisher-field-label{display:block;font-size:13px;font-weight:650;margin-bottom:8px}
+.publisher-logo-drop{display:grid;grid-template-columns:100px minmax(0,1fr);align-items:center;gap:8px 16px;min-width:0;padding:16px;border:1px dashed var(--ks-line);border-radius:12px;background:var(--ks-raised)}
+.publisher-logo-drop[data-dragging=true]{border-color:var(--ks-blue);background:var(--ks-blue-soft)}
+.publisher-logo-drop .publisher-logo-preview,.publisher-logo-empty{grid-row:1/4;width:100px;height:76px;max-width:100%;object-fit:contain;background:var(--ks-surface);border:1px solid var(--ks-line);border-radius:8px;padding:5px;box-sizing:border-box}
+.publisher-logo-drop .publisher-logo-preview img{width:100%;height:100%;object-fit:contain}
+.publisher-logo-empty{display:grid;place-items:center;text-align:center;font-size:11px;color:var(--ks-muted)}
+.publisher-logo-drop label{cursor:pointer;color:var(--ks-blue);font-size:13px;font-weight:650}
+.publisher-logo-drop input[type=file]{width:100%;max-width:100%;min-width:0;font-size:12px;padding:4px}
+.publisher-logo-drop small{color:var(--ks-muted);font-size:11px}
+.publisher-logo-actions{margin-top:10px}
+/* Keep the selector column even for institutions with an existing account. */
+.ks-app .ks-institution-record{display:grid;grid-template-columns:24px 52px minmax(0,1fr) minmax(140px,190px) auto;align-items:center;gap:14px;min-height:100px}
+.ks-record-selection{display:grid;place-items:center;width:24px;min-width:24px}
+.ks-record-selection input{margin:0;width:18px;height:18px}
+.ks-app .ks-institution-record>.ks-record-avatar{display:grid;width:52px;height:52px;min-width:0;margin:0}
+.ks-app .ks-institution-record>.ks-record-copy{min-width:0;grid-column:auto;grid-row:auto}
+.ks-app .ks-institution-record>.ks-record-status{display:flex;flex-wrap:wrap;gap:5px;min-width:0;align-items:center}
+.ks-app .ks-institution-record>.ks-record-status>small{flex-basis:100%}
+.ks-app .ks-institution-record>button{margin:0;white-space:normal}
+/* The student shell participates in document layout, including its footer. */
+.ks-app .student-panel-v158{position:relative;inset:auto;z-index:auto;display:grid;grid-template-columns:240px minmax(0,1fr);grid-template-rows:auto 1fr auto;min-height:100svh;width:100%;max-width:none;overflow:visible;margin:0;background:var(--canvas)}
+.ks-app .student-panel-v158>header{position:relative;top:auto;grid-column:1/-1;display:flex;align-items:center;flex-wrap:wrap;gap:12px;min-height:72px;height:auto;padding:12px 22px;z-index:3;box-sizing:border-box}
+.ks-app .student-panel-v158>header>strong{flex:1;min-width:0}
+.ks-app .student-panel-v158>header>.button{flex:0 0 auto}
+.ks-app .student-panel-v158 .student-sidebar{position:sticky;inset:auto;top:12px;grid-column:1;grid-row:2/4;width:auto;min-height:0;height:auto;max-height:calc(100svh - 24px);align-self:start;overflow:auto;box-sizing:border-box;border-radius:0 0 18px 0;transform:none}
+.ks-app .student-panel-v158 .student-panel-content{grid-column:2;grid-row:2;margin:0;min-width:0;max-width:none;padding:24px 30px}
+.ks-app .student-panel-v158 .student-panel-footer{position:static;grid-column:2;grid-row:3;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:14px;margin:0 30px;padding:20px 0;border-top:1px solid var(--ks-line);color:var(--ks-muted);font-size:12px;background:transparent}
+.ks-app .footer-consent-link{position:static;border:1px solid var(--ks-line);border-radius:8px;padding:8px 12px;background:var(--ks-raised);color:var(--ks-ink);font:inherit;font-size:12px;line-height:1.4;cursor:pointer}
+.ks-app .footer-consent-link:hover{border-color:var(--ks-blue);color:var(--ks-blue)}
+.ks-app .footer-consent-link:focus-visible{outline:2px solid var(--ks-blue);outline-offset:3px}
+.ks-app .student-panel-v158 .student-school-logo{display:flex;align-items:center;justify-content:center;width:100%;height:94px;max-width:190px;padding:12px;background:#fff;border-radius:12px;box-sizing:border-box}
+.ks-app .student-panel-v158 .student-school-logo img{width:100%;height:100%;max-width:100%;max-height:100%;object-fit:contain}
+.ks-app .student-panel-v158 .student-school-logo>span{display:grid;place-items:center;width:100%;height:100%}
+.ks-app .student-panel-v158 .student-workspace{margin:0}
+.ks-app .student-panel-v158 .student-workspace .assistant-v169>.assistant-v172{min-height:360px;padding:24px}
+.ks-app .student-panel-v158 .student-workspace .assistant-v169>.assistant-v172[data-conversation=true]{height:auto;min-height:0;overflow:visible}
+.ks-app .student-panel-v158 .student-workspace .assistant-v169 .assistant-v172 .assistant-conversation{flex:0 1 auto;max-height:440px;min-height:0;width:100%;overflow:auto}
+.ks-app .student-panel-v158 .assistant-v172 .assistant-surface-heading{display:flex;flex-wrap:wrap;padding-right:0;gap:12px;min-width:0}
+.ks-app .student-panel-v158 .assistant-v172 .assistant-toolbar{position:static;display:flex;flex-wrap:wrap;gap:10px;min-width:0;margin-left:auto}
+.ks-app .student-panel-v158 .assistant-v172 .assistant-toolbar .assistant-clear{position:static;margin:0;max-width:none;width:auto}
+.ks-app .student-panel-v158 .student-notices{margin:20px 0 0}
+/* Public/login wrappers yield to the full student shell after entry. */
+.ks-app :is(.student-login-page,.login-page):has(.student-panel-v158){display:block;min-height:100svh;max-width:none;width:100%;padding:0;margin:0;overflow:visible;background:var(--canvas)}
+.ks-app :is(.student-login-page,.login-page):has(.student-panel-v158)>:is(.site-footer,.auth-footer,.auth-header,.login-sky){display:none}
+.ks-app :is(.student-login-page,.login-page):has(.student-panel-v158) :is(.student-entry-layout,.public-results-card,.auth-layout,.login-card){display:block;max-width:none;width:100%;height:auto;max-height:none;min-height:0;border:0;border-radius:0;box-shadow:none;background:transparent;padding:0;margin:0;overflow:visible}
+.ks-app .login-page:has(.student-panel-v158) .login-form-area{display:block;grid-column:auto;border:0;background:transparent;padding:0;overflow:visible}
+.ks-app .login-page:has(.student-panel-v158) .login-form-area>.login-help{display:none}
+@media(max-width:1100px){
+ .ks-app .exam-results-desk .report-workspace{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .ks-app .ks-institution-record{grid-template-columns:24px 48px minmax(0,1fr) 145px;gap:10px}
+ .ks-app .ks-institution-record>button{grid-column:3/5;justify-self:end;width:auto}
+}
+@media(max-width:760px){
+ :root[data-theme] .ks-app .login-page{padding:0 14px}
+ :root[data-theme] .ks-app .login-page .auth-header{padding:12px 2px;height:auto;min-height:68px;gap:10px}
+ .ks-app .login-page .auth-header .header-actions{gap:10px}.ks-app .login-page .header-link{font-size:12px}
+ :root[data-theme] .ks-app .login-page .auth-layout{height:auto;min-height:0;max-height:none;overflow:visible}
+ :root[data-theme] .ks-app .login-page .login-card{padding:24px 18px}
+ .ks-app .login-page .login-types{gap:10px}
+ :root[data-theme] .ks-app .login-page .login-type{min-height:56px;backdrop-filter:none}
+ :root[data-theme] .ks-app .login-page .login-form-area{padding:18px 14px;overflow:visible}
+ :root[data-theme] .ks-app .login-page .login-visual-featured{display:flex;min-height:0;gap:18px;padding:12px 24px 28px}
+ .ks-app .login-page .login-art-stack{width:min(100%,340px);border-radius:24px}
+ .ks-app .login-page .login-visual-copy h2{font-size:24px}.ks-app .login-page .login-visual-copy p{font-size:13px;min-height:42px}
+ .ks-app .login-page .auth-footer{padding:18px 0}.login-fixed-stars{background-size:1000px auto}.login-shooting-stars i:nth-child(n+3){display:none}
+ .login-twinkle-stars i:nth-child(2n){display:none}
+ .ks-app .exam-results-desk .report-workspace{grid-template-columns:minmax(0,1fr)}
+ .ks-app .report-template-thumbnails{gap:16px;grid-template-columns:repeat(auto-fit,minmax(min(100%,205px),1fr))}
+ .ks-app .publisher-management .publisher-item{padding:16px;gap:12px}
+ .ks-app .publisher-management .publisher-inline-edit{grid-template-columns:minmax(0,1fr)}
+ .publisher-logo-drop{grid-template-columns:minmax(0,1fr)}
+ .publisher-logo-drop .publisher-logo-preview,.publisher-logo-empty{grid-row:auto;width:120px;height:80px}
+ .ks-app .student-panel-v158{grid-template-columns:minmax(0,1fr)}
+ .ks-app .student-panel-v158>header{padding:10px 12px;gap:8px}
+ .ks-app .student-panel-v158>header strong{font-size:13px;gap:5px}
+ .ks-app .student-panel-v158>header strong small{display:none}
+ .ks-app .student-panel-v158>header .button{padding:9px;min-height:40px}
+ .ks-app .student-panel-v158 .student-panel-content{grid-column:1;padding:18px 14px}
+ .ks-app .student-panel-v158 .student-panel-footer{grid-column:1;margin:0 14px}
+ .ks-app .student-panel-v158 .student-sidebar{display:none;position:relative;top:auto;grid-column:1;grid-row:2;width:100%;max-height:none;overflow:visible;border-radius:0}
+ .ks-app .student-panel-v158[data-menu-open=true] .student-sidebar{display:block}
+ .ks-app .student-panel-v158[data-menu-open=true] .student-panel-content{grid-row:3}
+ .ks-app .student-panel-v158[data-menu-open=true] .student-panel-footer{grid-row:4}
+ .ks-app .student-panel-v158 .student-menu-shade{display:none}
+ .ks-app .student-panel-v158 .student-workspace .assistant-v169>.assistant-v172{padding:18px 14px;min-height:320px}
+ .ks-app .student-panel-v158 .assistant-v172 .assistant-toolbar{flex-basis:100%;justify-content:flex-end;margin:0}
+}
+@media(max-width:650px){
+ .ks-app .ks-institution-record{grid-template-columns:24px 44px minmax(0,1fr);gap:10px}
+ .ks-app .ks-institution-record>.ks-record-avatar{display:grid;width:44px;height:44px;grid-column:2;grid-row:1}
+ .ks-app .ks-institution-record>.ks-record-selection{grid-column:1;grid-row:1}
+ .ks-app .ks-institution-record>.ks-record-copy{grid-column:3;grid-row:1}
+ .ks-app .ks-institution-record>.ks-record-status{grid-column:3;grid-row:2}
+ .ks-app .ks-institution-record>button{grid-column:3;justify-self:start;width:auto}
+}
+@media(prefers-reduced-motion:reduce){
+ .ks-app .login-page .login-type:before{animation:none!important}
+ .login-twinkle-stars i,.login-shooting-stars i{animation:none}
+ .login-shooting-stars{display:none}.login-twinkle-stars i{opacity:.5}
+ .ks-app .login-page :is(.login-type,.login-art-stack img,.input-wrap,.institution-address){transition:none!important}
+}
+.ks-app:has(.footer-consent-link)>.cookie-preference-link{display:none}
+.ks-app .student-panel-v158 .student-workspace .assistant-v169>.assistant-v172{height:auto;overflow:visible}
+.ks-app .student-panel-v158 .student-workspace .assistant-v169 .assistant-v172 .assistant-surface-heading{height:auto;max-height:none;min-height:64px;flex-basis:auto;padding:12px 0}
+.ks-app .student-panel-v158 .student-workspace .assistant-v169 .assistant-v172 .assistant-conversation{padding:18px 0}
+.ks-app .student-panel-v158 .student-workspace .assistant-v169 .assistant-v172 .assistant-footer{padding:12px 0 0}
+.ks-app .student-panel-v158 .student-workspace .assistant-empty{min-height:0;padding:10px 0}
+.ks-app .login-mfa-page .mfa-card{width:min(100%,540px);max-width:540px;margin:24px auto;padding:28px;min-width:0;box-sizing:border-box;border:1px solid #b6dfff40;border-radius:22px;background:linear-gradient(140deg,#204c70a6,#0b233ec7);color:#edf6ff;box-shadow:inset 0 1px #ffffff20,0 24px 70px #010a2338}
+.ks-app .login-mfa-page .mfa-card :is(h1,p,label){color:#e5f1ff}
+.ks-app .login-mfa-page .mfa-card input{width:100%;min-width:0;padding:12px;border:1px solid #badfff66;border-radius:9px;background:#071a31;color:#eef8ff}
+.ks-app .login-mfa-page .mfa-card input[type=checkbox]{width:auto}
+@media(max-width:760px){.ks-app .student-panel-v158 .student-workspace .assistant-v169 .assistant-v172 .assistant-surface-heading{padding-block:8px}}
+.publisher-management .publisher-item>.publisher-state{width:auto}
+.publisher-management .publisher-item:has(.publisher-inline-edit)>.publisher-inline-edit{grid-column:1/-1;grid-row:2}
+.publisher-management .publisher-item:has(.publisher-inline-edit)>.publisher-state{grid-column:2;grid-row:1}
+/* A fallback consent trigger also follows page flow when no footer supplies one. */
+.ks-app>.cookie-preference-link{position:static;inset:auto;display:block;width:max-content;max-width:calc(100% - 28px);box-sizing:border-box;margin:12px auto 16px;padding:8px 12px;border:1px solid var(--ks-line);border-radius:8px;background:var(--ks-raised);color:var(--ks-ink);font:inherit;font-size:12px;line-height:1.4;text-decoration:none;cursor:pointer}
+.ks-app:has(.footer-consent-link)>.cookie-preference-link{display:none}
+:root[data-theme] .ks-app .login-page:not(:has(.student-panel-v158)) .auth-footer{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px;padding:12px 0;margin:0}
+:root[data-theme] .ks-app .login-page .auth-footer .footer-consent-link{font-size:11px;color:#c1ddf7;background:#a6cfff0c;border-color:#a6d4ff30;text-decoration:none}
+:root[data-theme] .ks-app .site-footer .footer-consent-link{color:#dce7f7;border-color:#a6d4ff40;background:#ffffff08;text-decoration:none}

@@ -1,5 +1,7 @@
 "use client";
 import LoginVisual from '../login-visual';
+import LoginSky from '../login-sky';
+import ConsentPreferences from '../consent-preferences';
 import StudentPortal from '../student-portal';
 import InstitutionLoginField from '../institution-login-field';
 import {institutionLoginAddress,institutionSignInLocal,institutionSignInAddress} from '../../../api/lib/institution-login';
@@ -169,13 +171,13 @@ export default function LoginPage() {
   }
 
   const transitioning=!registering&&(submitting||success&&!!destination);
-  if(mfa)return <main className="auth-page"><header className="auth-header"><Link className="brand" href="/"><BrandMark/>Kurumsal Sınav</Link><ThemeToggle/></header><MfaLogin {...mfa} onCancel={()=>setMfa(null)} onComplete={result=>{sessionStorage.setItem("kurumsal-auth-token",result.token);sessionStorage.setItem("kurumsal-auth-user",JSON.stringify(result.user));setSuccess(true);setMfa(null);setDestination("/panel");}}/></main>;
+  if(mfa)return <main className="auth-page login-page login-mfa-page"><LoginSky/><header className="auth-header"><Link className="brand" href="/"><BrandMark/>Kurumsal Sınav</Link><ThemeToggle/></header><MfaLogin {...mfa} onCancel={()=>setMfa(null)} onComplete={result=>{sessionStorage.setItem("kurumsal-auth-token",result.token);sessionStorage.setItem("kurumsal-auth-user",JSON.stringify(result.user));setSuccess(true);setMfa(null);setDestination("/panel");}}/></main>;
 
   return (
     <>
     {transitioning&&<div className="panel-session-screen login-session-overlay"><SessionGate verified={false} message={success?"Panel hazırlanıyor…":"Giriş doğrulanıyor…"}/></div>}
     <main className="auth-page login-page" inert={transitioning} aria-hidden={transitioning||undefined}>
-      <div className="login-ambient" aria-hidden="true"><span className="login-ambient-one" /><span className="login-ambient-two" /><span className="login-ambient-three" /></div>
+      <LoginSky/>
       <header className="auth-header">
         <Link className="brand" href={homeHref}><BrandMark/><span>kurumsal<span className="brand-light">sinav.com</span></span></Link>
         <div className="header-actions"><ThemeToggle /><Link className="header-link" href="/"><UiIcon name="arrow-left"/> Ana sayfa</Link></div>
@@ -217,7 +219,7 @@ export default function LoginPage() {
         </section>
         <LoginVisual type={previewType??selectedType} featured/>
       </section>
-      <footer className="auth-footer">© 2026 kurumsalsinav.com · <ReleaseMark/></footer>
+      <footer className="auth-footer"><span>© 2026 kurumsalsinav.com · <ReleaseMark/></span><ConsentPreferences/></footer>
     </main>
     </>
   );

@@ -1,3 +1,4 @@
+import {plainText} from "./plain-text";
 import {clearSessionViews} from './session-view-cache';
 import { API_URL } from "./api";
 export class OpticalRequestError extends Error {
@@ -21,7 +22,7 @@ export async function opticalRequest(token:string,path:string,init:RequestInit={
   if(!response.ok){
     if([401,403].includes(response.status))clearSessionViews(token);
     const fallback=response.status===413?"Dosya veya istek boyutu sınırı aşıldı.":[408,504].includes(response.status)?"İşlem zaman aşımına uğradı.":response.status>=500?(path==="/evaluate"?"Değerlendirme sırasında sunucu hatası oluştu. Dosya listesini kontrol edin.":"Sunucu isteği tamamlayamadı. Lütfen yeniden deneyin."):`İstek tamamlanamadı (HTTP ${response.status}).`;
-    throw new OpticalRequestError(typeof data?.error==="string"?data.error:fallback,response.status);
+    throw new OpticalRequestError(typeof data?.error==="string"?plainText(data.error):fallback,response.status);
   }
   if(data===null)throw new OpticalRequestError("Sunucudan geçerli bir yanıt alınamadı. Dosya listesini yenileyin.",response.status);
   return data;

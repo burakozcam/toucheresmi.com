@@ -358,7 +358,7 @@ for(const endpoint of ["preview","evaluate"]){
     if(input.fileIds){try{archived=await readArchivedTxts(req.user!,input.fileIds);}catch(error){if(error instanceof SecurityError)throw error;if(error instanceof Prisma.PrismaClientKnownRequestError&&["P2021","P2022"].includes(error.code)){res.status(503).json({error:"TXT arşivi migration’ı henüz uygulanmamış: 20261111010000_optical_txt_archive."});return;}res.status(400).json({error:(error as Error).message});return;}}
     const files=archived.length?archived.map(item=>item.file):req.file?[req.file]:Object.values(req.files??{}).flat() as Express.Multer.File[];
     if(!files.length||files.some(file=>!file.buffer.length||!/\.txt$/i.test(file.originalname))){res.status(400).json({error:"En fazla 2 MB boyutunda bir TXT dosyası seçin."});return;}
-    const school=await prisma.school.findFirst({where:{id:input.schoolId,active:true,...scope(req)},select:{id:true,name:true,city:true,district:true,code:true,activeAcademicYear:true}});
+    const school=await prisma.school.findFirst({where:{id:input.schoolId,active:true,...scope(req)},select:{id:true,name:true,city:true,district:true,activeAcademicYear:true}});
     if(!school){res.status(403).json({error:"Bu kurum için yükleme yetkiniz yok veya kurum etkin değil."});return;}
     const academicYear=school.activeAcademicYear??currentAcademicYear();
     const [template,key]=await Promise.all([evaluationTemplate(input.templateId,req),prisma.opticalKey.findFirst({where:{id:input.keyId,...evaluationKeyWhere(school.id)},include:{publication:{select:{examName:true,grade:true,publisherId:true}}}})]);
@@ -382,7 +382,6 @@ for(const endpoint of ["preview","evaluate"]){
     const uploadChecksum=checksum(decoded+"\nmerge:"+input.mergeSessions+"\nbook:"+(input.missingBooklet??""));
     const duplicateItem=await prisma.opticalResult.findFirst({where:{schoolId:school.id,academicYear,keyId:key.id,templateId:template.id,uploadChecksum},select:{id:true}});
     const [duplicate]=await withResultSnapshots(prisma,duplicateItem?[duplicateItem]:[]);
-    if(school.code&&data.students.some(student=>student.schoolCode?.trim()&&student.schoolCode.trim()!==school.code!.trim()))throw new SecurityError(422,'TXT okul kodu seçilen kurumun kayıtlı koduyla çelişiyor. Kurum seçimini ve kaynak dosyayı kontrol edin.');
     const previousRows=await withResultSnapshots(prisma,await prisma.opticalResult.findMany({where:{schoolId:school.id,academicYear,keyId:key.id,nextRevision:null},omit:{snapshot:true},orderBy:{createdAt:"desc"}}));
     const replaceKeys=new Set<string>();
     for(const item of archived.filter(item=>evaluatedContext(item,school.id,key.id))){

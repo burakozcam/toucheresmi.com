@@ -1,6 +1,8 @@
 "use client";
 import {startVisiblePolling} from '../lib/visible-polling';
 import BrandMark from "./brand-mark";
+import ReleaseMark from "./release-mark";
+import ConsentPreferences from "./consent-preferences";
 import {useEffect,useRef,useState} from 'react';
 import dynamic from 'next/dynamic';
 import Link from 'next/link';
@@ -71,5 +73,5 @@ export default function StudentResultPanel({token:initialToken,publicEntry,trans
  {visibleRows.map((row,i)=>{const summary=token?row.report.summary[0]:row.summary,id=token?row.grantId:publicRowId(row),date=row.createdAt??row.date;return <article id={'student-report-'+id} data-report-id={id} className={`student-exam-card ${selected===id?'student-exam-selected':''}`} key={id+'-'+i}><header><div><small>{row.examDate?new Date(row.examDate).toLocaleDateString('tr-TR',{timeZone:'Europe/Istanbul'}):date?'Sonuç kaydı: '+new Date(date).toLocaleDateString('tr-TR',{timeZone:'Europe/Istanbul'}):'Sınav tarihi belirtilmemiş'} · {row.academicYear}</small><h2>{row.examName}</h2></div><UiIcon name={selected===id?'document':'book'}/></header>
  {!selected?<><StudentExamOverview row={row} summary={summary} history={rows}/><div className="studio-actions"><button className="button button-navy" onClick={()=>openReport(id)}>Karnemi Aç</button><button className="button button-quiet" disabled={pdfBusy||!token} onClick={()=>void download(id)}><UiIcon name="download"/> PDF İndir</button><button className="button button-quiet" aria-expanded={examInsights?.exams?.some((exam:any)=>exam.id===id)||gapsLoading===id} disabled={!token||gapsLoading===id} onClick={async()=>{if(examInsights?.exams?.some((exam:any)=>exam.id===id)){setExamInsights(null);return;}setGapsLoading(id);setError('');try{const path=account?'/student-insights':'/insights',r=await request(path).then(v=>v.json());setExamInsights(r);}catch(e){setError((e as Error).message);}finally{setGapsLoading('');}}}>{gapsLoading===id?'Yükleniyor…':'Eksik Konularımı Gör'}</button></div>{examInsights?.exams?.find((exam:any)=>exam.id===id)&&<StudentLearningQuestions questions={examInsights.exams.find((exam:any)=>exam.id===id).wrongQuestions??[]}/>}</>:token?<>{account&&!row.detailReady?<button className="button button-quiet" onClick={()=>void loadAccountReport(id)}>Karnemi ve ders analizimi aç</button>:<StudentReportView row={row} history={rows}/>}<button className="button button-navy" disabled={pdfBusy} onClick={()=>void download(row.grantId)}><UiIcon name="download"/> {pdfBusy?'Karne hazırlanıyor…':'PDF İndir'}</button></>:<p>Bu giriş yalnız sonuç özetini içeriyor.</p>}</article>;})}</>}
  {account&&tab==='results'&&<><StudentExams token={token} mode="pending" onResults={()=>go('results')}/><StudentExams token={token} mode="exams" onResults={()=>go('results')}/><StudentExams token={token} mode="files" onResults={()=>go('results')}/></>}
- {tab==='games'&&<StudentArcade token={token} account={account} scope={gameScope}/>}</div></section>;
+ {tab==='games'&&<StudentArcade token={token} account={account} scope={gameScope}/>}</div><footer className="student-panel-footer"><span>© 2026 Kurumsal Sınav · <ReleaseMark/></span><ConsentPreferences/></footer></section>;
 }

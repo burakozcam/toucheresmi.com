@@ -63,12 +63,13 @@ import "./design-system.css";
 import "./experience.css";
 import "./v177.css";
 import "./v178.css";
+import "./v180.css";
 
 export default function RootLayout({ children }: Readonly<{ children: ReactNode }>) {
   return (
     <html lang="tr" data-theme="light" suppressHydrationWarning>
       <head><script dangerouslySetInnerHTML={{__html: "try{document.documentElement.dataset.theme=localStorage.getItem('kurumsal-theme')==='dark'?'dark':'light'}catch(e){}"}}/></head>
-      <body className="ks-app"><SessionObserver/><Suspense fallback={null}><NavigationProgress/></Suspense><AnalyticsConsent/><VisitorTracker/>{children}<BackToTop/></body>
+      <body className="ks-app"><SessionObserver/><Suspense fallback={null}><NavigationProgress/></Suspense><VisitorTracker/>{children}<AnalyticsConsent/><BackToTop/></body>
     </html>
   );
 }

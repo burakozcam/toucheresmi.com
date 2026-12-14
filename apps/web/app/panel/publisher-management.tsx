@@ -1,5 +1,8 @@
 "use client";
 import UiIcon from "../ui-icon";
+import PublisherLogoField,{emptyLogo,savePublisherLogo,type LogoDraft} from "./publisher-logo-field";
+import PublisherLogo from "../publisher-logo";
+import {plainText} from "../../lib/plain-text";
 
 import ActionButton from "./action-button";
 
@@ -12,6 +15,7 @@ type Publisher = {
   name: string;
   description?:string|null; email?:string|null; phone?:string|null;
   active: boolean;
+  logo?:{updatedAt:string}|null;
   createdAt: string;
   updatedAt: string;
 };
@@ -30,6 +34,7 @@ type PublisherRequest = {
 };
 
 export default function PublisherManagement({ token, role }: { token: string; role: "SUPER_ADMIN" | "DEALER" | "SCHOOL_ADMIN" | "STUDENT" | "PARENT" }) {
+  const [createLogo,setCreateLogo]=useState<LogoDraft>(emptyLogo),[editLogo,setEditLogo]=useState<LogoDraft>(emptyLogo);
   const saveLocks=useRef(new Set<string>());
   const [rowState,setRowState]=useState<Record<string,{busy?:boolean;error?:string}>>({});
   const createDialog=useRef<HTMLDialogElement>(null);
@@ -108,11 +113,16 @@ export default function PublisherManagement({ token, role }: { token: string; ro
         },
         body: JSON.stringify({ publisherName, description, ...contact }),
       });
-      const result = await response.json() as { error?: string; message?: string };
+      const result = await response.json() as { id?:string; error?: string; message?: string };
       if (!response.ok) {
         setError(result.error ?? "Yayınevi talebi oluşturulamadı.");
         return;
       }
+      if(role==="SUPER_ADMIN"&&result.id&&createLogo.file){
+        try{await savePublisherLogo(token,result.id,null,createLogo);}
+        catch(e){setCreating(false);setEditingPublisherId(result.id);setEditingPublisherName(publisherName);setEditLogo(createLogo);setCreateLogo(emptyLogo);setPublisherName("");setDescription("");setError(`Yayınevi oluşturuldu; logo kaydedilemedi: ${(e as Error).message} Düzenleme formundan yeniden deneyin.`);await loadData();return;}
+      }
+      setCreateLogo(emptyLogo);
       setNotice(result.message ?? (role==="SUPER_ADMIN"?"Yayınevi oluşturuldu. Kullanıcı hesabı veya yetki verilmedi.":"Yayınevi talebi gönderildi."));
       setCreating(false);
       setPublisherName("");
@@ -157,8 +167,12 @@ export default function PublisherManagement({ token, role }: { token: string; ro
     saveLocks.current.add(publisher.id);setRowState(current=>({...current,[publisher.id]:{busy:true}}));
     try {
       const response=await fetch(`${API_URL}/api/admin/publishers/${encodeURIComponent(publisher.id)}`,{method:"PATCH",headers:{Authorization:`Bearer ${token}`,"Content-Type":"application/json"},body:JSON.stringify(changes)});
-      const result=await response.json();if(!response.ok)throw Error(result.error??"Yayınevi güncellenemedi.");
+      const result=await response.json();if(!response.ok)throw Error(plainText(result.error??"Yayınevi güncellenemedi."));
       setPublishers(current=>current.map(row=>row.id===publisher.id?{...row,...changes,...(result.id===publisher.id?result:{})}:row));
+      if(editingPublisherId===publisher.id&&(editLogo.file||editLogo.remove)){
+        try{const updatedAt=await savePublisherLogo(token,publisher.id,publisher.logo?.updatedAt??null,editLogo);setPublishers(current=>current.map(row=>row.id===publisher.id?{...row,logo:updatedAt?{updatedAt}:null}:row));setEditLogo(emptyLogo);}
+        catch(e){throw Error(`Yayınevi bilgileri kaydedildi; logo kaydedilemedi: ${(e as Error).message}`);}
+      }
       setEditingPublisherId("");setRowState(current=>({...current,[publisher.id]:{}}));setNotice("Yayınevi bilgileri güncellendi.");
     } catch(e) {setRowState(current=>({...current,[publisher.id]:{error:(e as Error).message}}));}
     finally {saveLocks.current.delete(publisher.id);}
@@ -202,7 +216,7 @@ export default function PublisherManagement({ token, role }: { token: string; ro
       {notice && <p className="notice success" role="status">{notice}</p>}
       {error && <p className="notice error" role="alert">{error}</p>}
 
-      <div className="publisher-controls">{role==="SUPER_ADMIN"&&<ActionButton data-help-id="panel-publisher-management-1" intent="manage" className="button button-navy" onClick={()=>setCreating(v=>!v)}><UiIcon name="add"/> Yayınevi Ekle</ActionButton>}
+      <div className="publisher-controls">{role==="SUPER_ADMIN"&&<ActionButton data-help-id="panel-publisher-management-1" intent="manage" className="button button-navy" onClick={()=>{setCreateLogo(emptyLogo);setCreating(v=>!v);}}><UiIcon name="add"/> Yayınevi Ekle</ActionButton>}
         <label className="search-field">
           <span>Arama</span>
           <input data-help-id="panel-publisher-management-2" value={query} onChange={(event) => setQuery(event.target.value)} placeholder="Yayınevi ara..." />
@@ -216,7 +230,7 @@ export default function PublisherManagement({ token, role }: { token: string; ro
 
       <div className="publisher-grid">
         <div className="publisher-list-panel">
-          <h3>Kayıtlı yayınevleri</h3><nav className="studio-actions" aria-label="Yayınevi sayfaları"><button data-help-id="panel-publisher-management-4x" disabled={loading||page<=1} onClick={()=>setPage(p=>p-1)}>Önceki</button><span>{total} kayıt · {page} / {Math.max(1,Math.ceil(total/25))} · bu sayfada {publishers.length}</span><button data-help-id="panel-publisher-management-5x" disabled={loading||page*25>=total} onClick={()=>setPage(p=>p+1)}>Sonraki</button></nav>
+          <h3>Kayıtlı yayınevleri</h3><nav className="studio-actions" aria-label="Yayınevi sayfaları"><button className="button button-quiet" data-help-id="panel-publisher-management-4x" disabled={loading||page<=1} onClick={()=>setPage(p=>p-1)}>Önceki</button><span>{total} kayıt · {page} / {Math.max(1,Math.ceil(total/25))} · bu sayfada {publishers.length}</span><button className="button button-quiet" data-help-id="panel-publisher-management-5x" disabled={loading||page*25>=total} onClick={()=>setPage(p=>p+1)}>Sonraki</button></nav>
           {loading?<p role="status">Yayınevleri yükleniyor…</p>:filteredPublishers.length === 0 ? (
             <p className="empty-state">{applied?"Arama kriterine uyan yayınevi bulunamadı.":"Henüz kayıtlı yayınevi yok."}</p>
           ) : (
@@ -229,15 +243,15 @@ export default function PublisherManagement({ token, role }: { token: string; ro
                       const data=new FormData(event.currentTarget);
                       void updatePublisher(publisher, { name: editingPublisherName,description:String(data.get("description")??""),email:String(data.get("email")??""),phone:String(data.get("phone")??"") });
                     }}>
-                      <input data-help-id="panel-publisher-management-4" aria-label="Yayınevi adı" value={editingPublisherName} onChange={(event) => setEditingPublisherName(event.target.value)} maxLength={180} required />
-                      <label>Açıklama<textarea data-help-id="panel-publisher-management-5" name="description" defaultValue={publisher.description??""} maxLength={1000}/></label><label>E-posta<input data-help-id="panel-publisher-management-6" name="email" type="email" defaultValue={publisher.email??""} maxLength={254}/></label><label>Telefon<input data-help-id="panel-publisher-management-7" name="phone" defaultValue={publisher.phone??""} maxLength={40}/></label><ActionButton data-help-id="panel-publisher-management-8" intent="save" disabled={!!rowState[publisher.id]?.busy} className="button button-navy" type="submit">Kaydet</ActionButton>
-                      <ActionButton data-help-id="panel-publisher-management-9" intent="manage" className="button button-quiet" type="button" onClick={() => setEditingPublisherId("")}>Vazgeç</ActionButton>
+                      <label className="publisher-field-wide">Yayınevi adı<input data-help-id="panel-publisher-management-4" aria-label="Yayınevi adı" value={editingPublisherName} onChange={(event) => setEditingPublisherName(event.target.value)} maxLength={180} required /></label>
+                      <label className="publisher-field-wide">Açıklama<textarea data-help-id="panel-publisher-management-5" name="description" defaultValue={publisher.description??""} maxLength={1000}/></label><label>E-posta<input data-help-id="panel-publisher-management-6" name="email" type="email" defaultValue={publisher.email??""} maxLength={254}/></label><label>Telefon<input data-help-id="panel-publisher-management-7" name="phone" defaultValue={publisher.phone??""} maxLength={40}/></label><PublisherLogoField id={publisher.id} name={publisher.name} version={publisher.logo?.updatedAt??null} draft={editLogo} onChange={setEditLogo} disabled={!!rowState[publisher.id]?.busy}/><div className="publisher-edit-actions"><ActionButton data-help-id="panel-publisher-management-8" intent="save" disabled={!!rowState[publisher.id]?.busy} className="button button-navy" type="submit">Kaydet</ActionButton>
+                      <ActionButton data-help-id="panel-publisher-management-9" intent="manage" className="button button-quiet" type="button" disabled={!!rowState[publisher.id]?.busy} onClick={() => {setEditingPublisherId("");setEditLogo(emptyLogo);}}>Vazgeç</ActionButton></div>
                     </form>
-                  ) : <strong>{publisher.name}</strong>}
-                  <small>{publisher.active ? "Aktif" : "Pasif"}</small>{rowState[publisher.id]?.busy&&<span role="status">Kaydediliyor…</span>}{rowState[publisher.id]?.error&&<p role="alert" className="notice error">{rowState[publisher.id].error}</p>}
+                  ) : <div className="publisher-item-identity"><PublisherLogo id={publisher.id} name={publisher.name} version={publisher.logo?.updatedAt??null} className="publisher-item-logo"/><strong>{publisher.name}</strong></div>}
+                  <small className="publisher-state" data-active={publisher.active}>{publisher.active ? "Aktif" : "Pasif"}</small>{rowState[publisher.id]?.busy&&<span role="status">Kaydediliyor…</span>}{rowState[publisher.id]?.error&&<p role="alert" className="notice error">{rowState[publisher.id].error}</p>}
                   {role === "SUPER_ADMIN" && editingPublisherId !== publisher.id && (
                     <div className="publisher-admin-actions">
-                      <ActionButton data-help-id="panel-publisher-management-10" intent="manage" type="button" className="button button-quiet" onClick={() => { setEditingPublisherId(publisher.id); setEditingPublisherName(publisher.name); }}>Düzenle</ActionButton>
+                      <ActionButton data-help-id="panel-publisher-management-10" intent="manage" type="button" className="button button-quiet" onClick={() => { setEditingPublisherId(publisher.id); setEditingPublisherName(publisher.name);setEditLogo(emptyLogo); }}>Düzenle</ActionButton>
                       <ActionButton data-help-id="panel-publisher-management-11" intent={publisher.active?'danger':'save'} type="button" className="button button-quiet" disabled={!!rowState[publisher.id]?.busy} onClick={() => void updatePublisher(publisher, { active: !publisher.active })}>
                         {publisher.active ? "Pasife al" : "Yeniden aktifleştir"}
                       </ActionButton>
@@ -263,7 +277,7 @@ export default function PublisherManagement({ token, role }: { token: string; ro
               Açıklama
               <textarea data-help-id="panel-publisher-management-14" value={description} onChange={(event) => setDescription(event.target.value)} rows={4} maxLength={1000} placeholder="İsteğe bağlı açıklama" />
             </label>
-            {role==="SUPER_ADMIN"&&<><label>E-posta<input data-help-id="panel-publisher-management-15" type="email" maxLength={254} value={contact.email} onChange={e=>setContact({...contact,email:e.target.value})}/></label><label>Telefon<input data-help-id="panel-publisher-management-16" maxLength={40} value={contact.phone} onChange={e=>setContact({...contact,phone:e.target.value})}/></label><label className="checkbox-row"><input data-help-id="panel-publisher-management-17" type="checkbox" checked={contact.active} onChange={e=>setContact({...contact,active:e.target.checked})}/>Aktif</label><p>Logoyu oluşturduktan sonra Yayınevi Logoları bölümünden ekleyebilirsiniz.</p></>}<ActionButton data-help-id="panel-publisher-management-18" intent="save" loading={submitting} className="button button-navy" type="submit" disabled={submitting}>{submitting ? "Gönderiliyor..." : role==="SUPER_ADMIN"?"Yayınevini kaydet":"Talebi gönder"}</ActionButton>
+            {role==="SUPER_ADMIN"&&<><label>E-posta<input data-help-id="panel-publisher-management-15" type="email" maxLength={254} value={contact.email} onChange={e=>setContact({...contact,email:e.target.value})}/></label><label>Telefon<input data-help-id="panel-publisher-management-16" maxLength={40} value={contact.phone} onChange={e=>setContact({...contact,phone:e.target.value})}/></label><label className="checkbox-row"><input data-help-id="panel-publisher-management-17" type="checkbox" checked={contact.active} onChange={e=>setContact({...contact,active:e.target.checked})}/>Aktif</label><PublisherLogoField name={publisherName} version={null} draft={createLogo} onChange={setCreateLogo} disabled={submitting}/></>}<ActionButton data-help-id="panel-publisher-management-18" intent="save" loading={submitting} className="button button-navy" type="submit" disabled={submitting}>{submitting ? "Gönderiliyor..." : role==="SUPER_ADMIN"?"Yayınevini kaydet":"Talebi gönder"}</ActionButton>
           </form></dialog>
         )}
       </div>
