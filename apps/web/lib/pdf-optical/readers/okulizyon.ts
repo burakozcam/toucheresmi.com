@@ -1,11 +1,11 @@
 import {emptyStudent,finishStudent,lessonName,normalize,setName,verifyLesson,type PdfPage,type CardStudent} from '../model';
-import {atRow,textIn,under,readSlots} from '../geometry';
+import {readOptionalIdentity,atRow,textIn,under,readSlots} from '../geometry';
 export function isOkulizyon(p:PdfPage){const texts=p.items.map(i=>normalize(i.text));return texts.includes('SONUC BELGESI')&&texts.includes('SORU NO')&&texts.filter(t=>t==='CEVAP ANH.').length>=1;}
 export function readOkulizyon(p:PdfPage,file:string):CardStudent{
  if(!isOkulizyon(p))throw Error('Okulizyon cevap tablosu yapısı doğrulanamadı.');
  const s=emptyStudent(p,'okulizyon',file),find=(value:string)=>p.items.find(i=>normalize(i.text)===value);
  const nameLabel=find('OGRENCI'),numberLabel=find('NUMARA'),gradeLabel=find('SINIF');if(!nameLabel||!numberLabel||!gradeLabel)throw Error('Öğrenci başlıkları eksik.');
- setName(s,under(p,nameLabel));s.studentNo=under(p,numberLabel);const header=under(p,gradeLabel).match(/^(\d{1,2})\s*[-/]\s*(.+)$/);if(header){s.grade=header[1];s.branch=header[2];}
+ setName(s,under(p,nameLabel));s.studentNo=under(p,numberLabel);const header=under(p,gradeLabel).match(/^(\d{1,2})\s*[-/]\s*(.*)$/);if(header){s.grade=header[1];s.branch=header[2];}
  s.school=textIn(p,0,nameLabel.y-24,gradeLabel.x,nameLabel.y-5);s.examName=textIn(p,p.width*.49,15,p.width,46);
  const ruler=find('SORU NO')!,digits=atRow(p,ruler.y).find(i=>/^1234567890/.test(i.text));if(!digits)throw Error('Soru konum cetveli bulunamadı.');const pitch=digits.width/digits.text.length,start=digits.x;
  const keys=p.items.filter(i=>normalize(i.text)==='CEVAP ANH.').sort((a,b)=>a.y-b.y);
@@ -15,5 +15,6 @@ export function readOkulizyon(p:PdfPage,file:string):CardStudent{
   const summary=p.items.find(i=>i.x<100&&i.y<ruler.y&&lessonName(i.text)===name);if(summary){const numbers=atRow(p,summary.y).filter(i=>i.x>90&&i.x<p.width*.49&&/^\d+(?:[,.]\d+)?$/.test(i.text)).map(i=>Number(i.text.replace(',','.')));if(numbers.length>=3)Object.assign(lesson,{correct:numbers[1],wrong:numbers[2],blank:numbers[0]-numbers[1]-numbers[2]});}
   s.lessons.push(lesson);verifyLesson(s,lesson);
  }
+ s.identity=readOptionalIdentity(p);
  return finishStudent(s);
 }

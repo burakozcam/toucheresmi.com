@@ -482,7 +482,7 @@
     },
     {
       "file": "pdf-optik-donusturucu/converter.tsx",
-      "controls": 30
+      "controls": 28
     },
     {
       "file": "pdf-duzenleyici/scanner.tsx",
@@ -521,7 +521,7 @@
       "controls": 1
     }
   ],
-  "total": 1167,
+  "total": 1165,
   "needsLabelReview": [
     "panel-institution-home-1",
     "panel-result-deletion-1"
