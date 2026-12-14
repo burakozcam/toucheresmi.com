@@ -9,6 +9,7 @@ import ListSkeleton from '../list-skeleton';
 import UiIcon from "../ui-icon";
 
 import ActionButton from "./action-button";
+import ExamMetadataEditor from "./exam-metadata-editor";
 import PublisherTransfer from "./publisher-transfer";
 import CoverEditor from "./cover-editor";
 import AnswerPdfOptions from "../answer-pdf-options";
@@ -26,6 +27,7 @@ import PublisherSelect from "./publisher-select";
 type Publisher = { id: string; name: string; active: boolean };
 type AnswerKeyFile = {generated?:boolean; id: string; category: "ANSWER_KEY" | "LEARNING_OUTCOMES"; originalFileName: string; mimeType: string; size: number; createdAt: string; storagePath?: string };
 type AnswerKeyRecord = {
+  examDate?:string|null;
   coverImage?:string|null;
   id: string;
   publisherId: string;
@@ -60,12 +62,13 @@ function ManagedAnswerKeys({ token, initialMode="",onEvaluate, readOnly = false,
   const [unpublished,setUnpublished]=useState(initialMode==="unpublished");
   const [loading, setLoading] = useState(true);
   const [submitting, setSubmitting] = useState(false);
+  const [metadataId,setMetadataId]=useState("");
   const [editConfirmed,setEditConfirmed]=useState(false);
   const [editing, setEditing] = useState<AnswerKeyRecord | null>(null);
   const [notice, setNotice] = useState("");
   const [error, setError] = useState("");
   const [draftCover,setDraftCover]=useState<string|null|undefined>(undefined);
-  const [form, setForm] = useState({ publisherId: "", grade: "8", examName: "", published: false, showInEvaluation: false, penalty: 3, publishedAt: new Intl.DateTimeFormat("sv-SE",{timeZone:"Europe/Istanbul"}).format(new Date()) });
+  const [form, setForm] = useState({ publisherId: "", grade: "", examName: "", published: false, showInEvaluation: false, penalty: 3, publishedAt: new Intl.DateTimeFormat("sv-SE",{timeZone:"Europe/Istanbul"}).format(new Date()) });
 
   useOperationGuard(submitting||bulkBusy||bulkWorking);
   const filteredRecords = useMemo(() => {
@@ -186,7 +189,7 @@ function ManagedAnswerKeys({ token, initialMode="",onEvaluate, readOnly = false,
 
       setNotice(result.message ?? "Cevap anahtarı kaydedildi.");
       formElement.reset();setDraftCover(undefined);setView("list");setManualReview(null);setTargetPublicationId("");setUploadReset(value=>value+1);
-      setForm({ publisherId: publishers.find((publisher) => publisher.active)?.id ?? "", grade: "8", examName: "", published: false, showInEvaluation: false, penalty: 3, publishedAt: new Intl.DateTimeFormat("sv-SE",{timeZone:"Europe/Istanbul"}).format(new Date()) });
+      setForm({ publisherId: publishers.find((publisher) => publisher.active)?.id ?? "", grade: "", examName: "", published: false, showInEvaluation: false, penalty: 3, publishedAt: new Intl.DateTimeFormat("sv-SE",{timeZone:"Europe/Istanbul"}).format(new Date()) });
       await loadData();
     } catch {
       setError("Dosya yükleme sırasında hata oluştu.");
@@ -241,7 +244,7 @@ function ManagedAnswerKeys({ token, initialMode="",onEvaluate, readOnly = false,
             <label>
               Sınıf
               <select data-help-id="panel-answer-key-management-7" name="grade" value={form.grade} onChange={(event) => setForm((current) => ({ ...current, grade: event.target.value }))} required>
-                {[1,2,3,4,5,6,7,8,9,10,11,12].map((grade) => <option key={grade} value={String(grade)}>{grade}. Sınıf</option>)}
+                <option value="">Sınıf seçin</option>{[1,2,3,4,5,6,7,8,9,10,11,12].map((grade) => <option key={grade} value={String(grade)}>{grade}. Sınıf</option>)}
               </select>
             </label>
           </div>
@@ -274,7 +277,6 @@ function ManagedAnswerKeys({ token, initialMode="",onEvaluate, readOnly = false,
       )}
 
       <div className="public-list-panel ks-exam-list-panel" hidden={!readOnly&&view!=="list"}>
-        <div className="studio-actions">{!readOnly&&<label className="checkbox-row"><input data-help-id="panel-answer-key-management-16x" type="checkbox" checked={unpublished} onChange={e=>setUnpublished(e.target.checked)}/>Yayın bekleyen cevap anahtarları</label>}<label>Sınıf<select data-help-id="panel-answer-key-management-14x" value={gradeFilter} onChange={e=>setGradeFilter(e.target.value)}><option value="">Tüm sınıflar</option>{[...new Set(records.map(r=>r.grade))].sort((a,b)=>a-b).map(g=><option key={g} value={g}>{g}. Sınıf</option>)}</select></label><label>Yayınevi<select data-help-id="panel-answer-key-management-15x" value={publisherFilter} onChange={e=>setPublisherFilter(e.target.value)}><option value="">Tüm yayınevleri</option>{publishers.map(p=><option key={p.id} value={p.id}>{p.name}</option>)}</select></label><label>Anahtar durumu<select data-help-id="panel-answer-key-management-19x" value={recordState} onChange={e=>setRecordState(e.target.value)}><option value="all">Tümü</option><option value="missing">Anahtar eksik</option><option value="ready">Hazır / yayımlanmamış</option><option value="published">Yayımlanmış</option></select></label><label>Başlangıç tarihi<input data-help-id="panel-answer-key-management-20xx" type="date" value={dateFrom} onChange={e=>setDateFrom(e.target.value)}/></label><span>{loading?'Kayıtlar hazırlanıyor…':`${filteredRecords.length} / ${records.length} kayıt`}</span></div>{!readOnly&&<div className="answer-bulk-controls"><label className="checkbox-row"><input data-help-id="panel-answer-key-management-14" type="checkbox" checked={pageRecords.length>0&&pageRecords.every(r=>selectedIds.includes(r.id))} onChange={e=>setSelectedIds(e.target.checked?pageRecords.map(r=>r.id):[])} disabled={bulkWorking}/>Tümünü Seç (görünen kayıtlar)</label><span>{selectedIds.length} kayıt seçili</span><ActionButton data-help-id="panel-answer-key-management-15" intent="save" className="button button-quiet" disabled={!selectedIds.length||bulkWorking} onClick={()=>void applyBulk(true,undefined)}>Cevap Anahtarları sayfasında yayımla</ActionButton><ActionButton data-help-id="panel-answer-key-evaluation-bulk" intent="save" className="button button-navy" disabled={!selectedIds.length||bulkWorking} onClick={()=>void applyBulk(undefined,true)}>Ölçme Değerlendirme’de Göster</ActionButton></div>}
         <div className="list-header-row">
           <h3>{readOnly ? "Yayımlanan cevap anahtarları" : "Cevap anahtarı kayıtları"}</h3>
           <label className="answer-search prominent-answer-search">
@@ -282,6 +284,8 @@ function ManagedAnswerKeys({ token, initialMode="",onEvaluate, readOnly = false,
             <input data-help-id="panel-answer-key-management-16" type="search" aria-label="Cevap anahtarlarında ara" maxLength={200} value={query} onChange={(event) => setQuery(event.target.value)} placeholder="Aranacak sınavı veya cevap anahtarını yazın..." />
           </label>
         </div>
+        <div className="studio-actions">{!readOnly&&<label className="checkbox-row"><input data-help-id="panel-answer-key-management-16x" type="checkbox" checked={unpublished} onChange={e=>setUnpublished(e.target.checked)}/>Yayın bekleyen cevap anahtarları</label>}<label>Sınıf<select data-help-id="panel-answer-key-management-14x" value={gradeFilter} onChange={e=>setGradeFilter(e.target.value)}><option value="">Tüm sınıflar</option>{[...new Set(records.map(r=>r.grade))].sort((a,b)=>a-b).map(g=><option key={g} value={g}>{g}. Sınıf</option>)}</select></label><label>Yayınevi<select data-help-id="panel-answer-key-management-15x" value={publisherFilter} onChange={e=>setPublisherFilter(e.target.value)}><option value="">Tüm yayınevleri</option>{publishers.map(p=><option key={p.id} value={p.id}>{p.name}</option>)}</select></label><label>Anahtar durumu<select data-help-id="panel-answer-key-management-19x" value={recordState} onChange={e=>setRecordState(e.target.value)}><option value="all">Tümü</option><option value="missing">Anahtar eksik</option><option value="ready">Hazır / yayımlanmamış</option><option value="published">Yayımlanmış</option></select></label><label>Başlangıç tarihi<input data-help-id="panel-answer-key-management-20xx" type="date" value={dateFrom} onChange={e=>setDateFrom(e.target.value)}/></label><span>{loading?'Kayıtlar hazırlanıyor…':`${filteredRecords.length} / ${records.length} kayıt`}</span></div>{!readOnly&&<div className="answer-bulk-controls"><label className="checkbox-row"><input data-help-id="panel-answer-key-management-14" type="checkbox" checked={pageRecords.length>0&&pageRecords.every(r=>selectedIds.includes(r.id))} onChange={e=>setSelectedIds(e.target.checked?pageRecords.map(r=>r.id):[])} disabled={bulkWorking}/>Tümünü Seç (görünen kayıtlar)</label><span>{selectedIds.length} kayıt seçili</span><ActionButton data-help-id="panel-answer-key-management-15" intent="save" className="button button-quiet" disabled={!selectedIds.length||bulkWorking} onClick={()=>void applyBulk(true,undefined)}>Cevap Anahtarları sayfasında yayımla</ActionButton><ActionButton data-help-id="panel-answer-key-evaluation-bulk" intent="save" className="button button-navy" disabled={!selectedIds.length||bulkWorking} onClick={()=>void applyBulk(undefined,true)}>Ölçme Değerlendirme’de Göster</ActionButton></div>}
+
 
         {loading ? <div className="ks-exam-loading" aria-busy="true"><ListSkeleton rows={6} label="Sınav kayıtları hazırlanıyor"/></div> : filteredRecords.length === 0 ? (
           <p className="empty-state">{query.trim()?"Aramanızla eşleşen cevap anahtarı bulunamadı.":"Henüz cevap anahtarı bulunmuyor."}</p>
@@ -292,11 +296,11 @@ function ManagedAnswerKeys({ token, initialMode="",onEvaluate, readOnly = false,
               const outcomesFile = item.files.find((file) => file.category === "LEARNING_OUTCOMES");
               return (
                 <article className={`answer-key-card ${editing?.id===item.id||editingQuestions===item.opticalKey?.id?"answer-key-card-editing":""}`} key={item.id}>
-                  <div className="ks-exam-summary">{!readOnly&&<label className="checkbox-row answer-row-select"><input data-help-id="panel-answer-key-management-17" type="checkbox" aria-label={`${item.examName} kaydını seç`} checked={selectedIds.includes(item.id)} onChange={e=>setSelectedIds(current=>e.target.checked?[...current,item.id]:current.filter(id=>id!==item.id))}/><span className="sr-only">Toplu işlem için seç</span></label>}<div className="ks-exam-summary-copy"><div className="ks-exam-badges"><span className="ks-badge" data-tone="blue">{item.grade}. Sınıf</span><StatusBadge tone={item.published?'green':'neutral'}>{item.published?'Yayımlandı':'Yayımlanmamış'}</StatusBadge><StatusBadge tone={item.opticalKey||answerFile?'teal':'amber'}>{item.opticalKey?'Değerlendirme anahtarı hazır':answerFile?'PDF hazır · eşleştirme gerekli':'Cevap anahtarı eksik'}</StatusBadge></div><h4 id={'exam-name-'+item.id}>{item.examName}</h4><p>{item.publisher.name} · {new Intl.DateTimeFormat('tr-TR',{dateStyle:'medium',timeZone:'Europe/Istanbul'}).format(new Date(item.publishedAt))}</p><small>{item.showInEvaluation?'Ölçme değerlendirme sisteminde görünür':'Ölçme değerlendirmede gösterilmiyor'}</small></div><button data-help-id="panel-answer-key-management-26x" className="button button-quiet" type="button" aria-describedby={'exam-name-'+item.id} aria-expanded={openId===item.id} aria-controls={'exam-detail-'+item.id} onClick={()=>{if((editing||editingQuestions)&&!confirm('Kaydedilmemiş sınav düzenlemesini bırakmak istiyor musunuz?'))return;setEditing(null);setEditingQuestions(null);setOpenId(v=>v===item.id?'':item.id)}}>{openId===item.id?'Detayı kapat':'Detayı aç'}</button></div>
+                  <div className="ks-exam-summary">{!readOnly&&<label className="checkbox-row answer-row-select"><input data-help-id="panel-answer-key-management-17" type="checkbox" aria-label={`${item.examName} kaydını seç`} checked={selectedIds.includes(item.id)} onChange={e=>setSelectedIds(current=>e.target.checked?[...current,item.id]:current.filter(id=>id!==item.id))}/><span className="sr-only">Toplu işlem için seç</span></label>}<div className="ks-exam-summary-copy"><div className="ks-exam-badges"><span className="ks-badge" data-tone="blue">{item.grade}. Sınıf</span><StatusBadge tone={item.published?'green':'neutral'}>{item.published?'Yayımlandı':'Yayımlanmamış'}</StatusBadge><StatusBadge tone={item.opticalKey||answerFile?'teal':'amber'}>{item.opticalKey?'Değerlendirme anahtarı hazır':answerFile?'PDF hazır · eşleştirme gerekli':'Cevap anahtarı eksik'}</StatusBadge></div><h4 id={'exam-name-'+item.id}>{item.examName}</h4><p>{item.publisher.name} · {new Intl.DateTimeFormat('tr-TR',{dateStyle:'medium',timeZone:'Europe/Istanbul'}).format(new Date(item.publishedAt))}</p><small>{item.examDate?`Sınav: ${new Intl.DateTimeFormat('tr-TR',{timeZone:'UTC'}).format(new Date(item.examDate))} · `:'Sınav tarihi girilmemiş · '}{item.showInEvaluation?'Ölçme değerlendirme sisteminde görünür':'Ölçme değerlendirmede gösterilmiyor'}</small></div><div className="exam-summary-actions">{!readOnly&&<ActionButton data-help-id="panel-answer-key-management-26xx" intent="manage" className="button button-quiet" onClick={()=>{setOpenId(item.id);setMetadataId(item.id);setEditing(null);}}>Sınav Bilgilerini Düzenle</ActionButton>}<button data-help-id="panel-answer-key-management-26x" className="button button-quiet" type="button" aria-describedby={'exam-name-'+item.id} aria-expanded={openId===item.id} aria-controls={'exam-detail-'+item.id} onClick={()=>{if((editing||editingQuestions)&&!confirm('Kaydedilmemiş sınav düzenlemesini bırakmak istiyor musunuz?'))return;setEditing(null);setEditingQuestions(null);setOpenId(v=>v===item.id?'':item.id)}}>{openId===item.id?'Detayı kapat':'Detayı aç'}</button></div></div>
                   {rowState[item.id]?.busy&&<p role="status" className="row-save-state">Kaydediliyor…</p>}{rowState[item.id]?.error&&<p role="alert" className="notice error">{rowState[item.id].error}</p>}
-                  {openId===item.id&&<div className="ks-exam-detail" id={'exam-detail-'+item.id}><WorkflowSteps labels={['Sınavı seç','Anahtarı hazırla','Doğrula ve önizle','Yayımla']} current={!item.opticalKey?1:item.published?3:2}/>{!readOnly&&<details className="publication-id"><summary data-help-id="panel-answer-key-management-27x">Teknik ayrıntılar</summary>Takvim eşleştirme ID: <code>{item.id}</code></details>}
+                  {openId===item.id&&<div className="ks-exam-detail" id={'exam-detail-'+item.id}><ol className="exam-publication-stages" aria-label="Yayın aşamaları"><li data-done={true}>Sınav</li><li data-done={!!item.opticalKey}>Anahtar</li><li data-done={item.published}>Yayın</li></ol>{!readOnly&&<details className="publication-id"><summary data-help-id="panel-answer-key-management-27x">Teknik ayrıntılar</summary>Takvim eşleştirme ID: <code>{item.id}</code></details>}
                   {onEvaluate&&item.showInEvaluation&&item.opticalKey?.active&&<button data-help-id="panel-answer-key-management-24xx" className="button button-quiet" onClick={()=>onEvaluate(item.opticalKey!.id)}>Ölçme Değerlendirme Sisteminde Aç</button>}{!readOnly&&<div className="answer-inline-publication"><label className="checkbox-row"><input data-help-id="panel-answer-key-management-18" type="checkbox" checked={item.published} disabled={submitting||bulkWorking||!!rowState[item.id]?.busy} onChange={e=>void setPublication(item,e.target.checked,item.showInEvaluation)}/>Cevap Anahtarları sayfasında göster</label><label className="checkbox-row"><input data-help-id="panel-answer-key-management-24x" type="checkbox" checked={item.showInEvaluation} disabled={submitting||bulkWorking||!!rowState[item.id]?.busy} onChange={e=>void setPublication(item,item.published,e.target.checked)}/>Ölçme değerlendirme sisteminde göster</label></div>}
-                  {!readOnly&&<CoverEditor disabled={submitting||bulkWorking} token={token} id={item.id} initial={item.coverImage} onImage={image=>setRecords(current=>current.map(row=>row.id===item.id?{...row,coverImage:image}:row))}/>}
+                  {!readOnly&&metadataId===item.id&&<ExamMetadataEditor token={token} record={item} publishers={publishers} onClose={()=>setMetadataId("")} onSaved={()=>{setMetadataId("");setNotice("Sınav bilgileri kaydedildi.");void loadData();}}/>}{!readOnly&&<CoverEditor disabled={submitting||bulkWorking} token={token} id={item.id} initial={item.coverImage} onImage={image=>setRecords(current=>current.map(row=>row.id===item.id?{...row,coverImage:image}:row))}/>}
                   <details open className="answer-record-details"><summary data-help-id="panel-answer-key-management-22x">Dosyalar, yayınevi ve yönetim işlemleri</summary>
                   {!readOnly&&<PublisherTransfer token={token} record={item} publishers={publishers} onSaved={()=>{setEditing(null);void loadData();}}/>}
                   {!readOnly && editing?.id === item.id && (
@@ -331,7 +335,7 @@ function ManagedAnswerKeys({ token, initialMode="",onEvaluate, readOnly = false,
                     </form>
                   )}
                   {!readOnly&&editingQuestions===item.opticalKey?.id&&item.opticalKey&&<StoredKeyEditor token={token} keyId={item.opticalKey.id} onClose={()=>setEditingQuestions(null)} onSaved={()=>{setEditingQuestions(null);setNotice("Anahtar ve PDF güncellendi.");void loadData();}}/>}
-                  <div className="download-actions">
+                  <div className="download-actions exam-file-actions" role="group" aria-label="PDF, cevap anahtarı ve kazanım işlemleri">
                     <AnswerPdfOptions id={item.id} name={item.examName} token={readOnly?undefined:token}/>{answerFile && (readOnly
                       ? <a data-help-id="panel-answer-key-management-29" className="button button-quiet" href={`${API_URL}/api/answer-key-files/${answerFile.id}`} target="_blank" rel="noreferrer">Cevap Anahtarını İndir</a>
                       : <ActionButton data-help-id="panel-answer-key-management-30" intent="neutral" type="button" className="button button-quiet" onClick={() => void downloadFile(answerFile, item)}>Cevap Anahtarını İncele</ActionButton>)}
@@ -339,11 +343,12 @@ function ManagedAnswerKeys({ token, initialMode="",onEvaluate, readOnly = false,
                       ? <a data-help-id="panel-answer-key-management-31" className="button button-quiet" href={`${API_URL}/api/answer-key-files/${outcomesFile.id}`} target="_blank" rel="noreferrer">Kazanımı İndir</a>
                       : <ActionButton data-help-id="panel-answer-key-management-32" intent="neutral" type="button" className="button button-quiet" onClick={() => void downloadFile(outcomesFile, item)}>Kazanımı İncele</ActionButton>)}
                     {!readOnly && <>
-                      <ActionButton data-help-id="panel-answer-key-management-33" intent="manage" type="button" className="button button-quiet" onClick={() => {setEditing(item);setEditConfirmed(false);setEditingQuestions(null);}}>Bilgi / dosya düzenle</ActionButton>{item.opticalKey&&<ActionButton data-help-id="panel-answer-key-management-34" intent="manage" type="button" className="button button-quiet" onClick={()=>{setEditing(null);setEditingQuestions(item.opticalKey!.id);}}>Soruları ve kazanımları düzenle</ActionButton>}
+                      <ActionButton data-help-id="panel-answer-key-management-33" intent="manage" type="button" className="button button-quiet" onClick={() => {setEditing(item);setEditConfirmed(false);setEditingQuestions(null);}}>Dosyaları ve yayın ayarlarını düzenle</ActionButton>{item.opticalKey&&<ActionButton data-help-id="panel-answer-key-management-34" intent="manage" type="button" className="button button-quiet" onClick={()=>{setEditing(null);setEditingQuestions(item.opticalKey!.id);}}>Soruları ve kazanımları düzenle</ActionButton>}
+                      </>}
+                  </div>{!readOnly&&<div className="exam-danger-actions" role="group" aria-label="Yayından kaldırma ve silme">
                       <ActionButton data-help-id="panel-answer-key-management-35" intent={item.published?'danger':'save'} type="button" className="button button-quiet" disabled={submitting||bulkWorking||!!rowState[item.id]?.busy} onClick={() => void setPublished(item, !item.published)}>{item.published ? "Yayından kaldır" : "Yeniden yayımla"}</ActionButton>
-                      <ActionButton data-help-id="panel-answer-key-management-36" intent="danger" type="button" className="button button-navy danger-button" onClick={() => void deleteRecord(item.id)}>Sil</ActionButton>
-                    </>}
-                  </div></details></div>}
+                      <ActionButton data-help-id="panel-answer-key-management-36" intent="danger" type="button" className="button danger-button" onClick={() => void deleteRecord(item.id)}>Sil</ActionButton>
+                  </div>}</details></div>}
                 </article>
               );
             })}

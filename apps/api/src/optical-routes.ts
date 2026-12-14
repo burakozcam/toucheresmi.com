@@ -420,6 +420,11 @@ for(const endpoint of ["preview","evaluate"]){
     if(checks.warnings.length && input.confirmWarnings!=="true"){res.status(400).json({error:"Kontrol özetindeki uyarıları önizlemede inceleyip onaylayın."});return;}
     res.locals.evaluationStep="authorize";
     const result=await prisma.$transaction(async tx=>{
+      if(key.publicationId){
+       await tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtext(${"publisher-transfer:"+key.publicationId}))`;
+       const publication=await tx.publishedAnswerKey.findUnique({where:{id:key.publicationId},select:{grade:true,publisherId:true}});
+       if(!publication||publication.grade!==snapshot.expectedGrade||publication.publisherId!==key.publication?.publisherId)throw new SecurityError(409,"Sınavın sınıf veya yayınevi bilgisi değişti. Önizlemeyi yenileyin.");
+      }
       const authorization=await authorizeEvaluation(tx,req.user!,school.id,key.id,data.students);
       // Recheck ownership immediately before writing, not just when rendering the selector.
       const allowed=await tx.school.findFirst({where:{id:school.id,active:true,...scope(req)},select:{id:true}});
@@ -480,11 +485,11 @@ opticalRouter.get("/deletion-browser",wrap(async(req,res)=>{
  if(input.publisherId)conditions.push(input.publisherId==="_none"?Prisma.sql`p.id IS NULL`:Prisma.sql`p.id=${input.publisherId}`);
  if(input.keyId)conditions.push(Prisma.sql`k.id=${input.keyId}`);
  if(input.schoolId)conditions.push(Prisma.sql`r."schoolId"=${input.schoolId}`);
- if(input.search)conditions.push(Prisma.sql`(position(lower(${input.search}) in lower(COALESCE(p.name,'')))>0 OR position(lower(${input.search}) in lower(k.name))>0)`);
+ if(input.search)conditions.push(Prisma.sql`(position(lower(${input.search}) in lower(COALESCE(p.name,'')))>0 OR position(lower(${input.search}) in lower(COALESCE(a."examName",k.name)))>0 OR position(lower(${input.search}) in lower(s.name))>0)`);
  conditions.push(input.deleted==="true"?Prisma.sql`NULLIF(doc->>'deletedAt','') IS NOT NULL`:Prisma.sql`NULLIF(doc->>'deletedAt','') IS NULL`);
  const base=Prisma.sql`FROM "OpticalResult" r JOIN "OpticalKey" k ON k.id=r."keyId" JOIN "School" s ON s.id=r."schoolId" LEFT JOIN "PublishedAnswerKey" a ON a.id=k."publicationId" LEFT JOIN "Publisher" p ON p.id=a."publisherId" CROSS JOIN LATERAL (SELECT CASE WHEN jsonb_typeof(r.snapshot)='string' AND pg_input_is_valid(r.snapshot #>> '{}','jsonb') THEN (r.snapshot #>> '{}')::jsonb WHEN jsonb_typeof(r.snapshot)='object' THEN r.snapshot ELSE NULL END AS doc) d WHERE ${Prisma.join(conditions,' AND ')}`;
  const level=input.level,group=level==="publishers"?Prisma.sql`COALESCE(p.id,'_none')`:level==="exams"?Prisma.sql`k.id`:level==="schools"?Prisma.sql`s.id`:Prisma.sql`r.id`;
- const name=level==="publishers"?Prisma.sql`COALESCE(p.name,'Yayınevi tanımsız')`:level==="exams"?Prisma.sql`k.name`:level==="schools"?Prisma.sql`s.name`:Prisma.sql`r.filename`;
+ const name=level==="publishers"?Prisma.sql`COALESCE(p.name,'Yayınevi tanımsız')`:level==="exams"?Prisma.sql`COALESCE(a."examName",k.name)`:level==="schools"?Prisma.sql`s.name`:Prisma.sql`r.filename`;
  const rows=await prisma.$queryRaw<any[]>(Prisma.sql`SELECT ${group} AS id,${name} AS name,COUNT(*)::int AS "recordCount",COUNT(*) FILTER(WHERE doc IS NULL)::int AS "unreadableCount",SUM(CASE WHEN jsonb_typeof(doc->'data'->'students')='array' THEN jsonb_array_length(doc->'data'->'students') ELSE 0 END)::int AS "studentCount",COUNT(*) OVER()::int AS total ${base} GROUP BY ${group},${name} ORDER BY ${name},${group} LIMIT 25 OFFSET ${(input.page-1)*25}`);
  res.json({rows:rows.map(({total,...row})=>row),total:rows[0]?.total??0,page:input.page});
 }));
@@ -495,9 +500,9 @@ opticalRouter.get("/results",wrap(async(req,res)=>{
   res.json(items.filter(item=>req.query.deleted==="true"?!!metadata.get(item.id)?.deletedAt:!metadata.get(item.id)?.deletedAt).map(item=>({...item,...metadata.get(item.id)})));
 }));
 opticalRouter.get("/results/:id",wrap(async(req,res)=>{
-  const item=await prisma.opticalResult.findFirst({where:{id:idParam(req),school:scope(req)},select:{schoolId:true,id:true,revision:true,seriesId:true,createdAt:true,snapshot:true,studentPublished:true,nextRevision:{select:{id:true}}}});
+  const item=await prisma.opticalResult.findFirst({where:{id:idParam(req),school:scope(req)},select:{schoolId:true,id:true,revision:true,seriesId:true,createdAt:true,snapshot:true,key:{select:{publication:{select:{examName:true}}}},studentPublished:true,nextRevision:{select:{id:true}}}});
   if(!item||isDeleted(item.snapshot)){res.status(404).json({error:"Sonuç bulunamadı veya erişim yetkiniz yok."});return;}
-  res.json({schoolId:item.schoolId,id:item.id,revision:item.revision,seriesId:item.seriesId,isLatest:!item.nextRevision,createdAt:item.createdAt,studentPublished:item.studentPublished,...safeSnapshot(item.snapshot as any),checks:reviewSnapshot(item.snapshot as unknown as Snapshot)});
+  res.json({schoolId:item.schoolId,id:item.id,revision:item.revision,seriesId:item.seriesId,isLatest:!item.nextRevision,createdAt:item.createdAt,studentPublished:item.studentPublished,...safeSnapshot({...item.snapshot as any,...(item.key?.publication?.examName?{keyName:item.key.publication.examName}:{})}),checks:reviewSnapshot(item.snapshot as unknown as Snapshot)});
 }));
 // Tokens bind the reviewed snapshot/key to this user and expire after 15 minutes.
 const seal=(kind:string,userId:string,resultId:string,fingerprint:string)=>{

@@ -1,3 +1,4 @@
+import {deletionInput,deletionPreview,deletionToken,validDeletionToken,changeResultSeries} from './result-deletion';
 import {keyFingerprint} from "./optical-review";
 import {createReadStream} from 'node:fs';
 import {reportFrame,writeReportFrame} from './report-frames';
@@ -50,8 +51,8 @@ export async function examView(schoolId:string,keyId:string,publishedOnly=false,
  mark("benchmarks");
  // Exact ranks/participation are allowed; suppress small cross-institution means that can expose a peer's score.
  const safeMean=(value:any)=>value.count>=5&&cohorts.length>=2?value:{...value,score:null,lessons:{},percentages:{}};
- const currentKey=await prisma.opticalKey.findUnique({where:{id:keyId},select:{questions:true,penalty:true}});let stale=true;try{stale=!currentKey||keyFingerprint(currentKey.questions,currentKey.penalty)!==view.keyFingerprint;}catch{}
- return {...view,keyId,answerKeyStatus:{stale,resultFingerprint:view.keyFingerprint},rankings,generalCount,benchmarks:{all:safeMean(benchmarks.all),grades:Object.fromEntries(Object.entries(benchmarks.grades).map(([g,v])=>[g,safeMean(v)]))}};
+ const currentKey=await prisma.opticalKey.findUnique({where:{id:keyId},select:{questions:true,penalty:true,publication:{select:{examName:true}}}});let stale=true;try{stale=!currentKey||keyFingerprint(currentKey.questions,currentKey.penalty)!==view.keyFingerprint;}catch{}
+ return {...view,...(currentKey?.publication?.examName?{keyName:currentKey.publication.examName}:{}),keyId,answerKeyStatus:{stale,resultFingerprint:view.keyFingerprint},rankings,generalCount,benchmarks:{all:safeMean(benchmarks.all),grades:Object.fromEntries(Object.entries(benchmarks.grades).map(([g,v])=>[g,safeMean(v)]))}};
 }
 resultRouter.get("/report-templates",(_req,res)=>{res.json(reportTemplates);});
 async function allowed(req:AuthenticatedRequest,schoolId:string){return prisma.school.findFirst({where:{id:schoolId,...scope(req)},select:{id:true}});}
@@ -109,10 +110,16 @@ for(const restore of [false,true])resultRouter.post(`/results/:id/${restore?"res
  z.object({confirm:z.literal(true).optional()}).parse(req.body);if(!restore&&req.body.confirm!==true){res.status(400).json({error:"Silme işlemini onaylayın."});return;}
  await prisma.$transaction(async tx=>{
   await dealerPermission(req.user!,"canDeleteResult",tx,true);
-  const item=await tx.opticalResult.findFirst({where:{id:String(req.params.id),school:scope(req)},include:{school:{select:{city:true,district:true}},key:{include:{publication:{select:{publisherId:true}}}}}});
-  if(!item)throw new SecurityError(404,"Sonuç bulunamadı.");
-  const rows=await tx.opticalResult.findMany({where:{seriesId:item.seriesId,school:scope(req)}}),now=new Date().toISOString();
-  for(const row of rows){const {deletedAt,deletedById,deletedDealerId,...old}=row.snapshot as any;await tx.opticalResult.update({where:{id:row.id},data:{studentPublished:false,snapshot:restore?{...old,restoredAt:now,restoredById:req.user!.actorAdminId??req.user!.id}:{...old,deletedAt:now,deletedById:req.user!.actorAdminId??req.user!.id,deletedDealerId:req.user!.dealerId}}});}
-  await activity(tx,req.user!,restore?"RESULT_RESTORE":"RESULT_DELETE",{schoolId:item.schoolId,keyId:item.keyId,resultId:item.id,publisherId:item.key.publication?.publisherId,city:item.school.city,district:item.school.district,studentCount:(item.snapshot as any).data?.students?.length??0});
+  await changeResultSeries(tx,req.user!,String(req.params.id),restore);
  },{isolationLevel:Prisma.TransactionIsolationLevel.Serializable});res.json({message:restore?"Değerlendirme geri yüklendi. Öğrenci yayını kapalıdır.":"Değerlendirme geri alınabilir biçimde kaldırıldı."});
+}));
+
+resultRouter.post('/deletion-preview',wrap(async(req,res)=>{
+ const input=deletionInput.parse(req.body);const preview=await prisma.$transaction(tx=>deletionPreview(tx,req.user!,input),{isolationLevel:Prisma.TransactionIsolationLevel.Serializable});
+ res.setHeader('Cache-Control','private, no-store');res.json({counts:preview.counts,reviewToken:deletionToken(req.user!.id,preview.fingerprint)});
+}));
+resultRouter.post('/deletion-apply',wrap(async(req,res)=>{
+ const {reviewToken,confirmation,...body}=z.object({reviewToken:z.string().max(2000),confirmation:z.literal('ONAYLA')}).passthrough().parse(req.body);const input=deletionInput.parse(body);
+ const counts=await prisma.$transaction(async tx=>{const preview=await deletionPreview(tx,req.user!,input);if(!validDeletionToken(reviewToken,req.user!.id,preview.fingerprint))throw new SecurityError(409,'Seçilen veriler veya yetki kapsamı değişti. Kapsamı yeniden inceleyin.');for(const row of preview.rows)await changeResultSeries(tx,req.user!,row.id,input.deleted);return preview.counts;},{isolationLevel:Prisma.TransactionIsolationLevel.Serializable,timeout:60000});
+ res.json({counts,message:input.deleted?'Değerlendirmeler geri alındı. Öğrenci yayını kapalıdır.':'Değerlendirmeler geri alınabilir biçimde kaldırıldı. Özgün TXT arşivde korunur.'});
 }));

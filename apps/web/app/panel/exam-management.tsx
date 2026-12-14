@@ -21,7 +21,7 @@ export default function ExamManagement({ token, onOpenAnswerKeys }: { token: str
   const [publishers, setPublishers] = useState<Publisher[]>([]);
   const [exams, setExams] = useState<Exam[]>([]);
   const [publisherId, setPublisherId] = useState("");
-  const [grade, setGrade] = useState("8");
+  const [grade, setGrade] = useState("");
   const [examName, setExamName] = useState("");
   const [loading, setLoading] = useState(true);
   const [submitting, setSubmitting] = useState(false);
@@ -107,7 +107,7 @@ export default function ExamManagement({ token, onOpenAnswerKeys }: { token: str
           <option value="">Yayınevi seçin</option>
           {publishers.filter(publisher => publisher.active).map(publisher => <option key={publisher.id} value={publisher.id}>{publisher.name}</option>)}
         </select></label>
-        <label>Sınıf<select data-help-id="panel-exam-management-2" value={grade} onChange={event => setGrade(event.target.value)} required>{Array.from({ length: 12 }, (_, index) => <option key={index + 1} value={index + 1}>{index + 1}. Sınıf</option>)}</select></label>
+        <label>Sınıf<select data-help-id="panel-exam-management-2" value={grade} onChange={event => setGrade(event.target.value)} required><option value="">Sınıf seçin</option>{Array.from({ length: 12 }, (_, index) => <option key={index + 1} value={index + 1}>{index + 1}. Sınıf</option>)}</select></label>
         <label>Sınav adı<input data-help-id="panel-exam-management-3" value={examName} onChange={event => setExamName(event.target.value)} maxLength={180} minLength={2} placeholder="Örn. Türkiye Geneli Deneme 1" required /></label>
         <ActionButton data-help-id="panel-exam-management-4" intent="manage" className="button button-navy" type="submit" disabled={submitting || !publisherId}>{submitting ? "Ekleniyor…" : "Sınavı ekle"}</ActionButton>
       </form>

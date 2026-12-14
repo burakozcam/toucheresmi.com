@@ -1,0 +1,20 @@
+export type System='okulizyon'|'fernus'|'akbim';
+export type ReaderChoice=System|'auto';
+export type TextItem={text:string;x:number;y:number;width:number;height:number};
+export type PdfPage={number:number;width:number;height:number;items:TextItem[]};
+export type Lesson={name:string;answers:string[];key:string[];booklet:string;correct?:number;wrong?:number;blank?:number;net?:number};
+export type CardStudent={exportGroup?:string;sourceBatch?:string;id:string;sourceFile:string;sourcePages:number[];system:System;name:string;txtName:string;txtSurname:string;studentNo:string;identity:string;grade:string;branch:string;school:string;schoolCode:string;gender:string;booklet:string;examName:string;publisher:string;examDate:string;lessons:Lesson[];warnings:string[];errors:string[];reviewed?:boolean};
+export const systemNames:Record<System,string>={okulizyon:'Okulizyon',fernus:'Fernus',akbim:'AKBİM / Özdebir'};
+export const normalize=(s:string)=>s.normalize('NFC').toLocaleUpperCase('tr-TR').replace(/[İIı]/g,'I').replace(/Ğ/g,'G').replace(/Ü/g,'U').replace(/Ş/g,'S').replace(/Ö/g,'O').replace(/Ç/g,'C').replace(/\s+/g,' ').trim();
+export function lessonName(value:string):string|null{const s=normalize(value).replace(/[^A-Z]/g,'');if(/TURKCE|^TUR$/.test(s))return 'TÜRKÇE';if(/MATEMATIK|^MAT$/.test(s))return 'MATEMATİK';if(/FEN/.test(s))return 'FEN';if(/SOSYAL|TARIH|INKILAP|^TAR$/.test(s))return 'SOSYAL';if(/DIN/.test(s))return 'DİN';if(/INGILIZCE|YABANCI|^ING$/.test(s))return 'İNGİLİZCE';return null;}
+export function emptyStudent(page:PdfPage,system:System,file:string):CardStudent{return {id:`${file}:${page.number}`,sourceFile:file,sourcePages:[page.number],system,name:'',txtName:'',txtSurname:'',studentNo:'',identity:'',grade:'',branch:'',school:'',schoolCode:'',gender:'',booklet:'',examName:'',publisher:'',examDate:'',lessons:[],warnings:[],errors:[]};}
+export function setName(s:CardStudent,name:string,surnameFirst=false){s.name=name.trim().replace(/\s+/g,' ');const parts=s.name.split(' ');if(surnameFirst){s.txtSurname=parts.shift()??'';s.txtName=parts.join(' ');}else{s.txtSurname=parts.length>1?parts.pop()!:'';s.txtName=parts.join(' ');}}
+export function finishStudent(s:CardStudent){const books=[...new Set(s.lessons.map(l=>l.booklet).filter(Boolean))];s.booklet=books.length===1?books[0]:'';if(books.length>1)s.errors.push('Ders kitapçıkları farklı; 7108 tek kitapçık alanına aktarılamıyor.');if(!s.examName)s.warnings.push('Sınav adı okunamadı; çıktı grubu için girin.');if(!s.schoolCode)s.warnings.push('Kurum kodu yok; boş bırakılacak.');if(!s.studentNo&&!s.identity)s.warnings.push('Öğrenci no ve TC yok; kimlik uydurulmadı, kayıt değerlendirmede ayrı kalır.');if(s.lessons.length!==6)s.errors.push('Altı dersin cevap tablosu tam okunamadı.');return s;}
+export function verifyLesson(s:CardStudent,l:Lesson){
+ if(l.net!==undefined&&l.correct!==undefined&&l.wrong!==undefined&&![0,3,4].some(p=>Math.abs((l.correct!-(p?l.wrong!/p:0))-l.net!)<.015))s.warnings.push(`${l.name}: PDF neti yaygın 0/3/4 yanlış götürme kurallarıyla uyuşmuyor; cevaplar değiştirilmedi.`);
+ const blank=l.answers.filter(a=>a==='').length;
+ if(l.blank!==undefined&&l.blank!==blank)s.warnings.push(`${l.name}: PDF boş sayısı ${l.blank}, okunan ${blank}.`);
+ // Lowercase marks in these report families denote an actual wrong answer, never a corrected key.
+ if(l.correct!==undefined&&l.wrong!==undefined){let correct=0,wrong=0,unknown=0;for(let i=0;i<l.answers.length;i++){const a=l.answers[i],key=l.key[i];if(!a)continue;if(!/^[ABCD]$/.test(key??'')){unknown++;continue;}if(a==='*'){unknown++;continue;}a===key?correct++:wrong++;}if(unknown)s.warnings.push(`${l.name}: ${unknown} özel anahtar/işaret için D/Y karşılaştırması kesinleştirilemedi.`);else if(correct!==l.correct||wrong!==l.wrong)s.warnings.push(`${l.name}: PDF D/Y ${l.correct}/${l.wrong}, çıkarılan ${correct}/${wrong}; cevaplar değiştirilmedi.`);}
+ if(l.answers.some(a=>!/^([ABCD*])?$/.test(a)))s.errors.push(`${l.name}: anlamı doğrulanmamış cevap işareti var.`);
+}

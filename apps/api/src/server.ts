@@ -1,3 +1,4 @@
+import {examMetadataRouter,assertExamGradeChange} from './exam-metadata';
 import {institutionSignInAddress} from "../lib/institution-login";
 import {publicResponseCache} from './public-response-cache';
 import {keyMetadata,coverPresence,publicKeySummary} from './optical-metadata';
@@ -2107,6 +2108,7 @@ const saveAnswerKey: express.RequestHandler[] = [
           // must never write the old publisher back after a successful transfer.
           await transaction.$executeRaw`SELECT pg_advisory_xact_lock(hashtext(${"publisher-transfer:"+answerKeyId}))`;
           if(existing){const latest=await transaction.publishedAnswerKey.findUnique({where:{id:answerKeyId},select:{publisherId:true,updatedAt:true}});if(!latest||latest.publisherId!==existing.publisherId||latest.updatedAt?.toISOString()!==existing.updatedAt?.toISOString())throw Object.assign(new Error("Sınav başka bir işlemde değişti. Güncel kaydı yeniden açın."),{status:409});}
+          await assertExamGradeChange(transaction,current.opticalKey?.id,current.grade,parsed.data.grade);
           await transaction.$executeRaw`SELECT pg_advisory_xact_lock(hashtext(${parsed.data.publisherId+":"+parsed.data.grade}))`;
           const duplicate=await transaction.publishedAnswerKey.findFirst({where:{publisherId:parsed.data.publisherId,grade:parsed.data.grade,examName:{equals:parsed.data.examName,mode:"insensitive"},id:{not:answerKeyId}},select:{id:true}});
           if(duplicate)throw Object.assign(new Error("Aynı yayınevi ve sınıfta bu sınav zaten var. Mevcut sınavı seçin."),{status:409});
@@ -2166,6 +2168,7 @@ const saveAnswerKey: express.RequestHandler[] = [
 ];
 app.get("/api/admin/answer-key-imports/:id",requireAuth,requireRole(Role.SUPER_ADMIN),async(request:AuthenticatedRequest,response,next)=>{try{const row=await prisma.answerKeyImportReceipt.findFirst({where:{id:String(request.params.id),actorId:request.user!.id}});response.json({saved:!!row,publicationId:row?.publicationId});}catch(e){next(e);}});
 app.post("/api/admin/answer-key-defaults",requireAuth,requireRole(Role.SUPER_ADMIN),async(request:AuthenticatedRequest,response,next)=>{try{const data=z.object({publisher:z.string(),grade:z.number().int().min(1).max(12),examName:z.string().max(180).default(''),questions:z.array(opticalQuestionSchema).min(1).max(300)}).parse(request.body);const {missingExamProfile}=await import('./scoring-profile');response.json({questions:opticalQuestionsSchema.parse(await missingExamProfile(data.questions,data.publisher,data.grade,data.examName))});}catch(e){if(e instanceof Error)response.status(400).json({error:e.message});else next(e);}});
+app.use(examMetadataRouter);
 app.use(examVisibilityRouter);
 app.post("/api/admin/answer-keys",...saveAnswerKey);
 app.patch("/api/admin/answer-keys/:id",...saveAnswerKey);

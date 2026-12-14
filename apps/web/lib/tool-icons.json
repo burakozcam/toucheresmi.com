@@ -14,5 +14,6 @@
   "tool-image-crop": "M7 2v15h15M2 7h15v15M10 10h4v4",
   "tool-image-resize": "M7 7h10v10H7V7Zm-4 3V3h7M3 3l4 4m14 7v7h-7m7 0-4-4",
   "tool-image-blur": "M3 3h18v18H3V3Zm3 4h1m3 0h1m3 0h1m3 0h1M6 12h1m3 0h1m3 0h1m3 0h1M6 17h1m3 0h1m3 0h1m3 0h1",
-  "tool-audio-cutter": "M9 18V5l11-2v13M9 8l11-2M5 16a4 3 0 1 0 0 6 4 3 0 0 0 0-6Zm11-2a4 3 0 1 0 0 6 4 3 0 0 0 0-6Z"
+  "tool-audio-cutter": "M9 18V5l11-2v13M9 8l11-2M5 16a4 3 0 1 0 0 6 4 3 0 0 0 0-6Zm11-2a4 3 0 1 0 0 6 4 3 0 0 0 0-6Z",
+  "tool-optical-txt": "M4 3h12l4 4v14H4V3Zm3 8h10M7 15h10M7 18h6M15 3v5h5"
 }

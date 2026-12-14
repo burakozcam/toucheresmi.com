@@ -1,9 +1,9 @@
-export const pdfToolIds=['edit','scan','merge','cutter','split','pdf-image','image-pdf','image-image','excel-pdf','pdf-excel','split-text','text-edit','image-crop','image-resize','image-blur','audio-cutter'] as const;
+export const pdfToolIds=['edit','scan','merge','cutter','split','pdf-image','image-pdf','image-image','excel-pdf','pdf-excel','split-text','text-edit','image-crop','image-resize','image-blur','audio-cutter','optical-txt'] as const;
 export const capabilityGroups=[
  {name:'Sınavlar',color:'purple',items:[['menu:exam','Sınav değerlendir'],['menu:reevaluate','Tekrar değerlendir'],['menu:fmt-upload','FMT yönetimi'],['menu:txt-converter','FMT dönüştürücü']]},
  {name:'Öğrenci Sonuçları',color:'blue',items:[['menu:results','Görüntüle'],['menu:result-editor','Düzenle'],['results.publish','Yayımla'],['results.download','İndir'],['menu:data-delete','Veri silme'],['menu:students','Öğrenci / veli hesapları'],['menu:student-codes','Öğrenci erişim kodları']]},
  {name:'Kurumlar',color:'teal',items:[['menu:school-add','Kurumları görüntüle'],['schools.edit','Kurumları düzenle']]},
- {name:'PDF Araçları',color:'orange',items:[['menu:pdf-tools','PDF araçları menüsü'],...pdfToolIds.map((id,i)=>[`pdf:${id}`,['PDF Düzenleyici','Belge Tarama','PDF Birleştir','PDF Soru Kesici','PDF Böl','PDF’den Görsel','Görselden PDF','Görsel Formatı','Excel → PDF','PDF → Excel','Metne Göre Böl','PDF Metnini Düzenle','Resim Kırpıcı','Resim Boyutlandırıcı','Resim Bulanıklaştırıcı','Müzik Kesici'][i]])]},
+ {name:'PDF Araçları',color:'orange',items:[['menu:pdf-tools','PDF araçları menüsü'],...pdfToolIds.map((id,i)=>[`pdf:${id}`,['PDF Düzenleyici','Belge Tarama','PDF Birleştir','PDF Soru Kesici','PDF Böl','PDF’den Görsel','Görselden PDF','Görsel Formatı','Excel → PDF','PDF → Excel','Metne Göre Böl','PDF Metnini Düzenle','Resim Kırpıcı','Resim Boyutlandırıcı','Resim Bulanıklaştırıcı','Müzik Kesici',"PDF’den Optik TXT Oluşturucu"][i]])]},
  {name:'Diğer menüler',color:'blue',items:[['menu:e-students','E-Sınav öğrencileri'],['menu:e-exams','E-Sınavlar'],['menu:e-files','E-Sınav dosyaları'],['menu:publishers','Yayınevleri'],['menu:answer-keys','Cevap anahtarları'],['menu:calendar','Takvim'],['menu:rebuilder','Sınav listesi'],['menu:announcements','Duyurular']]},
 ] as const;
 export const capabilityKeys=capabilityGroups.flatMap(g=>g.items.map(i=>i[0]));

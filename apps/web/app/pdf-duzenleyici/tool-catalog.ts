@@ -1,4 +1,5 @@
 export const pdfToolCatalog = [
+  {id:"optical-txt",title:"PDF'den Optik TXT Oluşturucu",description:"Öğrenci karnesi → 7108 Ortaokul TXT",icon:"▤",mode:"optical-txt",group:"pdf",seoDescription:"Okulizyon, Fernus ve AKBİM karnelerindeki gerçek öğrenci cevaplarını cihazınızda okuyun, önizleyin ve 7108 TXT indirin."},
   {
     id: "text-edit",
     title: "PDF Metnini Düzenle",

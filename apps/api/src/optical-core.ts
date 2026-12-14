@@ -1,3 +1,4 @@
+import shared7108 from '../lib/layout-7108.json';
 import {generalMiddleProfile} from "../lib/score-profile-selection";
 import {supportingName} from "./optical-student-matching";
 import { TXT_MAX_RECORDS, inspectTxt } from "./txt-limits";
@@ -22,12 +23,7 @@ export const opticalLayoutSchema = z.object({
   if (new Set(v.lessons.map(l => l.name)).size !== v.lessons.length) ctx.addIssue({ code: "custom", message: "Ders adları benzersiz olmalıdır." });
 });
 export type OpticalLayout = z.infer<typeof opticalLayoutSchema>;
-export const layout7108: OpticalLayout = {
-  lineLength: 171,
-  fields: { schoolCode: { start: 5, length: 6 }, id: { start: 11, length: 5 }, name: { start: 16, length: 10 }, surname: { start: 26, length: 10 }, grade: { start: 36, length: 1 }, branch: { start: 37, length: 1 }, identity: { start: 38, length: 11 },gender:{start:49,length:1},session:{start:50,length:1}, booklet: { start: 51, length: 1 } },
-  lessons: ["TÜRKÇE", "SOSYAL", "DİN", "İNGİLİZCE", "MATEMATİK", "FEN"].map((name, i) => ({ name, start: 52 + i * 20, length: 20 })),
-  literals:[{start:1,text:"7108"}],
-};
+export const layout7108: OpticalLayout = shared7108;
 /** Verified with PALME ORTAOKUL OPTİK 8050.fmt and the supplied 171-character TXT. */
 export const layout8050:OpticalLayout={
   lineLength:171,

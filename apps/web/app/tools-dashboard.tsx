@@ -15,7 +15,7 @@ import {getHumanToken} from "../lib/human-token";
 type Account={id:string;email:string;firstName:string;lastName:string;phone:string|null;avatar:string|null;role:string;emailVerifiedAt:string|null};
 const rolesWithTools=new Set(["MEMBER","DEALER","STUDENT","SCHOOL_ADMIN","SUPER_ADMIN"]);
 
-export default function ToolsDashboard({showHeader=true}:{showHeader?:boolean}){
+export default function ToolsDashboard({showHeader=true,initialTool}:{showHeader?:boolean;initialTool?:string}){
   const accessDialog=useRef<HTMLDialogElement>(null);
   const [sessionKind,setSessionKind]=useState<'account'|'portal'>('account');
   const [token,setToken]=useState(""),[account,setAccount]=useState<Account|null>(null),[loading,setLoading]=useState(true),[error,setError]=useState(""),[notice,setNotice]=useState(""),[accessChoice,setAccessChoice]=useState(false),[accountOpen,setAccountOpen]=useState(false),[busy,setBusy]=useState(false);
@@ -89,7 +89,7 @@ export default function ToolsDashboard({showHeader=true}:{showHeader?:boolean}){
     </section>}
     <section className="tools-dashboard-title"><h1>Araçlar</h1>{account&&<p className="tools-account-greeting">{account.firstName} {account.lastName} · {account.role==="MEMBER"?"Üye":account.role==="STUDENT"?"Öğrenci":account.role==="DEALER"?"Bayi":"Hesap"}</p>}</section>
     {error&&<p className="notice error" role="alert">{error}</p>}{notice&&<p className="notice success" role="status">{notice}</p>}
-    {loading?<p role="status">Oturum bilgileri kontrol ediliyor…</p>:<PdfEditor sessionKind={sessionKind} token={token||undefined} catalogOnly={!token} onRequestAccess={()=>{if(!error)setAccessChoice(true);}}/>}
+    {loading?<p role="status">Oturum bilgileri kontrol ediliyor…</p>:<PdfEditor initialTool={initialTool} sessionKind={sessionKind} token={token||undefined} catalogOnly={!token} onRequestAccess={()=>{if(!error)setAccessChoice(true);}}/>}
     <section className="ks-feature-tools"><h2>Sınav ve çalışma araçları</h2><nav className="ks-role-paths"><Link href="/sinav-degerlendir"><strong>Sınav değerlendirme</strong><span>Optik dosyadan sonuçlara</span></Link><Link href="/calisma-plani"><strong>Öğrenci çalışma planı</strong><span>Haftanı ve derslerini düzenle</span></Link><Link href="/sinav-takvimi"><strong>Öğretmen ve sınav takvimi</strong><span>Yaklaşan sınavları incele</span></Link></nav></section><footer className="tools-dashboard-footer"><Link href="/">Ana sayfa</Link></footer>
     {accessChoice&&<dialog onKeyDown={modalKeyboard} ref={accessDialog} className="tools-access-dialog" aria-labelledby="tools-access-title" onClose={()=>setAccessChoice(false)}><button type="button" className="button button-quiet tools-access-close" aria-label="Kapat" onClick={()=>accessDialog.current?.close()}>×</button><p className="hero-tag">ARAÇ ERİŞİMİ</p><h2 id="tools-access-title">Nasıl devam etmek istersin?</h2><p>Araçları kullanmak için uygun hesapla giriş yap.</p><nav aria-label="Hesap türü seçimi"><Link href="/login">Bayi hesabımla devam et</Link><Link href="/sonuclar#ogrenci-girisi">Öğrenci hesabımla devam et</Link><Link href="/login?type=member">Üye Girişi</Link><Link href="/uye-ol">Ücretsiz Üye Ol</Link></nav></dialog>}
   </main>;
