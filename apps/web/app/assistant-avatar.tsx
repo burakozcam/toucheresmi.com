@@ -1,0 +1,2 @@
+import BrandMark from './brand-mark';
+export default function AssistantAvatar(){return <span className="assistant-avatar" aria-hidden="true"><svg viewBox="0 0 48 48" fill="none"><rect x="5" y="10" width="38" height="30" rx="12" stroke="currentColor" strokeWidth="1.5"/><path d="M24 5v5M14 24h1m18 0h1M17 33c4 3 10 3 14 0" stroke="currentColor" strokeWidth="2" strokeLinecap="round"/><circle className="assistant-avatar-spark" cx="39" cy="8" r="3" fill="currentColor"/></svg><BrandMark/></span>;}

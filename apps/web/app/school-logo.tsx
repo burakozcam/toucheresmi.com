@@ -16,7 +16,7 @@ function acquire(key:string,path:string,token:string){
  return {promise:current.promise,release:()=>{if(--current.refs===0){if(requests.get(key)===current)requests.delete(key);current.controller.abort();if(current.url)URL.revokeObjectURL(current.url)}}};
 }
 /** Private bytes use the existing bearer session, never a token in an image URL. */
-export default function SchoolLogo({school,token,portal=false,className=''}:{school:SchoolBranding;token:string;portal?:boolean;className?:string}){
+export default function SchoolLogo({school,token,portal=false,className='',fallback='brand'}:{school:SchoolBranding;token:string;portal?:boolean;className?:string;fallback?:'brand'|'none'}){
  const [image,setImage]=useState<{key:string;url:string}>(),key=[token,portal,school.id,school.logo?.revision].join(':');
  const host=useRef<HTMLSpanElement>(null);
  useEffect(()=>{if(!token||!school.logo)return;let active=true;
@@ -27,5 +27,5 @@ export default function SchoolLogo({school,token,portal=false,className=''}:{sch
   if(observer&&host.current)observer.observe(host.current);else load();
   return()=>{active=false;observer?.disconnect();image?.release()};
  },[key,token,portal,school.id,school.logo?.revision]);
- return <span ref={host} className={'school-logo '+className} data-school-logo={image?.key===key?'loaded':'fallback'}>{image?.key===key?<img src={image.url} alt={school.name+' logosu'} onError={()=>setImage(undefined)}/>:<span role="img" aria-label="KurumsalSınav varsayılan logosu"><BrandMark/></span>}</span>;
+ return <span ref={host} className={'school-logo '+className} data-school-logo={image?.key===key?'loaded':'fallback'} data-logo-fallback={fallback}>{image?.key===key?<img src={image.url} alt={school.name+' logosu'} onError={()=>setImage(undefined)}/>:fallback==='brand'?<span role="img" aria-label="KurumsalSınav varsayılan logosu"><BrandMark/></span>:null}</span>;
 }

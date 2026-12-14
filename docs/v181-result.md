@@ -1,0 +1,17 @@
+# v1.8.1 sonuç notu
+
+14 Aralık 2026. v1.8.0 tasarımı temel alındı. Ana/API/Web paketleri, lockfile ve HTML sürüm etiketi 1.8.1; ReleaseMark paket sürümünü okumaya devam ediyor.
+
+- Login arka planı koyulaştırılıp mavi doygunluğu artırıldı. Açık/koyu temada derin gece mavisi gradientler; mevcut illüstrasyonlar, K filigranı ve cam tasarım korundu.
+- Alanların iç/dış çift çerçeveleri tekilleştirildi; autofill renkleri, odak/hata kenarlıkları ve seçili kart çizgisi düzenlendi. Hatalı girişten sonra form değerleri bellekte korunuyor; ek kalıcı depolama yok.
+- Mevcut SVG’ye ölçülü sabit yıldız eklendi; ayrı parıltı ve kayan yıldız katmanları güçlendirildi. Form/kart kenar ışıkları, form başlığı, güvenli giriş simgesi ve buton yansıması eklendi. Altı tür arasında masaüstü dış kutu sabit; uzun içerik iç alanda kayıyor. Mobil/reduced-motion desteği korundu.
+- Ortak gökyüzü login, MFA ve doğrulama geçişinde aynı DOM düğümü olarak kalıyor. Geçişte seçenekler, formlar, illüstrasyon/metin ve filigran render edilmiyor. İç akış sahipleri korunarak istekler tamamlanıyor. Karşılama kutusu ortalanıyor; SessionGate’in kod, İstanbul selamlaması ve altın kilidi kullanılıyor. İstek zaman aşımı ve mevcut yönlendirme süreleri değiştirilmedi.
+- Çerez bildirimi geçiş boyunca erteleniyor; tercih silinmiyor/değiştirilmiyor. Footer görünür, yeterli masaüstü yüksekliğinde sayfa taşmıyor; küçük ekranda doğal kaydırma açık. Otomatik ay/yıl geri eklenmedi.
+- Öğrenci asistanına K içeren bot simgesi, sohbet başlangıcı/önerileri, belirgin mesaj alanı/gönderme düğmesi, ayrı mesaj balonları ve üç noktalı bekleme görünümü eklendi. Analizim, yeni sohbet ve mevcut API/12 soru sınırı değişmedi.
+- Beyaz kurum kutusundaki K, SchoolLogo’nun varsayılan görseliydi. Öğrenci menüsü artık yalnız gerçek logo bilgisi varsa mevcut yetkili SchoolLogo isteğini kullanıyor; logo yoksa kurum adı/yıl kompakt gösteriliyor. Sol menü mevcut grid içinde içerik ve footer yüksekliğini dolduruyor; mobil açılma davranışı korundu.
+
+**Kontrol:** Web/API `tsc --noEmit --incremental false` ve `git diff --check` geçti. `node tests/e2e/v181-browser.cjs`, Chromium’da yalnız yerel HTTP fixture’larıyla altı giriş formu/sabit kutu, hata sonrası değerler, öğrenci kod/hesap geçişleri, kişisel öğrenci karşılama, gökyüzü devamlılığı, MFA hata dönüşü, çerez tercihi, masaüstü/mobil footer, reduced-motion/tema, asistan gönderme/bekleme/yanıt/yeni sohbet, yetkili kurum logosu/logosuz görünüm ve sol menüyü kontrol eder. Son çalıştırma geçti; JavaScript pageerror yok. Ekran görüntüsü/video alınmadı. Uygulama maddelerinde açık iş kalmadı; aşağıdaki canlı kontroller yapılmadı.
+
+**Dosyalar:** `apps/web/app/{v181.css,login-session-screen.tsx,login/page.tsx,login-sky.tsx,mfa-login.tsx,temporary-login.tsx,student-login.tsx,student-portal.tsx,password-field.tsx,institution-login-field.tsx,student-result-panel.tsx,school-logo.tsx,assistant-avatar.tsx,assistant-surface.tsx,assistant-thinking.tsx,student-workspace.tsx,layout.tsx}`; `apps/web/public/illustrations/v180/sky.svg`; ana/API/Web `package.json`, `package-lock.json`, `index.html`; `tests/e2e/v181-browser.cjs`; bu not.
+
+**Sınırlar:** Canlı DB/gerçek hesap, gerçek tarayıcı autofill, MFA başarı/kurulum ve production build denenmedi. Görsel kalite/animasyonların canlı site incelemesi kullanıcıda. DB bağlantısı, şema/Client/migration değişikliği, yeni bağımlılık, commit/push/deploy yok. İlgisiz mevcut dosyalar korundu.

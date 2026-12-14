@@ -1,6 +1,7 @@
 "use client";
 import LoginVisual from '../login-visual';
 import LoginSky from '../login-sky';
+import LoginSessionScreen,{LoginStageContext} from '../login-session-screen';
 import ConsentPreferences from '../consent-preferences';
 import StudentPortal from '../student-portal';
 import InstitutionLoginField from '../institution-login-field';
@@ -10,7 +11,7 @@ import {awaitWithSignal} from '../../lib/abortable';
 import {markPanelPreparation} from '../../lib/panel-preparation';
 import SessionGate from "../panel/session-gate";
 import TemporaryLogin from "../temporary-login";
-import MfaLogin, {type SecurityLogin} from "../mfa-login";
+import MfaLogin from "../mfa-login";
 import {getHumanToken} from "../../lib/human-token";
 import PasswordField from "../password-field";
 import UiIcon from "../ui-icon";
@@ -19,7 +20,7 @@ import ReleaseMark from "../release-mark";
 
 import Link from "next/link";
 import {useRouter} from 'next/navigation';
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import type { FormEvent } from "react";
 import ThemeToggle from "../theme-toggle";
 import { API_URL } from "../../lib/api";
@@ -38,6 +39,13 @@ type LoginType = (typeof loginTypes)[number]["id"];
 
 export default function LoginPage() {
   const router=useRouter();
+  const [nestedStages,setNestedStages]=useState<Set<string>>(()=>new Set());
+  const updateStage=useCallback((id:string,active:boolean)=>setNestedStages(previous=>{
+    if(previous.has(id)===active)return previous;
+    const next=new Set(previous);if(active)next.add(id);else next.delete(id);return next;
+  }),[]);
+  const [displayName,setDisplayName]=useState('');
+  const loginDraft=useRef({email:'',password:'',legacy:false});
 
   const [mfa,setMfa]=useState<{challengeToken:string;setupRequired:boolean}|null>(null);
   const [humanToken,setHumanToken]=useState("");
@@ -77,6 +85,7 @@ export default function LoginPage() {
   },[]);
 
   function selectType(type: LoginType, available: boolean) {
+    loginDraft.current={email:"",password:"",legacy:false};
     setSelectedType(type);
     setMessage(available ? "" : "Bu giriş yöntemi henüz aktif değil. Lütfen sistem yöneticisine başvurun.");
     setSuccess(false);
@@ -90,6 +99,7 @@ export default function LoginPage() {
     if (!loginTypes.find(t=>t.id===selectedType)?.available) { setMessage("Bu giriş yöntemi henüz aktif değil."); setSubmitting(false);setHumanToken("");setAttempt(n=>n+1); return; }
 
     const form = new FormData(event.currentTarget);
+    loginDraft.current={email:String(form.get('email')??''),password:String(form.get('password')??''),legacy:form.get('institutionLegacy')==='true'};
     const email=selectedType==='institution'?(form.get('institutionLegacy')==='true'?institutionSignInAddress(String(form.get('email')??'')):institutionLoginAddress(institutionSignInLocal(String(form.get('email')??'')))):form.get('email');
     if(!email){setMessage('Kurum giriş adresini kontrol edin.');setSubmitting(false);return;}
     try {
@@ -125,6 +135,7 @@ export default function LoginPage() {
       }
       window.sessionStorage.setItem("kurumsal-auth-token", result.token);
       window.sessionStorage.setItem("kurumsal-auth-user", JSON.stringify(result.user));
+      setDisplayName([result.user.firstName,result.user.lastName].filter(Boolean).join(" "));
       setSuccess(true);
       setMessage("Giriş başarılı. Yönetim paneline yönlendiriliyorsunuz...");
       setDestination(result.user!.role==="MEMBER"?"/araclar":result.user!.role === "STUDENT" || result.user!.role === "PARENT" ? "/sonuclarim" : "/panel");
@@ -170,21 +181,21 @@ export default function LoginPage() {
     }
   }
 
-  const transitioning=!registering&&(submitting||success&&!!destination);
-  if(mfa)return <main className="auth-page login-page login-mfa-page"><LoginSky/><header className="auth-header"><Link className="brand" href="/"><BrandMark/>Kurumsal Sınav</Link><ThemeToggle/></header><MfaLogin {...mfa} onCancel={()=>setMfa(null)} onComplete={result=>{sessionStorage.setItem("kurumsal-auth-token",result.token);sessionStorage.setItem("kurumsal-auth-user",JSON.stringify(result.user));setSuccess(true);setMfa(null);setDestination("/panel");}}/></main>;
-
+  const ownTransition=!registering&&(submitting||success&&!!destination);
+  const transitioning=ownTransition||nestedStages.size>0;
+  const typeIcon=selectedType==='dealer'?'book':selectedType==='institution'?'school':selectedType==='member'?'document':selectedType==='temporary'?'key-clock':selectedType==='admin'?'settings':'student';
   return (
-    <>
-    {transitioning&&<div className="panel-session-screen login-session-overlay"><SessionGate verified={false} message={success?"Panel hazırlanıyor…":"Giriş doğrulanıyor…"}/></div>}
-    <main className="auth-page login-page" inert={transitioning} aria-hidden={transitioning||undefined}>
+    <LoginStageContext.Provider value={updateStage}>
+    <main className={`auth-page login-page${mfa?' login-mfa-page':''}`} data-login-transition={transitioning}>
       <LoginSky/>
-      <header className="auth-header">
+      {ownTransition&&<LoginSessionScreen><SessionGate verified={success} displayName={displayName} message={success?"Panel hazırlanıyor…":message||"Giriş doğrulanıyor…"}/></LoginSessionScreen>}
+      {!transitioning&&<header className="auth-header">
         <Link className="brand" href={homeHref}><BrandMark/><span>kurumsal<span className="brand-light">sinav.com</span></span></Link>
         <div className="header-actions"><ThemeToggle /><Link className="header-link" href="/"><UiIcon name="arrow-left"/> Ana sayfa</Link></div>
-      </header>
-      <section className="auth-layout">
+      </header>}
+      {mfa?<MfaLogin {...mfa} onCancel={()=>setMfa(null)} onComplete={result=>{sessionStorage.setItem("kurumsal-auth-token",result.token);sessionStorage.setItem("kurumsal-auth-user",JSON.stringify(result.user));setDisplayName([result.user.firstName,result.user.lastName].filter(Boolean).join(" "));setSuccess(true);setMfa(null);setDestination("/panel");}}/>:<section className="auth-layout">
         <section className="login-card" data-login-type={selectedType}>
-          <Link href="/" className="login-brand"><BrandMark/><span>KurumsalSınav.com</span></Link>
+          {!transitioning&&<><Link href="/" className="login-brand"><BrandMark/><span>KurumsalSınav.com</span></Link>
           <h2>{registering ? "Bayi Üyelik Talebi" : "Giriş Yap"}</h2>
 
           {!registering && <div className="login-types">
@@ -194,9 +205,11 @@ export default function LoginPage() {
               <span className="login-type-arrow" aria-hidden="true"><UiIcon name="arrow-right"/></span>
             </button>)}
           </div>}
+          </>}
           <div className="login-form-area">
+          {!transitioning&&selectedType&&!registering&&<div className="login-form-heading"><UiIcon name={typeIcon}/><h3>{loginTypes.find(type=>type.id===selectedType)?.title}</h3></div>}
           {!registering&&!selectedType&&<div className="login-form-prompt"><UiIcon name="key"/><h3>Giriş türünüzü seçin</h3><p>Hesabınıza uygun seçeneğe tıklayarak devam edin.</p></div>}
-          {registering ? <form className="login-form registration-form" onSubmit={submitRegistration}>
+          {ownTransition?null:registering ? <form className="login-form registration-form" onSubmit={submitRegistration}>
             <label>Ad<div className="input-wrap"><input name="firstName" autoComplete="given-name" maxLength={80} required /></div></label>
             <label>Soyad<div className="input-wrap"><input name="lastName" autoComplete="family-name" maxLength={80} required /></div></label>
             <label>Telefon<div className="input-wrap"><input name="phone" type="tel" autoComplete="tel" minLength={7} maxLength={30} required /></div></label>
@@ -204,23 +217,25 @@ export default function LoginPage() {
             <label>Şifre <small>(en az 6 karakter)</small><PasswordField name="password" newPassword/></label>
             <HumanVerification key={attempt} action={registering?"register":"login"} onToken={setHumanToken}/><button className="button button-navy login-submit" type="submit" disabled={submitting}>{submitting ? "Gönderiliyor..." : "Üyelik talebi gönder"} <span><UiIcon name="arrow-right"/></span></button>
           </form> : selectedType === "student" ? <StudentPortal/> : selectedType === "temporary" ? <TemporaryLogin/> : selectedType ? <form key={selectedType} className="login-form" onSubmit={submitLogin}>{selectedType==="admin"&&<p className="field-help">Yalnızca sistem yöneticileri içindir.</p>}
-            {selectedType==="institution"?<InstitutionLoginField/>:<label>E-posta<div className="input-wrap"><input name="email" type="email" autoComplete="username" placeholder="E-posta adresiniz" required /></div></label>}
-            <label>Şifre<PasswordField pending={submitting} name="password" placeholder="Şifrenizi girin"/></label>
+            {selectedType==="institution"?<InstitutionLoginField initialValue={loginDraft.current.email} initialLegacy={loginDraft.current.legacy}/>:<label>E-posta<div className="input-wrap"><input name="email" type="email" autoComplete="username" placeholder="E-posta adresiniz" defaultValue={loginDraft.current.email} required /></div></label>}
+            <label>Şifre<PasswordField pending={submitting} defaultValue={loginDraft.current.password} name="password" placeholder="Şifrenizi girin"/></label>
             {(selectedType==="dealer"||selectedType==="member")&&<Link href="/sifremi-unuttum">Şifremi unuttum</Link>}
             <HumanVerification key={attempt} action={registering?"register":"login"} onToken={setHumanToken}/><button className="button button-navy login-submit" type="submit" disabled={submitting}>{submitting ? "Giriş yapılıyor…" : "Giriş Yap"} <span><UiIcon name="arrow-right"/></span></button>
           </form> : null}
-          {message && <p className={`login-message ${success ? "message-success" : "message-error"}`} role="status">{success ? "✓" : "!"} {message}</p>}
+          {!transitioning&&<>{message && <p className={`login-message ${success ? "message-success" : "message-error"}`} role="status">{success ? "✓" : "!"} {message}</p>}
           {selectedType==="institution"&&<p className="field-help">Kurum giriş adresi bir kimliktir; posta kutusu olması gerekmez. Geçici şifrenizi yöneticinizden alın.</p>}
           {selectedType==="member"&&!registering&&<p className="member-signup-prompt"><strong>Hesabın yok mu?</strong><Link href="/uye-ol">Ücretsiz Üye Ol</Link></p>}
           {(selectedType==="dealer"||selectedType===null)&&<p className="login-help">{registering ? "Zaten hesabınız var?" : "Bayi olmak mı istiyorsunuz?"} <button type="button" className="auth-switch" onClick={() => { setRegistering(!registering); setMessage(""); setSuccess(false); }}>{registering ? "Giriş yapın" : "Bayi üyelik talebi"}</button></p>}
           {!registering && <p className="login-help">Girişle ilgili desteğe mi ihtiyacınız var? <Link href="/contact#contact-form">Bize ulaşın</Link></p>}
 
+          {selectedType&&<p className="login-security-note"><UiIcon name="shield"/> Güvenli giriş</p>}
+          </>}
           </div>
         </section>
-        <LoginVisual type={previewType??selectedType} featured/>
-      </section>
-      <footer className="auth-footer"><span>© 2026 kurumsalsinav.com · <ReleaseMark/></span><ConsentPreferences/></footer>
+        {!transitioning&&<LoginVisual type={previewType??selectedType} featured/>}
+      </section>}
+      {!transitioning&&<footer className="auth-footer"><span>© 2026 kurumsalsinav.com · <ReleaseMark/></span><ConsentPreferences/></footer>}
     </main>
-    </>
+    </LoginStageContext.Provider>
   );
 }

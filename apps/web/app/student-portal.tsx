@@ -4,6 +4,7 @@ import StudentLocationSelect from "./student-location-select";
 import StudentResultPanel,{type PublicEntry} from './student-result-panel';
 import {permittedFirstName} from '../../api/lib/student-notices';
 
+import LoginSessionScreen from './login-session-screen';
 import SessionGate from './panel/session-gate';
 import HumanVerification from './human-verification';
 import {getHumanToken} from '../lib/human-token';
@@ -16,6 +17,7 @@ type Method='code'|'number'|'account';
 export default function StudentPortal(){
  const [entry,setEntry]=useState<PublicEntry|null>(null),[token,setToken]=useState(''),[transition,setTransition]=useState(false),[transitionName,setTransitionName]=useState('');
  const [humanToken,setHumanToken]=useState(''),[attempt,setAttempt]=useState(0),[method,setMethod]=useState<Method>('number'),[locations,setLocations]=useState<any[]>([]),[city,setCity]=useState(''),[district,setDistrict]=useState(''),[schools,setSchools]=useState<any[]>([]),[schoolId,setSchoolId]=useState(''),[studentNo,setNo]=useState(''),[code,setCode]=useState(''),[error,setError]=useState(''),[busy,setBusy]=useState(false),[loading,setLoading]=useState(true),[schoolState,setSchoolState]=useState('idle'),[schoolRetry,setSchoolRetry]=useState(0),[locationsLoading,setLocationsLoading]=useState(false);
+ const [accountTransition,setAccountTransition]=useState(false);
  const lock=useRef(false);
  async function request(path:string,body?:unknown,session?:string){
   const r=await fetch(`${API_URL}/api/student-portal${path}`,{method:body?'POST':'GET',cache:'no-store',headers:{...(session?{Authorization:`Bearer ${session}`}:{ }),...(body?{'Content-Type':'application/json'}:{})},...(body?{body:JSON.stringify(body)}:{})});
@@ -61,10 +63,10 @@ export default function StudentPortal(){
  function logout(){sessionStorage.removeItem(PORTAL_SESSION);setToken('');setEntry(null);setTransition(false);}
  // The panel owns readiness: its menu stays hidden until its initial data are ready.
  if(token||entry)return <StudentResultPanel token={token} publicEntry={entry??undefined} transitionName={transitionName} entering={transition} onReady={()=>setTransition(false)} onLogout={logout}/>;
- if(transition||loading)return <div className="student-entry-transition"><SessionGate verified={!!transitionName} displayName={transitionName} message="Öğrenci paneline geçiliyor…"/></div>;
- return <section className="student-entry-v158"><div className="student-entry-card"><div className="student-entry-methods" role="group" aria-label="Öğrenci giriş yöntemi">{([['number','Öğrenci Numaramla','student'],['code','Erişim Kodumla','key']] as const).map(([id,label,icon])=><button data-help-id="student-portal-1" key={id} type="button" aria-pressed={method===id} disabled={busy} onClick={()=>{setMethod(id);setError('');setCode('');}}><UiIcon name={icon}/>{label}</button>)}</div>
- {error&&<p className="notice error" role="alert">{error}</p>}
- {method==='account'?<StudentLogin/>:<form className="student-entry-form" onSubmit={e=>{e.preventDefault();void submit();}}>
+ if(transition||loading||busy)return <LoginSessionScreen student><SessionGate verified={!!transitionName} displayName={transitionName} message="Öğrenci paneline geçiliyor…"/></LoginSessionScreen>;
+ return <section className="student-entry-v158"><div className="student-entry-card">{!accountTransition&&<div className="student-entry-methods" role="group" aria-label="Öğrenci giriş yöntemi">{([['number','Öğrenci Numaramla','student'],['code','Erişim Kodumla','key']] as const).map(([id,label,icon])=><button data-help-id="student-portal-1" key={id} type="button" aria-pressed={method===id} disabled={busy} onClick={()=>{setMethod(id);setError('');setCode('');}}><UiIcon name={icon}/>{label}</button>)}</div>}
+ {!accountTransition&&error&&<p className="notice error" role="alert">{error}</p>}
+ {method==='account'?<StudentLogin onTransition={setAccountTransition}/>:<form className="student-entry-form" onSubmit={e=>{e.preventDefault();void submit();}}>
  {method==='code'?<label>Öğrenciye özel erişim kodu<input data-help-id="student-portal-2" aria-label="Öğrenciye özel erişim kodu" required type="password" autoComplete="off" maxLength={24} disabled={busy} autoCapitalize="none" spellCheck={false} value={code} onChange={e=>setCode(e.target.value)}/><small>Kurumunun verdiği kişisel kod veya sınav erişim kodu.</small></label>:<>
  <UseMyLocation disabled={busy||locationsLoading} selectionKey={city+"/"+district} onChange={(nextCity,nextDistrict)=>{const province=locations.find(v=>v.name===nextCity);if(!province){setError("Konumunuzda kayıtlı kurum bulunamadı. İl ve ilçeyi elle seçebilirsiniz.");return;}setCity(province.name);setDistrict(province.districts.some((v:any)=>v.name===nextDistrict)?nextDistrict:"");setSchoolId("");setSchools([]);setSchoolState("idle");}}/><div className="student-location-fields"><StudentLocationSelect label="İl" value={city} options={[...locations.filter(v=>v.name==='İstanbul').map(v=>({id:v.name,label:v.name,key:'quick-istanbul'})),...locations.map(v=>({id:v.name,label:v.name,key:`province-${v.name}`}))]} disabled={busy} loading={locationsLoading} onChange={value=>{setCity(value);setDistrict('');setSchoolId('');setSchools([]);setSchoolState('idle');}}/>
  <StudentLocationSelect label="İlçe" value={district} options={(locations.find(v=>v.name===city)?.districts??[]).map((v:any)=>({id:v.name,label:v.name}))} disabled={busy||!city} onChange={value=>{setDistrict(value);setSchoolId('');setSchools([]);setSchoolState('loading');}}/></div>
@@ -75,5 +77,5 @@ export default function StudentPortal(){
  </>}
  {method==='code'&&code.trim().length===16&&<HumanVerification key={attempt} action="results" onToken={setHumanToken}/>}
  <button data-help-id="student-portal-6" className="button button-navy student-entry-submit" disabled={busy||(method==='number'&&!schoolId)}>{busy?'Kontrol ediliyor…':'Sonuçlarıma Git'} <UiIcon name="arrow-right"/></button></form>}
- <button data-help-id="student-portal-7" className="text-link student-account-link" disabled={busy} onClick={()=>{setMethod(method==='account'?'number':'account');setError('');}}>{method==='account'?'Numaramla veya kodumla devam et':'Mevcut öğrenci / veli hesabımla giriş yap'}</button><p className="student-entry-privacy"><UiIcon name="key"/> Numarayla sorgulamak için hesap oluşturman gerekmez.</p></div></section>;
+ {!accountTransition&&<><button data-help-id="student-portal-7" className="text-link student-account-link" disabled={busy} onClick={()=>{setMethod(method==='account'?'number':'account');setError('');}}>{method==='account'?'Numaramla veya kodumla devam et':'Mevcut öğrenci / veli hesabımla giriş yap'}</button><p className="student-entry-privacy"><UiIcon name="key"/> Numarayla sorgulamak için hesap oluşturman gerekmez.</p></>}</div></section>;
 }

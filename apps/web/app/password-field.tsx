@@ -2,8 +2,8 @@
 import React,{useEffect,useId,useState,type InputHTMLAttributes} from "react";
 import {passwordStrength,passwordMinimum} from '../../api/lib/password-policy';
 type Props=Omit<InputHTMLAttributes<HTMLInputElement>,"type">&{name:string;pending?:boolean;newPassword?:boolean;policyRole?:string};
-export default function PasswordField({name,pending=false,newPassword=false,policyRole,required=true,value,onChange,...props}:Props){
- const [show,setShow]=useState(false),[draft,setDraft]=useState(""),id=useId();const current=String(value??draft),minimum=props.minLength??passwordMinimum(policyRole),strength=passwordStrength(current,minimum);
+export default function PasswordField({name,pending=false,newPassword=false,policyRole,required=true,value,defaultValue,onChange,...props}:Props){
+ const [show,setShow]=useState(false),[draft,setDraft]=useState(String(defaultValue??"")),id=useId();const current=String(value??draft),minimum=props.minLength??passwordMinimum(policyRole),strength=passwordStrength(current,minimum);
  const [symbols,setSymbols]=useState("");
  useEffect(()=>{
    if(!pending)return;
