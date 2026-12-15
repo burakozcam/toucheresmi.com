@@ -1,6 +1,5 @@
 "use client";
 import LoginVisual from '../login-visual';
-import LoginSky from '../login-sky';
 import LoginSessionScreen,{LoginStageContext} from '../login-session-screen';
 import ConsentPreferences from '../consent-preferences';
 import StudentPortal from '../student-portal';
@@ -187,7 +186,7 @@ export default function LoginPage() {
   return (
     <LoginStageContext.Provider value={updateStage}>
     <main className={`auth-page login-page${mfa?' login-mfa-page':''}`} data-login-transition={transitioning}>
-      <LoginSky/>
+
       {ownTransition&&<LoginSessionScreen><SessionGate verified={success} displayName={displayName} message={success?"Panel hazırlanıyor…":message||"Giriş doğrulanıyor…"}/></LoginSessionScreen>}
       {!transitioning&&<header className="auth-header">
         <Link className="brand" href={homeHref}><BrandMark/><span>kurumsal<span className="brand-light">sinav.com</span></span></Link>

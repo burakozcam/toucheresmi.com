@@ -34,7 +34,7 @@
     },
     {
       "file": "panel/answer-key-management.tsx",
-      "controls": 53
+      "controls": 57
     },
     {
       "file": "panel/audit-log-management.tsx",
@@ -50,7 +50,7 @@
     },
     {
       "file": "panel/bulk-answer-keys.tsx",
-      "controls": 34
+      "controls": 41
     },
     {
       "file": "panel/bulk-exams.tsx",
@@ -85,6 +85,10 @@
       "controls": 5
     },
     {
+      "file": "panel/countdown-management.tsx",
+      "controls": 7
+    },
+    {
       "file": "panel/cover-editor.tsx",
       "controls": 8
     },
@@ -117,12 +121,20 @@
       "controls": 1
     },
     {
+      "file": "panel/decimal-field.tsx",
+      "controls": 1
+    },
+    {
       "file": "panel/e-exam-management.tsx",
       "controls": 44
     },
     {
       "file": "panel/exam-analytics.tsx",
       "controls": 13
+    },
+    {
+      "file": "panel/exam-drafts.tsx",
+      "controls": 4
     },
     {
       "file": "panel/exam-management.tsx",
@@ -143,6 +155,10 @@
     {
       "file": "panel/exam-results.tsx",
       "controls": 36
+    },
+    {
+      "file": "panel/exam-steps.tsx",
+      "controls": 1
     },
     {
       "file": "panel/exam-template-picker.tsx",
@@ -225,6 +241,10 @@
       "controls": 1
     },
     {
+      "file": "panel/grouped-issues.tsx",
+      "controls": 2
+    },
+    {
       "file": "panel/home-statistics-management.tsx",
       "controls": 4
     },
@@ -294,7 +314,7 @@
     },
     {
       "file": "panel/optical-key-editor.tsx",
-      "controls": 19
+      "controls": 18
     },
     {
       "file": "panel/optical-layout-editor.tsx",
@@ -302,7 +322,7 @@
     },
     {
       "file": "panel/optical-question-row.tsx",
-      "controls": 8
+      "controls": 7
     },
     {
       "file": "panel/optical-revisions.tsx",
@@ -354,7 +374,11 @@
     },
     {
       "file": "panel/reevaluation-center.tsx",
-      "controls": 7
+      "controls": 10
+    },
+    {
+      "file": "panel/reevaluation-scoring.tsx",
+      "controls": 2
     },
     {
       "file": "panel/registration-requests.tsx",
@@ -397,8 +421,12 @@
       "controls": 16
     },
     {
+      "file": "panel/score-details.tsx",
+      "controls": 2
+    },
+    {
       "file": "panel/scoring-settings.tsx",
-      "controls": 4
+      "controls": 5
     },
     {
       "file": "panel/search-history.tsx",
@@ -422,7 +450,7 @@
     },
     {
       "file": "panel/stored-key-editor.tsx",
-      "controls": 6
+      "controls": 9
     },
     {
       "file": "panel/student-code-management.tsx",
@@ -525,8 +553,9 @@
       "controls": 1
     }
   ],
-  "total": 1166,
+  "total": 1201,
   "needsLabelReview": [
+    "panel-exam-drafts-3",
     "panel-institution-home-1",
     "panel-result-deletion-1"
   ]

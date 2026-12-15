@@ -1,0 +1,22 @@
+import {z} from 'zod';
+import {StatisticsStore} from './home-statistics';
+import fs from 'node:fs/promises';
+import path from 'node:path';
+import crypto from 'node:crypto';
+import {SecurityError} from './security-errors';
+export const countdownSchema=z.object({enabled:z.boolean(),date:z.string().regex(/^\d{4}-\d{2}-\d{2}$/).or(z.literal('')),time:z.string().regex(/^(?:[01]\d|2[0-3]):[0-5]\d$/),source:z.string().url().max(500).or(z.literal('')),official:z.boolean()}).strict().superRefine((v,ctx)=>{
+ if(v.date&&(Number.isNaN(Date.parse(v.date))||new Date(v.date).toISOString().slice(0,10)!==v.date))ctx.addIssue({code:'custom',message:'Geçerli bir tarih girin.'});
+ if(v.source&&!/^https:\/\//i.test(v.source))ctx.addIssue({code:'custom',message:'Kaynak HTTPS adresi olmalı.'});
+ if(v.enabled&&(!v.date||!v.source))ctx.addIssue({code:'custom',message:'Sayacı açmak için tarih, saat ve kaynak gerekli.'});
+ if(v.official&&v.source){const host=new URL(v.source).hostname;if(host!=='meb.gov.tr'&&!host.endsWith('.meb.gov.tr'))ctx.addIssue({code:'custom',message:'Resmî tarih için MEB kaynak bağlantısı gerekli.'});}
+});
+export type CountdownSettings=z.infer<typeof countdownSchema>;
+export const emptyCountdown:CountdownSettings={enabled:false,date:'',time:'09:30',source:'',official:false};
+/** Same private settings directory, optimistic revision and atomic rename pattern as home statistics. */
+export class CountdownStore{
+ readonly file:string;
+ constructor(root:string){this.file=path.join(path.dirname(new StatisticsStore(root).file),'lgs-countdown.json')}
+ async read(){try{return z.object({revision:z.string(),data:countdownSchema}).parse(JSON.parse(await fs.readFile(this.file,'utf8')))}catch(e:any){return {revision:e.code==='ENOENT'?'empty':'invalid',data:{...emptyCountdown}}}}
+ async write(input:unknown,revision:string){const data=countdownSchema.parse(input);await fs.mkdir(path.dirname(this.file),{recursive:true,mode:0o700});let lock;try{lock=await fs.open(this.file+'.lock','wx',0o600)}catch(e:any){if(e.code==='EEXIST')throw new SecurityError(409,'Ayar kaydı sürüyor; yenileyin.');throw e}const temp=this.file+'.'+crypto.randomUUID()+'.tmp';
+ try{const old=await this.read();if(old.revision!==revision)throw new SecurityError(409,'Sayaç ayarı değişti; yeniden yükleyin.');const record={revision:crypto.randomUUID(),data},handle=await fs.open(temp,'wx',0o600);try{await handle.writeFile(JSON.stringify(record));await handle.sync()}finally{await handle.close()}await fs.rename(temp,this.file);return record}finally{await fs.rm(temp,{force:true});await lock.close();await fs.rm(this.file+'.lock',{force:true})}}
+}

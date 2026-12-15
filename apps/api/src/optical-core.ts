@@ -36,6 +36,7 @@ export const opticalQuestionSchema = z.object({
   lesson: z.string().trim().min(1).max(80), number: z.number().int().min(1).max(300), answer: z.string().regex(/^[ABCDEHXT]$/).transform(v=>v==="T"?"H":v),
   optionCount:z.union([z.literal(3),z.literal(4),z.literal(5)]).optional(),
   multipleMark:z.enum(["wrong","blank"]).optional(),
+  scoreProfile:z.object({id:z.string().max(120),name:z.string().max(200),grade:z.number().int().min(1).max(12),source:z.string().max(300)}).optional(),
   scoreBase:z.number().finite().min(0).max(500).optional(),
   weight: z.number().positive().max(500).nullable().default(null), positions: z.record(z.string().regex(/^[A-D]$/), z.number().int().min(1).max(300)),
   outcomeCode: z.string().max(80).optional(), outcomeName: z.string().max(1000).optional(),
@@ -231,9 +232,10 @@ export function parseOptical(txt: string, inputLayout: OpticalLayout, inputQuest
 }
 
 export function opticalSummary(data: OpticalData, penalty: number) {
+  const questions=generalMiddleProfile(data.questions,data.generalScoreGrade??0);
+  const reference=data.generalScoreGrade?generalMiddleProfile(questions.map(q=>({...q,weight:null,scoreBase:undefined})),data.generalScoreGrade):null;
+  const estimated=questions[0]?.scoreProfile?.id==='general-middle'||!!reference&&!questions[0]?.scoreProfile&&questions.every((q,i)=>q.weight===reference[i].weight&&q.scoreBase===reference[i].scoreBase);
   return data.students.map(student => {
-    const questions=generalMiddleProfile(data.questions,data.generalScoreGrade??0);
-    const estimated=!!data.generalScoreGrade;
     const lessons = [...new Set(questions.map(q=>q.lesson))].map(lesson=> {
       const missing=student.missingLessons?.includes(lesson)??false;
       let correct=0,wrong=0,blank=0,cancelled=0,weighted=0,unscored=false;

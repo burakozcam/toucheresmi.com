@@ -1,3 +1,4 @@
+import {CountdownStore} from './countdown-settings';
 import express from 'express';
 import {z} from 'zod';
 import {env} from './config';
@@ -7,3 +8,8 @@ export const homeStatisticsRouter=express.Router(),homeStatisticsStore=new Stati
 homeStatisticsRouter.get('/api/home-statistics',async(_q,r,n)=>{try{const {published}=await homeStatisticsStore.read();r.setHeader('Cache-Control','public, max-age=30, stale-while-revalidate=60');r.json({...published,cards:published.enabled?published.cards.filter(c=>c.visible).map(c=>({...c,label:statisticLabels[c.id]})):[]});}catch(e){n(e);}});
 homeStatisticsRouter.get('/api/admin/home-statistics',requireAuth,requireRole('SUPER_ADMIN'),async(_q,r,n)=>{try{r.setHeader('Cache-Control','no-store');r.json({...await homeStatisticsStore.read(),labels:statisticLabels});}catch(e){n(e);}});
 homeStatisticsRouter.put('/api/admin/home-statistics',requireAuth,requireRole('SUPER_ADMIN'),async(q,r,n)=>{try{const input=z.object({data:z.unknown(),revision:z.string().max(80),publish:z.boolean()}).strict().parse(q.body);r.setHeader('Cache-Control','no-store');r.json(await homeStatisticsStore.write(input.data,input.revision,input.publish));}catch(e){n(e);}});
+
+export const countdownStore=new CountdownStore(env.STORAGE_DIR);
+homeStatisticsRouter.get('/api/lgs-countdown',async(_q,r,n)=>{try{r.setHeader('Cache-Control','no-store');r.json((await countdownStore.read()).data)}catch(e){n(e)}});
+homeStatisticsRouter.get('/api/admin/lgs-countdown',requireAuth,requireRole('SUPER_ADMIN'),async(_q,r,n)=>{try{r.setHeader('Cache-Control','no-store');r.json(await countdownStore.read())}catch(e){n(e)}});
+homeStatisticsRouter.put('/api/admin/lgs-countdown',requireAuth,requireRole('SUPER_ADMIN'),async(q,r,n)=>{try{const input=z.object({data:z.unknown(),revision:z.string().max(80)}).strict().parse(q.body);r.setHeader('Cache-Control','no-store');r.json(await countdownStore.write(input.data,input.revision))}catch(e){n(e)}});

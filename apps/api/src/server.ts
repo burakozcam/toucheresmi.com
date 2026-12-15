@@ -1,3 +1,4 @@
+import {validateScoringScope} from '../lib/scoring-selection';
 import {examMetadataRouter,assertExamGradeChange} from './exam-metadata';
 import {institutionSignInAddress} from "../lib/institution-login";
 import {publicResponseCache} from './public-response-cache';
@@ -288,6 +289,7 @@ const publisherDecisionSchema = z.object({
 });
 
 const answerKeyUploadBodySchema = z.object({
+  examDate:z.preprocess(v=>v===''||v===undefined?undefined:v,z.string().regex(/^\d{4}-\d{2}-\d{2}$/).refine(v=>Number.isFinite(Date.parse(v))&&new Date(v).toISOString().slice(0,10)===v).optional()),
   coverImage:z.string().max(1_000_000).optional(),
   importId:z.string().uuid().optional(),
   confirmOverwrite:z.preprocess(v=>v===true||v==="true",z.boolean()).optional(),
@@ -2072,6 +2074,7 @@ const saveAnswerKey: express.RequestHandler[] = [
       const showInEvaluation=parsed.data.showInEvaluation??current.showInEvaluation, penalty=parsed.data.penalty??current.opticalKey?.penalty??3;
       try { evaluation=reviewed??prepareEvaluation(effectiveFiles,showInEvaluation,current.opticalKey?.questions,uploadedFiles.length>0,parsed.data.evaluationFormat); }
       catch(error){response.status(400).json({error:error instanceof Error?error.message:"Değerlendirme anahtarı okunamadı."});return;}
+      if(evaluation)validateScoringScope(evaluation,parsed.data.grade);
       if(evaluation&&!current.opticalKey&&!parsed.data.skipDefaultProfile)evaluation=await configuredNewExamProfile(evaluation,pdfPublisherName??"",parsed.data.grade,parsed.data.examName);
       const replacementFiles = uploadedFiles.map((file) => {
         const extension = path.extname(file.originalname).toLowerCase().replace(".", "");
@@ -2125,6 +2128,7 @@ const saveAnswerKey: express.RequestHandler[] = [
           const data = {
               publisherId: parsed.data.publisherId,
               grade: parsed.data.grade,
+              ...(parsed.data.examDate?{examDate:new Date(parsed.data.examDate)}:{}),
               ...(coverImage!==undefined?{coverImage}:{}),
               examName: parsed.data.examName.trim(),
               published: parsed.data.published??current.published,

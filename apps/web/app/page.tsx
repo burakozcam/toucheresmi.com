@@ -1,3 +1,5 @@
+import HeroCountdown from './hero-countdown';
+import type {CountdownSettings} from '../../api/src/countdown-settings';
 import {Illustration} from './experience';
 import HomeStatistics from "./home-statistics";
 import BrandMark,{BrandWatermark} from "./brand-mark";
@@ -37,6 +39,7 @@ export const metadata: Metadata = {
   ...publicPageMetadata({ path: "/", title: homeTitle, description: homeDescription }),
   title: { absolute: `${homeTitle} | KurumsalSınav` },
 };
+async function CountdownSection(){const settings=await homePublic<CountdownSettings>('/api/lgs-countdown');return <HeroCountdown settings={settings}/>;}
 async function StatisticsSection(){const data=await homePublic<any>('/api/home-statistics');return data?.enabled?<HomeStatistics data={data}/>:null;}
 async function StoreLink(){
   const status=await homePublic<{open:boolean}>("/api/store/status");
@@ -55,7 +58,7 @@ export default function Home() {
   return <main className="landing next-generation">
     <HomeEffects/><ChristmasVisitor/><a className="skip-to-content" href="#sinav-ara">Sınav aramaya geç</a>
     <header className="landing-header"><Link prefetch={false} className="brand" href="/" aria-label="Kurumsal Sınav ana sayfa"><BrandMark/><span>kurumsal<span className="brand-light">sinav.com</span></span></Link><nav className="header-actions" aria-label="Ana menü"><Link prefetch={false} className="header-link" href="/cevap-anahtarlari">Cevap Anahtarları</Link><Link prefetch={false} className="header-link" href="/sinav-takvimi">Sınav Takvimi</Link><a className="header-link" href="#kurumlar">Kurumlar İçin</a><Suspense fallback={null}><StoreLink/></Suspense><ThemeToggle/><TurkishFlag/><Link prefetch={false} className="button button-navy" href="/login">Giriş Yap <UiIcon name="arrow"/></Link></nav></header>
-    <section className="ks-home-hero"><BrandWatermark className="hero-watermark"/><div className="hero-copy"><HomeSearch/><div className="hero-shortcuts"><Link prefetch={false} href="/sonuclar">Sonuç Sorgula →</Link><Link prefetch={false} href="/cevap-anahtarlari">Cevap Anahtarları →</Link></div></div><div className="hero-report-stage"><HeroReport/></div></section>
+    <section className="ks-home-hero"><BrandWatermark className="hero-watermark"/><div className="hero-copy"><HomeSearch/><div className="hero-shortcuts"><Link prefetch={false} href="/sonuclar">Sonuç Sorgula →</Link><Link prefetch={false} href="/cevap-anahtarlari">Cevap Anahtarları →</Link></div><Suspense fallback={<HeroCountdown settings={null}/>}><CountdownSection/></Suspense></div><div className="hero-report-stage"><HeroReport/></div></section>
     <nav className="ks-role-paths" aria-label="Sana uygun başlangıç"><Link prefetch={false} href="/sonuclar"><Illustration name="study"/><div><strong>Öğrenciyim</strong><span>Sonucunu gör, derslerini ve haftanı planla →</span></div></Link><Link prefetch={false} href="/araclar"><Illustration name="exam"/><div><strong>Öğretmenim</strong><span>Belge ve sınav araçları →</span></div></Link><Link prefetch={false} href="/login?type=institution"><Illustration name="institution"/><div><strong>Kurum yöneticisiyim</strong><span>Kurum hesabınla değerlendirmeye başla →</span></div></Link></nav>
     <section className="ks-feature-tools" aria-labelledby="student-tools-title"><header><div><h2 id="student-tools-title">Araçlar</h2></div><Link prefetch={false} href="/araclar">Tüm araçlar →</Link></header><div className="ks-feature-tool-grid"><Link prefetch={false} href="/araclar"><Illustration name="merge"/><div><h3>PDF’leri birleştir</h3><p>Ayrı denemeleri tek belgede topla.</p></div></Link><Link prefetch={false} href="/araclar"><Illustration name="excel-pdf"/><div><h3>Tablonu PDF yap</h3><p>Sınıf listeni yazdırmaya hazırla.</p></div></Link><Link prefetch={false} href="/calisma-plani"><Illustration name="study"/><div><h3>Haftanı planla</h3><p>Derslerine kendi düzeninde zaman ayır.</p></div></Link></div></section>
 

@@ -1,3 +1,4 @@
+import {answerKeyRows} from '../lib/answer-key-rows';
 import {announceAnswerKey} from './announcements';
 import express from "express";
 import fs from "node:fs";
@@ -31,7 +32,7 @@ examAuthoringRouter.post('/api/admin/bulk-exams',async(request:AuthenticatedRequ
     await tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtext(${input.publisherId+':'+input.grade}))`;
     if(await tx.publishedAnswerKey.findFirst({where:{publisherId:input.publisherId,grade:input.grade,examName:{equals:input.examName,mode:'insensitive'}}}))throw Error('Bu yayınevi ve sınıfta aynı adlı sınav zaten var.');
     const id="exam"+crypto.randomBytes(16).toString("hex"),directory=path.resolve(env.STORAGE_DIR,'answer-keys',id);fs.mkdirSync(directory,{recursive:true,mode:0o700});
-    const x=require('xlsx'),book=x.utils.book_new(),rows=[['DERS','A SORU NO','B SORU NO','C SORU NO','D SORU NO','DOĞRU CEVAP','KATSAYI','KAZANIM KODU','KAZANIM METNİ'],...questions.map(q=>[q.lesson,q.number,q.positions.B??'',q.positions.C??'',q.positions.D??'',q.answer,q.weight??'',q.outcomeCode??'',q.outcomeName??''])];x.utils.book_append_sheet(book,x.utils.aoa_to_sheet(rows),'Sınav');const buffer=x.write(book,{type:'buffer',bookType:'xlsx'});
+    const x=require('xlsx'),book=x.utils.book_new(),rows=answerKeyRows(questions);x.utils.book_append_sheet(book,x.utils.aoa_to_sheet(rows),'Sınav');const buffer=x.write(book,{type:'buffer',bookType:'xlsx'});
     const records=['ANSWER_KEY','LEARNING_OUTCOMES'].map(category=>{const filename=category==='ANSWER_KEY'?'cevap-anahtari.xlsx':'kazanimlar.xlsx',storagePath=path.join(directory,filename);fs.writeFileSync(storagePath,buffer,{mode:0o600});files.push(storagePath);return{category:category as 'ANSWER_KEY'|'LEARNING_OUTCOMES',storagePath,storedFileName:filename,originalFileName:filename,mimeType:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',size:buffer.length};});
     const publication=await tx.publishedAnswerKey.create({data:{id,publisherId:input.publisherId,examName:input.examName,grade:input.grade,examDate:new Date(input.examDate),coverImage,published:input.published,showInEvaluation:input.showInEvaluation,createdByUserId:request.user!.id,files:{create:records},opticalKey:{create:{name:`${publisher.name} / ${input.examName} / ${id}`,questions:questions as unknown as Prisma.InputJsonValue,penalty:input.penalty,active:true}}}});
     await announceAnswerKey(tx, publication.id);
@@ -42,3 +43,10 @@ examAuthoringRouter.post('/api/admin/bulk-exams',async(request:AuthenticatedRequ
  }
  response.status(207).json({results,successCount:results.filter(r=>r.status==='success').length});
 });
+
+// Safe template projection: never clone result relations, source TXT, grants, publication state or IDs.
+examAuthoringRouter.get('/api/admin/answer-keys/:id/copy-template',async(q,r,n)=>{try{
+ const source=await prisma.publishedAnswerKey.findUnique({where:{id:String(q.params.id)},select:{examName:true,publisherId:true,grade:true,opticalKey:{select:{questions:true,penalty:true}}}});
+ if(!source?.opticalKey){r.status(404).json({error:'Kopyalanabilir sınav anahtarı bulunamadı.'});return;}
+ r.json({examName:source.examName,publisherId:source.publisherId,grade:source.grade,penalty:source.opticalKey.penalty,questions:opticalQuestionsSchema.parse(source.opticalKey.questions)});
+}catch(e){n(e)}});

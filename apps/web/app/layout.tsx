@@ -67,12 +67,14 @@ import "./v180.css";
 import "./v181.css";
 import "./v183.css";
 import "./v185.css";
+import "./v186.css";
+import SharedSky from "./shared-sky";
 
 export default function RootLayout({ children }: Readonly<{ children: ReactNode }>) {
   return (
     <html lang="tr" data-theme="light" suppressHydrationWarning>
       <head><script dangerouslySetInnerHTML={{__html: "try{document.documentElement.dataset.theme=localStorage.getItem('kurumsal-theme')==='dark'?'dark':'light'}catch(e){}"}}/></head>
-      <body className="ks-app"><SessionObserver/><Suspense fallback={null}><NavigationProgress/></Suspense><VisitorTracker/>{children}<AnalyticsConsent/><BackToTop/></body>
+      <body className="ks-app"><SessionObserver/><Suspense fallback={null}><NavigationProgress/></Suspense><VisitorTracker/><SharedSky>{children}</SharedSky><AnalyticsConsent/><BackToTop/></body>
     </html>
   );
 }

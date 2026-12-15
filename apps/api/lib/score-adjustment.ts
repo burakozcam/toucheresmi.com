@@ -14,7 +14,7 @@ export function calculate500<T extends Question>(questions:T[]):T[]{
  const base=questions.find(q=>q.scoreBase!==undefined)?.scoreBase??0;
  if(!Number.isFinite(base)||base<0||base>=500)throw Error("Bu hesap için başlangıç puanı 0 ile 500 arasında olmalı ve 500’den küçük olmalı.");
  const weight=(500-base)/count;
- return questions.map(q=>({...q,weight,scoreBase:base}));
+ return questions.map(q=>({...q,weight,scoreBase:base,scoreProfile:undefined}));
 }
 
 /** Fill only missing scored questions; existing coefficients and base are authoritative. */

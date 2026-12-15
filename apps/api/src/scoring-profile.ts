@@ -1,3 +1,4 @@
+import {validateScoringScope} from '../lib/scoring-selection';
 import profile from "../lib/ozdebir-profile.json";
 import {lessonIdentity} from "../lib/evaluation-compatibility";
 import type {OpticalQuestion} from "./optical-core";
@@ -13,6 +14,7 @@ export function newExamProfile(questions:OpticalQuestion[],publisher:string,grad
 }
 
 export async function configuredNewExamProfile(questions:OpticalQuestion[],publisher:string,grade:number,examName=''){
+ validateScoringScope(questions,grade);
  if(!questions.some(q=>q.weight===null))return questions;
  const {prisma}=await import("./db");
  const rows=await prisma.scoreProfile.findMany({where:{grade,active:true},orderBy:{updatedAt:'desc'}});
@@ -22,6 +24,7 @@ export async function configuredNewExamProfile(questions:OpticalQuestion[],publi
 
 /** Batch defaults fill gaps only; supplied lesson coefficients and base are authoritative. */
 export async function missingExamProfile(questions:OpticalQuestion[],publisher:string,grade:number,examName=''){
+ validateScoringScope(questions,grade);
  if(!questions.some(q=>q.weight===null))return questions;
  const {prisma}=await import('./db');
  const rows=await prisma.scoreProfile.findMany({where:{grade,active:true},orderBy:{updatedAt:'desc'}});

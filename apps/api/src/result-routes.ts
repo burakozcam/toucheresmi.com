@@ -1,3 +1,4 @@
+import {scoreDetails} from "./score-details";
 import {deletionInput,deletionPreview,deletionToken,validDeletionToken,changeResultSeries} from './result-deletion';
 import {keyFingerprint} from "./optical-review";
 import {createReadStream} from 'node:fs';
@@ -79,6 +80,13 @@ resultRouter.get("/result-exams",wrap(async(req,res)=>{const schoolId=z.string()
  const grouped=new Map<string,any>();for(const row of rows.filter(r=>!metadata.get(r.id)?.deletedAt)){const current=grouped.get(row.keyId);if(current){current.uploadCount++;continue;}grouped.set(row.keyId,{id:row.keyId,name:row.key.publication?.examName??metadata.get(row.id)?.keyName??row.key.name,publisher:row.key.publication?.publisher?.name??"",createdAt:row.createdAt,uploadCount:1});}res.json([...grouped.values()]);
 }));
 resultRouter.get("/result-exams/:id",wrap(async(req,res)=>{const schoolId=z.string().min(1).parse(req.query.schoolId);if(!await allowed(req,schoolId)){res.status(403).json({error:"Kurum erişimi yok."});return;}const view=await examView(schoolId,String(req.params.id),false,undefined,undefined,scope(req));if(!view){res.status(404).json({error:"Kayıtlı sınav sonucu yok."});return;}res.json(safeSnapshot(view));}));
+resultRouter.get('/result-exams/:id/score-details/:studentId',wrap(async(req,res)=>{
+ if(req.user!.role!=='SUPER_ADMIN'){res.status(403).json({error:'Puan ayrıntıları yalnız yetkili yöneticiye açıktır.'});return;}
+ const schoolId=z.string().min(1).parse(req.query.schoolId);if(!await allowed(req,schoolId)){res.status(403).json({error:'Kurum erişimi yok.'});return;}
+ const view=await examView(schoolId,String(req.params.id),false,undefined,undefined,scope(req));if(!view){res.status(404).json({error:'Sonuç bulunamadı.'});return;}
+ const sourceRevisions=await prisma.opticalResult.findMany({where:{id:{in:view.sourceResultIds},schoolId,keyId:String(req.params.id)},select:{id:true,seriesId:true,revision:true}});
+ res.json({...scoreDetails(view,String(req.params.studentId),null),sourceResultIds:view.sourceResultIds,sourceRevisions});
+}));
 resultRouter.get("/result-exams/:id/access-codes",wrap(async(req,res)=>{
  const schoolId=z.string().min(1).parse(req.query.schoolId);if(!await allowed(req,schoolId)){res.status(403).json({error:"Kurum erişimi yok."});return;}
  const keyId=String(req.params.id),view=await examView(schoolId,keyId,false,undefined,undefined,scope(req));if(!view){res.status(404).json({error:"Sonuç bulunamadı."});return;}

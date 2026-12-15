@@ -1,3 +1,5 @@
+import {validateScoringScope} from '../lib/scoring-selection';
+import {scoreDetails} from "./score-details";
 import {reviewOpticalUpload,restoreUploadSources} from "./optical-upload-validation";
 import {resolveInstitutionStudents} from "./optical-student-matching";
 import {keyMetadata} from './optical-metadata';
@@ -235,7 +237,7 @@ opticalRouter.get("/keys",wrap(async(req,res)=>{
   res.json(keys.filter(k=>metadata.get(k.id)?.evaluationReady===true).map(key=>{const m=metadata.get(key.id)!;return{id:key.id,name:key.publication?.examName??key.name,penalty:key.penalty,active:available?true:key.active,publicationId:key.publicationId,publisher:key.publication?.publisher??null,grade:key.publication?.grade??null,createdAt:key.createdAt,questionCount:m.questionCount,lessonCounts:m.lessonCounts,booklets:m.booklets};}));
 }));
 opticalRouter.get("/keys/:id",admin,wrap(async(req,res)=>{
-  const key=await prisma.opticalKey.findUnique({where:{id:idParam(req)},include:{publication:{select:{examName:true}}}});
+  const key=await prisma.opticalKey.findUnique({where:{id:idParam(req)},include:{publication:{select:{examName:true,grade:true,publisher:{select:{name:true}}}}}});
   if(!key){res.status(404).json({error:"Cevap anahtarı bulunamadı."});return;}
   const groups=await prisma.opticalResult.groupBy({by:['schoolId'],where:{keyId:key.id,nextRevision:null},_count:{_all:true}});
   res.json({...key,name:key.publication?.examName??key.name,fingerprint:revisionFingerprint(key.questions,key.penalty),impact:{resultCount:groups.reduce((n,g)=>n+g._count._all,0),schoolCount:groups.length}});
@@ -244,7 +246,7 @@ opticalRouter.post("/keys",admin,wrap(async(req,res)=>{
   const data=z.object({name:z.string().trim().min(2).max(180),penalty:z.union([z.literal(0),z.literal(3),z.literal(4)]),confirmImport:z.literal(true),questions:opticalQuestionsSchema,publicationId:z.string().min(1).optional()}).parse(req.body);
   if(data.publicationId&&!await prisma.publishedAnswerKey.findUnique({where:{id:data.publicationId}})){res.status(400).json({error:"Arşivdeki sınav bulunamadı."});return;}
   if(data.publicationId){try{evaluationQuestions(data.questions);}catch(e){res.status(400).json({error:(e as Error).message});return;}}
-  if(data.publicationId){const publication=await prisma.publishedAnswerKey.findUnique({where:{id:data.publicationId},include:{publisher:true}});if(publication)data.questions=await configuredNewExamProfile(data.questions,publication.publisher.name,publication.grade);}
+  if(data.publicationId){const publication=await prisma.publishedAnswerKey.findUnique({where:{id:data.publicationId},include:{publisher:true}});if(publication)data.questions=await configuredNewExamProfile(data.questions,publication.publisher.name,publication.grade,publication.examName);}
   const {confirmImport,...keyData}=data;
   res.status(201).json(await prisma.opticalKey.create({data:{...keyData,questions:data.questions as Prisma.InputJsonValue}}));
 }));
@@ -260,6 +262,7 @@ opticalRouter.patch("/keys/:id",admin,wrap(async(req,res)=>{
     if(input.publicationId&&current.publicationId&&input.publicationId!==current.publicationId)return{status:409,error:"Bu anahtar zaten bir sınava bağlı. Farklı sınav için yeni anahtar oluşturun."};
     if(contentChange&&input.expectedFingerprint!==revisionFingerprint(current.questions,current.penalty))return{status:409,error:"Anahtar başka bir işlemde değişti. Güncel kaydı yeniden açın."};
     if((current.publicationId||input.publicationId)&&input.questions){try{evaluationQuestions(input.questions);}catch(e){return {status:400,error:(e as Error).message};}}
+    if(input.questions&&(current.publicationId||input.publicationId)){const publication=await tx.publishedAnswerKey.findUnique({where:{id:current.publicationId??input.publicationId!},select:{grade:true}});if(publication)validateScoringScope(input.questions,publication.grade);}
     if(contentChange){const count=await tx.opticalResult.count({where:{keyId:current.id}});requireKeyConfirmation(count>0,input.confirmation,input.reason);await recordKeyRevision(tx,current,{questions:input.questions??current.questions,penalty:input.penalty??current.penalty},req.user!.id,input.reason??'Yönetici anahtar düzenlemesi');}
     const {expectedFingerprint,confirmImport,confirmation,reason,...data}=input;
     const key=await tx.opticalKey.update({where:{id:idParam(req)},data:{...data,...(data.questions?{questions:data.questions as Prisma.InputJsonValue}:{})}});
@@ -572,6 +575,17 @@ for(const mode of ["preview","save"]){opticalRouter.post(`/results/:id/re-evalua
   if(!saved){res.status(409).json({error:"Sonuç veya anahtar değişti. Önizlemeyi yenileyin."});return;}
   res.status(201).json({id:saved.id,revision:saved.revision,seriesId:saved.seriesId,isLatest:true,createdAt:saved.createdAt,studentPublished:false,...next,checks});
 }));}
+
+opticalRouter.get('/results/:id/score-details/:studentId',admin,wrap(async(req,res)=>{
+ const item=await currentResult(req);if(!item||isDeleted(item.snapshot)){res.status(404).json({error:'Sonuç bulunamadı veya yetkiniz yok.'});return;}
+ res.json(scoreDetails(item.snapshot as unknown as Snapshot,String(req.params.studentId),item.revision));
+}));
+
+opticalRouter.get('/keys/:id/revisions',admin,wrap(async(req,res)=>{
+ const key=await prisma.opticalKey.findUnique({where:{id:idParam(req)},select:{id:true}});if(!key){res.status(404).json({error:'Anahtar bulunamadı.'});return;}
+ const rows=await prisma.auditLog.findMany({where:{action:'ANSWER_KEY_REVISION',targetType:'OpticalKey',targetId:key.id},orderBy:{createdAt:'desc'},take:50});
+ res.json(rows.flatMap(row=>{try{const value=JSON.parse(row.summary??'{}');return [{id:row.id,at:row.createdAt,reason:value.reason,before:value.before,changes:value.changes}]}catch{return []}}));
+}));
 
 opticalRouter.get("/score-profiles",wrap(async(_req,res)=>{
  const saved=await prisma.scoreProfile.findMany({orderBy:{updatedAt:"desc"}});
