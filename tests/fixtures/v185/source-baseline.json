@@ -1,0 +1,43 @@
+{
+  "rawPair": {
+    "verbalThenNumeric": {
+      "students": 37,
+      "complete": 5,
+      "incomplete": 32
+    },
+    "numericThenVerbal": {
+      "students": 38,
+      "complete": 4,
+      "incomplete": 34
+    },
+    "sameUpload": {
+      "students": 22,
+      "complete": 20,
+      "incomplete": 2
+    },
+    "repeatVerbal": {
+      "students": 54,
+      "complete": 5,
+      "incomplete": 49
+    }
+  },
+  "pdf": {
+    "sha256": "7d1fe6f1cf7ac9575aa601db7a3e9a93c31d0f2b6235553ea57e0371c8db305c",
+    "cards": 45,
+    "uniqueNames": 31,
+    "repeatedNames": 14,
+    "popplerTextSha256": "af46fa210e17a923da846934f0366c0e96da5f2fdfcc29b33daa9dd5cc9e9b2b"
+  },
+  "sources": [
+    {
+      "file": "ayhan abi özdebir lgs sözel.txt",
+      "sha256": "64dbf5407914394af972f716a04290a8cfde1070eb1151e18ee6a7d8abdd5994",
+      "records": 21
+    },
+    {
+      "file": "ayhan abi özdevir lgs.txt",
+      "sha256": "d0b5ddb181208991d0831ff1386f285b5bd413bba74f7ea93264ab5c044efbb0",
+      "records": 21
+    }
+  ]
+}

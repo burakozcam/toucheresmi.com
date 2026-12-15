@@ -11073,6 +11073,19 @@
     "max": "",
     "review": false
   },
+  "panel-result-editor-14": {
+    "id": "panel-result-editor-14",
+    "file": "apps/web/app/panel/result-editor.tsx",
+    "tag": "ActionButton",
+    "type": "ActionButton",
+    "label": "Güvenilir birleştirmeleri önizlemeye ekle",
+    "options": [],
+    "accept": "",
+    "required": false,
+    "min": "",
+    "max": "",
+    "review": false
+  },
   "panel-result-editor-5x": {
     "id": "panel-result-editor-5x",
     "file": "apps/web/app/panel/result-editor.tsx",

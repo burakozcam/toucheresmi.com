@@ -12,14 +12,6 @@
 .ks-home-hero .hero-search input{min-width:0;width:100%;border:0!important;box-shadow:none!important;outline:0!important;background:transparent;padding:10px 2px;border-radius:0;font-size:16px}
 .ks-home-hero .hero-search .search-privacy{display:block;margin-top:10px;font-size:11px;line-height:1.5;color:var(--ks-muted)}
 .hero-report-stage{min-width:0;align-self:center}
-.landing.next-generation .ks-home-hero .hero-report-narration{display:grid;--report-card-width:clamp(210px,23vw,340px);--report-note-width:clamp(108px,11vw,150px);grid-template-columns:minmax(0,var(--report-card-width)) minmax(0,var(--report-note-width));gap:16px;justify-content:center;max-width:100%;margin:0}
-.landing.next-generation .ks-home-hero .real-report-hero{grid-column:1;grid-row:1/span 2;width:100%;max-width:100%;margin:0;padding:8px;background:#fff;border-radius:12px;box-shadow:0 12px 36px #14223814}
-.landing.next-generation .ks-home-hero .hero-report-notes{grid-column:2;grid-row:1;padding-top:calc(var(--report-card-width)*.7);margin:0;width:100%}
-.landing.next-generation .ks-home-hero .hero-report-arrows-desktop{display:block}
-.landing.next-generation .ks-home-hero .hero-report-arrows-mobile{display:none}
-.landing.next-generation .ks-home-hero .hero-report-narration .story-replay{grid-column:2;grid-row:2;max-width:100%;white-space:normal}
-.landing.next-generation .ks-home-hero .report-ink-note strong{font-size:22px}
-.landing.next-generation .ks-home-hero .report-ink-note p{font-size:19px}
 /* The message list is the only vertical conversation scroller. */
 .student-workspace .student-assistant.assistant-v169{margin:0;padding:0}
 .student-workspace .assistant-v169>.assistant-v172,
@@ -54,7 +46,6 @@
 @media(max-width:1050px){.hero-brand{gap:10px}.hero-brand>.brand-mark,.hero-brand>.brand-mark img{width:48px;height:48px}.ks-home-hero{gap:20px;padding-inline:24px}.ks-home-hero .hero-brand h1{font-size:32px}}
 @media(max-width:700px){
  .ks-home-hero{grid-template-columns:minmax(0,1fr);gap:26px;min-height:0;padding:24px 20px 28px}.hero-brand{margin-bottom:22px}.ks-home-hero .hero-brand h1{font-size:clamp(25px,7vw,38px)}.hero-brand>.brand-mark,.hero-brand>.brand-mark img{width:44px;height:44px}.ks-home-hero .hero-shortcuts{margin-top:12px;gap:10px}.ks-home-hero .hero-shortcuts>a{font-size:13px}.ks-home-hero .hero-search>div>.ui-icon{display:none}.ks-home-hero .hero-search>div{padding-left:10px}.ks-home-hero .hero-search input{font-size:16px}.ks-home-hero .hero-search button{padding:10px 12px}
- .landing.next-generation .ks-home-hero .hero-report-narration{--report-card-width:clamp(175px,49vw,300px);--report-note-width:clamp(90px,26vw,145px);gap:10px}.landing.next-generation .ks-home-hero .report-ink-note{min-height:140px;padding:14px 10px}.landing.next-generation .ks-home-hero .report-ink-note strong{font-size:20px}.landing.next-generation .ks-home-hero .report-ink-note p{font-size:17px}.landing.next-generation .ks-home-hero .hero-report-narration .story-replay{font-size:10px;margin:0}
  .student-workspace .assistant-v169 .assistant-v172 .assistant-surface-heading,.student-workspace .assistant-v169 .assistant-v172[data-conversation=true] .assistant-surface-heading{padding:12px;gap:8px;min-height:60px}
  .student-workspace .assistant-v172 .assistant-logo,.student-workspace .assistant-v172 .assistant-logo .brand-mark,.student-workspace .assistant-v172 .assistant-logo img{width:30px;height:30px}
  .student-workspace .assistant-v172 .assistant-surface-heading h3,.student-workspace .assistant-v172[data-conversation=true] .assistant-surface-heading h3{font-size:14px}
@@ -62,7 +53,7 @@
  .student-workspace .assistant-v169 .assistant-v172 .assistant-conversation,.student-workspace .assistant-v169 .assistant-v172[data-conversation=true] .assistant-conversation{padding:18px 12px;scrollbar-gutter:auto}
  .student-workspace .assistant-v169 .assistant-v172 .assistant-footer{padding:8px 12px 10px}.assistant-empty{padding:12px 0}.student-workspace .assistant-v169 .assistant-v172 .student-quick-option{font-size:12px;padding:8px 10px}.student-workspace .assistant-v169 .assistant-v172 .assistant-footer-note{font-size:9px}
 }
-@media(prefers-reduced-motion:reduce){.landing.next-generation .ks-home-hero .hero-report-arrows{display:none}.landing.next-generation .ks-home-hero .hero-report-notes{padding-top:30px;gap:10px}.landing.next-generation .ks-home-hero .report-ink-note{min-height:0}}
+@media(prefers-reduced-motion:reduce){}
 /* Spacious split entry, using the original brand and report animation. */
 .ks-app .login-page{background:var(--ks-bg)}
 .ks-app .login-page .auth-layout{display:grid;grid-template-columns:minmax(0,.95fr) minmax(0,1.05fr);align-items:stretch;gap:0;max-width:1320px;width:calc(100% - 64px);margin:24px auto 36px;padding:0;border:1px solid var(--ks-line);border-radius:24px;background:var(--ks-surface);overflow:hidden;box-shadow:0 16px 50px #14223808}
@@ -92,7 +83,6 @@
 .institution-legacy{display:block;margin-top:7px;font-size:10px;color:var(--ks-muted);font-weight:400}
 .ks-app .login-visual.landing.next-generation{display:flex;flex-direction:column;justify-content:center;gap:16px;min-width:0;max-width:none;width:auto;margin:0;padding:32px 24px;background:var(--ks-raised);border:0;border-radius:0;overflow:hidden}
 .ks-app .login-visual .login-report-display.ks-home-hero{display:block;min-height:0;background:transparent;padding:0;border-radius:0;margin:0}
-.ks-app .login-visual .login-report-display .hero-report-narration{--report-card-width:clamp(215px,23vw,320px);--report-note-width:clamp(100px,10vw,140px)}
 .ks-app .login-visual .login-optical-display .home-story{display:block;max-width:430px;margin:0 auto;padding:0;min-height:0;background:transparent}
 .ks-app .login-visual .login-optical-display .story-copy{display:none}
 .ks-app .login-visual .login-optical-display .story-glass{min-height:0;height:auto;padding:12px;border:1px solid var(--ks-line);border-radius:12px;box-shadow:none;margin:0}
@@ -109,7 +99,7 @@
 .ks-app .login-visual .login-optical-display .story-replay{bottom:0;font-size:10px}
 .student-entry-layout{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);max-width:1280px;margin:26px auto 40px;gap:0;border:1px solid var(--ks-line);border-radius:24px;overflow:hidden;background:var(--ks-surface)}
 .ks-app .student-entry-layout>.public-results-card{border:0;box-shadow:none;border-radius:0;width:100%;max-width:none;padding:32px;min-width:0;margin:0}
-@media(max-width:1000px){.ks-app .login-page .auth-layout{grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);width:calc(100% - 32px)}.ks-app .login-visual.landing.next-generation{padding:24px 12px}.ks-app .login-visual .login-report-display .hero-report-narration{--report-card-width:200px;--report-note-width:95px}.login-brand{font-size:23px;gap:8px}.login-brand img,.login-brand .brand-mark{width:36px;height:36px}.student-entry-layout{margin-inline:16px}}
+@media(max-width:1000px){.ks-app .login-page .auth-layout{grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);width:calc(100% - 32px)}.ks-app .login-visual.landing.next-generation{padding:24px 12px}.login-brand{font-size:23px;gap:8px}.login-brand img,.login-brand .brand-mark{width:36px;height:36px}.student-entry-layout{margin-inline:16px}}
 @media(max-width:760px){.ks-app .login-page .auth-layout{display:block;width:calc(100% - 24px);margin:12px auto 24px;border-radius:16px}.ks-app .login-page .login-card{padding:24px 18px}.ks-app .login-visual.landing.next-generation{display:none}.ks-app .login-page .login-types{gap:6px}.ks-app .login-page .login-type{padding:10px 6px;min-height:68px}.ks-app .login-page .auth-header{padding-inline:16px}.ks-app .login-page .auth-header .brand{font-size:15px}.ks-app .login-page .auth-header .brand-mark{width:30px}.institution-address>span{font-size:12px;padding-right:8px}.ks-app .login-page .institution-address input{padding-left:8px}.student-entry-layout{display:block;margin:12px;border-radius:16px}.ks-app .student-entry-layout>.public-results-card{padding:22px 16px}}
 .ks-app .book-cover:has(.exam-publisher-logo){background:var(--ks-surface);padding:18px;display:grid;place-items:center}
 .ks-app .book-cover:has(.exam-publisher-logo):before,.ks-app .book-cover:has(.exam-publisher-logo):after{display:none}

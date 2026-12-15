@@ -49,12 +49,6 @@
 .landing.next-generation .privacy-boundary-outline {stroke:var(--promo-blue)}
 .landing.next-generation .pdf-tool-preview-image i {background:var(--promo-line)}
 /* Keep the report itself, with no annotation column or replay space. */
-.landing.next-generation .hero-report-narration {
-  display:block;width:100%;max-width:var(--report-card-width);margin-inline:auto;
-  height:auto;background:transparent;border:0;border-radius:0;box-shadow:none;overflow:visible;
-}
-.landing.next-generation .student-hero .real-report-hero {grid-area:auto;width:100%;margin:0}
-.landing.next-generation .hero-report-map {aspect-ratio:auto}
 /* The public navigation uses an opaque fallback on every browser. */
 .landing.next-generation .landing-header,
 .landing.next-generation .landing-header[data-scrolled=true] {

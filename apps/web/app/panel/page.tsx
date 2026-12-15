@@ -8,6 +8,7 @@ import {checkedAccount} from '../../lib/session-bootstrap';
 import {activateViewSession,updateViewScope,clearSessionViews} from '../../lib/session-view-cache';
 import {currentAcademicYear} from "../../../api/lib/academic-year";
 import SessionGate from './session-gate';
+import LoginSessionScreen from '../login-session-screen';
 import {sessionDisplayName} from '../../lib/session-greeting';
 import {ROLE_LABELS,notificationCounts} from '../../lib/access-labels';
 const SupportWorkspace=dynamic(()=>import('./support-workspace'));
@@ -173,7 +174,7 @@ export default function PanelPage() {
   const router = useRouter();
   const [authAttempt,setAuthAttempt]=useState(0);
   const [connectionSlow,setConnectionSlow]=useState(false);
-  const [authStage,setAuthStage]=useState(()=>panelPreparationPending()?"Panel hazırlanıyor…":"Oturum bilgileri kontrol ediliyor…");
+  const [authStage,setAuthStage]=useState(()=>panelPreparationPending()?"Giriş doğrulanıyor…":"Oturum bilgileri kontrol ediliyor…");
   const [capabilities,setCapabilities]=useState<Record<string,boolean>|null>(null);
   const [dealerPolicy,setDealerPolicy]=useState<DealerPolicy|null>(null);
   const [dealerPolicyError,setDealerPolicyError]=useState("");
@@ -352,7 +353,7 @@ export default function PanelPage() {
   }
 
   if (authUser?.mustChangePassword) return <PasswordSetup role={authUser?.role} token={authToken} onComplete={() => location.reload()} />;
-  if (!authorized) return <main className="panel-session-screen"><SessionGate message={authStage} verified={!!authUser} displayName={authUser?sessionDisplayName(authUser):sessionName}>{connectionSlow&&!profileNotice&&<p role="status">Bağlantı bekleniyor. Oturum güvenliği kontrol ediliyor.</p>}{profileNotice&&<p role="alert">{profileNotice}</p>}{profileNotice&&sessionStorage.getItem("kurumsal-admin-session")&&<button data-help-id="panel-page-1x" className="button button-danger" onClick={()=>void returnToAdmin()}>KENDİ PANELİME DÖN</button>}{profileNotice&&<ActionButton data-help-id="panel-page-1" intent="manage" className="button button-navy" onClick={()=>setAuthAttempt(n=>n+1)}>Tekrar dene</ActionButton>}</SessionGate></main>;
+  if (!authorized) return <LoginSessionScreen><SessionGate message={authStage} verified={!!authUser} displayName={authUser?sessionDisplayName(authUser):sessionName}>{connectionSlow&&!profileNotice&&<p role="status">Bağlantı bekleniyor. Oturum güvenliği kontrol ediliyor.</p>}{profileNotice&&<p role="alert">{profileNotice}</p>}{profileNotice&&sessionStorage.getItem("kurumsal-admin-session")&&<button data-help-id="panel-page-1x" className="button button-danger" onClick={()=>void returnToAdmin()}>KENDİ PANELİME DÖN</button>}{profileNotice&&<ActionButton data-help-id="panel-page-1" intent="manage" className="button button-navy" onClick={()=>setAuthAttempt(n=>n+1)}>Tekrar dene</ActionButton>}</SessionGate></LoginSessionScreen>;
 
   const activePage = pages[section];
   const visibleGroups=groups.map((group,index)=>({...group,index,items:group.items.filter(item=>authUser?.role!=='SCHOOL_ADMIN'||institutionSectionAllowed(canonicalSection(item.id),authUser.institutionCapabilities)).filter(item=>canOpenSection(item.id,authUser?.role??'',authUser?.canPlayGames,authUser?.temporary?.scopes)).filter(item=>authUser?.role!=='DEALER'||capabilityAllowed(capabilities,'menu:'+canonicalSection(item.id))).filter(item=>!(item.id==='answer-keys'&&authUser?.role==='SUPER_ADMIN'))})).filter(group=>group.items.length);

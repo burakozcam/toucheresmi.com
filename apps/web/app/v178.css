@@ -133,9 +133,6 @@
 .landing.next-generation .ks-home-hero .hero-shortcuts>a{background:#ffffff12;border:1px solid #bed5f345;color:#eff6ff;transition:background .18s ease}
 .landing.next-generation .ks-home-hero .hero-shortcuts>a:first-child{background:#edf4ff;color:#183c70;border-color:#edf4ff}
 .landing.next-generation .ks-home-hero .hero-shortcuts>a:hover{background:#dceaff;color:#183c70}
-.landing.next-generation .ks-home-hero .real-report-hero{border-color:#e0ebff;box-shadow:0 25px 60px #07172c55,0 1px 0 #ffffff70}
-.landing.next-generation .ks-home-hero .hero-report-arrows path{stroke:#c5dcff}
-.landing.next-generation .ks-home-hero .hero-report-narration .story-replay{color:#d1e3ff;background:transparent;border-color:#afcbed55}
 @keyframes ks-brand-light{from{opacity:.45;transform:translate3d(-2%,0,0)}to{opacity:.85;transform:translate3d(9%,4%,0)}}
 /* Fixed outer frame; the form pane alone scrolls when its content needs room. */
 .ks-app .login-page{padding:0 24px;background:#eaf0fa}

@@ -1,0 +1,34 @@
+/* Fixed intrinsic report area: no narration, arrows or changing text. */
+.landing.next-generation .ks-home-hero .hero-report-static{width:min(100%,340px);margin:0 auto;padding:8px;box-sizing:border-box;background:#fff;border-radius:12px;box-shadow:0 12px 36px #14223814}
+.hero-report-static a,.hero-report-static picture{display:block}
+.hero-report-static img{display:block;width:100%;height:auto;aspect-ratio:990/1400;object-fit:contain;border-radius:6px}
+/* A single coordinate system keeps every label and graphic inside the illustration. */
+.ks-promo{--promo-paper:var(--ks-surface,var(--surface,#fff));--promo-ink:var(--ks-ink,var(--ink,#18344e));--promo-muted:var(--ks-muted,var(--muted,#596f82));--promo-line:var(--ks-line,var(--line,#c8d8e5));--promo-blue:var(--ks-blue,#365b9c);--promo-accent:#bb9652;position:relative;isolation:isolate;width:100%;min-width:0;aspect-ratio:640/440;overflow:hidden;border:1px solid var(--promo-line);border-radius:24px;background:var(--promo-paper);contain:layout paint}
+.ks-promo>svg{display:block;width:100%;height:100%;overflow:hidden}
+.ks-promo .promo-paper{fill:var(--promo-paper);stroke:var(--promo-line);stroke-width:1.5}
+.ks-promo .promo-soft{fill:var(--promo-blue);fill-opacity:.08}
+.ks-promo .promo-line{fill:none;stroke:var(--promo-line);stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.ks-promo .promo-stroke{fill:none;stroke:var(--promo-blue);stroke-width:3;stroke-linecap:round;stroke-linejoin:round}
+.ks-promo .promo-accent{fill:var(--promo-accent)}
+.ks-promo text{font-family:Arial,sans-serif;fill:var(--promo-ink);font-size:14px;letter-spacing:0}
+.ks-promo .promo-label{fill:var(--promo-muted);font-size:12px;letter-spacing:1.3px}
+.ks-promo .promo-title{font-size:21px;font-weight:700}
+.ks-promo .promo-number{font-size:42px;font-weight:700;fill:var(--promo-blue)}
+.ks-promo .promo-reveal{animation:promo-reveal 1s both;animation-delay:var(--delay,0s)}
+.ks-promo .promo-draw{stroke-dasharray:1;stroke-dashoffset:1;animation:promo-draw 2.5s ease forwards .4s}
+.ks-promo .promo-orbit{stroke-dasharray:4 12;animation:promo-flow 9s linear infinite}
+.ks-promo .promo-float{animation:promo-float 5s ease-in-out infinite}
+.ks-promo[data-playing=false] *{animation-play-state:paused!important}
+.ks-promo .promo-controls{position:absolute;inset:auto 16px 12px;display:flex;justify-content:flex-end;gap:8px}
+.ks-promo .promo-controls button{border:1px solid var(--promo-line);border-radius:8px;background:var(--promo-paper);color:var(--promo-ink);font-size:11px;min-height:28px;padding:4px 8px}
+.ks-promo .promo-controls button:focus-visible{outline:2px solid var(--promo-blue);outline-offset:2px}
+@keyframes promo-reveal{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
+@keyframes promo-draw{to{stroke-dashoffset:0}}
+@keyframes promo-flow{to{stroke-dashoffset:-160}}
+@keyframes promo-float{50%{transform:translateY(-5px)}}
+@media(prefers-reduced-motion:reduce){.ks-promo *{animation:none!important}.ks-promo .promo-draw{stroke-dashoffset:0}.ks-promo .promo-controls button[data-pause]{display:none}}
+@media(max-width:700px){.landing.next-generation .ks-home-hero .hero-report-static{width:min(100%,300px)}.ks-promo{border-radius:18px}}
+/* Controls get their own permanent row, including at narrow viewport sizes. */
+.ks-promo{aspect-ratio:auto;display:grid;grid-template-rows:auto 44px}
+.ks-promo>svg{height:auto;aspect-ratio:640/440}
+.ks-promo .promo-controls{position:static;align-items:center;padding:0 12px 12px;min-height:44px;box-sizing:border-box}

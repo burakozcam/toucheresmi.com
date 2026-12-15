@@ -11,6 +11,7 @@ beforeEach(async()=>{
  stub(prisma.schoolResultYear,"upsert",async({create}:any)=>({...create,closedAt:null}));
  stub(prisma.studentPortal,"findMany",async()=>[]);
  stub(prisma.studentPortal,"create",async({data}:any)=>({id:'unit-portal-'+data.studentNo,...data}));
+ stub(prisma.studentPortalGrant,"findMany",async()=>[]);
  stub(prisma.studentPortalGrant,"upsert",async()=>({}));
  stub(prisma.portalMatchIssue,"deleteMany",async()=>({count:0}));
  stub(prisma.opticalResult,"update",async({where,data}:any)=>({id:where.id,...data}));

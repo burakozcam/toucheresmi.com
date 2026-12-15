@@ -1,3 +1,4 @@
+import {matchesPortalStudent,portalStudentKey} from "./automatic-portals";
 import { compatibleStudent } from "./result-data";
 import { SecurityError } from "./security-errors";
 /** Transfer by verified identity, never by an id whose meaning may change after merging. */
@@ -11,4 +12,13 @@ export async function carryReaderGrants(db:any, previous:any, resultId:string, d
   return{userId:grant.userId,resultId,studentNo:matches[0].id,studentName:matches[0].name};
  });
  if(mapped.length)await db.studentResultAccess.createMany({data:mapped,skipDuplicates:true});
+ const portals=await db.studentPortalGrant.findMany({where:{resultId:previous.id},include:{portal:true}});
+ for(const grant of portals){
+  const old=previous.snapshot.data.students.find((s:any)=>s.id===grant.studentId),portal=grant.portal;
+  if(!old||portal.schoolId!==previous.schoolId||previous.academicYear&&portal.academicYear!==previous.academicYear||!matchesPortalStudent(old,grant.identityKey))throw new SecurityError(409,"Portal bağlantısı kaynak kimlikle eşleşmiyor. Sonuç kaydedilmedi.");
+  const matches=data.students.filter((s:any)=>compatibleStudent(old,s));
+  if(matches.length!==1||portal.identityHash&&matches[0].identityHash&&portal.identityHash!==matches[0].identityHash)throw new SecurityError(409,"Portal kimlik bağlantısı belirsiz. Sonuç kaydedilmedi.");
+  const student=matches[0],identityKey=portalStudentKey(student);
+  await db.studentPortalGrant.upsert({where:{portalId_resultId:{portalId:portal.id,resultId}},create:{portalId:portal.id,resultId,studentId:student.id,identityKey},update:{studentId:student.id,identityKey}});
+ }
 }

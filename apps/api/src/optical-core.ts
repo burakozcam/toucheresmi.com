@@ -1,6 +1,6 @@
 import shared7108 from '../lib/layout-7108.json';
 import {generalMiddleProfile} from "../lib/score-profile-selection";
-import {supportingName} from "./optical-student-matching";
+import {supportingName,opticalSchoolCode} from "./optical-student-matching";
 import { TXT_MAX_RECORDS, inspectTxt } from "./txt-limits";
 import { z } from "zod";
 import {readerFamily,recordLayout} from "./optical-readers";
@@ -56,7 +56,7 @@ export const opticalQuestionsSchema = z.array(opticalQuestionSchema).min(1).max(
   }
 });
 export type OpticalQuestion = z.infer<typeof opticalQuestionSchema>;
-export type OpticalStudent = { mergedFromIds?:string[]; institutionId?:string; rosterKey?:string; matchingIssue?:boolean; id: string; name: string; school: string; branch: string; answers: string[]; booklets: Record<string,string>; sourceLines: number[]; recordBooklets?:string[]; studentNo?:string;unverifiedIdentityHash?:string;identityHash?:string;identityEncrypted?:string; separateSession?:boolean; identityMarks?:number; schoolCode?:string; provisionalSession?:"verbal"|"numeric"; missingLessons?:string[]; sessions?:Record<string,{lessons:string[];marks:number;sourceLine:number}> };
+export type OpticalStudent = { sourceRecordKeys?:string[]; mergedFromIds?:string[]; institutionId?:string; rosterKey?:string; matchingIssue?:boolean; id: string; name: string; school: string; branch: string; answers: string[]; booklets: Record<string,string>; sourceLines: number[]; recordBooklets?:string[]; studentNo?:string;unverifiedIdentityHash?:string;identityHash?:string;identityEncrypted?:string; separateSession?:boolean; identityMarks?:number; schoolCode?:string; provisionalSession?:"verbal"|"numeric"; missingLessons?:string[]; sessions?:Record<string,{lessons:string[];marks:number;sourceLine:number}> };
 export type OpticalData = { generalScoreGrade?:number; questions: Array<OpticalQuestion & { column: string }>; students: OpticalStudent[]; warnings: string[]; lineCount: number; diagnostics?:{rejectedLines:Array<{line:number;reason:string}>;duplicateRecords:number;missingVerbal:number;missingNumeric:number}; status?:"completed"|"completed_with_warnings"|"failed" };
 
 export function decodeOptical(buffer: Uint8Array, encoding: "auto" | "utf-8" | "windows-1254" = "auto") {
@@ -100,7 +100,7 @@ export function parseOptical(txt: string, inputLayout: OpticalLayout, inputQuest
   while (lines.at(-1) === "") lines.pop();
   if (!lines.length || lines.length > TXT_MAX_RECORDS) throw new Error("TXT 1–5.000 kayıt satırı içermelidir.");
   type RecordEntry={lessons:string[];chains:Map<string,string>;book:string;marks:number;sourceLine:number};
-  type Entry={id:string;name:string;branch:string;grade:string;identity:string;unverifiedIdentity:string;schoolCode:string;sourceLines:number[];records:Map<string,RecordEntry>};
+  type Entry={id:string;name:string;branch:string;grade:string;identity:string;unverifiedIdentity:string;schoolCode:string;sourceLines:number[];sourceRecordKeys:string[];records:Map<string,RecordEntry>};
   const entries:Entry[]=[],seenLines=new Set<string>();
   // Candidate indexes narrow the search only; the identity/session predicate below is unchanged.
   const numberKey=(id:string)=>id.replace(/^0+(?=\d)/,"");
@@ -162,7 +162,7 @@ export function parseOptical(txt: string, inputLayout: OpticalLayout, inputQuest
     const session=(fullSessionReader?universalSession:variant?.session)||(slice(line,f.session)?`session:${slice(line,f.session)}`:[...chains.keys()].sort().join("|"));
     const pool=new Set([...(byNumber.get(numberKey(id))??[]),...(identity?byIdentity.get(identity)??[]:[])]);
     const candidates=options.mergeSessions===false?[]:[...pool].sort((a,b)=>order.get(a)!-order.get(b)!).filter(e=>{
-      if(e.schoolCode&&schoolCode&&e.schoolCode!==schoolCode)return false;
+      if(e.schoolCode&&schoolCode&&opticalSchoolCode(e.schoolCode)!==opticalSchoolCode(schoolCode))return false;
       const oldToken=e.identity||e.unverifiedIdentity,newToken=identity||unverifiedIdentity;
       if(oldToken&&newToken&&oldToken!==newToken&&(e.unverifiedIdentity||unverifiedIdentity))return false;
       if(e.identity&&identity&&e.identity!==identity){
@@ -177,16 +177,16 @@ export function parseOptical(txt: string, inputLayout: OpticalLayout, inputQuest
        (!!e.name&&!!name&&supportingName(e.name,name))&&(!e.branch||!branch||e.branch===branch);
     });
     const numberMatches=byNumber.get(numberKey(id));
-    if(identity&&numberMatches&&[...numberMatches].some(e=>e.identity&&e.identity!==identity)){
+    if(id&&identity&&numberMatches&&[...numberMatches].some(e=>e.identity&&e.identity!==identity&&(!e.schoolCode||!schoolCode||opticalSchoolCode(e.schoolCode)===opticalSchoolCode(schoolCode)))){
       candidates.length=0;warnings.push(`${label}: TC ve öğrenci numarası farklı kişileri gösteriyor; manuel eşleştirme gerekli.`);
     }
     let entry=candidates.length===1?candidates[0]:undefined;
     if(!entry&&id&&byNumber.has(numberKey(id)))warnings.push(`${label}: aynı numarada kimlik bilgileri çelişiyor veya eşleştirme belirsiz; kayıtlar ayrı tutuldu.`);
-    if(!entry){entry={id,name,branch,grade,identity,unverifiedIdentity,schoolCode,sourceLines:[],records:new Map()};order.set(entry,entries.length);entries.push(entry);}
+    if(!entry){entry={id,name,branch,grade,identity,unverifiedIdentity,schoolCode,sourceLines:[],sourceRecordKeys:[],records:new Map()};order.set(entry,entries.length);entries.push(entry);}
     if(entry.identity&&identity&&entry.identity!==identity)warnings.push(`${label}: kimlikte tek karakterlik olası okuma hatası; kurum, numara, sınıf/şube ve ad eşleşmesiyle oturumlar birleştirildi. Kontrol edin.`);
     if(entry.name&&name&&normalized(entry.name)!==normalized(name))warnings.push(`${label}: güvenilir kimlik eşleşti ancak ad bilgileri çelişiyor; ilk ad korundu.`);
     if(identity&&validNationalIdentity(identity)&&!validNationalIdentity(entry.identity))entry.identity=identity;
-    entry.unverifiedIdentity||=unverifiedIdentity;entry.name||=name;entry.grade||=grade;entry.branch||=branch;entry.identity||=identity;entry.id||=id;entry.schoolCode||=schoolCode;entry.sourceLines.push(index+1);indexEntry(entry);
+    entry.unverifiedIdentity||=unverifiedIdentity;entry.name||=name;entry.grade||=grade;entry.branch||=branch;entry.identity||=identity;entry.id||=id;entry.schoolCode||=schoolCode;entry.sourceLines.push(index+1);if(options.hashIdentity)entry.sourceRecordKeys.push(options.hashIdentity("record:"+line));indexEntry(entry);
     const old=entry.records.get(session);
     if(old){diagnostics.duplicateRecords++;warnings.push(`${label}: aynı oturum tekrar okundu; mevcut bütün kayıt korundu; farklı cevaplar için kontrollü yeniden yükleme gerekli.`);if([...chains].some(([l,a])=>a!==old.chains.get(l)))warnings.push(`${label}: çelişkili oturum cevapları var; mevcut kayıt korundu, kontrollü yeniden yükleme gerekli.`);return;}
     entry.records.set(session,{lessons:[...chains.keys()],chains,book,marks,sourceLine:index+1});
@@ -223,7 +223,7 @@ export function parseOptical(txt: string, inputLayout: OpticalLayout, inputQuest
     const repeated=(repeatedHeaders.get(JSON.stringify([entry.grade,entry.id]))??0)>1;
     return [{...(options.institutionId?{institutionId:options.institutionId}:{}),id:repeated?`${id}-O${entry.sourceLines[0]}`:id,...(repeated||options.mergeSessions===false||noStudentNumber?{studentNo:entry.id}:{}),...(options.mergeSessions===false?{separateSession:true}:{}),
       ...(entry.unverifiedIdentity&&options.hashIdentity?{unverifiedIdentityHash:options.hashIdentity(entry.unverifiedIdentity)}:{}),...(entry.identity&&options.hashIdentity?{identityHash:options.hashIdentity(entry.identity)}:{}),...(entry.identity&&options.encryptIdentity?{identityEncrypted:options.encryptIdentity(entry.identity)}:{}),
-      name:entry.name,school,schoolCode:entry.schoolCode,branch:[entry.grade,entry.branch].filter(Boolean).join("-")||"Belirtilmedi",booklets,recordBooklets:[...new Set(records.map(([,r])=>r.book))],sourceLines:entry.sourceLines,
+      ...(entry.sourceRecordKeys.length?{sourceRecordKeys:entry.sourceRecordKeys}:{}),name:entry.name,school,schoolCode:entry.schoolCode,branch:[entry.grade,entry.branch].filter(Boolean).join("-")||"Belirtilmedi",booklets,recordBooklets:[...new Set(records.map(([,r])=>r.book))],sourceLines:entry.sourceLines,
       ...(provisionalSession?{provisionalSession}:{}),sessions,missingLessons,identityMarks:[...chains.values()].reduce((n,a)=>n+(a.match(/[ABCDE]/g)?.length??0),0),answers:questions.map(q=>chains.get(q.lesson)?.[q.positions[booklets[q.lesson]]-1]?.trim()??"")}];
   });
   if(students.length>TXT_MAX_RECORDS)throw Error("Bir değerlendirmede en fazla 5.000 öğrenci desteklenir.");

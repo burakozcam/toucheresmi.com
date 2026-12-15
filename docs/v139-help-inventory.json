@@ -261,6 +261,10 @@
       "controls": 3
     },
     {
+      "file": "panel/loading.tsx",
+      "controls": 0
+    },
+    {
       "file": "panel/manual-key-entry.tsx",
       "controls": 1
     },
@@ -366,7 +370,7 @@
     },
     {
       "file": "panel/result-editor.tsx",
-      "controls": 17
+      "controls": 18
     },
     {
       "file": "panel/role-quick-start.tsx",
@@ -521,7 +525,7 @@
       "controls": 1
     }
   ],
-  "total": 1165,
+  "total": 1166,
   "needsLabelReview": [
     "panel-institution-home-1",
     "panel-result-deletion-1"

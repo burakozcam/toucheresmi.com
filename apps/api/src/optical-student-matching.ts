@@ -2,10 +2,18 @@ import type {OpticalData,OpticalStudent} from './optical-core';
 import {studentNumberKey} from '../lib/student-number';
 
 export const opticalName=(value:string)=>value.toLocaleUpperCase('tr-TR').normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/İ|ı/g,'I').replace(/[^A-Z0-9]/g,'');
+export const opticalSchoolCode=(value:string)=>/^\d+$/.test(value.trim())?studentNumberKey(value):opticalName(value);
+const nameParts=(value:string)=>value.trim().split(/\s+/).map(opticalName).filter(Boolean);
 /** Supporting evidence only: never finds a student by a fuzzy name. */
 export function supportingName(a:string,b:string){
  const first=opticalName(a),second=opticalName(b);
  if(!first||!second||first===second)return true;
+ const left=nameParts(a),right=nameParts(b);
+ // Fixed-width surname/name fields may be reversed or independently truncated.
+ if(left.length===right.length&&left.length>1){
+  const remaining=[...right];
+  if(left.every(part=>{const index=remaining.findIndex(other=>part===other||Math.min(part.length,other.length)>=8&&(part.startsWith(other)||other.startsWith(part)));if(index<0)return false;remaining.splice(index,1);return true;}))return true;
+ }
  if(Math.min(first.length,second.length)>=8&&(first.startsWith(second)||second.startsWith(first)))return true;
  if(Math.min(first.length,second.length)<6||Math.abs(first.length-second.length)>1)return false;
  let i=0,j=0,edits=0;
@@ -29,4 +37,22 @@ export function resolveInstitutionStudents(data:OpticalData,records:Institutiona
   if(student.id.startsWith('tc-'))student.id=trusted.studentNo;
  }
  return data;
+}
+/** Review candidates are suggestions only. This function never changes or joins a record. */
+export function studentMatchReview(students:OpticalStudent[]){
+ const groups=new Map<string,Set<OpticalStudent>>();
+ for(const s of students){
+  const no=(s.studentNo??s.id).trim(),name=nameParts(s.name).sort().join('|');
+  for(const key of [...(name?['name:'+name]:[]),...(!no||/^(?:tc-|row-|r\d+$|[*—-]+$|0+$)/.test(no)?[]:['number:'+s.branch.split('-')[0]+':'+studentNumberKey(no)])]){
+   let group=groups.get(key);if(!group){group=new Set();groups.set(key,group);}group.add(s);
+  }
+ }
+ const seen=new Set<string>(),review=[];
+ for(const group of groups.values()){
+  if(group.size<2)continue;const people=[...group],key=people.map(s=>s.id).sort().join('|');if(seen.has(key))continue;seen.add(key);
+  const tokens=new Set(people.flatMap(s=>s.identityHash?[s.identityHash]:[]));
+  const reason=tokens.size>1?'Geçerli TC kimlikleri çelişiyor; birleştirme engelli.':people.some(s=>s.matchingIssue)?'Kurum öğrenci bağlantısı çelişiyor; kaynak kayıt kontrolü gerekli.':people.some(s=>s.unverifiedIdentityHash)?'Kimlik alanı doğrulanamadı; kurum listesinden kontrol gerekli.':'Ad veya numara benzerliği tek başına yeterli değil; kurum kaydıyla doğrulayın.';
+  review.push({reason,count:people.length,students:people.slice(0,20).map(s=>({studentId:s.id,name:s.name,studentNo:s.studentNo??s.id,branch:s.branch}))});if(review.length>=100)break;
+ }
+ return review;
 }

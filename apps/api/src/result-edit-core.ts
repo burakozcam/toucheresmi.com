@@ -1,12 +1,17 @@
 import {mergeStudentData} from "./result-data";
+import {opticalSchoolCode} from "./optical-student-matching";
 import {lessonIdentity} from "../lib/evaluation-compatibility";
 import {z} from "zod";
 import type {OpticalData} from "./optical-core";
-const editSchema=z.object({studentId:z.string().max(100),field:z.enum(["studentNo","name","grade","section","booklet","answer","mergeInto"]),lesson:z.string().max(80).optional(),session:z.enum(["verbal","numeric"]).optional(),question:z.number().int().min(0).max(299).optional(),value:z.string().max(160)});
+const editSchema=z.object({studentId:z.string().max(100),field:z.enum(["studentNo","name","grade","section","booklet","answer","mergeInto","reconcile"]),lesson:z.string().max(80).optional(),session:z.enum(["verbal","numeric"]).optional(),question:z.number().int().min(0).max(299).optional(),value:z.string().max(160)});
 export const editsSchema=z.array(editSchema).min(1).max(20000);
-export function applyResultEdits(data:OpticalData,edits:z.infer<typeof editsSchema>){
+export function applyResultEdits(data:OpticalData,edits:z.infer<typeof editsSchema>,reconciledRecords=0){
  const next=structuredClone(data),changes:Array<{studentId:string;field:string;question?:number;lesson?:string;session?:string;before:string;after:string}>=[];
  for(const edit of [...edits].sort((a,b)=>Number(b.field==="booklet")-Number(a.field==="booklet"))){
+  if(edit.field==='reconcile'){
+   if(edit.studentId!=='*'||edit.value!=='trusted'||reconciledRecords<=0||changes.some(c=>c.field==='reconcile'))throw Error('Kaydedilecek güvenilir birleştirme yok. Önizlemeyi yenileyin.');
+   changes.push({studentId:'*',field:'reconcile',before:String(next.students.length+reconciledRecords),after:String(next.students.length)});continue;
+  }
   const s=next.students.find(s=>s.id===edit.studentId);if(!s)throw Error("Düzenlenen öğrenci bu sınavda yok.");let before="",after=edit.value.trim();
   if(edit.field==='mergeInto'){
    const target=next.students.find(p=>p.id===after);
@@ -14,11 +19,14 @@ export function applyResultEdits(data:OpticalData,edits:z.infer<typeof editsSche
    if(s.institutionId&&target.institutionId&&s.institutionId!==target.institutionId)throw Error('Farklı kurumların kayıtları birleştirilemez.');
    if(s.identityHash&&target.identityHash&&s.identityHash!==target.identityHash)throw Error('TC kimlikleri çelişiyor. Önce kurum kaydı veya özgün TXT kimliği düzeltilmeli.');
    if(s.branch.split('-')[0]!==target.branch.split('-')[0])throw Error('Farklı sınıfların kayıtları birleştirilemez.');
-   const incoming={...structuredClone(s),id:target.id,studentNo:target.studentNo??target.id,name:target.name,branch:target.branch,rosterKey:target.rosterKey,matchingIssue:false};
-   const base={...next,students:[{...target,matchingIssue:false}],lineCount:0,warnings:[]};
+   if(s.rosterKey&&target.rosterKey&&s.rosterKey!==target.rosterKey)throw Error('Kurum öğrenci bağlantıları çelişiyor; önce kurum kaydını düzeltin.');
+   if(s.school!==target.school||s.schoolCode&&target.schoolCode&&opticalSchoolCode(s.schoolCode)!==opticalSchoolCode(target.schoolCode))throw Error('Farklı kurumların kayıtları birleştirilemez.');
+   const reviewedKey=target.rosterKey??s.rosterKey??JSON.stringify(['review',target.id,s.id]);
+   const incoming={...structuredClone(s),id:target.id,studentNo:target.studentNo??target.id,name:target.name,branch:target.branch,rosterKey:reviewedKey,unverifiedIdentityHash:undefined,matchingIssue:false,separateSession:false};
+   const base={...next,students:[{...target,rosterKey:reviewedKey,unverifiedIdentityHash:undefined,matchingIssue:false,separateSession:false}],lineCount:0,warnings:[]};
    const merged=mergeStudentData(base,{...next,students:[incoming],warnings:[]});
    if(merged.students.length!==1||merged.warnings.some(w=>w.includes('çelişkili cevaplar')))throw Error('Ders cevapları çelişiyor; önce cevapları inceleyip düzeltin veya kontrollü TXT güncellemesini kullanın.');
-   const combined=merged.students[0];combined.mergedFromIds=[...new Set([...(target.mergedFromIds??[]),...(s.mergedFromIds??[]),s.id])];
+   const combined=merged.students[0];combined.rosterKey=target.rosterKey??s.rosterKey;combined.unverifiedIdentityHash=target.unverifiedIdentityHash??s.unverifiedIdentityHash;combined.mergedFromIds=[...new Set([...(target.mergedFromIds??[]),...(s.mergedFromIds??[]),s.id])];
    const index=next.students.indexOf(target);next.students[index]=combined;next.students=next.students.filter(p=>p.id!==s.id);before=s.id;
   }else if(edit.field==="answer"){
    const index=edit.question;if(index===undefined||!next.questions[index])throw Error("Soru bulunamadı.");const q=next.questions[index];if(s.missingLessons?.includes(q.lesson))throw Error("Eksik oturumun cevabı düzenlenemez; önce oturum TXT’sini yükleyin.");

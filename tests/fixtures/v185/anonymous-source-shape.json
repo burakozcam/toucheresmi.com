@@ -1,0 +1,422 @@
+[
+  {
+    "session": "verbal",
+    "identity": 1,
+    "validIdentity": true,
+    "number": 1,
+    "name": 1,
+    "grade": "8",
+    "branch": "A",
+    "book": "A"
+  },
+  {
+    "session": "verbal",
+    "identity": 2,
+    "validIdentity": true,
+    "number": null,
+    "name": 2,
+    "grade": "8",
+    "branch": "",
+    "book": "B"
+  },
+  {
+    "session": "verbal",
+    "identity": 3,
+    "validIdentity": true,
+    "number": null,
+    "name": 3,
+    "grade": "8",
+    "branch": "",
+    "book": "A"
+  },
+  {
+    "session": "verbal",
+    "identity": 4,
+    "validIdentity": true,
+    "number": null,
+    "name": 4,
+    "grade": "8",
+    "branch": "",
+    "book": "B"
+  },
+  {
+    "session": "verbal",
+    "identity": 5,
+    "validIdentity": true,
+    "number": null,
+    "name": 5,
+    "grade": "8",
+    "branch": "",
+    "book": "A"
+  },
+  {
+    "session": "verbal",
+    "identity": 6,
+    "validIdentity": true,
+    "number": null,
+    "name": 6,
+    "grade": "8",
+    "branch": "",
+    "book": "B"
+  },
+  {
+    "session": "verbal",
+    "identity": 7,
+    "validIdentity": true,
+    "number": null,
+    "name": 7,
+    "grade": "8",
+    "branch": "",
+    "book": "A"
+  },
+  {
+    "session": "verbal",
+    "identity": 8,
+    "validIdentity": true,
+    "number": null,
+    "name": 8,
+    "grade": "8",
+    "branch": "",
+    "book": "B"
+  },
+  {
+    "session": "verbal",
+    "identity": 9,
+    "validIdentity": true,
+    "number": null,
+    "name": 9,
+    "grade": "8",
+    "branch": "",
+    "book": "B"
+  },
+  {
+    "session": "verbal",
+    "identity": 10,
+    "validIdentity": true,
+    "number": null,
+    "name": 10,
+    "grade": "8",
+    "branch": "B",
+    "book": "A"
+  },
+  {
+    "session": "verbal",
+    "identity": 11,
+    "validIdentity": true,
+    "number": null,
+    "name": 11,
+    "grade": "8",
+    "branch": "",
+    "book": "B"
+  },
+  {
+    "session": "verbal",
+    "identity": 12,
+    "validIdentity": true,
+    "number": null,
+    "name": 12,
+    "grade": "8",
+    "branch": "",
+    "book": "A"
+  },
+  {
+    "session": "verbal",
+    "identity": 13,
+    "validIdentity": true,
+    "number": null,
+    "name": 13,
+    "grade": "8",
+    "branch": "",
+    "book": "A"
+  },
+  {
+    "session": "verbal",
+    "identity": 14,
+    "validIdentity": false,
+    "number": null,
+    "name": 14,
+    "grade": "8",
+    "branch": "B",
+    "book": "B"
+  },
+  {
+    "session": "verbal",
+    "identity": 15,
+    "validIdentity": true,
+    "number": 2,
+    "name": 15,
+    "grade": "8",
+    "branch": "",
+    "book": "B"
+  },
+  {
+    "session": "verbal",
+    "identity": 16,
+    "validIdentity": true,
+    "number": null,
+    "name": 16,
+    "grade": "8",
+    "branch": "",
+    "book": "B"
+  },
+  {
+    "session": "verbal",
+    "identity": 17,
+    "validIdentity": true,
+    "number": null,
+    "name": 17,
+    "grade": "8",
+    "branch": "A",
+    "book": "B"
+  },
+  {
+    "session": "verbal",
+    "identity": 18,
+    "validIdentity": true,
+    "number": null,
+    "name": 18,
+    "grade": "8",
+    "branch": "",
+    "book": "A"
+  },
+  {
+    "session": "verbal",
+    "identity": 19,
+    "validIdentity": true,
+    "number": 3,
+    "name": 19,
+    "grade": "8",
+    "branch": "B",
+    "book": "A"
+  },
+  {
+    "session": "verbal",
+    "identity": 20,
+    "validIdentity": true,
+    "number": 4,
+    "name": 20,
+    "grade": "8",
+    "branch": "B",
+    "book": "A"
+  },
+  {
+    "session": "verbal",
+    "identity": 21,
+    "validIdentity": true,
+    "number": null,
+    "name": 21,
+    "grade": "8",
+    "branch": "",
+    "book": "A"
+  },
+  {
+    "session": "numeric",
+    "identity": 4,
+    "validIdentity": true,
+    "number": null,
+    "name": 4,
+    "grade": "8",
+    "branch": "*",
+    "book": "A"
+  },
+  {
+    "session": "numeric",
+    "identity": 9,
+    "validIdentity": true,
+    "number": null,
+    "name": 9,
+    "grade": "8",
+    "branch": "",
+    "book": "A"
+  },
+  {
+    "session": "numeric",
+    "identity": 3,
+    "validIdentity": true,
+    "number": null,
+    "name": 3,
+    "grade": "8",
+    "branch": "",
+    "book": "B"
+  },
+  {
+    "session": "numeric",
+    "identity": 12,
+    "validIdentity": true,
+    "number": null,
+    "name": 12,
+    "grade": "8",
+    "branch": "",
+    "book": "B"
+  },
+  {
+    "session": "numeric",
+    "identity": 22,
+    "validIdentity": true,
+    "number": null,
+    "name": 14,
+    "grade": "8",
+    "branch": "",
+    "book": "A"
+  },
+  {
+    "session": "numeric",
+    "identity": 11,
+    "validIdentity": true,
+    "number": null,
+    "name": 11,
+    "grade": "8",
+    "branch": "",
+    "book": "B"
+  },
+  {
+    "session": "numeric",
+    "identity": 16,
+    "validIdentity": true,
+    "number": null,
+    "name": 16,
+    "grade": "8",
+    "branch": "",
+    "book": "A"
+  },
+  {
+    "session": "numeric",
+    "identity": 13,
+    "validIdentity": true,
+    "number": null,
+    "name": 22,
+    "grade": "8",
+    "branch": "",
+    "book": " "
+  },
+  {
+    "session": "numeric",
+    "identity": 18,
+    "validIdentity": true,
+    "number": null,
+    "name": 18,
+    "grade": "8",
+    "branch": "",
+    "book": "A"
+  },
+  {
+    "session": "numeric",
+    "identity": 20,
+    "validIdentity": true,
+    "number": 4,
+    "name": 20,
+    "grade": "8",
+    "branch": "B",
+    "book": "B"
+  },
+  {
+    "session": "numeric",
+    "identity": 17,
+    "validIdentity": true,
+    "number": null,
+    "name": 17,
+    "grade": "8",
+    "branch": "A",
+    "book": "B"
+  },
+  {
+    "session": "numeric",
+    "identity": 21,
+    "validIdentity": true,
+    "number": null,
+    "name": 21,
+    "grade": "8",
+    "branch": "",
+    "book": "A"
+  },
+  {
+    "session": "numeric",
+    "identity": 15,
+    "validIdentity": true,
+    "number": 2,
+    "name": 15,
+    "grade": "8",
+    "branch": "",
+    "book": "B"
+  },
+  {
+    "session": "numeric",
+    "identity": 19,
+    "validIdentity": true,
+    "number": 3,
+    "name": 19,
+    "grade": "8",
+    "branch": "B",
+    "book": "B"
+  },
+  {
+    "session": "numeric",
+    "identity": 5,
+    "validIdentity": true,
+    "number": null,
+    "name": 23,
+    "grade": "8",
+    "branch": "",
+    "book": "B"
+  },
+  {
+    "session": "numeric",
+    "identity": 2,
+    "validIdentity": true,
+    "number": null,
+    "name": 2,
+    "grade": "8",
+    "branch": "",
+    "book": "B"
+  },
+  {
+    "session": "numeric",
+    "identity": 6,
+    "validIdentity": true,
+    "number": null,
+    "name": 6,
+    "grade": "8",
+    "branch": "",
+    "book": "A"
+  },
+  {
+    "session": "numeric",
+    "identity": 7,
+    "validIdentity": true,
+    "number": null,
+    "name": 7,
+    "grade": "8",
+    "branch": "",
+    "book": "A"
+  },
+  {
+    "session": "numeric",
+    "identity": 1,
+    "validIdentity": true,
+    "number": 1,
+    "name": 1,
+    "grade": "8",
+    "branch": "A",
+    "book": "B"
+  },
+  {
+    "session": "numeric",
+    "identity": 10,
+    "validIdentity": true,
+    "number": 5,
+    "name": 10,
+    "grade": "8",
+    "branch": "B",
+    "book": "A"
+  },
+  {
+    "session": "numeric",
+    "identity": 8,
+    "validIdentity": true,
+    "number": null,
+    "name": 8,
+    "grade": "8",
+    "branch": "",
+    "book": "A"
+  }
+]
