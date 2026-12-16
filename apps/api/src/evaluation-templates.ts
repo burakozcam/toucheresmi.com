@@ -1,3 +1,5 @@
+import muba206 from "../lib/layout-muba-206.json";
+import mubaLegacy from "../lib/layout-muba-legacy.json";
 import {layoutOzdebirSingle,layoutOzdebirVerbal,layoutOzdebirNumeric} from "./ozdebir-layout";
 import crypto from "node:crypto";
 import { canonicalJson } from "./canonical-json";
@@ -8,7 +10,7 @@ import { libraryFmtBytes } from "./fmt-library";
 
 // Executable system definitions are code-owned. A saved row is not a new reader specification.
 export function systemEvaluationTemplates() {
-  const verified:Record<string,unknown>={"7108":layout7108,"8050":layout8050,"ozdebir-ortaokul-tek-oturum":layoutOzdebirSingle,"ozdebir-ortaokul-sozel":layoutOzdebirVerbal,"ozdebir-ortaokul-sayisal":layoutOzdebirNumeric};
+  const verified:Record<string,unknown>={"muba-502":mubaLegacy,"muba-502-206":muba206,"7108":layout7108,"8050":layout8050,"ozdebir-ortaokul-tek-oturum":layoutOzdebirSingle,"ozdebir-ortaokul-sozel":layoutOzdebirVerbal,"ozdebir-ortaokul-sayisal":layoutOzdebirNumeric};
   return fmtLibrary.flatMap(entry=>{
     const originalFmt=decodeOptical(libraryFmtBytes(entry.code));
     const analyzed=verified[entry.code]?null:analyzeFmt(originalFmt);

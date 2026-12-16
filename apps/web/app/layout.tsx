@@ -69,6 +69,7 @@ import "./v183.css";
 import "./v185.css";
 import "./v186.css";
 import "./v187.css";
+import "./v188.css";
 import SharedSky from "./shared-sky";
 
 export default function RootLayout({ children }: Readonly<{ children: ReactNode }>) {

@@ -1,0 +1,122 @@
+[
+  {
+    "file": "13aralkynshrozdbrsysl8.txt",
+    "size_bytes": 7533,
+    "sha256": "2918c0bca2ba24b49cf06b08e8b75a6ca6cd3a466c49dd0b99333223d62f8d76",
+    "type": "original_txt",
+    "crlf_count": 81,
+    "rows": 81,
+    "record_lengths": [
+      91
+    ]
+  },
+  {
+    "file": "13aralkynshrozdbrszl 8.txt",
+    "size_bytes": 10773,
+    "sha256": "93fb3fd42f1e9319094317c7c0cc5bbfa8519c29535c75869be2f8012af0aa4f",
+    "type": "original_txt",
+    "crlf_count": 81,
+    "rows": 81,
+    "record_lengths": [
+      131
+    ]
+  },
+  {
+    "file": "2022-2023-ÖZDEBİR-LGS(SAYISAL).bldm",
+    "size_bytes": 442,
+    "sha256": "0833e695a0ae904abaadf44f1fd2a83cd53f94c72cf22562e9e7d94e7047fb3b",
+    "type": "original_definition",
+    "crlf_count": 12
+  },
+  {
+    "file": "2022-2023-ÖZDEBİR-LGS(SÖZEL).bldm",
+    "size_bytes": 505,
+    "sha256": "4634b04d82973d51fc0466777874b120bde61868905a2bd7bc269ed16664da72",
+    "type": "original_definition",
+    "crlf_count": 13
+  },
+  {
+    "file": "SİL.txt",
+    "size_bytes": 416,
+    "sha256": "2f0a3effaa88b9af75cb53ec824739c2fd5a10832deb5a654e7fc52436067f77",
+    "type": "original_txt",
+    "crlf_count": 2,
+    "rows": 2,
+    "record_lengths": [
+      206
+    ]
+  },
+  {
+    "file": "fb8sozozdebir.txt",
+    "size_bytes": 45220,
+    "sha256": "5af353dc7cd76e4716a09265ce0e1b8bd6cd9a57b05f17d4a5cc59a5470fa707",
+    "type": "original_txt",
+    "crlf_count": 340,
+    "rows": 340,
+    "record_lengths": [
+      131
+    ]
+  },
+  {
+    "file": "fb8syslozdebir.txt",
+    "size_bytes": 31620,
+    "sha256": "e2094374fc1ea5eeb9650d0b6d28bbb95604299db14229627ff22e5cb277b7ca",
+    "type": "original_txt",
+    "crlf_count": 340,
+    "rows": 340,
+    "record_lengths": [
+      91
+    ]
+  },
+  {
+    "file": "fener ozdebir (muba optigine kodlananlar) 6 6 6.txt",
+    "size_bytes": 832,
+    "sha256": "971123f568fb07d16512f5f0271099f73e9aa56dbb97bf12d77a890075c2d164",
+    "type": "original_txt",
+    "crlf_count": 4,
+    "rows": 4,
+    "record_lengths": [
+      206
+    ]
+  },
+  {
+    "file": "fener ozdebir (muba optigine kodlananlar) 7 7 7.txt",
+    "size_bytes": 2912,
+    "sha256": "1dedc680b25d02dbb63b615ec888dd4da3f7a891d8e8ab8a06fd6a3bbc920bb9",
+    "type": "original_txt",
+    "crlf_count": 14,
+    "rows": 14,
+    "record_lengths": [
+      206
+    ]
+  },
+  {
+    "file": "fener ozdebir (muba optigine kodlananlar) lgs 8 8 8.txt",
+    "size_bytes": 2496,
+    "sha256": "21c27fe38f8889fbe31390943c7df14c404e6dfd573533e1f6842b0b9cdb6a09",
+    "type": "original_txt",
+    "crlf_count": 12,
+    "rows": 12,
+    "record_lengths": [
+      206
+    ]
+  },
+  {
+    "file": "muba502_5-6-7-8_sekonic.bldm",
+    "size_bytes": 619,
+    "sha256": "e7a645621896ccd4e992babf84336bb7d8c223c1da14ba7cf27c51b1ac246b5e",
+    "type": "original_definition",
+    "crlf_count": 17
+  },
+  {
+    "file": "optik 7108 . . ozdebire kodlanacak fenerbahce lgs 8.txt",
+    "size_bytes": 1384,
+    "sha256": "ae01f305db29adc840cbb52bd20996d28d059acaf803e81d29812576184de1f4",
+    "type": "original_txt",
+    "crlf_count": 8,
+    "rows": 8,
+    "record_lengths": [
+      171
+    ]
+  }
+]

@@ -482,7 +482,7 @@
     },
     {
       "file": "panel/txt-converter.tsx",
-      "controls": 13
+      "controls": 16
     },
     {
       "file": "panel/workspace-heading.tsx",
@@ -557,7 +557,7 @@
       "controls": 1
     }
   ],
-  "total": 1227,
+  "total": 1230,
   "needsLabelReview": [
     "panel-exam-drafts-3",
     "panel-institution-home-1",

@@ -1,0 +1,73 @@
+{
+  "lineLength": 206,
+  "fields": {
+    "name": {
+      "start": 41,
+      "length": 19
+    },
+    "grade": {
+      "start": 60,
+      "length": 1
+    },
+    "branch": {
+      "start": 61,
+      "length": 1
+    },
+    "schoolCode": {
+      "start": 62,
+      "length": 6
+    },
+    "gender": {
+      "start": 68,
+      "length": 1
+    },
+    "booklet": {
+      "start": 69,
+      "length": 1
+    },
+    "session": {
+      "start": 70,
+      "length": 1
+    },
+    "identity": {
+      "start": 71,
+      "length": 11
+    },
+    "id": {
+      "start": 82,
+      "length": 5
+    }
+  },
+  "lessons": [
+    {
+      "name": "TÜRKÇE",
+      "start": 87,
+      "length": 20
+    },
+    {
+      "name": "SOSYAL",
+      "start": 107,
+      "length": 20
+    },
+    {
+      "name": "DİN",
+      "start": 127,
+      "length": 20
+    },
+    {
+      "name": "İNGİLİZCE",
+      "start": 147,
+      "length": 20
+    },
+    {
+      "name": "MATEMATİK",
+      "start": 167,
+      "length": 20
+    },
+    {
+      "name": "FEN",
+      "start": 187,
+      "length": 20
+    }
+  ]
+}

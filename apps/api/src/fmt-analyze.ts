@@ -25,13 +25,14 @@ export function analyzeFmt(text:string){
  }
  layout.lineLength=offset-1;
  const verified=verifiedFmtLayout(text);
- if(verified){layout=structuredClone(verified);for(const m of mappings){
+ if(verified){layout=structuredClone(verified);
+ if(layout.lineLength===206){let pos=1;for(const m of mappings){m.start=pos;if(m.sourceName.toLowerCase()==="header")m.length=40;pos+=m.length;}}for(const m of mappings){
   const literal=layout.literals?.find(l=>l.start===m.start),field=Object.entries(layout.fields).find(([,f])=>f?.start===m.start),lesson=layout.lessons.find(l=>l.start===m.start);
   m.target=literal?"literal":field?`field:${field[0]}`:lesson?`lesson:${lesson.name}`:"ignore";
-  m.status="Doğrulandı";m.reason="Sağlanan Özdebir FMT içeriği ve gerçek TXT alan konumlarıyla eşleşen kayıt düzeni.";
+  m.status="Doğrulandı";m.reason="Sağlanan FMT içeriği ve gerçek TXT alan konumlarıyla eşleşen kayıt düzeni.";
  }}
  const issues:string[]=[];for(const key of ["id","name","booklet"]){if(!layout.fields[key as keyof typeof layout.fields]){issues.push(`${key==="id"?"Öğrenci numarası":key==="name"?"Ad soyad":"Kitapçık"} eşleştirmesi gerekli.`);(layout.fields as Record<string,unknown>)[key]={start:0,length:1};}}
  if(!layout.lessons.length)issues.push("En az bir ders cevap alanını eşleştirin.");
  const coordinates=inspectFmtCoordinates(text,layout);issues.push(...coordinates.errors);
- return {layout,mappings,issues:[...new Set(issues)],warnings:[...(verified?["Bu Özdebir düzeninde 1/2/9 kayıt türüdür. Eski FMT ders etiketleri doğrulanmış oturum derslerine eşlendi; başka yayınevlerine uygulanmaz."]:[]),"Optik form koordinatları ile TXT karakter konumları farklıdır. Öneriler, dosyanın alan tanım sırası ve kapasitesinden hesaplanır; gerçek TXT testi ve okuyucu kontrolü gereklidir."],coordinates};
+ return {layout,mappings,issues:[...new Set(issues)],warnings:[...(verified?[layout.lineLength===206?"MUBA 502: 40 konum header ve 206 fiziksel konum paket fixture’larıyla doğrulandı. Eski 167 konum tanımı ayrı korunur.":"Bu Özdebir düzeninde 1/2/9 kayıt türüdür. Eski FMT ders etiketleri doğrulanmış oturum derslerine eşlendi; başka yayınevlerine uygulanmaz."]:[]),"Optik form koordinatları ile TXT karakter konumları farklıdır. Öneriler, dosyanın alan tanım sırası ve kapasitesinden hesaplanır; gerçek TXT testi ve okuyucu kontrolü gereklidir."],coordinates};
 }

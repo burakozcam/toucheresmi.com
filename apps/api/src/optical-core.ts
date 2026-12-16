@@ -1,3 +1,4 @@
+import {mubaLayout} from "./muba-layout";
 import shared7108 from '../lib/layout-7108.json';
 import {generalMiddleProfile} from "../lib/score-profile-selection";
 import {supportingName,opticalSchoolCode} from "./optical-student-matching";
@@ -112,7 +113,8 @@ export function parseOptical(txt: string, inputLayout: OpticalLayout, inputQuest
   const normalized=(v:string)=>v.trim().toLocaleUpperCase("tr-TR").replace(/\s+/g," ");
   const family=readerFamily(sourceLayout);
   const universal7108=sourceLayout.lineLength===171&&sourceLayout.fields.booklet.start===51&&(sourceLayout.literals??[]).sort((a,b)=>a.start-b.start).map(l=>l.text).join("")==="7108";
-  const fullSessionReader=universal7108||(sourceLayout.lineLength===171&&Object.entries(layout8050.fields).every(([key,field])=>{const other=sourceLayout.fields[key as keyof typeof sourceLayout.fields];return other?.start===field?.start&&other?.length===field?.length;})&&sourceLayout.lessons.length===6&&layout8050.lessons.every(l=>sourceLayout.lessons.some(v=>v.start===l.start&&v.length===l.length&&lessonIdentity(v.name)===lessonIdentity(l.name))));
+  const muba=mubaLayout(sourceLayout);
+  const fullSessionReader=muba==="206"||universal7108||(sourceLayout.lineLength===171&&Object.entries(layout8050.fields).every(([key,field])=>{const other=sourceLayout.fields[key as keyof typeof sourceLayout.fields];return other?.start===field?.start&&other?.length===field?.length;})&&sourceLayout.lessons.length===6&&layout8050.lessons.every(l=>sourceLayout.lessons.some(v=>v.start===l.start&&v.length===l.length&&lessonIdentity(v.name)===lessonIdentity(l.name))));
   const reject=(index:number,reason:string)=>{const message=`TXT satır ${index+1}: ${reason}`;if(!options.allowMismatch)throw Error(message);warnings.push(message);diagnostics.rejectedLines.push({line:index+1,reason});};
   lines.forEach((line,index)=>{
     const label=`TXT satır ${index+1}`;
@@ -122,6 +124,8 @@ export function parseOptical(txt: string, inputLayout: OpticalLayout, inputQuest
     if(family&&!variant){reject(index,"doğrulanmış kayıt türü bulunamadı; satır atlandı.");return;}
     if(variant&&"warning" in variant)warnings.push(`${label}: ${variant.warning}`);
     const rowLayout=variant?.layout??sourceLayout;
+    if(muba&&line.length!==sourceLayout.lineLength){reject(index,"MUBA fiziksel uzunluğu seçilen 167/206 tanımıyla eşleşmiyor; farklı offsetlerle okuma engellendi.");return;}
+    if(muba==="206"&&!/^[12]$/.test(slice(line,sourceLayout.fields.session))){reject(index,"MUBA oturumu boş veya geçersiz; sınav bağlamıyla inceleyin.");return;}
     const lessons=rowLayout.lessons.map(l=>({...l,name:questionLessons.find(name=>lessonIdentity(name)===lessonIdentity(l.name))??l.name}));
     if(line.length!==rowLayout.lineLength)mismatch(`${label}: ${rowLayout.lineLength} karakter bekleniyor, ${line.length} bulundu. Mevcut konumlar korundu; yalnız tamamı mevcut cevap alanları okundu. Eksik alanlar değerlendirilmedi; yanlış konumdan okuma yapılmadı.`);
     if((rowLayout.literals??[]).some(l=>line.slice(l.start-1,l.start-1+l.text.length)!==l.text)){reject(index,"FMT sabit alanı eşleşmiyor; satır atlandı.");return;}
@@ -146,12 +150,13 @@ export function parseOptical(txt: string, inputLayout: OpticalLayout, inputQuest
       if(line.length<l.start+l.length-1){warnings.push(`${label} / ${l.name}: cevap alanı eksik; ders değerlendirilmedi.`);continue;}
       let raw=line.slice(l.start-1,l.start-1+l.length).toUpperCase();
       if(/[^ABCDE* .-]/.test(raw)){mismatch(`${label} / ${l.name}: cevap alanında geçersiz karakterler boş sayıldı.`);raw=raw.replace(/[^ABCDE* .-]/g," ");}
-      if(raw.slice(count).replace(/[ .-]/g,"").length)mismatch(`${label} / ${l.name}: cevap anahtarındaki soru sayısından sonraki işaretlemeler değerlendirme dışı bırakıldı.`);
+      if(raw.slice(count).replace(/[ .-]/g,"").length)mismatch(`${label} / ${l.name}: cevap anahtarındaki soru sayısından sonraki işaretlemeler değerlendirme dışı bırakıldı.${muba?` Fiziksel konumlar: ${[...raw.slice(count)].flatMap((c,i)=>/[ .-]/.test(c)?[]:[`${l.start+count+i}=${c}`]).join(", ")}. Özgün TXT korunur.`:""}`);
       chains.set(l.name,raw.slice(0,count).replace(/[.-]/g," "));
     }
     if(!chains.size){reject(index,"güvenilir biçimde okunabilen ders alanı yok.");return;}
     // Explicit family sessions retain blank-but-present fields. Legacy layouts without a
     // session marker keep complementary marked lesson groups for backwards compatibility.
+    if(muba==="206"){const marker=slice(line,f.session);for(const physical of lessons){const l=physical.name,numeric=["MATEMATIK","FEN"].includes(lessonIdentity(l));if((marker==="1"&&numeric)||(marker==="2"&&!numeric)){if(line.slice(physical.start-1,physical.start-1+physical.length).trim()){reject(index,"MUBA oturum dışı cevap alanında işaret var; inceleme gerekli.");return;}chains.delete(l);}}}
     let universalSession="single";
     if(fullSessionReader){const marker=slice(line,f.session),numeric=(l:string)=>["MATEMATIK","FEN"].includes(lessonIdentity(l)),marked=(wantNumeric:boolean)=>[...chains].some(([l,a])=>numeric(l)===wantNumeric&&a.trim());
       const complementary=marker===""&&marked(true)!==marked(false)&&lines.some(other=>{if(other===line||other.length!==line.length)return false;const otherName=[slice(other,f.name),slice(other,f.surname)].filter(Boolean).join(" ");if(!name||normalized(otherName)!==normalized(name))return false;const samePerson=(!!id&&slice(other,f.id)===id)||(!!identity&&slice(other,f.identity)===identity);if(!samePerson||(schoolCode&&slice(other,f.schoolCode)&&slice(other,f.schoolCode)!==schoolCode)||(grade&&slice(other,f.grade)&&slice(other,f.grade)!==grade)||(branch&&slice(other,f.branch)&&slice(other,f.branch)!==branch))return false;const otherMarked=(want:boolean)=>lessons.some(l=>numeric(l.name)===want&&other.slice(l.start-1,l.start-1+l.length).trim());return marked(true)&&!marked(false)&&otherMarked(false)&&!otherMarked(true)||marked(false)&&!marked(true)&&otherMarked(true)&&!otherMarked(false);});

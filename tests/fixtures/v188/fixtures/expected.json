@@ -1,0 +1,642 @@
+{
+  "fixture_version": 1,
+  "all_personal_fields_synthetic": true,
+  "fixtures": [
+    {
+      "file": "muba_8_sozel.txt",
+      "format_id": "muba502_sekonic_206",
+      "byte_length_without_crlf": 206,
+      "expected": {
+        "raw_fields": {
+          "header": "                                        ",
+          "full_name": "ÖRNEK KİŞİ         ",
+          "grade": "8",
+          "section": "B",
+          "school_code": "      ",
+          "gender": "E",
+          "booklet": "A",
+          "session": "1",
+          "national_id": "           ",
+          "student_no": "00042"
+        },
+        "active_answers": {
+          "turkce": "ABCDABCDABCDABCDABCD",
+          "sosyal_inkilap": "ABCDABCDAB",
+          "din": "DCBADCBADC",
+          "ingilizce": "BCDABCDABC"
+        },
+        "physical_answers": {
+          "turkce": "ABCDABCDABCDABCDABCD",
+          "sosyal_inkilap": "ABCDABCDAB          ",
+          "din": "DCBADCBADC          ",
+          "ingilizce": "BCDABCDABC          ",
+          "matematik": "                    ",
+          "fen": "                    "
+        },
+        "grade": 8,
+        "session": "1",
+        "warnings": []
+      },
+      "visible_spaces_line": "········································ÖRNEK·KİŞİ·········8B······EA1···········00042ABCDABCDABCDABCDABCDABCDABCDAB··········DCBADCBADC··········BCDABCDABC··················································",
+      "sha256": "e805b41ad1636b194c2d25c7a0b3780b21b3e3ae8747075ba5147c91b22f9e04"
+    },
+    {
+      "file": "muba_8_sayisal.txt",
+      "format_id": "muba502_sekonic_206",
+      "byte_length_without_crlf": 206,
+      "expected": {
+        "raw_fields": {
+          "header": "                                        ",
+          "full_name": "ÖRNEK KİŞİ         ",
+          "grade": "8",
+          "section": "B",
+          "school_code": "      ",
+          "gender": "E",
+          "booklet": "A",
+          "session": "2",
+          "national_id": "           ",
+          "student_no": "00042"
+        },
+        "active_answers": {
+          "matematik": "A CDBCDABCDABCDABCDA",
+          "fen": "DCBADCBADCBADCBADCB "
+        },
+        "physical_answers": {
+          "turkce": "                    ",
+          "sosyal_inkilap": "                    ",
+          "din": "                    ",
+          "ingilizce": "                    ",
+          "matematik": "A CDBCDABCDABCDABCDA",
+          "fen": "DCBADCBADCBADCBADCB "
+        },
+        "grade": 8,
+        "session": "2",
+        "warnings": []
+      },
+      "visible_spaces_line": "········································ÖRNEK·KİŞİ·········8B······EA2···········00042················································································A·CDBCDABCDABCDABCDADCBADCBADCBADCBADCB·",
+      "sha256": "6f6b4fcebd7f3b929b4fa0736e427e50faac2775d0bb56b12be14cdb12b06d49"
+    },
+    {
+      "file": "7108_8_sayisal.txt",
+      "format_id": "7108_numeric_171",
+      "byte_length_without_crlf": 171,
+      "expected": {
+        "raw_fields": {
+          "form_prefix": "7108",
+          "school_code": "      ",
+          "student_no": "00042",
+          "given_name": "ÖRNEK     ",
+          "surname": "KİŞİ      ",
+          "grade": "8",
+          "section": "B",
+          "national_id": "           ",
+          "gender": "E",
+          "session": "2",
+          "booklet": "A",
+          "opaque_verbal": "                                                                                "
+        },
+        "active_answers": {
+          "matematik": "A CDBCDABCDABCDABCDA",
+          "fen": "DCBADCBADCBADCBADCB "
+        },
+        "physical_answers": {
+          "matematik": "A CDBCDABCDABCDABCDA",
+          "fen": "DCBADCBADCBADCBADCB "
+        },
+        "grade": 8,
+        "session": "2",
+        "warnings": []
+      },
+      "visible_spaces_line": "7108······00042ÖRNEK·····KİŞİ······8B···········E2A················································································A·CDBCDABCDABCDABCDADCBADCBADCBADCBADCB·",
+      "sha256": "a939875767f929fcf9ef95efd15068dd622264ee8f52942b60110b251a95e501"
+    },
+    {
+      "file": "ozdebir_8_sozel.txt",
+      "format_id": "ozdebir_verbal_131",
+      "byte_length_without_crlf": 131,
+      "expected": {
+        "raw_fields": {
+          "session": "1",
+          "school_code": "        ",
+          "student_no": "00042",
+          "national_id": "           ",
+          "grade": "8",
+          "section": "B",
+          "booklet": "A",
+          "gender": "E",
+          "full_name": "ÖRNEK KİŞİ            "
+        },
+        "active_answers": {
+          "turkce": "ABCDABCDABCDABCDABCD",
+          "sosyal_inkilap": "ABCDABCDAB",
+          "din": "DCBADCBADC",
+          "ingilizce": "BCDABCDABC"
+        },
+        "physical_answers": {
+          "turkce": "ABCDABCDABCDABCDABCD",
+          "din": "DCBADCBADC          ",
+          "sosyal_inkilap": "ABCDABCDAB          ",
+          "ingilizce": "BCDABCDABC          "
+        },
+        "grade": 8,
+        "session": "1",
+        "warnings": []
+      },
+      "visible_spaces_line": "1········00042···········8BAEÖRNEK·KİŞİ············ABCDABCDABCDABCDABCDDCBADCBADC··········ABCDABCDAB··········BCDABCDABC··········",
+      "sha256": "fe8e1a44a3b7ff04680d5ac6cef711c799227e4092af8ac6e55ddfd22a651b52"
+    },
+    {
+      "file": "ozdebir_8_sayisal.txt",
+      "format_id": "ozdebir_numeric_91",
+      "byte_length_without_crlf": 91,
+      "expected": {
+        "raw_fields": {
+          "session": "2",
+          "school_code": "        ",
+          "student_no": "00042",
+          "national_id": "           ",
+          "grade": "8",
+          "section": "B",
+          "booklet": "A",
+          "gender": "E",
+          "full_name": "ÖRNEK KİŞİ            "
+        },
+        "active_answers": {
+          "matematik": "A CDBCDABCDABCDABCDA",
+          "fen": "DCBADCBADCBADCBADCB "
+        },
+        "physical_answers": {
+          "matematik": "A CDBCDABCDABCDABCDA",
+          "fen": "DCBADCBADCBADCBADCB "
+        },
+        "grade": 8,
+        "session": "2",
+        "warnings": []
+      },
+      "visible_spaces_line": "2········00042···········8BAEÖRNEK·KİŞİ············A·CDBCDABCDABCDABCDADCBADCBADCBADCBADCB·",
+      "sha256": "bac98218b9c97b5124351db3095d989812be1b3a44d8c4ce245a60ec95472e99"
+    },
+    {
+      "file": "muba_6_sozel.txt",
+      "format_id": "muba502_sekonic_206",
+      "byte_length_without_crlf": 206,
+      "expected": {
+        "raw_fields": {
+          "header": "                                        ",
+          "full_name": "ÖRNEK KİŞİ         ",
+          "grade": "6",
+          "section": "B",
+          "school_code": "      ",
+          "gender": "E",
+          "booklet": "A",
+          "session": "1",
+          "national_id": "           ",
+          "student_no": "00042"
+        },
+        "active_answers": {
+          "turkce": "ABCDABCDABCDABC",
+          "sosyal_inkilap": "ABCDABCDAB",
+          "din": "DCBADCBADC",
+          "ingilizce": "BCDABCDABC"
+        },
+        "physical_answers": {
+          "turkce": "ABCDABCDABCDABC     ",
+          "sosyal_inkilap": "ABCDABCDAB          ",
+          "din": "DCBADCBADC          ",
+          "ingilizce": "BCDABCDABC          ",
+          "matematik": "                    ",
+          "fen": "                    "
+        },
+        "grade": 6,
+        "session": "1",
+        "warnings": [
+          "grade_question_count_candidate"
+        ]
+      },
+      "visible_spaces_line": "········································ÖRNEK·KİŞİ·········6B······EA1···········00042ABCDABCDABCDABC·····ABCDABCDAB··········DCBADCBADC··········BCDABCDABC··················································",
+      "sha256": "1aa7570c4b2bbc509e3aa77fd380b9d5d6a7519a06339f87371305d20c724f29"
+    },
+    {
+      "file": "ozdebir_6_sozel_candidate.txt",
+      "format_id": "ozdebir_verbal_131",
+      "byte_length_without_crlf": 131,
+      "expected": {
+        "raw_fields": {
+          "session": "1",
+          "school_code": "        ",
+          "student_no": "00042",
+          "national_id": "           ",
+          "grade": "6",
+          "section": "B",
+          "booklet": "A",
+          "gender": "E",
+          "full_name": "ÖRNEK KİŞİ            "
+        },
+        "active_answers": {
+          "turkce": "ABCDABCDABCDABC",
+          "sosyal_inkilap": "ABCDABCDAB",
+          "din": "DCBADCBADC",
+          "ingilizce": "BCDABCDABC"
+        },
+        "physical_answers": {
+          "turkce": "ABCDABCDABCDABC     ",
+          "din": "DCBADCBADC          ",
+          "sosyal_inkilap": "ABCDABCDAB          ",
+          "ingilizce": "BCDABCDABC          "
+        },
+        "grade": 6,
+        "session": "1",
+        "warnings": [
+          "target_grade_profile_unverified"
+        ]
+      },
+      "visible_spaces_line": "1········00042···········6BAEÖRNEK·KİŞİ············ABCDABCDABCDABC·····DCBADCBADC··········ABCDABCDAB··········BCDABCDABC··········",
+      "sha256": "9fb615091d2634e4a57a164e8911d18ad10723919d939ffbcbbcc4c252bc0b28"
+    },
+    {
+      "file": "muba_6_sayisal.txt",
+      "format_id": "muba502_sekonic_206",
+      "byte_length_without_crlf": 206,
+      "expected": {
+        "raw_fields": {
+          "header": "                                        ",
+          "full_name": "ÖRNEK KİŞİ         ",
+          "grade": "6",
+          "section": "B",
+          "school_code": "      ",
+          "gender": "E",
+          "booklet": "A",
+          "session": "2",
+          "national_id": "           ",
+          "student_no": "00042"
+        },
+        "active_answers": {
+          "matematik": "A CDBCDABCDABCD",
+          "fen": "DCBADCBADCBADCB"
+        },
+        "physical_answers": {
+          "turkce": "                    ",
+          "sosyal_inkilap": "                    ",
+          "din": "                    ",
+          "ingilizce": "                    ",
+          "matematik": "A CDBCDABCDABCD     ",
+          "fen": "DCBADCBADCBADCB     "
+        },
+        "grade": 6,
+        "session": "2",
+        "warnings": [
+          "grade_question_count_candidate"
+        ]
+      },
+      "visible_spaces_line": "········································ÖRNEK·KİŞİ·········6B······EA2···········00042················································································A·CDBCDABCDABCD·····DCBADCBADCBADCB·····",
+      "sha256": "abe55b8e8a627e5e2302605888c70ac766db0747888638d4c43edb50d907490a"
+    },
+    {
+      "file": "ozdebir_6_sayisal_candidate.txt",
+      "format_id": "ozdebir_numeric_91",
+      "byte_length_without_crlf": 91,
+      "expected": {
+        "raw_fields": {
+          "session": "2",
+          "school_code": "        ",
+          "student_no": "00042",
+          "national_id": "           ",
+          "grade": "6",
+          "section": "B",
+          "booklet": "A",
+          "gender": "E",
+          "full_name": "ÖRNEK KİŞİ            "
+        },
+        "active_answers": {
+          "matematik": "A CDBCDABCDABCD",
+          "fen": "DCBADCBADCBADCB"
+        },
+        "physical_answers": {
+          "matematik": "A CDBCDABCDABCD     ",
+          "fen": "DCBADCBADCBADCB     "
+        },
+        "grade": 6,
+        "session": "2",
+        "warnings": [
+          "target_grade_profile_unverified"
+        ]
+      },
+      "visible_spaces_line": "2········00042···········6BAEÖRNEK·KİŞİ············A·CDBCDABCDABCD·····DCBADCBADCBADCB·····",
+      "sha256": "ed3c2b1f13abb60451bd638eb102c11ce31db4a445aa0f2e445030ac02acefe9"
+    },
+    {
+      "file": "muba_7_sozel.txt",
+      "format_id": "muba502_sekonic_206",
+      "byte_length_without_crlf": 206,
+      "expected": {
+        "raw_fields": {
+          "header": "                                        ",
+          "full_name": "ÖRNEK KİŞİ         ",
+          "grade": "7",
+          "section": "B",
+          "school_code": "      ",
+          "gender": "E",
+          "booklet": "A",
+          "session": "1",
+          "national_id": "           ",
+          "student_no": "00042"
+        },
+        "active_answers": {
+          "turkce": "ABCDABCDABCDABCDABCD",
+          "sosyal_inkilap": "ABCDABCDAB",
+          "din": "DCBADCBADC",
+          "ingilizce": "BCDABCDABC"
+        },
+        "physical_answers": {
+          "turkce": "ABCDABCDABCDABCDABCD",
+          "sosyal_inkilap": "ABCDABCDAB          ",
+          "din": "DCBADCBADC          ",
+          "ingilizce": "BCDABCDABC          ",
+          "matematik": "                    ",
+          "fen": "                    "
+        },
+        "grade": 7,
+        "session": "1",
+        "warnings": [
+          "grade_question_count_candidate"
+        ]
+      },
+      "visible_spaces_line": "········································ÖRNEK·KİŞİ·········7B······EA1···········00042ABCDABCDABCDABCDABCDABCDABCDAB··········DCBADCBADC··········BCDABCDABC··················································",
+      "sha256": "88b0f730b7ae26579c6d0ab2832f8917e7d9f14d97dbd3eb16eaa247e71ea16f"
+    },
+    {
+      "file": "ozdebir_7_sozel_candidate.txt",
+      "format_id": "ozdebir_verbal_131",
+      "byte_length_without_crlf": 131,
+      "expected": {
+        "raw_fields": {
+          "session": "1",
+          "school_code": "        ",
+          "student_no": "00042",
+          "national_id": "           ",
+          "grade": "7",
+          "section": "B",
+          "booklet": "A",
+          "gender": "E",
+          "full_name": "ÖRNEK KİŞİ            "
+        },
+        "active_answers": {
+          "turkce": "ABCDABCDABCDABCDABCD",
+          "sosyal_inkilap": "ABCDABCDAB",
+          "din": "DCBADCBADC",
+          "ingilizce": "BCDABCDABC"
+        },
+        "physical_answers": {
+          "turkce": "ABCDABCDABCDABCDABCD",
+          "din": "DCBADCBADC          ",
+          "sosyal_inkilap": "ABCDABCDAB          ",
+          "ingilizce": "BCDABCDABC          "
+        },
+        "grade": 7,
+        "session": "1",
+        "warnings": [
+          "target_grade_profile_unverified"
+        ]
+      },
+      "visible_spaces_line": "1········00042···········7BAEÖRNEK·KİŞİ············ABCDABCDABCDABCDABCDDCBADCBADC··········ABCDABCDAB··········BCDABCDABC··········",
+      "sha256": "ad0211d9e016ad3947fc59c3f9c3619398d40f0ddda19ac041bb7488be744129"
+    },
+    {
+      "file": "muba_7_sayisal.txt",
+      "format_id": "muba502_sekonic_206",
+      "byte_length_without_crlf": 206,
+      "expected": {
+        "raw_fields": {
+          "header": "                                        ",
+          "full_name": "ÖRNEK KİŞİ         ",
+          "grade": "7",
+          "section": "B",
+          "school_code": "      ",
+          "gender": "E",
+          "booklet": "A",
+          "session": "2",
+          "national_id": "           ",
+          "student_no": "00042"
+        },
+        "active_answers": {
+          "matematik": "A CDBCDABCDABCDABCDA",
+          "fen": "DCBADCBADCBADCBADCB "
+        },
+        "physical_answers": {
+          "turkce": "                    ",
+          "sosyal_inkilap": "                    ",
+          "din": "                    ",
+          "ingilizce": "                    ",
+          "matematik": "A CDBCDABCDABCDABCDA",
+          "fen": "DCBADCBADCBADCBADCB "
+        },
+        "grade": 7,
+        "session": "2",
+        "warnings": [
+          "grade_question_count_candidate"
+        ]
+      },
+      "visible_spaces_line": "········································ÖRNEK·KİŞİ·········7B······EA2···········00042················································································A·CDBCDABCDABCDABCDADCBADCBADCBADCBADCB·",
+      "sha256": "92332e534a2cf0ae29b8040002411adc1f9151378a0a79452304cd893490f040"
+    },
+    {
+      "file": "ozdebir_7_sayisal_candidate.txt",
+      "format_id": "ozdebir_numeric_91",
+      "byte_length_without_crlf": 91,
+      "expected": {
+        "raw_fields": {
+          "session": "2",
+          "school_code": "        ",
+          "student_no": "00042",
+          "national_id": "           ",
+          "grade": "7",
+          "section": "B",
+          "booklet": "A",
+          "gender": "E",
+          "full_name": "ÖRNEK KİŞİ            "
+        },
+        "active_answers": {
+          "matematik": "A CDBCDABCDABCDABCDA",
+          "fen": "DCBADCBADCBADCBADCB "
+        },
+        "physical_answers": {
+          "matematik": "A CDBCDABCDABCDABCDA",
+          "fen": "DCBADCBADCBADCBADCB "
+        },
+        "grade": 7,
+        "session": "2",
+        "warnings": [
+          "target_grade_profile_unverified"
+        ]
+      },
+      "visible_spaces_line": "2········00042···········7BAEÖRNEK·KİŞİ············A·CDBCDABCDABCDABCDADCBADCBADCBADCBADCB·",
+      "sha256": "edbf5bd654a142bf2506ff8ac823efcb15b67766bb8c1abead4ce3fe34a0a414"
+    },
+    {
+      "file": "ozdebir_8_sayisal_star.txt",
+      "format_id": "ozdebir_numeric_91",
+      "byte_length_without_crlf": 91,
+      "expected": {
+        "raw_fields": {
+          "session": "2",
+          "school_code": "        ",
+          "student_no": "00042",
+          "national_id": "           ",
+          "grade": "8",
+          "section": "B",
+          "booklet": "A",
+          "gender": "E",
+          "full_name": "ÖRNEK KİŞİ            "
+        },
+        "active_answers": {
+          "matematik": "* CDBCDABCDABCDABCDA",
+          "fen": "DCBADCBADCBADCBADCB "
+        },
+        "physical_answers": {
+          "matematik": "* CDBCDABCDABCDABCDA",
+          "fen": "DCBADCBADCBADCBADCB "
+        },
+        "grade": 8,
+        "session": "2",
+        "warnings": [
+          "raw_special_mark"
+        ]
+      },
+      "visible_spaces_line": "2········00042···········8BAEÖRNEK·KİŞİ············*·CDBCDABCDABCDABCDADCBADCBADCBADCBADCB·",
+      "sha256": "4a76ec18df4a0d38b29bde575a95eb3ffbdbb902411391fe5ba06521ad28d3be"
+    },
+    {
+      "file": "muba_8_sozel_overflow.txt",
+      "format_id": "muba502_sekonic_206",
+      "byte_length_without_crlf": 206,
+      "expected": {
+        "raw_fields": {
+          "header": "                                        ",
+          "full_name": "ÖRNEK KİŞİ         ",
+          "grade": "8",
+          "section": "B",
+          "school_code": "      ",
+          "gender": "E",
+          "booklet": "A",
+          "session": "1",
+          "national_id": "           ",
+          "student_no": "00042"
+        },
+        "active_answers": {
+          "turkce": "ABCDABCDABCDABCDABCD",
+          "sosyal_inkilap": "ABCDABCDAB",
+          "din": "DCBADCBADC",
+          "ingilizce": "BCDABCDABC"
+        },
+        "physical_answers": {
+          "turkce": "ABCDABCDABCDABCDABCD",
+          "sosyal_inkilap": "ABCDABCDABC         ",
+          "din": "DCBADCBADC          ",
+          "ingilizce": "BCDABCDABC          ",
+          "matematik": "                    ",
+          "fen": "                    "
+        },
+        "grade": 8,
+        "session": "1",
+        "warnings": [
+          "inactive_slot_nonblank"
+        ]
+      },
+      "visible_spaces_line": "········································ÖRNEK·KİŞİ·········8B······EA1···········00042ABCDABCDABCDABCDABCDABCDABCDABC·········DCBADCBADC··········BCDABCDABC··················································",
+      "sha256": "7da6f57d944c615d91e05f506c5bb37126a2532fd06e36bbf342ed7897cfd9d3"
+    }
+  ],
+  "conversion_tests": [
+    {
+      "source": "muba_8_sozel.txt",
+      "target": "ozdebir_8_sozel.txt",
+      "status": "allowed",
+      "rule": "reorder Türkçe/Sosyal/Din/İngilizce → Türkçe/Din/Sosyal/İngilizce"
+    },
+    {
+      "source": "muba_8_sayisal.txt",
+      "target": "ozdebir_8_sayisal.txt",
+      "status": "allowed"
+    },
+    {
+      "source": "7108_8_sayisal.txt",
+      "target": "ozdebir_8_sayisal.txt",
+      "status": "allowed",
+      "rule": "join separate name fields with one space"
+    },
+    {
+      "source": "7108_8_sayisal.txt",
+      "target": "muba_8_sayisal.txt",
+      "status": "allowed"
+    },
+    {
+      "source": "muba_8_sayisal.txt",
+      "target": "7108_8_sayisal.txt",
+      "status": "allowed_with_explicit_name_parts",
+      "given_name": "ÖRNEK",
+      "surname": "KİŞİ"
+    },
+    {
+      "source": "ozdebir_8_sayisal.txt",
+      "target": "7108_8_sayisal.txt",
+      "status": "allowed_with_explicit_name_parts",
+      "given_name": "ÖRNEK",
+      "surname": "KİŞİ"
+    },
+    {
+      "source": "ozdebir_8_sozel.txt",
+      "target": "muba_8_sozel.txt",
+      "status": "allowed"
+    },
+    {
+      "source": "ozdebir_8_sayisal.txt",
+      "target": "muba_8_sayisal.txt",
+      "status": "allowed"
+    },
+    {
+      "source": "muba_8_sozel.txt",
+      "target_format": "7108 verbal",
+      "status": "blocked_unknown_layout"
+    },
+    {
+      "source": "ozdebir_8_sozel.txt",
+      "target_format": "7108 verbal",
+      "status": "blocked_unknown_layout"
+    },
+    {
+      "source": "7108_8_sayisal.txt",
+      "target_format": "ozdebir_single_unknown",
+      "status": "blocked_unknown_layout"
+    },
+    {
+      "source": "ozdebir_8_sayisal_star.txt",
+      "target_format": "muba502_sekonic_206",
+      "status": "blocked_unverified_special_mark"
+    },
+    {
+      "source": "muba_8_sozel_overflow.txt",
+      "target_format": "ozdebir_verbal_131",
+      "status": "blocked_until_overflow_review"
+    },
+    {
+      "source": "muba_6_sozel.txt",
+      "target": "ozdebir_6_sozel_candidate.txt",
+      "status": "allowed_only_in_test_or_approved_provisional_profile"
+    },
+    {
+      "source": "muba_6_sayisal.txt",
+      "target": "ozdebir_6_sayisal_candidate.txt",
+      "status": "allowed_only_in_test_or_approved_provisional_profile"
+    },
+    {
+      "source": "muba_7_sozel.txt",
+      "target": "ozdebir_7_sozel_candidate.txt",
+      "status": "allowed_only_in_test_or_approved_provisional_profile"
+    },
+    {
+      "source": "muba_7_sayisal.txt",
+      "target": "ozdebir_7_sayisal_candidate.txt",
+      "status": "allowed_only_in_test_or_approved_provisional_profile"
+    }
+  ]
+}

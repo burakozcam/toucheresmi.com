@@ -89,7 +89,7 @@
   },
   {
     "code": "muba-502",
-    "name": "MUBA Yayınları – Ortaokul – SEKONIC 502",
+    "name": "MUBA Yayınları – Ortaokul – SEKONIC 502 · Eski 167 konum (doğrulanmadı)",
     "file": "muba-502.bldm",
     "downloadName": "MUBA Yayınları – Ortaokul – SEKONIC 502.bldm",
     "requiresVerification": true,
@@ -108,5 +108,16 @@
     "educationLevel": "Ortaokul",
     "reader": "SEKONIC",
     "session": "Tek"
+  },
+  {
+    "code": "muba-502-206",
+    "name": "MUBA Yayınları – Ortaokul – SEKONIC 502 · 206 konum",
+    "file": "muba-502.bldm",
+    "downloadName": "MUBA Yayınları – Ortaokul – SEKONIC 502.bldm",
+    "requiresVerification": false,
+    "publisher": "MUBA Yayınları",
+    "educationLevel": "Ortaokul",
+    "reader": "SEKONIC",
+    "session": "1 / 2"
   }
 ]

@@ -1,3 +1,4 @@
+import muba206 from "../lib/layout-muba-206.json";
 import fs from "node:fs";
 import path from "node:path";
 import crypto from "node:crypto";
@@ -12,7 +13,7 @@ export function verifiedFmtLayout(text:string){
  // options with spaces, X2 and header). Only labels and EOL may vary.
  const signature=(value:string)=>value.replace(/^\uFEFF/,"").split(/\r\n|\r|\n/).filter(l=>l.trim()).map((l,i)=>i?l.split("=").slice(0,8).join("="):l).join("\n");
  const candidate=signature(text);
- for(const [file,layout]of [["ozdebir-ortaokul-tek-oturum.bldm",layoutOzdebirSingle],["ozdebir-ortaokul-sozel.fmt",layoutOzdebirVerbal],["ozdebir-ortaokul-sayisal.fmt",layoutOzdebirNumeric]]as const){
+ for(const [file,layout]of [["muba-502.bldm",muba206],["ozdebir-ortaokul-tek-oturum.bldm",layoutOzdebirSingle],["ozdebir-ortaokul-sozel.fmt",layoutOzdebirVerbal],["ozdebir-ortaokul-sayisal.fmt",layoutOzdebirNumeric]]as const){
   const bytes=fs.readFileSync(path.join(__dirname,"../assets/templates",file));
   if(signature(new TextDecoder("windows-1254").decode(bytes))===candidate)return layout;
  }

@@ -1,0 +1,1118 @@
+{
+  "schema_version": "1.0.0",
+  "as_of": "2026-12-16",
+  "position_convention": "1-based inclusive; JS Buffer.subarray(start-1,end); CRLF excluded",
+  "formats": [
+    {
+      "id": "muba502_sekonic_206",
+      "name": "MUBA 502 5–6–7–8 Sekonic",
+      "verified_layout": true,
+      "line_length_bytes": 206,
+      "encoding": "windows-1254",
+      "encoding_evidence": "gerçek byte; CP1254 uyumlu, ISO-8859-9 ayrımı bu örneklerde yapılamaz",
+      "line_ending": "CRLF",
+      "terminal_line_ending": true,
+      "index_base": 1,
+      "end_inclusive": true,
+      "fields": [
+        {
+          "id": "header",
+          "start": 1,
+          "end": 40,
+          "length": 40,
+          "required": "hayır; ham kayıt kabul edilir",
+          "blank": "ASCII SPACE (0x20)",
+          "example": "                                        ",
+          "rule": "BLDM header; tüm 32 kayıtta boş; aynen sakla, yeni export boş",
+          "evidence": "FMT+TXT"
+        },
+        {
+          "id": "full_name",
+          "start": 41,
+          "end": 59,
+          "length": 19,
+          "required": "hayır; ham kayıt kabul edilir",
+          "blank": "ASCII SPACE (0x20)",
+          "example": "ÖRNEK KİŞİ",
+          "rule": "19 karakter; ad soyad tek alan; sağ boşluk; otomatik bölme yok",
+          "evidence": "FMT+TXT"
+        },
+        {
+          "id": "grade",
+          "start": 60,
+          "end": 60,
+          "length": 1,
+          "required": "hayır; ham kayıt kabul edilir",
+          "blank": "ASCII SPACE (0x20)",
+          "example": "7",
+          "rule": "5678; 7 kayıtta boş; harici bağlam gerekebilir",
+          "evidence": "FMT+TXT"
+        },
+        {
+          "id": "section",
+          "start": 61,
+          "end": 61,
+          "length": 1,
+          "required": "hayır; ham kayıt kabul edilir",
+          "blank": "ASCII SPACE (0x20)",
+          "example": "B",
+          "rule": "tek harf",
+          "evidence": "FMT+TXT"
+        },
+        {
+          "id": "school_code",
+          "start": 62,
+          "end": 67,
+          "length": 6,
+          "required": "hayır; ham kayıt kabul edilir",
+          "blank": "ASCII SPACE (0x20)",
+          "example": "000123",
+          "rule": "6 karakter; iç boşluk ve baştaki sıfırları koru",
+          "evidence": "FMT+TXT"
+        },
+        {
+          "id": "gender",
+          "start": 68,
+          "end": 68,
+          "length": 1,
+          "required": "hayır; ham kayıt kabul edilir",
+          "blank": "ASCII SPACE (0x20)",
+          "example": "E",
+          "rule": "E erkek, K kız",
+          "evidence": "FMT+TXT"
+        },
+        {
+          "id": "booklet",
+          "start": 69,
+          "end": 69,
+          "length": 1,
+          "required": "hayır; ham kayıt kabul edilir",
+          "blank": "ASCII SPACE (0x20)",
+          "example": "A",
+          "rule": "A/B; boş kalabilir",
+          "evidence": "FMT+TXT"
+        },
+        {
+          "id": "session",
+          "start": 70,
+          "end": 70,
+          "length": 1,
+          "required": "değerlendirme için oturum gerekli; hamda opsiyonel",
+          "blank": "ASCII SPACE (0x20)",
+          "example": "2",
+          "rule": "1 sözel / 2 sayısal; boş ise otomatik kesin karar yok",
+          "evidence": "FMT+TXT"
+        },
+        {
+          "id": "national_id",
+          "start": 71,
+          "end": 81,
+          "length": 11,
+          "required": "hayır; ham kayıt kabul edilir",
+          "blank": "ASCII SPACE (0x20)",
+          "example": "           ",
+          "rule": "TC veya telefon kutusu; 11 pozisyon; kimlik doğrulama ayrıca",
+          "evidence": "FMT+TXT"
+        },
+        {
+          "id": "student_no",
+          "start": 82,
+          "end": 86,
+          "length": 5,
+          "required": "hayır; ham kayıt kabul edilir",
+          "blank": "ASCII SPACE (0x20)",
+          "example": "00042",
+          "rule": "5 karakter; sayı değil string",
+          "evidence": "FMT+TXT"
+        }
+      ],
+      "lessons": [
+        {
+          "id": "turkce",
+          "start": 87,
+          "end": 106,
+          "length": 20,
+          "question_count_by_grade": {
+            "5": null,
+            "6": 15,
+            "7": 20,
+            "8": 20
+          },
+          "source_label": "turkce",
+          "blank": " ",
+          "allowed_observed": [
+            "A",
+            "B",
+            "C",
+            "D",
+            " "
+          ],
+          "evidence": "FMT+TXT+optik",
+          "question_count_evidence": {
+            "6": "gerçek MUBA örnekleri ve 6. sınıf optik işaretleri; kitapçık sayısı doğrulanmadı",
+            "7": "gerçek MUBA TXT doluluk örüntüsü",
+            "8": "gerçek MUBA TXT doluluk örüntüsü",
+            "5": "bilinmiyor"
+          },
+          "padding_rule": "fiziksel alanı daima koru; aktif sayıyı aşan işareti silme, anomaly olarak bildir; yeni boş alanları ASCII space ile doldur"
+        },
+        {
+          "id": "sosyal_inkilap",
+          "start": 107,
+          "end": 126,
+          "length": 20,
+          "question_count_by_grade": {
+            "5": null,
+            "6": 10,
+            "7": 10,
+            "8": 10
+          },
+          "source_label": "sosyal",
+          "blank": " ",
+          "allowed_observed": [
+            "A",
+            "B",
+            "C",
+            "D",
+            " "
+          ],
+          "evidence": "FMT+TXT+optik",
+          "question_count_evidence": {
+            "6": "gerçek MUBA örnekleri ve 6. sınıf optik işaretleri; kitapçık sayısı doğrulanmadı",
+            "7": "gerçek MUBA TXT doluluk örüntüsü",
+            "8": "gerçek MUBA TXT doluluk örüntüsü",
+            "5": "bilinmiyor"
+          },
+          "padding_rule": "fiziksel alanı daima koru; aktif sayıyı aşan işareti silme, anomaly olarak bildir; yeni boş alanları ASCII space ile doldur"
+        },
+        {
+          "id": "din",
+          "start": 127,
+          "end": 146,
+          "length": 20,
+          "question_count_by_grade": {
+            "5": null,
+            "6": 10,
+            "7": 10,
+            "8": 10
+          },
+          "source_label": "din",
+          "blank": " ",
+          "allowed_observed": [
+            "A",
+            "B",
+            "C",
+            "D",
+            " "
+          ],
+          "evidence": "FMT+TXT+optik",
+          "question_count_evidence": {
+            "6": "gerçek MUBA örnekleri ve 6. sınıf optik işaretleri; kitapçık sayısı doğrulanmadı",
+            "7": "gerçek MUBA TXT doluluk örüntüsü",
+            "8": "gerçek MUBA TXT doluluk örüntüsü",
+            "5": "bilinmiyor"
+          },
+          "padding_rule": "fiziksel alanı daima koru; aktif sayıyı aşan işareti silme, anomaly olarak bildir; yeni boş alanları ASCII space ile doldur"
+        },
+        {
+          "id": "ingilizce",
+          "start": 147,
+          "end": 166,
+          "length": 20,
+          "question_count_by_grade": {
+            "5": null,
+            "6": 10,
+            "7": 10,
+            "8": 10
+          },
+          "source_label": "ingilizce",
+          "blank": " ",
+          "allowed_observed": [
+            "A",
+            "B",
+            "C",
+            "D",
+            " "
+          ],
+          "evidence": "FMT+TXT+optik",
+          "question_count_evidence": {
+            "6": "gerçek MUBA örnekleri ve 6. sınıf optik işaretleri; kitapçık sayısı doğrulanmadı",
+            "7": "gerçek MUBA TXT doluluk örüntüsü",
+            "8": "gerçek MUBA TXT doluluk örüntüsü",
+            "5": "bilinmiyor"
+          },
+          "padding_rule": "fiziksel alanı daima koru; aktif sayıyı aşan işareti silme, anomaly olarak bildir; yeni boş alanları ASCII space ile doldur"
+        },
+        {
+          "id": "matematik",
+          "start": 167,
+          "end": 186,
+          "length": 20,
+          "question_count_by_grade": {
+            "5": null,
+            "6": 15,
+            "7": 20,
+            "8": 20
+          },
+          "source_label": "mat",
+          "blank": " ",
+          "allowed_observed": [
+            "A",
+            "B",
+            "C",
+            "D",
+            " "
+          ],
+          "evidence": "FMT+TXT+optik",
+          "question_count_evidence": {
+            "6": "gerçek MUBA örnekleri ve 6. sınıf optik işaretleri; kitapçık sayısı doğrulanmadı",
+            "7": "gerçek MUBA TXT doluluk örüntüsü",
+            "8": "gerçek MUBA TXT doluluk örüntüsü",
+            "5": "bilinmiyor"
+          },
+          "padding_rule": "fiziksel alanı daima koru; aktif sayıyı aşan işareti silme, anomaly olarak bildir; yeni boş alanları ASCII space ile doldur"
+        },
+        {
+          "id": "fen",
+          "start": 187,
+          "end": 206,
+          "length": 20,
+          "question_count_by_grade": {
+            "5": null,
+            "6": 15,
+            "7": 20,
+            "8": 20
+          },
+          "source_label": "fen",
+          "blank": " ",
+          "allowed_observed": [
+            "A",
+            "B",
+            "C",
+            "D",
+            " "
+          ],
+          "evidence": "FMT+TXT+optik",
+          "question_count_evidence": {
+            "6": "gerçek MUBA örnekleri ve 6. sınıf optik işaretleri; kitapçık sayısı doğrulanmadı",
+            "7": "gerçek MUBA TXT doluluk örüntüsü",
+            "8": "gerçek MUBA TXT doluluk örüntüsü",
+            "5": "bilinmiyor"
+          },
+          "padding_rule": "fiziksel alanı daima koru; aktif sayıyı aşan işareti silme, anomaly olarak bildir; yeni boş alanları ASCII space ile doldur"
+        }
+      ],
+      "session": {
+        "field": "session",
+        "values": {
+          "1": "verbal",
+          "2": "numeric"
+        },
+        "blank_allowed": true
+      },
+      "grades_observed": [
+        6,
+        7,
+        8
+      ],
+      "variants": [
+        "muba502_5-6-7-8_sekonic.bldm"
+      ],
+      "fixed": [
+        {
+          "start": 1,
+          "end": 40,
+          "value": "                                        ",
+          "scope": "observed; BLDM header"
+        }
+      ],
+      "empty_answer": " ",
+      "answer_special_chars": {},
+      "notes": [
+        "Tek fiziksel form; iki oturum aynı layout; boş header 40 karakter",
+        "Soru sayıları sınav manifesti ile teyit edilmeli",
+        "5. sınıf BLDM var; gerçek TXT yok"
+      ],
+      "validation": [
+        "satır byte uzunluğu",
+        "alan sınırları",
+        "ham karakterler korunur",
+        "kimlik ve oturum çelişkileri karantinaya",
+        "sınav/sınıf/oturum/kitapçık için ayrı cevap anahtarı"
+      ]
+    },
+    {
+      "id": "7108_numeric_171",
+      "name": "TESTOFİS OPTİK-7108 (sayısal örnek)",
+      "verified_layout": true,
+      "line_length_bytes": 171,
+      "encoding": "windows-1254",
+      "encoding_evidence": "gerçek byte; CP1254 uyumlu, ISO-8859-9 ayrımı bu örneklerde yapılamaz",
+      "line_ending": "CRLF",
+      "terminal_line_ending": true,
+      "index_base": 1,
+      "end_inclusive": true,
+      "fields": [
+        {
+          "id": "form_prefix",
+          "start": 1,
+          "end": 4,
+          "length": 4,
+          "required": "evet",
+          "blank": "yok",
+          "example": "7108",
+          "rule": "sabit; form numarası ile uyumlu; optik modeli, cihaz seri numarası değil",
+          "evidence": "TXT+optik"
+        },
+        {
+          "id": "school_code",
+          "start": 5,
+          "end": 10,
+          "length": 6,
+          "required": "hayır; ham kayıt kabul edilir",
+          "blank": "ASCII SPACE (0x20)",
+          "example": "   123",
+          "rule": "6 karakter; okul kodu anlamı güçlü çıkarım; FMT yok",
+          "evidence": "TXT+optik/çıkarım"
+        },
+        {
+          "id": "student_no",
+          "start": 11,
+          "end": 15,
+          "length": 5,
+          "required": "hayır; ham kayıt kabul edilir",
+          "blank": "ASCII SPACE (0x20)",
+          "example": "00042",
+          "rule": "5 karakter",
+          "evidence": "TXT+optik"
+        },
+        {
+          "id": "given_name",
+          "start": 16,
+          "end": 25,
+          "length": 10,
+          "required": "hayır; ham kayıt kabul edilir",
+          "blank": "ASCII SPACE (0x20)",
+          "example": "ÖRNEK",
+          "rule": "10 karakter; kesilmeye dikkat",
+          "evidence": "TXT+optik"
+        },
+        {
+          "id": "surname",
+          "start": 26,
+          "end": 35,
+          "length": 10,
+          "required": "hayır; ham kayıt kabul edilir",
+          "blank": "ASCII SPACE (0x20)",
+          "example": "KİŞİ",
+          "rule": "10 karakter; kesilme gözlendi",
+          "evidence": "TXT+optik"
+        },
+        {
+          "id": "grade",
+          "start": 36,
+          "end": 36,
+          "length": 1,
+          "required": "hayır; ham kayıt kabul edilir",
+          "blank": "ASCII SPACE (0x20)",
+          "example": "8",
+          "rule": "örneklerin tümü 8; diğer sınıflar doğrulanmadı",
+          "evidence": "TXT+optik"
+        },
+        {
+          "id": "section",
+          "start": 37,
+          "end": 37,
+          "length": 1,
+          "required": "hayır; ham kayıt kabul edilir",
+          "blank": "ASCII SPACE (0x20)",
+          "example": "B",
+          "rule": "tek harf",
+          "evidence": "TXT+optik"
+        },
+        {
+          "id": "national_id",
+          "start": 38,
+          "end": 48,
+          "length": 11,
+          "required": "hayır; ham kayıt kabul edilir",
+          "blank": "ASCII SPACE (0x20)",
+          "example": "           ",
+          "rule": "11 karakter; TC/telefon",
+          "evidence": "TXT+optik"
+        },
+        {
+          "id": "gender",
+          "start": 49,
+          "end": 49,
+          "length": 1,
+          "required": "hayır; ham kayıt kabul edilir",
+          "blank": "ASCII SPACE (0x20)",
+          "example": "E",
+          "rule": "E gözlendi; K optikte var, TXT örneği yok",
+          "evidence": "TXT+optik"
+        },
+        {
+          "id": "session",
+          "start": 50,
+          "end": 50,
+          "length": 1,
+          "required": "sayısal profilde evet",
+          "blank": "ASCII SPACE (0x20)",
+          "example": "2",
+          "rule": "2 doğrulandı; 1 optikte var, TXT doğrulanmadı",
+          "evidence": "TXT+optik"
+        },
+        {
+          "id": "booklet",
+          "start": 51,
+          "end": 51,
+          "length": 1,
+          "required": "hayır; ham kayıt kabul edilir",
+          "blank": "ASCII SPACE (0x20)",
+          "example": "A",
+          "rule": "A/B",
+          "evidence": "TXT+optik"
+        },
+        {
+          "id": "opaque_verbal",
+          "start": 52,
+          "end": 131,
+          "length": 80,
+          "required": "hayır; ham kayıt kabul edilir",
+          "blank": "ASCII SPACE (0x20)",
+          "example": "                                                                                ",
+          "rule": "tüm sayısal satırlarda boş; sözeli alt alanlara ayırma doğrulanmadı",
+          "evidence": "TXT"
+        }
+      ],
+      "lessons": [
+        {
+          "id": "matematik",
+          "start": 132,
+          "end": 151,
+          "length": 20,
+          "question_count_by_grade": {
+            "5": null,
+            "6": null,
+            "7": null,
+            "8": 20
+          },
+          "source_label": null,
+          "blank": " ",
+          "allowed_observed": [
+            "A",
+            "B",
+            "C",
+            "D",
+            " "
+          ],
+          "evidence": "TXT+optik",
+          "padding_rule": "fiziksel alanı daima koru; aktif sayıyı aşan işareti silme, anomaly olarak bildir; yeni boş alanları ASCII space ile doldur"
+        },
+        {
+          "id": "fen",
+          "start": 152,
+          "end": 171,
+          "length": 20,
+          "question_count_by_grade": {
+            "5": null,
+            "6": null,
+            "7": null,
+            "8": 20
+          },
+          "source_label": null,
+          "blank": " ",
+          "allowed_observed": [
+            "A",
+            "B",
+            "C",
+            "D",
+            " "
+          ],
+          "evidence": "TXT+optik",
+          "padding_rule": "fiziksel alanı daima koru; aktif sayıyı aşan işareti silme, anomaly olarak bildir; yeni boş alanları ASCII space ile doldur"
+        }
+      ],
+      "session": {
+        "field": "session",
+        "values": {
+          "2": "numeric"
+        },
+        "unverified_values": {
+          "1": "verbal"
+        }
+      },
+      "grades_observed": [
+        8
+      ],
+      "variants": [
+        "7108 sayısal TXT; FMT yok"
+      ],
+      "fixed": [
+        {
+          "start": 1,
+          "end": 4,
+          "value": "7108",
+          "scope": "observed"
+        },
+        {
+          "start": 50,
+          "end": 50,
+          "value": "2",
+          "scope": "numeric profile"
+        },
+        {
+          "start": 52,
+          "end": 131,
+          "value": "                                                                                ",
+          "scope": "numeric observed"
+        }
+      ],
+      "empty_answer": " ",
+      "answer_special_chars": {},
+      "notes": [
+        "52–131 opak alan; sözel map doğrulanmadan sözel eksport yok",
+        "5–10 okul kodu olası; hizalama doğrulanmadı"
+      ],
+      "validation": [
+        "satır byte uzunluğu",
+        "alan sınırları",
+        "ham karakterler korunur",
+        "kimlik ve oturum çelişkileri karantinaya",
+        "sınav/sınıf/oturum/kitapçık için ayrı cevap anahtarı"
+      ]
+    },
+    {
+      "id": "ozdebir_verbal_131",
+      "name": "2022–2023 ÖZDEBİR LGS (SÖZEL)",
+      "verified_layout": true,
+      "line_length_bytes": 131,
+      "encoding": "windows-1254",
+      "encoding_evidence": "gerçek byte; CP1254 uyumlu, ISO-8859-9 ayrımı bu örneklerde yapılamaz",
+      "line_ending": "CRLF",
+      "terminal_line_ending": true,
+      "index_base": 1,
+      "end_inclusive": true,
+      "fields": [
+        {
+          "id": "session",
+          "start": 1,
+          "end": 1,
+          "length": 1,
+          "required": "evet",
+          "blank": "yok",
+          "example": "1",
+          "rule": "1/2; BLDM etiketi SINIF olsa da ilk kayıt oturum",
+          "evidence": "FMT+TXT"
+        },
+        {
+          "id": "school_code",
+          "start": 2,
+          "end": 9,
+          "length": 8,
+          "required": "hayır; ham kayıt kabul edilir",
+          "blank": "ASCII SPACE (0x20)",
+          "example": "        ",
+          "rule": "8 karakter; 6→8 hizalama kuralı kesin değil",
+          "evidence": "FMT+TXT"
+        },
+        {
+          "id": "student_no",
+          "start": 10,
+          "end": 14,
+          "length": 5,
+          "required": "hayır; ham kayıt kabul edilir",
+          "blank": "ASCII SPACE (0x20)",
+          "example": "00042",
+          "rule": "5 karakter",
+          "evidence": "FMT+TXT"
+        },
+        {
+          "id": "national_id",
+          "start": 15,
+          "end": 25,
+          "length": 11,
+          "required": "hayır; ham kayıt kabul edilir",
+          "blank": "ASCII SPACE (0x20)",
+          "example": "           ",
+          "rule": "11 karakter",
+          "evidence": "FMT+TXT"
+        },
+        {
+          "id": "grade",
+          "start": 26,
+          "end": 26,
+          "length": 1,
+          "required": "hayır; ham kayıt kabul edilir",
+          "blank": "ASCII SPACE (0x20)",
+          "example": "8",
+          "rule": "BLDM S=D=8; gerçek Özdebir kayıtları yalnız 8. sınıf; 6/7 hedefi aday",
+          "evidence": "FMT+TXT"
+        },
+        {
+          "id": "section",
+          "start": 27,
+          "end": 27,
+          "length": 1,
+          "required": "hayır; ham kayıt kabul edilir",
+          "blank": "ASCII SPACE (0x20)",
+          "example": "B",
+          "rule": "tek karakter; alfabetik set BLDM",
+          "evidence": "FMT+TXT"
+        },
+        {
+          "id": "booklet",
+          "start": 28,
+          "end": 28,
+          "length": 1,
+          "required": "hayır; ham kayıt kabul edilir",
+          "blank": "ASCII SPACE (0x20)",
+          "example": "A",
+          "rule": "A/B; ilk KITAPCIK etiketi",
+          "evidence": "FMT+TXT"
+        },
+        {
+          "id": "gender",
+          "start": 29,
+          "end": 29,
+          "length": 1,
+          "required": "hayır; ham kayıt kabul edilir",
+          "blank": "ASCII SPACE (0x20)",
+          "example": "E",
+          "rule": "ikinci KITAPCIK aslında E/K",
+          "evidence": "FMT+TXT"
+        },
+        {
+          "id": "full_name",
+          "start": 30,
+          "end": 51,
+          "length": 22,
+          "required": "hayır; ham kayıt kabul edilir",
+          "blank": "ASCII SPACE (0x20)",
+          "example": "ÖRNEK KİŞİ",
+          "rule": "22 karakter; ADI etiketi; ad ve soyad ayrı değil; form başlığı SOYADI-ADI fakat gerçek TXT sırası farklı olabilir",
+          "evidence": "FMT+TXT"
+        }
+      ],
+      "lessons": [
+        {
+          "id": "turkce",
+          "start": 52,
+          "end": 71,
+          "length": 20,
+          "question_count_by_grade": {
+            "5": null,
+            "6": 15,
+            "7": 20,
+            "8": 20
+          },
+          "source_label": "TURKCE",
+          "blank": " ",
+          "allowed_observed": [
+            "A",
+            "B",
+            "C",
+            "D",
+            " ",
+            "*"
+          ],
+          "evidence": "FMT+TXT+optik",
+          "question_count_evidence": {
+            "8": "gerçek Özdebir TXT+optik (10/20)",
+            "6": "MUBA kaynak örneğinden aday; gerçek 6 Özdebir BLDM/TXT yok",
+            "7": "MUBA kaynak örneğinden aday; gerçek 7 Özdebir BLDM/TXT yok",
+            "5": "bilinmiyor"
+          },
+          "padding_rule": "fiziksel alanı daima koru; aktif sayıyı aşan işareti silme, anomaly olarak bildir; yeni boş alanları ASCII space ile doldur"
+        },
+        {
+          "id": "din",
+          "start": 72,
+          "end": 91,
+          "length": 20,
+          "question_count_by_grade": {
+            "5": null,
+            "6": 10,
+            "7": 10,
+            "8": 10
+          },
+          "source_label": "FEN",
+          "blank": " ",
+          "allowed_observed": [
+            "A",
+            "B",
+            "C",
+            "D",
+            " ",
+            "*"
+          ],
+          "evidence": "FMT+TXT+optik",
+          "question_count_evidence": {
+            "8": "gerçek Özdebir TXT+optik (10/20)",
+            "6": "MUBA kaynak örneğinden aday; gerçek 6 Özdebir BLDM/TXT yok",
+            "7": "MUBA kaynak örneğinden aday; gerçek 7 Özdebir BLDM/TXT yok",
+            "5": "bilinmiyor"
+          },
+          "padding_rule": "fiziksel alanı daima koru; aktif sayıyı aşan işareti silme, anomaly olarak bildir; yeni boş alanları ASCII space ile doldur"
+        },
+        {
+          "id": "sosyal_inkilap",
+          "start": 92,
+          "end": 111,
+          "length": 20,
+          "question_count_by_grade": {
+            "5": null,
+            "6": 10,
+            "7": 10,
+            "8": 10
+          },
+          "source_label": "INGILIZCE",
+          "blank": " ",
+          "allowed_observed": [
+            "A",
+            "B",
+            "C",
+            "D",
+            " ",
+            "*"
+          ],
+          "evidence": "FMT+TXT+optik",
+          "question_count_evidence": {
+            "8": "gerçek Özdebir TXT+optik (10/20)",
+            "6": "MUBA kaynak örneğinden aday; gerçek 6 Özdebir BLDM/TXT yok",
+            "7": "MUBA kaynak örneğinden aday; gerçek 7 Özdebir BLDM/TXT yok",
+            "5": "bilinmiyor"
+          },
+          "padding_rule": "fiziksel alanı daima koru; aktif sayıyı aşan işareti silme, anomaly olarak bildir; yeni boş alanları ASCII space ile doldur"
+        },
+        {
+          "id": "ingilizce",
+          "start": 112,
+          "end": 131,
+          "length": 20,
+          "question_count_by_grade": {
+            "5": null,
+            "6": 10,
+            "7": 10,
+            "8": 10
+          },
+          "source_label": "DIN KULT",
+          "blank": " ",
+          "allowed_observed": [
+            "A",
+            "B",
+            "C",
+            "D",
+            " ",
+            "*"
+          ],
+          "evidence": "FMT+TXT+optik",
+          "question_count_evidence": {
+            "8": "gerçek Özdebir TXT+optik (10/20)",
+            "6": "MUBA kaynak örneğinden aday; gerçek 6 Özdebir BLDM/TXT yok",
+            "7": "MUBA kaynak örneğinden aday; gerçek 7 Özdebir BLDM/TXT yok",
+            "5": "bilinmiyor"
+          },
+          "padding_rule": "fiziksel alanı daima koru; aktif sayıyı aşan işareti silme, anomaly olarak bildir; yeni boş alanları ASCII space ile doldur"
+        }
+      ],
+      "session": {
+        "field": "session",
+        "values": {
+          "1": "verbal"
+        }
+      },
+      "grades_observed": [
+        8
+      ],
+      "variants": [
+        "2022-2023-ÖZDEBİR-LGS(SÖZEL).bldm",
+        "Fenerbahçe ve Yenişehir gerçek 8. sınıf TXT"
+      ],
+      "fixed": [
+        {
+          "start": 1,
+          "end": 1,
+          "value": "1",
+          "scope": "observed"
+        },
+        {
+          "start": 26,
+          "end": 26,
+          "value": "8",
+          "scope": "provided BLDM/real grade 8; provisional 6/7 export requires approval"
+        }
+      ],
+      "empty_answer": " ",
+      "answer_special_chars": {
+        "*": "ham özel işaret; kesin çoklu/okunamayan anlamı doğrulanmadı"
+      },
+      "notes": [
+        "6/7 aynı layout varsayımı; üretici doğrulaması bekleniyor",
+        "FEN etiketi fiziksel Din; INGILIZCE fiziksel Sosyal; DIN KULT fiziksel İngilizce"
+      ],
+      "validation": [
+        "satır byte uzunluğu",
+        "alan sınırları",
+        "ham karakterler korunur",
+        "kimlik ve oturum çelişkileri karantinaya",
+        "sınav/sınıf/oturum/kitapçık için ayrı cevap anahtarı"
+      ]
+    },
+    {
+      "id": "ozdebir_numeric_91",
+      "name": "2022–2023 ÖZDEBİR LGS (SAYISAL)",
+      "verified_layout": true,
+      "line_length_bytes": 91,
+      "encoding": "windows-1254",
+      "encoding_evidence": "gerçek byte; CP1254 uyumlu, ISO-8859-9 ayrımı bu örneklerde yapılamaz",
+      "line_ending": "CRLF",
+      "terminal_line_ending": true,
+      "index_base": 1,
+      "end_inclusive": true,
+      "fields": [
+        {
+          "id": "session",
+          "start": 1,
+          "end": 1,
+          "length": 1,
+          "required": "evet",
+          "blank": "yok",
+          "example": "2",
+          "rule": "1/2; BLDM etiketi SINIF olsa da ilk kayıt oturum",
+          "evidence": "FMT+TXT"
+        },
+        {
+          "id": "school_code",
+          "start": 2,
+          "end": 9,
+          "length": 8,
+          "required": "hayır; ham kayıt kabul edilir",
+          "blank": "ASCII SPACE (0x20)",
+          "example": "        ",
+          "rule": "8 karakter; 6→8 hizalama kuralı kesin değil",
+          "evidence": "FMT+TXT"
+        },
+        {
+          "id": "student_no",
+          "start": 10,
+          "end": 14,
+          "length": 5,
+          "required": "hayır; ham kayıt kabul edilir",
+          "blank": "ASCII SPACE (0x20)",
+          "example": "00042",
+          "rule": "5 karakter",
+          "evidence": "FMT+TXT"
+        },
+        {
+          "id": "national_id",
+          "start": 15,
+          "end": 25,
+          "length": 11,
+          "required": "hayır; ham kayıt kabul edilir",
+          "blank": "ASCII SPACE (0x20)",
+          "example": "           ",
+          "rule": "11 karakter",
+          "evidence": "FMT+TXT"
+        },
+        {
+          "id": "grade",
+          "start": 26,
+          "end": 26,
+          "length": 1,
+          "required": "hayır; ham kayıt kabul edilir",
+          "blank": "ASCII SPACE (0x20)",
+          "example": "8",
+          "rule": "BLDM S=D=8; gerçek Özdebir kayıtları yalnız 8. sınıf; 6/7 hedefi aday",
+          "evidence": "FMT+TXT"
+        },
+        {
+          "id": "section",
+          "start": 27,
+          "end": 27,
+          "length": 1,
+          "required": "hayır; ham kayıt kabul edilir",
+          "blank": "ASCII SPACE (0x20)",
+          "example": "B",
+          "rule": "tek karakter; alfabetik set BLDM",
+          "evidence": "FMT+TXT"
+        },
+        {
+          "id": "booklet",
+          "start": 28,
+          "end": 28,
+          "length": 1,
+          "required": "hayır; ham kayıt kabul edilir",
+          "blank": "ASCII SPACE (0x20)",
+          "example": "A",
+          "rule": "A/B; ilk KITAPCIK etiketi",
+          "evidence": "FMT+TXT"
+        },
+        {
+          "id": "gender",
+          "start": 29,
+          "end": 29,
+          "length": 1,
+          "required": "hayır; ham kayıt kabul edilir",
+          "blank": "ASCII SPACE (0x20)",
+          "example": "E",
+          "rule": "ikinci KITAPCIK aslında E/K",
+          "evidence": "FMT+TXT"
+        },
+        {
+          "id": "full_name",
+          "start": 30,
+          "end": 51,
+          "length": 22,
+          "required": "hayır; ham kayıt kabul edilir",
+          "blank": "ASCII SPACE (0x20)",
+          "example": "ÖRNEK KİŞİ",
+          "rule": "22 karakter; ADI etiketi; ad ve soyad ayrı değil; form başlığı SOYADI-ADI fakat gerçek TXT sırası farklı olabilir",
+          "evidence": "FMT+TXT"
+        }
+      ],
+      "lessons": [
+        {
+          "id": "matematik",
+          "start": 52,
+          "end": 71,
+          "length": 20,
+          "question_count_by_grade": {
+            "5": null,
+            "6": 15,
+            "7": 20,
+            "8": 20
+          },
+          "source_label": "MATEMATIK",
+          "blank": " ",
+          "allowed_observed": [
+            "A",
+            "B",
+            "C",
+            "D",
+            " ",
+            "*"
+          ],
+          "evidence": "FMT+TXT+optik",
+          "question_count_evidence": {
+            "8": "gerçek Özdebir TXT+optik (10/20)",
+            "6": "MUBA kaynak örneğinden aday; gerçek 6 Özdebir BLDM/TXT yok",
+            "7": "MUBA kaynak örneğinden aday; gerçek 7 Özdebir BLDM/TXT yok",
+            "5": "bilinmiyor"
+          },
+          "padding_rule": "fiziksel alanı daima koru; aktif sayıyı aşan işareti silme, anomaly olarak bildir; yeni boş alanları ASCII space ile doldur"
+        },
+        {
+          "id": "fen",
+          "start": 72,
+          "end": 91,
+          "length": 20,
+          "question_count_by_grade": {
+            "5": null,
+            "6": 15,
+            "7": 20,
+            "8": 20
+          },
+          "source_label": "SOSYAL",
+          "blank": " ",
+          "allowed_observed": [
+            "A",
+            "B",
+            "C",
+            "D",
+            " ",
+            "*"
+          ],
+          "evidence": "FMT+TXT+optik",
+          "question_count_evidence": {
+            "8": "gerçek Özdebir TXT+optik (10/20)",
+            "6": "MUBA kaynak örneğinden aday; gerçek 6 Özdebir BLDM/TXT yok",
+            "7": "MUBA kaynak örneğinden aday; gerçek 7 Özdebir BLDM/TXT yok",
+            "5": "bilinmiyor"
+          },
+          "padding_rule": "fiziksel alanı daima koru; aktif sayıyı aşan işareti silme, anomaly olarak bildir; yeni boş alanları ASCII space ile doldur"
+        }
+      ],
+      "session": {
+        "field": "session",
+        "values": {
+          "2": "numeric"
+        }
+      },
+      "grades_observed": [
+        8
+      ],
+      "variants": [
+        "2022-2023-ÖZDEBİR-LGS(SAYISAL).bldm",
+        "Fenerbahçe ve Yenişehir gerçek 8. sınıf TXT"
+      ],
+      "fixed": [
+        {
+          "start": 1,
+          "end": 1,
+          "value": "2",
+          "scope": "observed"
+        },
+        {
+          "start": 26,
+          "end": 26,
+          "value": "8",
+          "scope": "provided BLDM/real grade 8; provisional 6/7 export requires approval"
+        }
+      ],
+      "empty_answer": " ",
+      "answer_special_chars": {
+        "*": "ham özel işaret; kesin çoklu/okunamayan anlamı doğrulanmadı"
+      },
+      "notes": [
+        "6/7 aday; SOSYAL etiketi fiziksel Fen"
+      ],
+      "validation": [
+        "satır byte uzunluğu",
+        "alan sınırları",
+        "ham karakterler korunur",
+        "kimlik ve oturum çelişkileri karantinaya",
+        "sınav/sınıf/oturum/kitapçık için ayrı cevap anahtarı"
+      ]
+    },
+    {
+      "id": "ozdebir_single_unknown",
+      "name": "ÖZDEBİR tek oturum (doğrulanmamış)",
+      "verified_layout": false,
+      "line_length_bytes": null,
+      "encoding": null,
+      "encoding_evidence": "yok",
+      "line_ending": null,
+      "terminal_line_ending": null,
+      "index_base": 1,
+      "end_inclusive": true,
+      "fields": [],
+      "lessons": [],
+      "session": {
+        "type": "unknown"
+      },
+      "grades_observed": [],
+      "variants": [],
+      "fixed": [],
+      "empty_answer": null,
+      "answer_special_chars": {},
+      "notes": [
+        "Gerçek tek oturum FMT/BLDM/TXT yok; 171 veya başka uzunluk varsayılmayacak"
+      ],
+      "validation": [
+        "gerçek FMT/TXT gelmeden parse/export engelle"
+      ]
+    }
+  ],
+  "session_resolution": {
+    "explicit": "1/2 and file context must agree",
+    "blank": "propose only using nonempty group and external manifest; never silently fill",
+    "both_groups": "manual review; preserve all raw marks",
+    "missing_grade": "only confirmed exam manifest; never silently fill"
+  },
+  "name_order": "raw combined string, no automatic surname inference",
+  "unknown_format_policy": "fail closed",
+  "school_code_policy": "preserve raw; nonempty different widths need approved alignment/mapping",
+  "source_privacy": "no real names, national IDs, raw source rows in deliverable"
+}
