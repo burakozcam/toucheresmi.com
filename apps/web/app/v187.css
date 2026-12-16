@@ -1,0 +1,82 @@
+/* Stable layout, restrained surfaces. Original sky and login lock rules are untouched. */
+.ks-app .landing.next-generation .landing-header,.ks-app .landing.next-generation .landing-header[data-scrolled=true]{height:84px;min-height:84px;max-height:84px;margin-block:0;padding:12px 24px;box-sizing:border-box;transition:width .4s ease,border-radius .4s ease,background .4s ease,box-shadow .4s ease,top .4s ease;color:var(--ks-ink)}
+.ks-app .landing.next-generation .landing-header :is(.brand,.header-link){color:var(--ks-ink)}
+.ks-app .landing.next-generation .landing-header[data-scrolled=true]{width:min(1180px,calc(100% - 32px));border-radius:44px}
+.ks-app .landing.next-generation>.ks-home-hero{min-height:calc(88svh - 84px);box-sizing:border-box}
+:root[data-theme] .ks-app .landing.next-generation>.home-help{position:fixed;right:20px;bottom:88px;z-index:45;max-width:calc(100vw - 40px)}
+.ks-app .landing.next-generation .home-glossary-band{color:var(--ks-ink);background:var(--ks-surface);border:1px solid var(--ks-line)}
+.ks-app .landing.next-generation .home-glossary-band :is(h2,p,a){color:var(--ks-ink)}
+.ks-app .landing.next-generation .home-glossary-band p{font-size:14px;line-height:1.6;margin:8px 0}
+.ks-app .home-statistics{padding:30px 0;margin:20px auto}
+.ks-app .home-statistics .v174-grid{gap:12px}
+.ks-app .home-statistics .v174-grid article{padding:18px;min-height:0;border-radius:16px;background:var(--ks-surface);border:1px solid var(--ks-line);gap:6px}
+.ks-app .home-statistics .v174-grid article strong{color:var(--ks-ink);font-size:clamp(24px,3vw,34px);line-height:1.25}
+.ks-app .home-statistics .v174-grid article>span{color:var(--ks-muted)}
+:root[data-theme] .ks-app .assistant-workspace-v186 .assistant-v169 .assistant-v172 .assistant-question{color:#173454;background:#e6eefb;border-color:#b9cbe5}
+:root[data-theme=dark] .ks-app .assistant-workspace-v186 .assistant-v169 .assistant-v172 .assistant-question{color:#f1f6ff;background:#203d62;border-color:#476387}
+:root[data-theme] .ks-app .assistant-workspace-v186 .assistant-v172 .assistant-answer{color:var(--ks-ink);overflow:visible;max-height:none}
+:root[data-theme] .ks-app .assistant-workspace-v186 .assistant-v172 .assistant-answer :is(.assistant-markdown,.assistant-progressive){overflow:visible;max-height:none}
+.ks-app .login-mfa-page .mfa-card{height:auto;max-height:none;min-height:0;overflow:visible;display:flex;flex-direction:column;gap:10px;padding:22px;margin:18px auto}
+.ks-app .login-mfa-page .mfa-card :is(p,form){margin:4px 0}
+.ks-app .login-mfa-page .mfa-card>button{flex-shrink:0;white-space:normal}
+.ks-app .login-page .login-art-stack img{animation:v187-role-slide .18s ease-out both}
+@keyframes v187-role-slide{from{opacity:0;transform:translateX(10px)}to{opacity:1;transform:translateX(0)}}
+/* Panel density is limited to the dashboard, never the landing/login routes. */
+.ks-app .dashboard-main{padding-top:18px}
+.ks-app .dashboard-main :is(.management-panel,.studio-card){padding:18px;margin-block:12px}
+.ks-app .dashboard-main .panel-header{margin-bottom:14px;padding-block:0}
+.ks-app .dashboard-main .panel-header :is(h1,h2,p){margin-block:5px}
+.ks-app .dashboard-main :is(.studio-actions,.list-header-row){gap:10px}
+.ks-app .dashboard-main :is(.workflow-steps,.ks-workflow){margin-block:10px;padding:10px;gap:8px}
+.ks-app .dashboard-main .member-table :is(td,th){padding:10px 12px}
+.ks-app .dashboard-main :is(button,.button){min-height:36px}
+.ks-app .dashboard-main :is(input,select){min-height:36px}
+.ks-app .txt-suggestions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.ks-app .txt-suggestions .suggestion-slot{min-width:0;min-height:180px;padding:14px;border:1px solid var(--ks-line);border-radius:14px;box-sizing:border-box}
+.ks-app .txt-suggestions .match-notice{margin:0;height:100%;box-sizing:border-box}
+.ks-app .txt-suggestion-actions{grid-column:1/-1;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.ks-app .txt-suggestion-actions .txt-apply-both{grid-column:1/-1;grid-row:1}
+.ks-app .txt-suggestion-actions button{width:100%;min-height:42px}
+.suggestion-thinking{color:var(--ks-muted);animation:v187-thinking 1.4s ease-in-out infinite alternate}
+@keyframes v187-thinking{to{opacity:.55}}
+.ks-app .answer-key-card:has(.ks-exam-detail){border:1px solid var(--ks-blue);border-radius:16px;overflow:clip}
+.ks-app .ks-exam-detail{border-top:2px solid var(--ks-blue);padding:16px;background:color-mix(in srgb,var(--ks-blue) 3%,var(--ks-surface))}
+.ks-app .active-exam-heading{margin:0 0 14px;color:var(--ks-ink);font-size:18px}
+.ks-app .temporary-members>.support-form{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;max-width:none}
+.ks-app .temporary-members>.support-form>fieldset{margin:0;padding:12px}
+.ks-app .temporary-members>.support-form>fieldset:first-of-type{display:flex;flex-wrap:wrap;gap:10px}
+.ks-app .temporary-members>.support-form>fieldset:first-of-type small{flex-basis:100%}
+.ks-app .temporary-members>.support-form>.temporary-estimate{margin:0;align-self:center}
+.ks-app .results-choice-grid{align-items:start}
+.ks-app .support-ticket-table{width:100%;border-collapse:collapse;font-size:13px}
+.ks-app .support-ticket-table :is(th,td){padding:10px 12px;text-align:left;border-bottom:1px solid var(--ks-line);vertical-align:top}
+.ks-app .file-management .folder-grid{gap:10px;margin-block:12px}
+.ks-app .file-management .folder-grid .metric-card{padding:12px}
+@media(min-width:1100px){.ks-app .landing.next-generation .hero-report-stage{max-height:calc(88svh - 140px)}.ks-app .landing.next-generation .hero-report-static{max-height:calc(88svh - 150px);width:auto;max-width:340px}.ks-app .landing.next-generation .hero-report-static img{max-height:calc(88svh - 170px);width:auto;max-width:100%}}
+@media(max-width:760px){.ks-app .landing.next-generation .landing-header,.ks-app .landing.next-generation .landing-header[data-scrolled=true]{height:76px;min-height:76px;max-height:76px;padding:10px 12px}.ks-app .landing.next-generation>.ks-home-hero{min-height:0}.ks-app .txt-suggestions,.ks-app .temporary-members>.support-form{grid-template-columns:minmax(0,1fr)}.ks-app .txt-suggestion-actions{grid-template-columns:minmax(0,1fr)}.ks-app .dashboard-main :is(.management-panel,.studio-card){padding:12px}:root[data-theme] .ks-app .landing.next-generation>.home-help{right:12px;bottom:90px}}
+@media(prefers-reduced-motion:reduce){.ks-app .login-page .login-art-stack img,.suggestion-thinking{animation:none}.ks-app .landing.next-generation .landing-header{transition:none}}
+.promo-v186 .promo-lock-shackle{transform-origin:320px 180px;animation:v187-lock 5s ease-in-out infinite}
+.promo-v186 .promo-pdf-split{animation:v187-split 5s ease-in-out infinite}
+@keyframes v187-lock{0%,12%{transform:translateY(-12px)}30%,100%{transform:translateY(0)}}
+@keyframes v187-split{0%,15%{opacity:.65}40%,100%{opacity:1}}
+.promo-v186[data-playing=false] :is(.promo-lock-shackle,.promo-pdf-split){animation-play-state:paused}
+@media(prefers-reduced-motion:reduce){.promo-v186 :is(.promo-lock-shackle,.promo-pdf-split){animation:none}}
+.ks-app .member-action-menu>summary,.ks-app .file-actions>summary{cursor:pointer;min-height:36px;display:flex;align-items:center;gap:8px;font-weight:600;color:var(--ks-ink)}
+.ks-app .member-action-menu[open] .member-actions,.ks-app .file-actions[open]{display:flex;flex-wrap:wrap;gap:8px;max-width:390px}
+.ks-app .managed-upload{padding:14px;border:1px dashed var(--ks-line);border-radius:14px;margin-block:14px;min-width:0}
+.ks-app .managed-upload p{margin:5px 0;font-size:13px}.ks-app .managed-upload li{overflow-wrap:anywhere;font-size:13px;margin-block:8px}
+.ks-app .landing.next-generation .landing-header:not([data-scrolled=true]){background:#0b204c;color:#f2f7ff}
+.ks-app .landing.next-generation .landing-header:not([data-scrolled=true]) :is(.brand,.header-link){color:#f2f7ff}
+.ks-app .landing.next-generation .landing-header:not([data-scrolled=true]) .brand-light{color:#afceff}
+.ks-app .dashboard-main .page-title.ks-panel-purpose{padding:10px 16px;margin-block:0 14px;min-height:0;gap:14px}
+.ks-app .dashboard-main .page-title.ks-panel-purpose h1{font-size:clamp(22px,2.3vw,28px);margin:0 0 6px}
+.ks-app .dashboard-main .page-title.ks-panel-purpose p{margin:0;font-size:13px;line-height:1.65}
+.ks-app .dashboard-main .page-title.ks-panel-purpose>.ks-illustration{width:64px;height:64px;flex-shrink:0}
+.ks-app .dashboard-main .member-list-filters{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,210px),1fr));min-width:0;gap:12px}
+.ks-app .dashboard-main .member-list-filters>label{min-width:0}
+.ks-app .dashboard-main .member-list-filters :is(input,select){width:100%;min-width:0;box-sizing:border-box}
+
+.ks-app .dashboard-main .exam-upload-card{padding:16px}
+.ks-app .login-mfa-page .mfa-card{align-self:start;justify-self:center;flex:none}
+.ks-app .login-mfa-page .mfa-card h1{font-size:clamp(24px,3vw,32px);line-height:1.25;margin:8px 0}
+.ks-app .dashboard-main .registration-card .member-table td{font-size:13px;line-height:1.5}

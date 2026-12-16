@@ -15,5 +15,5 @@ export async function studentWelcome(kind:'account'|'portal',subjectId:string,va
  const allowed=rows.filter(row=>row.student&&row.summary&&typeof row.summary.net==='number'&&Number.isFinite(row.summary.net)&&(!validate||validate(row.student,row.identityKey??''))),unique=allowed.filter((row,i)=>allowed.findIndex(other=>other.keyId===row.keyId)===i),latest=unique[0];
  const finite=(v:unknown)=>typeof v==='number'&&Number.isFinite(v)?v:null;
  const highlights=welcomeHighlights(unique.map(row=>({id:row.keyId,scale:row.scale??'',score:finite(row.summary.score),net:finite(row.summary.net)??0,questionCount:row.questionCount})));
- return{message:latest?`Son yayımlanmış sonuç kaydın: ${latest.name}.`:'Henüz erişime açılmış sınav sonucu yok.',latest:latest?{id:latest.id,date:latest.createdAt}:null,highlights};
+ return{examCount:unique.length,message:latest?`Son yayımlanmış sonuç kaydın: ${latest.name}.`:'Henüz erişime açılmış sınav sonucu yok.',latest:latest?{id:latest.id,date:latest.createdAt}:null,highlights};
 }

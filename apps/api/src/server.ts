@@ -1,3 +1,4 @@
+import {publisherBulkRouter} from './publisher-bulk';
 import {validateScoringScope} from '../lib/scoring-selection';
 import {examMetadataRouter,assertExamGradeChange} from './exam-metadata';
 import {institutionSignInAddress} from "../lib/institution-login";
@@ -1392,6 +1393,8 @@ app.patch(
     }
   },
 );
+
+app.use(publisherBulkRouter);
 
 app.delete(
   "/api/admin/publishers/:id",

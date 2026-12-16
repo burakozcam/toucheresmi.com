@@ -9,6 +9,7 @@ import CriticalConfirmation from './critical-confirmation';
 export default function ReevaluationCenter({token,admin}:{token:string;admin:boolean}){
  const [editing,setEditing]=useState(false),[scoring,setScoring]=useState<ScoringDraft|null>(null);
  const [schools,setSchools]=useState<any[]>([]),[keys,setKeys]=useState<any[]>([]),[school,setSchool]=useState(''),[key,setKey]=useState(''),[publisher,setPublisher]=useState(''),[grade,setGrade]=useState(''),[preview,setPreview]=useState<any>(null),[typed,setTyped]=useState(''),[busy,setBusy]=useState(false),[error,setError]=useState(''),[notice,setNotice]=useState('');
+ useEffect(()=>{const id=new URLSearchParams(location.search).get('keyId');if(id)setKey(id)},[]);
  useEffect(()=>{setScoring(null);setEditing(false)},[key]);
  useEffect(()=>{const c=new AbortController();void Promise.all([opticalRequest(token,'/evaluation-exams',{signal:c.signal}),fetch(`${API_URL}/api/schools?active=true&compact=true`,{headers:{Authorization:`Bearer ${token}`},signal:c.signal}).then(async r=>{const v=await r.json();if(!r.ok)throw Error(v.error);return v;})]).then(([keys,schools])=>{setKeys(keys);setSchools(schools);}).catch(e=>{if(!c.signal.aborted)setError(e.message);});return()=>c.abort();},[token]);
  useOperationGuard(busy);

@@ -66,6 +66,6 @@ export default function Home() {
 <Suspense fallback={<section className="home-exams" aria-busy="true"><p role="status">Son sınavlar yükleniyor…</p></section>}><RecentExams/></Suspense>
     <details className="home-development"><summary>Açık uçlu değerlendirme · Geliştirme aşamasında</summary><p>Açık uçlu yanıtlar için değerlendirme üzerinde çalışıyoruz. Mevcut sınav araçlarına kurum panelinden ulaşabilirsiniz.</p></details>
     <Suspense fallback={null}><HomePublishers/></Suspense><Suspense fallback={<p>Rehberler yükleniyor…</p>}><BlogPreview/></Suspense>
-    <section className="home-glossary-band"><UiIcon name="book"/><div><h2>Sınav Sözlüğü</h2><div className="glossary-tags"><span>Net</span><span>Yüzdelik</span><span>Kazanım</span></div></div><SketchLink href="/sinav-sozlugu">{glossary.length} kavram →</SketchLink></section><HomeHelp/><SiteFooter home/>
+    <section className="home-glossary-band"><UiIcon name="book"/><div><h2>Sınav terimlerini öğrenin</h2><p>Net, yüzdelik ve kazanım gibi kavramların anlamlarını örneklerle keşfedin.</p><div className="glossary-tags"><span>Net</span><span>Yüzdelik</span><span>Kazanım</span></div></div><SketchLink href="/sinav-sozlugu">Sözlüğü aç · {glossary.length} kavram →</SketchLink></section><HomeHelp/><SiteFooter home/>
   </main>;
 }

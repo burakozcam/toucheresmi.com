@@ -72,7 +72,8 @@ test("v119 reports: independent template families and exact grade filtering acro
 
 test("v119 public grade lookup: publication, school isolation, ambiguous number and forged studentId",async()=>{
  const {prisma}=await import("../apps/api/src/db"),{lookupStudentResults,publicResultsRouter}=await import("../apps/api/src/public-results"),{keyFingerprint}=await import("../apps/api/src/optical-review"),{identityHash}=await import("../apps/api/src/result-identity");
- const originals=[prisma.school.findFirst,prisma.opticalResult.findMany];
+ const originals=[prisma.school.findFirst,prisma.opticalResult.findMany];const originalKey=prisma.opticalKey.findUnique;
+ prisma.opticalKey.findUnique=(async()=>({questions:q,penalty:3})) as any;
  const data=parseOptical(txt,layout7108,q,"Kurum");data.students[0].branch="8-A";data.students[0].identityHash=identityHash("11111111110");data.students[1].branch="8-B";data.students[1].identityHash=identityHash("22222222220");
  const snapshot={data,summary:opticalSummary(data,3),penalty:3,schoolName:"Kurum",keyName:"Deneme",keyFingerprint:keyFingerprint(q,3)};
  let published=true,numberCollision=false;
@@ -91,7 +92,7 @@ test("v119 public grade lookup: publication, school isolation, ambiguous number 
  assert.equal((await lookupStudentResults({schoolId:"school",branch:"8-A",identifier:"00001"})).length,1);
  const route=(publicResultsRouter as any).stack.find((l:any)=>l.route?.path==="/grades").route.stack.at(-1).handle;let grades:any;
  let directoryStatus=200;await route({query:{schoolId:"school"}},{status(n:number){directoryStatus=n;return this;},json(v:any){grades=v;}},(e:any)=>{if(e)throw e;});assert.equal(directoryStatus,403);assert.ok(grades.error);
- }finally{prisma.school.findFirst=originals[0] as any;prisma.opticalResult.findMany=originals[1] as any;}
+ }finally{prisma.opticalKey.findUnique=originalKey;prisma.school.findFirst=originals[0] as any;prisma.opticalResult.findMany=originals[1] as any;}
 });
 
 test("v119 inference/converter API accepts system layouts and keeps archived files owner-scoped",async()=>{

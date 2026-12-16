@@ -1,5 +1,5 @@
 import type {Insights,StudentExam} from './student-insights';
-import {studentAssistantExamples,studentAssistantQuestions} from './student-assistant-questions';
+import {studentAssistantExamples,studentAssistantQuestions,availableAssistantQuestion} from './student-assistant-questions';
 export const normalizeTurkish=(s:string)=>s.toLocaleLowerCase('tr-TR').normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/ı/g,'i').replace(/[^a-z0-9\s]/g,' ').replace(/\s+/g,' ').trim();
 export const intentPhrases={
  assignment:['bana sinav atanmis mi','hangi sinavim kaldi','sinav kac dakika','suresiz girebilir miyim','sinavlarim'],
@@ -143,5 +143,5 @@ export function assistantReply(message:string,insights:Insights,context:Assistan
  if(!intent&&!topic.length&&!suggestions.length){text='Şunu mu demek istedin?';suggestions.push('Son notum ne?','Bugün ne çalışayım?','Sana ne sorabilirim?');}
  if(intent==='help')suggestions.push(...studentAssistantExamples);
  else if(!suggestions.length&&exam&&intent!=='study'){if(intent==='outcomes')suggestions.push('Hangi konudan başlamalıyım?');else if(intent==='compare'||intent==='improved')suggestions.push('Peki matematikte?','En çok gelişen ders hangisi?');else suggestions.push('Konu eksiklerimi göster','Önceki sınavla karşılaştır');}
- return{text,table,actions,suggestions,context:{...next,examId:exam?.id},scope:'Yalnız hesabına bağlı yayımlanmış son beş uygun sınav.'};
+ return{text,table,actions,suggestions:[...new Set(suggestions)].filter(q=>availableAssistantQuestion(q,new Set(insights.exams.map(e=>e.id)).size)&&normalizeTurkish(q)!==raw),context:{...next,examId:exam?.id},scope:'Yalnız hesabına bağlı yayımlanmış son beş uygun sınav.'};
 }

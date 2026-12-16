@@ -51,7 +51,9 @@ const name=z.string().trim().min(1).max(180).refine(v=>!/[\\/\x00-\x1f]/.test(v)
 admin.get("/files",wrap(async(q,r)=>{
  const folderId=typeof q.query.folderId==="string"?q.query.folderId:null;
  const page=Math.max(1,Math.min(10000,Number(q.query.page)||1));
- const [folders,files,total]=await Promise.all([prisma.managedFolder.findMany({where:{parentId:folderId},orderBy:{name:"asc"},take:500}),prisma.managedFile.findMany({where:{folderId},orderBy:{name:"asc"},take:100,skip:(page-1)*100,select:{id:true,name:true,size:true,folderId:true,createdAt:true}}),prisma.managedFile.count({where:{folderId}})]);
+ const {search,sort,direction}=z.object({search:z.string().trim().max(100).default(''),sort:z.enum(['name','size','createdAt']).default('name'),direction:z.enum(['asc','desc']).default('asc')}).parse(q.query);
+ const where={folderId,...(search?{name:{contains:search,mode:'insensitive' as const}}:{})};
+ const [folders,files,total]=await Promise.all([prisma.managedFolder.findMany({where:{parentId:folderId,...(search?{name:{contains:search,mode:'insensitive' as const}}:{})},orderBy:{name:"asc"},take:500}),prisma.managedFile.findMany({where,orderBy:[{[sort]:direction},{id:'asc'}],take:100,skip:(page-1)*100,select:{id:true,name:true,size:true,folderId:true,createdAt:true,_count:{select:{shares:{where:{revokedAt:null,startsAt:{lte:new Date()},expiresAt:{gt:new Date()}}}}}}}),prisma.managedFile.count({where})]);
  r.json({folders,files,total,page,pages:Math.ceil(total/100)});
 }));
 admin.get("/folder-tree",wrap(async(_q,r)=>r.json(await prisma.managedFolder.findMany({orderBy:{name:"asc"},take:5000}))));

@@ -89,3 +89,10 @@ export const studentAssistantQuestions=studentAssistantQuestionCategories.flatMa
 export const studentAssistantExamples=[
  'Son notum ne?','Hangi konuları tekrar etmeliyim?','Bugün ne çalışayım?','Karnemi aç.','Yarın hava nasıl olacak?'
 ];
+
+/** Comparative examples require two distinct accessible published exams. Unknown counts fail closed. */
+export function availableAssistantQuestion(text:string,examCount:number){
+ const question=studentAssistantQuestions.find(q=>q.text===text);
+ if(examCount>=2)return true;
+ return !(['compare','improved','decline','highest','repeatOutcomes'].includes(question?.intent??'')||/önceki|gelişen|gelişim|karşılaştır/i.test(text));
+}

@@ -4,11 +4,11 @@ import fs from 'node:fs/promises';
 import path from 'node:path';
 import crypto from 'node:crypto';
 import {SecurityError} from './security-errors';
-export const countdownSchema=z.object({enabled:z.boolean(),date:z.string().regex(/^\d{4}-\d{2}-\d{2}$/).or(z.literal('')),time:z.string().regex(/^(?:[01]\d|2[0-3]):[0-5]\d$/),source:z.string().url().max(500).or(z.literal('')),official:z.boolean()}).strict().superRefine((v,ctx)=>{
+export const countdownSchema=z.object({enabled:z.boolean(),date:z.string().regex(/^\d{4}-\d{2}-\d{2}$/).or(z.literal('')),time:z.string().regex(/^(?:[01]\d|2[0-3]):[0-5]\d$/),source:z.string().trim().max(500),official:z.boolean()}).strict().superRefine((v,ctx)=>{
  if(v.date&&(Number.isNaN(Date.parse(v.date))||new Date(v.date).toISOString().slice(0,10)!==v.date))ctx.addIssue({code:'custom',message:'Geçerli bir tarih girin.'});
- if(v.source&&!/^https:\/\//i.test(v.source))ctx.addIssue({code:'custom',message:'Kaynak HTTPS adresi olmalı.'});
- if(v.enabled&&(!v.date||!v.source))ctx.addIssue({code:'custom',message:'Sayacı açmak için tarih, saat ve kaynak gerekli.'});
- if(v.official&&v.source){const host=new URL(v.source).hostname;if(host!=='meb.gov.tr'&&!host.endsWith('.meb.gov.tr'))ctx.addIssue({code:'custom',message:'Resmî tarih için MEB kaynak bağlantısı gerekli.'});}
+ if(v.enabled&&!v.date)ctx.addIssue({code:'custom',message:'Sayacı açmak için geçerli bir tarih ve saat girin.'});
+ if(v.official&&!v.source)ctx.addIssue({code:'custom',message:'Resmî tarih için MEB kaynak bağlantısı gerekli.'});
+ if(v.official&&v.source){let valid=false;try{const url=new URL(v.source);valid=url.protocol==='https:'&&(url.hostname==='meb.gov.tr'||url.hostname.endsWith('.meb.gov.tr'))}catch{}if(!valid)ctx.addIssue({code:'custom',message:'Resmî tarih için HTTPS MEB kaynak bağlantısı gerekli.'});}
 });
 export type CountdownSettings=z.infer<typeof countdownSchema>;
 export const emptyCountdown:CountdownSettings={enabled:false,date:'',time:'09:30',source:'',official:false};

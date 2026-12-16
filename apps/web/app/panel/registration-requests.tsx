@@ -6,7 +6,7 @@ import PasswordField from "../password-field";
 import CriticalConfirmation from "./critical-confirmation";
 import Link from "next/link";
 
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useState, useRef } from "react";
 import type { FormEvent } from "react";
 import AuditLogManagement from "./audit-log-management";
 import PasswordOperations from "./password-operations";
@@ -54,6 +54,9 @@ type DealerOption={id:string;name:string;active:boolean;canCreateSchool:boolean;
 
 export default function RegistrationRequests({ token,pendingOnly=false,initialUserId="" }: { token: string;pendingOnly?:boolean;initialUserId?:string }) {
   const [mailRevision,setMailRevision]=useState(0);
+  const [selected,setSelected]=useState<string[]>([]),[bulkPreview,setBulkPreview]=useState<{kind:'delete'|'disable';rows:User[]}|null>(null),[bulkBusy,setBulkBusy]=useState(false);const bulkLock=useRef(false);
+  useEffect(()=>{setSelected([]);setBulkPreview(null)},[token]);
+  async function applyBulk(){if(!bulkPreview||bulkLock.current)return;bulkLock.current=true;setBulkBusy(true);setError('');setNotice('');const failures:string[]=[];let success=0;try{for(const user of bulkPreview.rows){try{const r=await fetch(API_URL+'/api/admin/users/'+encodeURIComponent(user.id)+(bulkPreview.kind==='disable'?'/status':''),{method:bulkPreview.kind==='disable'?'PATCH':'DELETE',headers:{Authorization:`Bearer ${token}`,'Content-Type':'application/json'},...(bulkPreview.kind==='disable'?{body:JSON.stringify({active:false})}:{})});if(!r.ok)throw Error((await r.json()).error??'İşlem tamamlanamadı.');success++}catch(e){failures.push(user.firstName+' '+user.lastName+': '+(e as Error).message)}}await loadMembers();setSelected([]);setBulkPreview(null);setNotice(`${success} işlem başarılı · ${failures.length} işlem başarısız.`);setError(failures.join(' · '))}finally{bulkLock.current=false;setBulkBusy(false)}}
   const [activityUser,setActivityUser]=useState<User|null>(null);
   const [humanToken,setHumanToken]=useState("");const [attempt,setAttempt]=useState(0);
   const [registrations, setRegistrations] = useState<Registration[]>([]);
@@ -65,8 +68,11 @@ export default function RegistrationRequests({ token,pendingOnly=false,initialUs
   const [error, setError] = useState("");
   const [notice, setNotice] = useState("");
   const [search,setSearch]=useState("");
+  const [page,setPage]=useState(1),[pageSize,setPageSize]=useState(25),[sort,setSort]=useState('createdAt:desc');
+
   useEffect(()=>{const target=users.find(u=>u.id===initialUserId);if(target)setSearch(target.email)},[initialUserId,users]);
   const [roleFilter,setRoleFilter]=useState("ALL");
+  useEffect(()=>setPage(1),[search,roleFilter,sort,pageSize]);
   const [membershipUser,setMembershipUser]=useState<User|null>(null);
   const [membershipRole,setMembershipRole]=useState<"MEMBER"|"DEALER">("MEMBER");
   const [dealers,setDealers]=useState<DealerOption[]>([]);
@@ -139,6 +145,7 @@ export default function RegistrationRequests({ token,pendingOnly=false,initialUs
   }
 
   async function setUserActive(user: User, active: boolean) {
+    if(bulkLock.current)return;
     if (!active && !window.confirm("Bu kullanıcı hesabının erişimi kapatılacak. Hesap verileri ilişkili kayıtlar için korunacak. Devam edilsin mi?")) return;
     setPendingId(user.id);
     setError("");
@@ -164,6 +171,7 @@ export default function RegistrationRequests({ token,pendingOnly=false,initialUs
   }
 
   async function deleteUser(user: User) {
+    if(bulkLock.current)return;
     if (!window.confirm(`"${user.firstName} ${user.lastName}" hesabı ve üyelik kaydı kalıcı olarak silinecek. Devam edilsin mi?`)) return;
     setPendingId(user.id);
     setError("");
@@ -276,7 +284,7 @@ export default function RegistrationRequests({ token,pendingOnly=false,initialUs
   ].filter(row=>!pendingOnly||row.status==="PENDING")
     .filter(row=>!search.trim()||`${row.firstName} ${row.lastName} ${row.email}`.toLocaleLowerCase("tr-TR").includes(search.trim().toLocaleLowerCase("tr-TR")))
     .filter(row=>roleFilter==="ALL"||roleFilter==="REQUEST"&&row.kind==="request"||row.role===roleFilter)
-    .sort((first, second) => new Date(second.createdAt).getTime() - new Date(first.createdAt).getTime());
+    .sort((a,b)=>{const [key,dir]=sort.split(':');const value=(r:MemberRow)=>key==='name'?r.firstName+' '+r.lastName:key==='role'?r.role??'':key==='lastLoginAt'?r.lastLoginAt??'':r.createdAt;return value(a).localeCompare(value(b),'tr-TR',{numeric:true,sensitivity:'base'})*(dir==='asc'?1:-1)||a.id.localeCompare(b.id)});
   const pendingCount = registrations.filter((registration) => registration.status === "PENDING").length;
   const statusLabels = { PENDING: "Onay bekliyor", APPROVED: "Onaylandı", REJECTED: "Reddedildi", INACTIVE: "Erişimi kapalı" };
 
@@ -294,10 +302,12 @@ export default function RegistrationRequests({ token,pendingOnly=false,initialUs
           <ActionButton data-help-id="panel-registration-requests-2" intent="manage" loading={loading} className="button button-quiet" onClick={() => void loadMembers()} disabled={loading}>Yenile</ActionButton>
         </div>
       </header>
+      <div className="studio-actions"><label className="checkbox-row"><input data-help-id="panel-registration-requests-3xx" type="checkbox" disabled={bulkBusy} checked={rows.length>0&&rows.filter(r=>r.kind==='user').slice((page-1)*pageSize,page*pageSize).every(r=>selected.includes(r.id))} onChange={e=>{setSelected(e.target.checked?rows.slice((page-1)*pageSize,page*pageSize).filter(r=>r.kind==='user').map(r=>r.id):[]);setBulkPreview(null)}}/>Bu sayfadaki üyeleri seç</label><button data-help-id="panel-registration-requests-4xx" type="button" className="button button-quiet" disabled={bulkBusy} onClick={()=>{setSelected([]);setBulkPreview(null)}}>Seçimi temizle</button>{(['disable','delete'] as const).map(kind=><button data-help-id="panel-registration-requests-5x" type="button" key={kind} className="button button-quiet" disabled={bulkBusy||!selected.length||selected.length>50} onClick={()=>setBulkPreview({kind,rows:users.filter(u=>selected.includes(u.id)&&u.role!=='SUPER_ADMIN')})}>{kind==='disable'?'Erişimi kapat':'Toplu sil'} · kapsamı incele ({selected.length})</button>)}</div>
+      {bulkPreview&&<section className="studio-card" aria-label="Üye toplu işlem önizlemesi"><h3>{bulkPreview.kind==='disable'?'Seçili hesapların erişimi kapanacak':'Seçili hesaplar için silme denenecek'}</h3><p>İşlem sınırı 50 hesap. Korunan yöneticiler kapsam dışındadır. Bağlı kayıtlar silmeyi engelleyebilir; başarısız işlemler ayrı bildirilir.</p><ul>{bulkPreview.rows.map(u=><li key={u.id}>{u.firstName} {u.lastName} · {u.role}</li>)}</ul><button data-help-id="panel-registration-requests-6x" type="button" className="button button-danger" disabled={bulkBusy||!bulkPreview.rows.length} onClick={()=>void applyBulk()}>Bu hesaplar için işlemi onayla</button><button data-help-id="panel-registration-requests-7xx" type="button" className="button button-quiet" disabled={bulkBusy} onClick={()=>setBulkPreview(null)}>Vazgeç</button></section>}
       {error && <p className="registration-notice registration-error" role="alert">{error}</p>}
       <CreateUser token={token} onCreated={() => void loadMembers()} />
       {notice && <p className="registration-notice registration-success" role="status">{notice}</p>}
-      <div className="member-list-filters">
+      <div className="member-list-filters"><label>Sıralama<select data-help-id="panel-registration-requests-3x" value={sort} onChange={e=>setSort(e.target.value)}>{[['name','İsim'],['role','Üyelik türü'],['createdAt','Kayıt tarihi'],['lastLoginAt','Son giriş']].flatMap(([key,label])=>[<option key={key+'asc'} value={key+':asc'}>{label} · artan</option>,<option key={key+'desc'} value={key+':desc'}>{label} · azalan</option>])}</select></label><label>Sayfa başına<select data-help-id="panel-registration-requests-4x" value={pageSize} onChange={e=>setPageSize(Number(e.target.value))}>{[10,25,50,100].map(n=><option key={n}>{n}</option>)}</select></label>
         <label>Kullanıcı ara<input data-help-id="panel-membership-search" type="search" value={search} maxLength={254} onChange={event=>setSearch(event.target.value)} placeholder="Ad, soyad veya e-posta"/></label>
         <label>Üyelik türü<select data-help-id="panel-membership-filter" value={roleFilter} onChange={event=>setRoleFilter(event.target.value)}><option value="ALL">Tüm türler</option><option value="MEMBER">Üye</option><option value="DEALER">Bayi</option><option value="SCHOOL_ADMIN">Kurum yöneticisi</option><option value="STUDENT">Öğrenci</option><option value="PARENT">Veli</option><option value="REQUEST">Bayi başvurusu</option></select></label>
       </div>
@@ -307,21 +317,21 @@ export default function RegistrationRequests({ token,pendingOnly=false,initialUs
         <div className="member-table-wrap">
           <table className="member-table">
             <thead>
-              <tr><th>Ad Soyad</th><th>E-posta</th><th>Üyelik Türü</th><th>Kayıt Tarihi</th><th>Son Giriş</th><th>Durum</th><th>İşlemler</th></tr>
+              <tr><th>Seçim</th><th>Ad Soyad</th><th>E-posta</th><th>Üyelik Türü</th><th>Kayıt Tarihi</th><th>Son Giriş</th><th>Durum</th><th>İşlemler</th></tr>
             </thead>
             <tbody>
-              {rows.map((row) => {
+              {rows.slice((Math.min(page,Math.max(1,Math.ceil(rows.length/pageSize)))-1)*pageSize,Math.min(page,Math.max(1,Math.ceil(rows.length/pageSize)))*pageSize).map((row) => {
                 const user = row.kind === "user" ? users.find((item) => item.id === row.id) : undefined;
   return (
                   <tr key={`${row.kind}-${row.id}`}>
-                    <td data-label="Ad Soyad"><strong>{row.firstName} {row.lastName}</strong>{row.phone && <small>{row.phone}</small>}</td>
+                    <td data-label="Seçim">{user&&<input data-help-id="panel-registration-requests-12x" type="checkbox" aria-label={`${row.firstName} ${row.lastName} seç`} disabled={bulkBusy} checked={selected.includes(row.id)} onChange={e=>{setSelected(current=>e.target.checked?[...current,row.id]:current.filter(id=>id!==row.id));setBulkPreview(null)}}/>}</td><td data-label="Ad Soyad"><strong>{row.firstName} {row.lastName}</strong>{row.phone && <small>{row.phone}</small>}</td>
                     <td data-label="E-posta">{row.email}</td>
                     <td data-label="Üyelik Türü"><span className={`membership-role role-${(row.role??"REQUEST").toLowerCase()}`}>{row.role==="MEMBER"?"Üye":row.role==="DEALER"?"Bayi":row.role==="STUDENT"?"Öğrenci":row.role==="PARENT"?"Veli":row.role==="SCHOOL_ADMIN"?"Kurum yöneticisi":"Bayi başvurusu"}</span>{user?.dealer&&<small>{user.dealer.name} · {user.dealer.active?"Etkin":"Pasif"}</small>}</td>
                     <td data-label="Kayıt Tarihi"><time dateTime={row.createdAt}>{new Date(row.createdAt).toLocaleString("tr-TR")}</time></td>
                     <td data-label="Son Giriş">{row.lastLoginAt?<time dateTime={row.lastLoginAt}>{new Date(row.lastLoginAt).toLocaleString("tr-TR",{timeZone:"Europe/Istanbul",dateStyle:"short",timeStyle:"medium"})}</time>:row.kind==="request"?"—":"Giriş kaydı yok"}</td>
                     <td data-label="Onay Durumu"><span className={`registration-status status-${row.status.toLowerCase()}`}>{statusLabels[row.status]}</span></td>
                     <td data-label="İşlemler">
-                      <div className="member-actions">
+                      <details className="member-action-menu"><summary data-help-id="panel-registration-requests-7x">İşlemler</summary><div className="member-actions">
                         {row.kind === "request" && row.status === "PENDING" && <>
                           <ActionButton data-help-id="panel-registration-requests-3" intent="save" className="button button-navy" onClick={() => void decide(row.id, "APPROVED")} disabled={pendingId === row.id}>Onayla</ActionButton>
                           <ActionButton data-help-id="panel-registration-requests-4" intent="danger" className="button button-danger" onClick={() => void decide(row.id, "REJECTED")} disabled={pendingId === row.id}>Reddet</ActionButton>
@@ -345,7 +355,7 @@ export default function RegistrationRequests({ token,pendingOnly=false,initialUs
                             </form>
                           ) : <ActionButton data-help-id="panel-registration-requests-12" intent="danger" className="button button-quiet" onClick={() => { setResetId(user.id); setNewPassword(""); }} disabled={pendingId === user.id}>Elle şifre belirle</ActionButton>}
                         </>}
-                      </div>
+                      </div></details>
                     </td>
                   </tr>
                 );
@@ -354,6 +364,7 @@ export default function RegistrationRequests({ token,pendingOnly=false,initialUs
           </table>
         </div>
       )}
+      <nav className="pagination" aria-label="Üye sayfaları"><button data-help-id="panel-registration-requests-21" type="button" disabled={page<=1} onClick={()=>setPage(p=>p-1)}>Önceki</button><span>{rows.length} kayıt · {Math.min(page,Math.max(1,Math.ceil(rows.length/pageSize)))} / {Math.max(1,Math.ceil(rows.length/pageSize))}</span><button data-help-id="panel-registration-requests-22" type="button" disabled={page*pageSize>=rows.length} onClick={()=>setPage(p=>p+1)}>Sonraki</button></nav>
       {membershipUser&&<div className="membership-modal-backdrop"><section className="membership-modal" role="dialog" aria-modal="true" aria-labelledby="membership-title">
         <button data-help-id="panel-membership-close" type="button" className="button button-quiet membership-modal-close" aria-label="Pencereyi kapat" onClick={()=>setMembershipUser(null)}>×</button>
         <p className="hero-tag">ÜYELİK TÜRÜ</p><h2 id="membership-title">{membershipUser.firstName} {membershipUser.lastName}</h2><p>{membershipUser.email}</p>

@@ -15,7 +15,7 @@ export default function LoginVisual({type,featured=false}:{type?:EntryType|null;
  if(featured)return <aside className="login-visual login-visual-featured" data-illustration={illustration} aria-label={descriptions[illustration]}>
   <BrandWatermark className="login-watermark"/>
   <div className="login-visual-copy"><h2>{introductions[illustration][0]}</h2><p>{introductions[illustration][1]}</p></div>
-  <div className="login-art-stack">{(['general','dealer','institution','member','temporary','student','admin'] as const).map(kind=><img key={kind} src={`/illustrations/v178/login-${kind}.svg`} width={520} height={440} alt="" aria-hidden="true" data-active={kind===illustration} loading="eager" decoding="async"/>)}</div>
+  <div className="login-art-stack">{([illustration] as const).map(kind=><img key={kind} src={`/illustrations/v178/login-${kind}.svg`} width={520} height={440} alt="" aria-hidden="true" data-active={kind===illustration} loading="eager" decoding="async"/>)}</div>
  </aside>;
  return <aside className="login-visual" data-illustration={illustration} aria-label={descriptions[illustration]}><img src={`/illustrations/v178/login-${illustration}.svg`} width={520} height={440} alt="" fetchPriority="high"/></aside>;
 }

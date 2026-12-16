@@ -43,6 +43,8 @@ export default function PublisherManagement({ token, role }: { token: string; ro
   const [publishers, setPublishers] = useState<Publisher[]>([]);
   const [requests, setRequests] = useState<PublisherRequest[]>([]);
   const [query, setQuery] = useState("");
+ const [pageSize,setPageSize]=useState(25),[selected,setSelected]=useState<string[]>([]),[deletionPreview,setDeletionPreview]=useState<any[]|null>(null),[bulkBusy,setBulkBusy]=useState(false);
+ useEffect(()=>{try{const n=Number(localStorage.getItem('ks-publisher-page-size'));if([10,25,50,100].includes(n))setPageSize(n)}catch{}},[]);
   const [publisherName, setPublisherName] = useState("");
   const [description, setDescription] = useState("");
   const [editingPublisherId, setEditingPublisherId] = useState("");
@@ -65,8 +67,8 @@ export default function PublisherManagement({ token, role }: { token: string; ro
     try {
       const [publisherResponse, requestResponse] = await Promise.all([
         role === "SUPER_ADMIN"
-          ? fetch(`${API_URL}/api/admin/publishers?${new URLSearchParams({page:String(page),pageSize:"25",search:applied})}`, { headers,signal })
-          : fetch(`${API_URL}/api/publishers?${new URLSearchParams({page:String(page),pageSize:"25",search:applied})}`, { headers,signal }),
+          ? fetch(`${API_URL}/api/admin/publishers?${new URLSearchParams({page:String(page),pageSize:String(pageSize),search:applied})}`, { headers,signal })
+          : fetch(`${API_URL}/api/publishers?${new URLSearchParams({page:String(page),pageSize:String(pageSize),search:applied})}`, { headers,signal }),
         role === "SUPER_ADMIN"
           ? fetch(`${API_URL}/api/admin/publisher-requests`, { headers })
           : fetch(`${API_URL}/api/publisher-requests`, { headers }),
@@ -96,7 +98,7 @@ export default function PublisherManagement({ token, role }: { token: string; ro
 
   useEffect(() => {
     const c=new AbortController();void loadData(c.signal);return()=>c.abort();
-  }, [token,role,page,applied]);
+  }, [token,role,page,applied,pageSize]);
 
   async function submitPublisherRequest(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -202,18 +204,20 @@ export default function PublisherManagement({ token, role }: { token: string; ro
     }
   }
 
-  const pendingRequests = requests.filter((request) => request.status === "PENDING");
+  async function reviewDeletion(){setBulkBusy(true);setError('');try{const r=await fetch(API_URL+'/api/admin/publishers/delete-preview',{method:'POST',headers:{Authorization:`Bearer ${token}`,'Content-Type':'application/json'},body:JSON.stringify({ids:selected})}),data=await r.json();if(!r.ok)throw Error(data.error);setDeletionPreview(data.rows)}catch(e){setError((e as Error).message)}finally{setBulkBusy(false)}}
+ async function applyDeletion(){if(!deletionPreview||bulkBusy)return;setBulkBusy(true);let success=0;const failed:string[]=[];try{for(const row of deletionPreview.filter(r=>r.allowed)){try{const r=await fetch(API_URL+'/api/admin/publishers/'+encodeURIComponent(row.id),{method:'DELETE',headers:{Authorization:`Bearer ${token}`}});if(!r.ok)throw Error((await r.json()).error);success++}catch(e){failed.push(row.name+': '+(e as Error).message)}}setNotice(`${success} yayınevi silindi. ${failed.length} işlem başarısız.`);setError(failed.join(' · '));setSelected([]);setDeletionPreview(null);await loadData()}finally{setBulkBusy(false)}}
+ const pendingRequests = requests.filter((request) => request.status === "PENDING");
 
   return (
     <section className="management-panel publisher-management">
-      <header className="panel-header">
+      <header className="panel-header"><label>Sayfa başına<select data-help-id="panel-publisher-management-1x" aria-label="Yayınevi sayfa boyutu" value={pageSize} onChange={e=>{const n=Number(e.target.value);setPageSize(n);setPage(1);setSelected([]);setDeletionPreview(null);try{localStorage.setItem("ks-publisher-page-size",String(n))}catch{}}}>{[10,25,50,100].map(n=><option key={n}>{n}</option>)}</select></label>
         <div>
           <p className="hero-tag">YAYINEVLERİ</p>
 
         </div>
       </header>
 
-      {notice && <p className="notice success" role="status">{notice}</p>}
+      {role==="SUPER_ADMIN"&&<div className="studio-actions"><label className="checkbox-row"><input data-help-id="panel-publisher-management-2x" type="checkbox" checked={publishers.length>0&&publishers.every(p=>selected.includes(p.id))} onChange={e=>{setSelected(e.target.checked?publishers.map(p=>p.id):[]);setDeletionPreview(null)}}/>Görünenleri seç</label><button data-help-id="panel-publisher-management-3x" type="button" className="button button-quiet" onClick={()=>{setSelected([]);setDeletionPreview(null)}}>Seçimi temizle</button><button data-help-id="panel-publisher-management-4xx" type="button" className="button button-danger" disabled={bulkBusy||!selected.length} onClick={()=>void reviewDeletion()}>Seçilenleri sil · kapsamı incele ({selected.length})</button></div>}{deletionPreview&&<section className="studio-card" aria-label="Yayınevi silme önizlemesi">{deletionPreview.map(row=><p key={row.id}>{row.name}: {row.allowed?"Silinebilir":row.reason}</p>)}<button data-help-id="panel-publisher-management-5xx" type="button" className="button button-danger" disabled={bulkBusy||!deletionPreview.some(r=>r.allowed)} onClick={()=>void applyDeletion()}>Silinebilir yayınevlerini silmeyi onayla</button></section>}{notice && <p className="notice success" role="status">{notice}</p>}
       {error && <p className="notice error" role="alert">{error}</p>}
 
       <div className="publisher-controls">{role==="SUPER_ADMIN"&&<ActionButton data-help-id="panel-publisher-management-1" intent="manage" className="button button-navy" onClick={()=>{setCreateLogo(emptyLogo);setCreating(v=>!v);}}><UiIcon name="add"/> Yayınevi Ekle</ActionButton>}
@@ -230,7 +234,7 @@ export default function PublisherManagement({ token, role }: { token: string; ro
 
       <div className="publisher-grid">
         <div className="publisher-list-panel">
-          <h3>Kayıtlı yayınevleri</h3><nav className="studio-actions" aria-label="Yayınevi sayfaları"><button className="button button-quiet" data-help-id="panel-publisher-management-4x" disabled={loading||page<=1} onClick={()=>setPage(p=>p-1)}>Önceki</button><span>{total} kayıt · {page} / {Math.max(1,Math.ceil(total/25))} · bu sayfada {publishers.length}</span><button className="button button-quiet" data-help-id="panel-publisher-management-5x" disabled={loading||page*25>=total} onClick={()=>setPage(p=>p+1)}>Sonraki</button></nav>
+          <h3>Kayıtlı yayınevleri</h3><nav className="studio-actions" aria-label="Yayınevi sayfaları"><button className="button button-quiet" data-help-id="panel-publisher-management-4x" disabled={loading||page<=1} onClick={()=>setPage(p=>p-1)}>Önceki</button><span>{total} kayıt · {page} / {Math.max(1,Math.ceil(total/pageSize))} · bu sayfada {publishers.length}</span><button className="button button-quiet" data-help-id="panel-publisher-management-5x" disabled={loading||page*pageSize>=total} onClick={()=>setPage(p=>p+1)}>Sonraki</button></nav>
           {loading?<p role="status">Yayınevleri yükleniyor…</p>:filteredPublishers.length === 0 ? (
             <p className="empty-state">{applied?"Arama kriterine uyan yayınevi bulunamadı.":"Henüz kayıtlı yayınevi yok."}</p>
           ) : (
@@ -247,7 +251,7 @@ export default function PublisherManagement({ token, role }: { token: string; ro
                       <label className="publisher-field-wide">Açıklama<textarea data-help-id="panel-publisher-management-5" name="description" defaultValue={publisher.description??""} maxLength={1000}/></label><label>E-posta<input data-help-id="panel-publisher-management-6" name="email" type="email" defaultValue={publisher.email??""} maxLength={254}/></label><label>Telefon<input data-help-id="panel-publisher-management-7" name="phone" defaultValue={publisher.phone??""} maxLength={40}/></label><PublisherLogoField id={publisher.id} name={publisher.name} version={publisher.logo?.updatedAt??null} draft={editLogo} onChange={setEditLogo} disabled={!!rowState[publisher.id]?.busy}/><div className="publisher-edit-actions"><ActionButton data-help-id="panel-publisher-management-8" intent="save" disabled={!!rowState[publisher.id]?.busy} className="button button-navy" type="submit">Kaydet</ActionButton>
                       <ActionButton data-help-id="panel-publisher-management-9" intent="manage" className="button button-quiet" type="button" disabled={!!rowState[publisher.id]?.busy} onClick={() => {setEditingPublisherId("");setEditLogo(emptyLogo);}}>Vazgeç</ActionButton></div>
                     </form>
-                  ) : <div className="publisher-item-identity"><PublisherLogo id={publisher.id} name={publisher.name} version={publisher.logo?.updatedAt??null} className="publisher-item-logo"/><strong>{publisher.name}</strong></div>}
+                  ) : <div className="publisher-item-identity"><span>{role==="SUPER_ADMIN"&&<input data-help-id="panel-publisher-management-17x" type="checkbox" aria-label={`${publisher.name} seç`} checked={selected.includes(publisher.id)} onChange={e=>{setSelected(current=>e.target.checked?[...current,publisher.id]:current.filter(id=>id!==publisher.id));setDeletionPreview(null)}}/>}</span><PublisherLogo id={publisher.id} name={publisher.name} version={publisher.logo?.updatedAt??null} className="publisher-item-logo"/><strong>{publisher.name}</strong></div>}
                   <small className="publisher-state" data-active={publisher.active}>{publisher.active ? "Aktif" : "Pasif"}</small>{rowState[publisher.id]?.busy&&<span role="status">Kaydediliyor…</span>}{rowState[publisher.id]?.error&&<p role="alert" className="notice error">{rowState[publisher.id].error}</p>}
                   {role === "SUPER_ADMIN" && editingPublisherId !== publisher.id && (
                     <div className="publisher-admin-actions">

@@ -40,15 +40,16 @@ test("öğrenci/veli uçları oturum ister ve öğrenci hesabı yönetim işleml
   }
 });
 test("sonuç listesi ve detayda kullanıcı ve yayın durumu veritabanında birlikte sınırlandırılır",async()=>{
-  const r=await router(),{prisma}=await import("../apps/api/src/db"),original=prisma.studentResultAccess.findFirst,originalList=prisma.studentResultAccess.findMany;
+  const r=await router(),{prisma}=await import("../apps/api/src/db"),original=prisma.studentResultAccess.findFirst,originalList=prisma.studentResultAccess.findMany,originalKey=prisma.opticalKey.findUnique;
   try{
     prisma.studentResultAccess.findFirst=(async({where}:any)=>{assert.equal(where.userId,"reader");assert.equal(where.result.studentPublished,true);return where.id==="own"?{studentNo:"00001",result:{schoolId:"school",keyId:"key",snapshot,createdAt:new Date()}}:null;}) as any;
     assert.equal((await invoke(r,"/my-results/:id",{params:{id:"foreign"}})).status,404);
     prisma.opticalResult.findMany=(async()=>[{id:"result",schoolId:"school",keyId:"key",studentPublished:true,snapshot,createdAt:new Date()}])as any;
+    prisma.opticalKey.findUnique=(async()=>({questions:snapshot.data.questions,penalty:snapshot.penalty})) as any;
     const own=await invoke(r,"/my-results/:id",{params:{id:"own"}});assert.equal(own.status,200);assert.equal(own.body.data.students.length,1);
     prisma.studentResultAccess.findMany=(async({where}:any)=>{assert.equal(where.userId,"reader");assert.equal(where.result.studentPublished,true);return[];}) as any;
     assert.deepEqual((await invoke(r,"/my-results",{})).body,[]);
-  }finally{prisma.studentResultAccess.findFirst=original;prisma.studentResultAccess.findMany=originalList;}
+  }finally{prisma.opticalKey.findUnique=originalKey;prisma.studentResultAccess.findFirst=original;prisma.studentResultAccess.findMany=originalList;}
 });
 test("bayi yalnızca kendi yönettiği hesaba ve kendi kurumundaki sonuca bağlantı verebilir; öğrenciye başka çocuk bağlanmaz",async()=>{
   const r=await router(),{prisma}=await import("../apps/api/src/db"),original=prisma.$transaction;let role="STUDENT",owned=true,grantCount=0;
