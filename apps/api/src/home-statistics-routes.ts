@@ -13,3 +13,8 @@ export const countdownStore=new CountdownStore(env.STORAGE_DIR);
 homeStatisticsRouter.get('/api/lgs-countdown',async(_q,r,n)=>{try{r.setHeader('Cache-Control','no-store');r.json((await countdownStore.read()).data)}catch(e){n(e)}});
 homeStatisticsRouter.get('/api/admin/lgs-countdown',requireAuth,requireRole('SUPER_ADMIN'),async(_q,r,n)=>{try{r.setHeader('Cache-Control','no-store');r.json(await countdownStore.read())}catch(e){n(e)}});
 homeStatisticsRouter.put('/api/admin/lgs-countdown',requireAuth,requireRole('SUPER_ADMIN'),async(q,r,n)=>{try{const input=z.object({data:z.unknown(),revision:z.string().max(80)}).strict().parse(q.body);r.setHeader('Cache-Control','no-store');r.json(await countdownStore.write(input.data,input.revision))}catch(e){n(e)}});
+
+export const yksCountdownStore=new CountdownStore(env.STORAGE_DIR,'yks');
+homeStatisticsRouter.get('/api/yks-countdown',async(_q,r,n)=>{try{r.setHeader('Cache-Control','no-store');r.json((await yksCountdownStore.read()).data)}catch(e){n(e)}});
+homeStatisticsRouter.get('/api/admin/yks-countdown',requireAuth,requireRole('SUPER_ADMIN'),async(_q,r,n)=>{try{r.setHeader('Cache-Control','no-store');r.json(await yksCountdownStore.read())}catch(e){n(e)}});
+homeStatisticsRouter.put('/api/admin/yks-countdown',requireAuth,requireRole('SUPER_ADMIN'),async(q,r,n)=>{try{const input=z.object({data:z.unknown(),revision:z.string().max(80)}).strict().parse(q.body);r.setHeader('Cache-Control','no-store');r.json(await yksCountdownStore.write(input.data,input.revision))}catch(e){n(e)}});

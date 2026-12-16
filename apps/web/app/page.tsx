@@ -1,3 +1,4 @@
+import OpenEndedPreview from './open-ended-preview';
 import HeroCountdown from './hero-countdown';
 import type {CountdownSettings} from '../../api/src/countdown-settings';
 import {Illustration} from './experience';
@@ -39,7 +40,7 @@ export const metadata: Metadata = {
   ...publicPageMetadata({ path: "/", title: homeTitle, description: homeDescription }),
   title: { absolute: `${homeTitle} | KurumsalSınav` },
 };
-async function CountdownSection(){const settings=await homePublic<CountdownSettings>('/api/lgs-countdown');return <HeroCountdown settings={settings}/>;}
+async function CountdownSection(){const [settings,yks]=await Promise.all([homePublic<CountdownSettings>('/api/lgs-countdown'),homePublic<CountdownSettings>('/api/yks-countdown')]);return <HeroCountdown settings={settings} yks={yks}/>;}
 async function StatisticsSection(){const data=await homePublic<any>('/api/home-statistics');return data?.enabled?<HomeStatistics data={data}/>:null;}
 async function StoreLink(){
   const status=await homePublic<{open:boolean}>("/api/store/status");
@@ -52,7 +53,7 @@ async function HomePublishers(){
 async function RecentExams(){
   const keys=await homePublic<{items:AnswerKeyRecord[]}>("/api/answer-keys?limit=10&page=1");
   const items=Array.isArray(keys?.items)?keys.items:[];
-  return <section className="home-exams" aria-labelledby="recent-title"><div className="home-section-top"><div><h2 id="recent-title">Son Eklenen Sınavlar</h2></div><SketchLink className="text-link" href="/cevap-anahtarlari">Tüm cevap anahtarları →</SketchLink></div><div className="book-showcase home-books" tabIndex={0} role="region" aria-label="Son eklenen sınavlar, yatay kaydırılabilir">{items.map(item => <Link prefetch={false} href={answerKeyPath(item)} key={item.id} className="showcase-book"><ExamCover item={item}/><span>{item.publisher.name} · {item.grade}. Sınıf</span><strong>{displayExamName(item.examName,{publisherName:item.publisher.name,grade:item.grade})}</strong><em>Cevap anahtarına git <UiIcon name="arrow"/></em></Link>)}</div>{!items.length && <p className="home-empty">{keys ? "Henüz yayımlanmış sınav bulunmuyor." : "Sınav vitrini şu anda yüklenemedi. Cevap anahtarları kütüphanesinden tekrar deneyebilirsin."} <Link prefetch={false} href="/cevap-anahtarlari">Kütüphaneyi aç <UiIcon name="arrow-right"/></Link></p>}</section>;
+  return <section className="home-exams" aria-labelledby="recent-title"><div className="home-section-top"><div><h2 id="recent-title">Son Eklenen Sınavlar</h2></div><SketchLink className="text-link" href="/cevap-anahtarlari">Tüm cevap anahtarları →</SketchLink></div><div className="book-showcase home-books" tabIndex={0} role="region" aria-label="Son eklenen sınavlar, yatay kaydırılabilir">{items.map(item => <Link prefetch={false} href={answerKeyPath(item)} key={item.id} aria-label={`${item.publisher.name} · ${item.grade}. sınıf · ${item.examName} · Cevap anahtarına git`} className="showcase-book"><ExamCover item={item}/><span>{item.publisher.name} · {item.grade}. Sınıf</span><strong title={item.examName}>{displayExamName(item.examName,{publisherName:item.publisher.name,grade:item.grade})}</strong><em>Cevap anahtarına git <UiIcon name="arrow"/></em></Link>)}</div>{!items.length && <p className="home-empty">{keys ? "Henüz yayımlanmış sınav bulunmuyor." : "Sınav vitrini şu anda yüklenemedi. Cevap anahtarları kütüphanesinden tekrar deneyebilirsin."} <Link prefetch={false} href="/cevap-anahtarlari">Kütüphaneyi aç <UiIcon name="arrow-right"/></Link></p>}</section>;
 }
 export default function Home() {
   return <main className="landing next-generation">
@@ -64,7 +65,7 @@ export default function Home() {
 
     <Suspense fallback={null}><StatisticsSection/></Suspense><CampusCallout/><OpticalStory/><StudentStory/><PrivacyStory/><InstitutionStory/><PdfToolsStory/>
 <Suspense fallback={<section className="home-exams" aria-busy="true"><p role="status">Son sınavlar yükleniyor…</p></section>}><RecentExams/></Suspense>
-    <details className="home-development"><summary>Açık uçlu değerlendirme · Geliştirme aşamasında</summary><p>Açık uçlu yanıtlar için değerlendirme üzerinde çalışıyoruz. Mevcut sınav araçlarına kurum panelinden ulaşabilirsiniz.</p></details>
+    <section className="home-development open-ended-preview"><div><h2>Açık uçlu değerlendirme</h2><p>Çözümü, gerekçeyi ve sonucu birlikte inceleyin.</p><strong>Geliştirme aşamasında</strong></div><OpenEndedPreview/></section>
     <Suspense fallback={null}><HomePublishers/></Suspense><Suspense fallback={<p>Rehberler yükleniyor…</p>}><BlogPreview/></Suspense>
     <section className="home-glossary-band"><UiIcon name="book"/><div><h2>Sınav terimlerini öğrenin</h2><p>Net, yüzdelik ve kazanım gibi kavramların anlamlarını örneklerle keşfedin.</p><div className="glossary-tags"><span>Net</span><span>Yüzdelik</span><span>Kazanım</span></div></div><SketchLink href="/sinav-sozlugu">Sözlüğü aç · {glossary.length} kavram →</SketchLink></section><HomeHelp/><SiteFooter home/>
   </main>;

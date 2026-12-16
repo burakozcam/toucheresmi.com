@@ -3395,7 +3395,7 @@
     "file": "apps/web/app/panel/countdown-management.tsx",
     "tag": "input",
     "type": "checkbox",
-    "label": "Tarih ve saat MEB kaynağından doğrulandı",
+    "label": "Tarih ve saat resmî kaynaktan doğrulandı",
     "options": [],
     "accept": "",
     "required": false,

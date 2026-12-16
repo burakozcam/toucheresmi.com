@@ -1,6 +1,6 @@
 import {API_URL} from './api';
 // In-flight deduplication only. Shared API disk cache owns publication invalidation.
-const paths=new Set(['/api/lgs-countdown','/api/home-statistics','/api/store/status','/api/publisher-pages?withLogo=true','/api/answer-keys?limit=10&page=1']);
+const paths=new Set(['/api/lgs-countdown','/api/yks-countdown','/api/home-statistics','/api/store/status','/api/publisher-pages?withLogo=true','/api/answer-keys?limit=10&page=1']);
 const entries=new Map<string,{expires:number;pending:Promise<unknown>}>();
 export async function homePublic<T>(path:string):Promise<T|null>{
  if(!paths.has(path))throw Error('Unsupported public homepage resource');

@@ -1,0 +1,35 @@
+'use client';
+import {useEffect,useRef,type RefObject} from 'react';
+import stars from '../lib/sky-fixed-stars.json';
+const blocked='a,button,input,textarea,select,label,form,dialog,summary,[role=button],[role=dialog],.landing-header,.hero-search,.hero-report-stage,.hero-report-static,.hero-countdowns,.hero-countdown,.exam-countdowns,.lgs-countdown,.k-mascot,.christmas-visitor,.christmas-scene,.auth-header,.auth-footer,.student-panel-v158,.assistant-workspace-v186,.hero-shortcuts,.login-card,.auth-card,[data-sky-no-effect]';
+/** A transient overlay; the original star DOM, transforms and animation clocks remain untouched. */
+export default function SkyInteraction({sky,route}:{sky:RefObject<HTMLDivElement|null>;route:string}){
+ const layer=useRef<HTMLDivElement>(null);
+ useEffect(()=>{const host=sky.current,overlay=layer.current;if(!host||!overlay)return;const media=matchMedia('(prefers-reduced-motion: reduce)'),mouse=matchMedia('(hover: hover) and (pointer: fine)');let down:{x:number;y:number;target:EventTarget|null}|null=null;let busy=false,timer:ReturnType<typeof setTimeout>|undefined;const animations:Animation[]=[],restore:(()=>void)[]=[];
+ const clear=()=>{clearTimeout(timer);animations.splice(0).forEach(a=>a.cancel());restore.splice(0).forEach(f=>f());overlay.replaceChildren();busy=false;delete overlay.dataset.active};
+ const start=(event:PointerEvent)=>{down=event.pointerType==='mouse'&&event.button===0&&!event.ctrlKey&&!event.metaKey&&!event.altKey?{x:event.clientX,y:event.clientY,target:event.target}:null};
+ const click=(event:PointerEvent)=>{
+  const origin=down;down=null;if(!origin||Math.hypot(origin.x-event.clientX,origin.y-event.clientY)>6||origin.target instanceof Element&&origin.target.closest(blocked))return;
+  if(event.pointerType!=='mouse'||event.button!==0||!event.isPrimary||event.defaultPrevented||busy||document.hidden||media.matches||!mouse.matches||host.dataset.visible!=='true'||host.dataset.transition==='true')return;
+  const target=event.target;if(!(target instanceof Element)||target.closest(blocked))return;
+  if(!target.matches(route==='/'?'.ks-home-hero,.hero-copy':'.login-page,.login-session-screen'))return;
+  const hero=document.querySelector('.ks-home-hero'),area=route==='/'?hero:route==='/login'?document.querySelector('.login-page,.login-session-screen'):null;
+  if(!area||!area.contains(target))return;const bounds=area.getBoundingClientRect(),x=event.clientX,y=event.clientY;if(x<bounds.left||x>bounds.right||y<Math.max(0,bounds.top)||y>bounds.bottom)return;
+  // Fail closed if masking/registered custom property animation is unsupported.
+  if(!('registerProperty' in CSS)||!CSS.supports('mask-composite','intersect'))return;
+  const fixed=host.querySelector<HTMLElement>('.login-fixed-stars');if(!fixed)return;const rect=fixed.getBoundingClientRect(),style=getComputedStyle(fixed),size=style.backgroundSize.split(' '),tileW=parseFloat(size[0]),tileH=size[1]==='auto'?tileW*1000/1440:parseFloat(size[1]);if(!tileW||!tileH)return;
+  type Nearby={x:number;y:number;r:number;opacity:number;distance:number;node?:HTMLElement};const nearby:Nearby[]=[];
+  const tileX=Math.floor((x-rect.left)/tileW),tileY=Math.floor((y-rect.top)/tileH);
+  for(let tx=tileX-1;tx<=tileX+1;tx++)for(let ty=tileY-1;ty<=tileY+1;ty++)for(const [sx,sy,r,opacity] of stars){const px=rect.left+tx*tileW+sx*tileW/1440,py=rect.top+ty*tileH+sy*tileH/1000,distance=Math.hypot(px-x,py-y);if(distance<=95&&px>=0&&py>=Math.max(0,bounds.top)&&py<=Math.min(innerHeight,bounds.bottom)&&px<=innerWidth)nearby.push({x:px,y:py,r:r*tileW/1440,opacity,distance})}
+  host.querySelectorAll<HTMLElement>('.login-twinkle-stars i').forEach(node=>{if(!node.getClientRects().length||getComputedStyle(node).display==='none')return;const r=node.getBoundingClientRect(),px=r.left+r.width/2,py=r.top+r.height/2,distance=Math.hypot(px-x,py-y);if(distance<=95&&py>=Math.max(0,bounds.top)&&py<=Math.min(innerHeight,bounds.bottom))nearby.push({x:px,y:py,r:r.width/2,opacity:1,distance,node})});
+  nearby.sort((a,b)=>a.distance-b.distance);const selected=nearby.slice(0,16);if(!selected.length)return;busy=true;overlay.dataset.active='true';overlay.dataset.count=String(selected.length);
+  const holes=selected.filter(s=>!s.node);if(holes.length){const previous={image:fixed.style.maskImage,composite:fixed.style.maskComposite};fixed.style.maskImage=holes.map(s=>`radial-gradient(circle ${Math.max(3,s.r+2)}px at ${s.x-rect.left}px ${s.y-rect.top}px,rgba(0,0,0,var(--sky-return)) 80%,#000 100%)`).join(',');fixed.style.maskComposite='intersect';animations.push(fixed.animate([{'--sky-return':1,offset:0},{'--sky-return':1,offset:.07},{'--sky-return':0,offset:.14},{'--sky-return':0,offset:.5},{'--sky-return':1,offset:1}] as Keyframe[],{duration:1800,fill:'both'}));restore.push(()=>{fixed.style.maskImage=previous.image;fixed.style.maskComposite=previous.composite})}
+  selected.forEach((s,index)=>{const strength=1-s.distance/95;
+   if(s.node)animations.push(s.node.animate([{filter:'opacity(1)',offset:0},{filter:'opacity(1)',offset:.07},{filter:'opacity(0)',offset:.14},{filter:'opacity(0)',offset:.5},{filter:'opacity(1)',offset:1}],{duration:1800}));
+   const flare=document.createElement('i');flare.className='sky-click-flare';flare.style.cssText=`left:${s.x}px;top:${s.y}px;width:${3+strength*4}px;height:${3+strength*4}px`;overlay.append(flare);animations.push(flare.animate([{opacity:0,transform:'translate(-50%,-50%) scale(.6)'},{opacity:.6+strength*.4,offset:.25},{opacity:0,transform:'translate(-50%,-50%) scale(1.8)'}],{duration:260,fill:'forwards'}));
+   for(let n=0;n<3;n++){const particle=document.createElement('i'),base=Math.atan2(s.y-y,s.x-x),angle=base+(n-1)*.42+(index%2?.1:-.1),distance=18+strength*38+n*5;particle.className='sky-click-dust';particle.style.cssText=`left:${s.x}px;top:${s.y}px;width:${1.3+strength*1.2}px;height:${1.3+strength*1.2}px`;overlay.append(particle);animations.push(particle.animate([{opacity:0,transform:'translate(-50%,-50%) scale(.6)'},{opacity:(.55+strength*.45)*Math.max(.6,s.opacity),offset:.14},{opacity:0,transform:`translate(${Math.cos(angle)*distance}px,${Math.sin(angle)*distance}px) scale(.25)`}],{duration:720,fill:'forwards',easing:'cubic-bezier(.15,.6,.3,1)'}))}
+  });timer=setTimeout(clear,1850);
+ };
+ const visibility=()=>{if(document.hidden)clear()};document.addEventListener('pointerdown',start,{passive:true});document.addEventListener('pointerup',click);document.addEventListener('visibilitychange',visibility);media.addEventListener('change',clear);window.addEventListener('resize',clear);window.addEventListener('scroll',clear,{passive:true});return()=>{clear();document.removeEventListener('pointerdown',start);document.removeEventListener('pointerup',click);document.removeEventListener('visibilitychange',visibility);media.removeEventListener('change',clear);window.removeEventListener('resize',clear);window.removeEventListener('scroll',clear)};
+ },[sky,route]);return <div ref={layer} className="sky-click-layer" aria-hidden="true"/>;
+}

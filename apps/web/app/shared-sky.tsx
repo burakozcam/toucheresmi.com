@@ -2,6 +2,7 @@
 import {createContext,useContext,useEffect,useLayoutEffect,useRef,useState,type ReactNode} from 'react';
 import {usePathname,useRouter} from 'next/navigation';
 import LoginSky from './login-sky';
+import SkyInteraction from './sky-interaction';
 const SkyStageContext=createContext<((id:string,active:boolean)=>void)|null>(null);
 export const useSkyStage=()=>useContext(SkyStageContext);
 /** One permanent copy of the original sky. Route content never owns its animation clock. */
@@ -17,5 +18,5 @@ export default function SharedSky({children}:{children:ReactNode}){
  useEffect(()=>{let timer:ReturnType<typeof setTimeout>|undefined;const intercept=(event:MouseEvent)=>{if(!home||event.defaultPrevented||event.button!==0||event.metaKey||event.ctrlKey||event.shiftKey||event.altKey)return;const anchor=(event.target as Element)?.closest<HTMLAnchorElement>('a[href]');if(!anchor||anchor.target&&anchor.target!=='_self')return;const url=new URL(anchor.href,location.href);if(url.origin!==location.origin||url.pathname!=='/login')return;event.preventDefault();if(timer)return;const el=root.current!;el.dataset.transition='true';el.dataset.visible='true';router.prefetch(url.pathname+url.search);timer=setTimeout(()=>router.push(url.pathname+url.search),0)};
  document.addEventListener('click',intercept,true);return()=>{clearTimeout(timer);document.removeEventListener('click',intercept,true)};
  },[home,router]);
- return <SkyStageContext.Provider value={stage}><div ref={root} className="shared-sky" data-visible={full||home} data-full={full}><LoginSky/></div>{children}</SkyStageContext.Provider>;
+ return <SkyStageContext.Provider value={stage}><div ref={root} className="shared-sky" data-visible={full||home} data-full={full}><LoginSky/><SkyInteraction sky={root} route={path}/></div>{children}</SkyStageContext.Provider>;
 }

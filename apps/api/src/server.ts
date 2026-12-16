@@ -1,3 +1,4 @@
+import {searchCatalog} from './catalog-search';
 import {publisherBulkRouter} from './publisher-bulk';
 import {validateScoringScope} from '../lib/scoring-selection';
 import {examMetadataRouter,assertExamGradeChange} from './exam-metadata';
@@ -1832,16 +1833,12 @@ app.get("/api/answer-keys", async (request, response, next) => {
       return;
     }
 
+    const ranked=search?await searchCatalog(prisma,{search,publisherId,grade,fileType,page,limit}):null;
     const where: Prisma.PublishedAnswerKeyWhereInput = {
       published: true,
       ...(publisherId ? { publisherId } : {}),
       ...(grade !== undefined ? { grade } : {}),
-      ...(search ? {
-        OR: [
-          { examName: { contains: search, mode: "insensitive" } },
-          { publisher: { name: { contains: search, mode: "insensitive" } } },
-        ],
-      } : {}),
+      ...(ranked?{id:{in:ranked.ids}}:{}),
       ...(fileType ? { files: { some: { category: fileType as AnswerKeyFileCategory } } } : {}),
     };
 
@@ -1858,13 +1855,14 @@ app.get("/api/answer-keys", async (request, response, next) => {
           },
         },
         orderBy: [{ publishedAt: "desc" },{id:'desc'}],
-        skip: (page - 1) * limit,
+        skip: ranked?0:(page - 1) * limit,
         take: limit,
       }),
-      prisma.publishedAnswerKey.count({ where }),
+      ranked?Promise.resolve(ranked.total):prisma.publishedAnswerKey.count({ where }),
     ]);
 
     const [metadata,covers]=await Promise.all([keyMetadata(prisma,items.map(i=>i.opticalKey?.id!).filter(Boolean)),coverPresence(prisma,items.map(i=>i.id))]);
+    if(ranked)items.sort((a,b)=>ranked.ids.indexOf(a.id)-ranked.ids.indexOf(b.id));
     const summaries=items.map(({opticalKey,...item})=>({
       ...item,...(publicKeySummary(metadata.get(opticalKey?.id!))??questionSummary((opticalKey as any)?.questions)),
       coverImage:covers.has(item.id) ? `/api/answer-keys/${item.id}/thumbnail` : null,
