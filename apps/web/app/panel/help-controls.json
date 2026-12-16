@@ -3408,7 +3408,7 @@
     "file": "apps/web/app/panel/countdown-management.tsx",
     "tag": "button",
     "type": "submit",
-    "label": "Sayaç ayarlarını kaydet",
+    "label": "Kaydet ve yayınla",
     "options": [],
     "accept": "",
     "required": false,

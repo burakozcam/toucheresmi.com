@@ -157,3 +157,5 @@ import './v186.test';
 import './v187.test';
 
 import "./v188.test";
+
+import "./v189.test";

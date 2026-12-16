@@ -12,11 +12,13 @@ export const countdownSchema=z.object({enabled:z.boolean(),date:z.string().regex
 });
 export type CountdownSettings=z.infer<typeof countdownSchema>;
 export const emptyCountdown:CountdownSettings={enabled:false,date:'',time:'09:30',source:'',official:false};
+// Used only when no settings file exists; an explicit disabled record always wins.
+export const initialCountdown:CountdownSettings={enabled:true,date:'2027-06-13',time:'09:30',source:'',official:false};
 /** Same private settings directory, optimistic revision and atomic rename pattern as home statistics. */
 export class CountdownStore{
  readonly file:string;
  constructor(root:string){this.file=path.join(path.dirname(new StatisticsStore(root).file),'lgs-countdown.json')}
- async read(){try{return z.object({revision:z.string(),data:countdownSchema}).parse(JSON.parse(await fs.readFile(this.file,'utf8')))}catch(e:any){return {revision:e.code==='ENOENT'?'empty':'invalid',data:{...emptyCountdown}}}}
+ async read(){try{return z.object({revision:z.string(),data:countdownSchema}).parse(JSON.parse(await fs.readFile(this.file,'utf8')))}catch(e:any){return {revision:e.code==='ENOENT'?'empty':'invalid',data:{...(e.code==='ENOENT'?initialCountdown:emptyCountdown)}}}}
  async write(input:unknown,revision:string){const data=countdownSchema.parse(input);await fs.mkdir(path.dirname(this.file),{recursive:true,mode:0o700});let lock;try{lock=await fs.open(this.file+'.lock','wx',0o600)}catch(e:any){if(e.code==='EEXIST')throw new SecurityError(409,'Ayar kaydı sürüyor; yenileyin.');throw e}const temp=this.file+'.'+crypto.randomUUID()+'.tmp';
  try{const old=await this.read();if(old.revision!==revision)throw new SecurityError(409,'Sayaç ayarı değişti; yeniden yükleyin.');const record={revision:crypto.randomUUID(),data},handle=await fs.open(temp,'wx',0o600);try{await handle.writeFile(JSON.stringify(record));await handle.sync()}finally{await handle.close()}await fs.rename(temp,this.file);return record}finally{await fs.rm(temp,{force:true});await lock.close();await fs.rm(this.file+'.lock',{force:true})}}
 }
