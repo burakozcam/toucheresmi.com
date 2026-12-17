@@ -1,0 +1,3 @@
+const database='postgresql://ks_v200_p4:isolated-v200-phase4-only@127.0.0.1:55493/ks_v200_p4';
+if(process.env.DATABASE_URL&&process.env.DATABASE_URL!==database)throw Error('Only isolated phase4 localhost database allowed.');
+Object.assign(process.env,{NODE_ENV:'test',DATABASE_URL:database,ALLOW_REMOTE_DATABASE:'false',JWT_SECRET:'v200-phase4-isolated-never-production-secret',TXT_STORAGE_KEY:'v200-phase4-isolated-source-archive-secret',MFA_ENCRYPTION_KEY:'e9'.repeat(32),WEB_ORIGIN:'http://127.0.0.1:3189',STORAGE_DIR:'/tmp/ks-v200-phase4-storage',RECAPTCHA_ENABLED:'false',TURNSTILE_ENABLED:'false',RATE_LIMIT_STORE:'memory',SMTP_HOST:'127.0.0.1',SMTP_PORT:'2526',SMTP_USER:'',SMTP_PASSWORD:'',SMTP_FROM:'test@example.invalid',CONTACT_EMAIL:'test@example.invalid'});

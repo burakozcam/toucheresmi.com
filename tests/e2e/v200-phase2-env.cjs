@@ -1,0 +1,3 @@
+const database='postgresql://ks_v200_p2:isolated-v200-phase2-only@127.0.0.1:55491/ks_v200_p2';
+if(process.env.DATABASE_URL&&process.env.DATABASE_URL!==database)throw Error('Only isolated YKS localhost database allowed.');
+Object.assign(process.env,{NODE_ENV:'test',DATABASE_URL:database,ALLOW_REMOTE_DATABASE:'false',JWT_SECRET:'v200-phase2-isolated-never-production-secret',TXT_STORAGE_KEY:'v200-phase2-isolated-source-archive-secret',MFA_ENCRYPTION_KEY:'e7'.repeat(32),WEB_ORIGIN:'http://127.0.0.1:3187',STORAGE_DIR:'/tmp/ks-v200-phase2-storage',RECAPTCHA_ENABLED:'false',TURNSTILE_ENABLED:'false',RATE_LIMIT_STORE:'memory',SMTP_HOST:'127.0.0.1',SMTP_PORT:'2526',SMTP_USER:'',SMTP_PASSWORD:'',SMTP_FROM:'test@example.invalid',CONTACT_EMAIL:'test@example.invalid'});

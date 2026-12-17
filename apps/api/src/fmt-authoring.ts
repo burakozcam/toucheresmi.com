@@ -1,3 +1,4 @@
+import {isYksOnlyLayout} from '../lib/yks-boundary';
 import {inspectFmtCoordinates,verificationSchema,checkFmtProof} from './fmt-verification';
 import { z } from "zod";
 import { analyzeFmt,fmtFieldKey,normalizeFmtLabel } from "./fmt-analyze";
@@ -45,6 +46,7 @@ export const authoredInput=z.object({
   source:sourceInput.nullable(),choices:z.record(z.string(),z.number().int().nonnegative()),confirmed:z.literal(true),verification:verificationSchema.optional(),
 });
 export function authoredMetadata(input:z.infer<typeof authoredInput>,userId?:string){
+  if(isYksOnlyLayout(input.layout))throw new Error('Optik 129 yalnız YKS / Lise içindir.');
   const original=input.source?decodeOptical(Buffer.from(input.source.bytes,"base64")):"";
   if(input.verification&&(!userId||!checkFmtProof(userId,original,input.layout,input.verification)))throw new Error("TXT test kanıtı bu şablonla eşleşmiyor. Testi yeniden çalıştırın.");
   const tested={testedWithTxt:!!input.verification,...(input.verification?{testedAt:new Date().toISOString(),testProof:input.verification.token}: {})};

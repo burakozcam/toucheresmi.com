@@ -10,7 +10,7 @@ export const publicCacheDirectory=path.resolve(env.STORAGE_DIR,'public-cache-v17
 const root=publicCacheDirectory,memory=new Map<string,Entry>();
 type Entry={generation:string;expires:number;staleUntil:number;status:number;type:string;body:string};
 const sleep=(ms:number)=>new Promise(r=>setTimeout(r,ms));
-const mutation=/^\/api\/(?:admin\/(?:answer-keys|bulk-exams|blog|publishers|publisher-logos|publisher-transfers|exam-schedule|exam-schedule-bulk|schedule-imports|store|campus)(?:\/|$)|optical\/keys(?:\/|$)|publishers(?:\/|$))/;
+const mutation=/^\/api\/(?:admin\/(?:high-school-answer-keys|answer-keys|bulk-exams|blog|publishers|publisher-logos|publisher-transfers|exam-schedule|exam-schedule-bulk|schedule-imports|store|campus)(?:\/|$)|optical\/keys(?:\/|$)|publishers(?:\/|$))/;
 export function publicCacheRoute(req:Pick<Request,'path'|'method'|'headers'|'query'>){
  if(!['GET','HEAD'].includes(req.method)||req.headers.authorization||req.headers.cookie)return null;
  if(!/^\/api\/(?:blog(?:\/[^/]+)?|answer-keys(?:\/[^/]+(?:\/thumbnail)?)?|publisher-pages(?:\/[^/]+(?:\/answer-keys)?)?|publishers\/[^/]+\/logo|exam-schedule(?:\/[^/]+)?|store\/status|campus\/status)$/.test(req.path))return null;

@@ -1,3 +1,4 @@
+import {answerKeyLevel} from '../../../lib/answer-key';
 import ExamPublisherLogo from "../../exam-publisher-logo";
 import {Illustration} from '../../experience';
 import BrandMark from "../../brand-mark";
@@ -20,7 +21,7 @@ type AnswerKeyDetails = {
   coverImage?:string|null;examDate?:string|null;
   booklets?:string[];
   id: string;
-  grade: number;
+  grade: number;educationLevel?:string;examType?:string|null;gradeLevels?:number[];
   examName: string;
   publishedAt: string;
   publisher: { id: string; name: string;logo?:{updatedAt:string}|null };
@@ -35,7 +36,7 @@ const getAnswerKey = cache(async (id: string): Promise<AnswerKeyDetails | null> 
 });
 
 function descriptionFor(item: AnswerKeyDetails) {
-  return `${item.publisher.name} ${item.grade}. sınıf ${item.examName} cevap anahtarını${item.booklets?.length?` (${item.booklets.join(', ')} kitapçıkları)`:''} ve mevcut kazanım dosyalarını görüntüleyip indirin.`;
+  return `${item.publisher.name} ${answerKeyLevel(item)} ${item.examName} cevap anahtarını${item.booklets?.length?` (${item.booklets.join(', ')} kitapçıkları)`:''} ve mevcut kazanım dosyalarını görüntüleyip indirin.`;
 }
 
 export async function generateMetadata({
@@ -83,7 +84,7 @@ export default async function AnswerKeyDetailPage({
   if (slug !== canonicalPath.slice(canonicalPath.lastIndexOf("/") + 1)) permanentRedirect(canonicalPath);
   let related: AnswerKeyDetails[] = [];
   try {
-    const response = await fetch(`${API_URL}/api/answer-keys?publisherId=${encodeURIComponent(item.publisher.id)}&grade=${item.grade}&limit=5`, { cache: "no-store", signal: AbortSignal.timeout(4000) });
+    const response = await fetch(`${API_URL}/api/answer-keys?publisherId=${encodeURIComponent(item.publisher.id)}&${item.educationLevel==='HIGH'?'educationLevel=HIGH':'grade='+item.grade}&limit=5`, { cache: "no-store", signal: AbortSignal.timeout(4000) });
     if (response.ok) { const data = await response.json(); if (Array.isArray(data.items)) related = data.items.filter((entry: AnswerKeyDetails) => entry.id !== item.id).slice(0, 4); }
   } catch { /* Keep downloads available when recommendations are unavailable. */ }
   const answerFile = item.files.find(file=>file.category==="ANSWER_KEY"&&file.generated)??item.files.find(file=>file.category==="ANSWER_KEY"&&/\.pdf$/i.test(file.originalFileName))??item.files.find(file=>file.category==="ANSWER_KEY");
@@ -99,7 +100,7 @@ export default async function AnswerKeyDetailPage({
     url: `${SITE_URL}${canonicalPath}`,
     image: `${SITE_URL}${canonicalPath}/opengraph-image`,
     isAccessibleForFree: true,
-    educationalLevel: `${item.grade}. Sınıf`,
+    educationalLevel: `${answerKeyLevel(item)}`,
     provider: { "@type": "Organization", name: item.publisher.name },
   };
 
@@ -118,8 +119,8 @@ export default async function AnswerKeyDetailPage({
       <article className="answer-detail">
         <p className="hero-tag">YAYIMLANMIŞ CEVAP ANAHTARI</p>
         {item.coverImage&&<img className="detail-cover" src={item.coverImage} alt={`${item.examName} kapağı`} width="225" height="300"/>}<div className="ks-route-intro"><div><h1>{answerKeyTitle(item)}</h1></div><ExamPublisherLogo publisher={item.publisher} fallback={<Illustration name="exam"/>}/></div>
-        <AnswerPdfOptions key={item.id} id={item.id} name={item.examName} booklets={item.booklets}/>
-        <dl className="answer-exam-facts"><div><dt>Yayınevi</dt><dd>{item.publisher.name}</dd></div><div><dt>Sınıf</dt><dd>{item.grade}. Sınıf</dd></div><div><dt>Sınav</dt><dd>{item.examName}</dd></div>{!!item.booklets?.length&&<div><dt>Kitapçık</dt><dd>{item.booklets.join(' / ')}</dd></div>}{item.examDate&&<div><dt>Sınav tarihi</dt><dd>{new Date(item.examDate).toLocaleDateString('tr-TR',{timeZone:'Europe/Istanbul'})}</dd></div>}</dl><p className="answer-detail-meta">Yayın tarihi: {new Intl.DateTimeFormat("tr-TR", { dateStyle: "long" }).format(new Date(item.publishedAt))}</p>
+        {item.educationLevel!=='HIGH'&&<AnswerPdfOptions key={item.id} id={item.id} name={item.examName} booklets={item.booklets}/>}
+        {item.educationLevel==='HIGH'&&<p><a className="button button-navy" href={`${API_URL}/api/high-school-answer-keys/${item.id}/excel`}>Cevap anahtarı ve kazanımları indir (Excel)</a></p>}<dl className="answer-exam-facts"><div><dt>Yayınevi</dt><dd>{item.publisher.name}</dd></div><div><dt>Sınıf</dt><dd>{answerKeyLevel(item)}</dd></div><div><dt>Sınav</dt><dd>{item.examName}</dd></div>{!!item.booklets?.length&&<div><dt>Kitapçık</dt><dd>{item.booklets.join(' / ')}</dd></div>}{item.examDate?<div><dt>Sınav tarihi</dt><dd>{new Date(item.examDate).toLocaleDateString('tr-TR',{timeZone:'Europe/Istanbul'})}</dd></div>:item.educationLevel==='HIGH'?<div><dt>Sınav tarihi</dt><dd>Belirtilmedi</dd></div>:null}</dl><p className="answer-detail-meta">Yayın tarihi: {new Intl.DateTimeFormat("tr-TR", { dateStyle: "long" }).format(new Date(item.publishedAt))}</p>
         <p className="answer-detail-description">{descriptionFor(item)}</p>
         <div className="download-actions">
           {answerFile && <a className="button button-navy" href={`${API_URL}/api/answer-key-files/${answerFile.id}`} target="_blank" rel="noreferrer">Cevap Anahtarını İndir</a>}
@@ -127,8 +128,8 @@ export default async function AnswerKeyDetailPage({
         </div>
       </article>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(structuredData).replace(/</g, "\\u003c") }} />
-      <section className="evaluation-promo"><div><h2>Cevaplarından bir karne oluştur.</h2><p>Excel şablonunu doldur, doğru ve yanlışlarını kontrol et; öğrenci ve şube sonuçlarını al.</p></div><Link className="button button-navy" href="/sinav-degerlendir">Sınav Değerlendir <UiIcon name="arrow-right"/></Link></section>
-      {related.length > 0 && <section className="related-exams"><div className="catalog-section-title"><h2>Aynı yayınevinden diğer denemeler</h2><Link href={`/cevap-anahtarlari?publisherId=${encodeURIComponent(item.publisher.id)}`}>Yayınevi kataloğu <UiIcon name="arrow-right"/></Link></div><div className="book-showcase">{related.map(exam => <Link className="showcase-book" href={answerKeyPath(exam)} key={exam.id}><ExamCover item={exam}/><strong>{exam.examName}</strong><span>{exam.grade}. Sınıf · {exam.publisher.name}</span></Link>)}</div></section>}
+      {item.educationLevel!=='HIGH'&&<section className="evaluation-promo"><div><h2>Cevaplarından bir karne oluştur.</h2><p>Excel şablonunu doldur, doğru ve yanlışlarını kontrol et; öğrenci ve şube sonuçlarını al.</p></div><Link className="button button-navy" href="/sinav-degerlendir">Sınav Değerlendir <UiIcon name="arrow-right"/></Link></section>}
+      {related.length > 0 && <section className="related-exams"><div className="catalog-section-title"><h2>Aynı yayınevinden diğer denemeler</h2><Link href={`/cevap-anahtarlari?publisherId=${encodeURIComponent(item.publisher.id)}`}>Yayınevi kataloğu <UiIcon name="arrow-right"/></Link></div><div className="book-showcase">{related.map(exam => <Link className="showcase-book" href={answerKeyPath(exam)} key={exam.id}><ExamCover item={exam}/><strong>{exam.examName}</strong><span>{answerKeyLevel(exam)} · {exam.publisher.name}</span></Link>)}</div></section>}
       <SiteFooter />
     </main>
   );

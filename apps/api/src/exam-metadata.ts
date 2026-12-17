@@ -6,7 +6,7 @@ import {prisma} from './db';
 import {SecurityError} from './security-errors';
 import {transferPublisher} from './publisher-transfer';
 const date=z.string().regex(/^\d{4}-\d{2}-\d{2}$/).refine(v=>!Number.isNaN(Date.parse(v))&&new Date(v).toISOString().slice(0,10)===v);
-export const examMetadataInput=z.object({examName:z.string().trim().min(2).max(180),publisherId:z.string().min(1).max(100),grade:z.number().int().min(1).max(12),examDate:date.nullable(),expectedUpdatedAt:z.string().datetime(),confirm:z.literal(true)}).strict();
+export const examMetadataInput=z.object({examName:z.string().trim().min(2).max(180),publisherId:z.string().min(1).max(100),grade:z.number().int().min(1).max(8),examDate:date.nullable(),expectedUpdatedAt:z.string().datetime(),confirm:z.literal(true)}).strict();
 export async function assertExamGradeChange(tx:any,keyId:string|undefined,before:number,after:number){
  if(before===after||!keyId)return;
  // Historical/archived results count too. Unknown snapshot grades cannot be assumed compatible.

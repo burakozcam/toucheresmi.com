@@ -4,14 +4,16 @@ export {normalizeCatalog,catalogTerms} from './catalog-terms';
 // Extension-free SQL normalization matches the client-independent token rules. All values are bound parameters.
 // Translate each Turkish letter before lower(), avoiding database locale dependence.
 const normalized=(column:Prisma.Sql)=>Prisma.sql`trim(regexp_replace(lower(translate(${column},'IİıÇĞÖŞÜçğöşü','iiiCGOSUcgosu')), '[^a-z0-9]+', ' ', 'g'))`;
-export async function searchCatalog(db:PrismaClient,input:{search:string;publisherId?:string;grade?:number;fileType?:string;page:number;limit:number}){
+export async function searchCatalog(db:PrismaClient,input:{search:string;publisherId?:string;grade?:number;fileType?:string;educationLevel?:'MIDDLE'|'HIGH';examType?:string;page:number;limit:number}){
  const inferred=/\b(1[0-2]|[1-9]) sinif\b/.exec(normalizeCatalog(input.search));
  if(inferred&&input.grade===undefined)input={...input,grade:Number(inferred[1])};
  const terms=catalogTerms(input.search),publisher=normalized(Prisma.sql`p.name`),exam=normalized(Prisma.sql`a."examName"`);
- const corpus=Prisma.sql`(' ' || ${publisher} || ' ' || ${exam} || ' ' || a.grade::text || ' ')`;
- const conditions:Prisma.Sql[]=[Prisma.sql`a.published = true`];
+ const corpus=Prisma.sql`(' ' || ${publisher} || ' ' || ${exam} || ' ' || a.grade::text || ' ' || array_to_string(a."gradeLevels",' ') || ' ' || coalesce(lower(a."examType"),'') || ' ' || CASE WHEN 13=ANY(a."gradeLevels") THEN 'mezun' ELSE '' END || ' ')`;
+ const conditions:Prisma.Sql[]=[Prisma.sql`a.published = true AND a."publishedAt" <= now() AND p.active = true`];
+ if(input.educationLevel)conditions.push(Prisma.sql`a."educationLevel"=${input.educationLevel}`);
+ if(input.examType)conditions.push(Prisma.sql`a."educationLevel"='HIGH' AND a."examType"=${input.examType}`);
  if(input.publisherId)conditions.push(Prisma.sql`a."publisherId"=${input.publisherId}`);
- if(input.grade!==undefined)conditions.push(Prisma.sql`a.grade=${input.grade}`);
+ if(input.grade!==undefined)conditions.push(Prisma.sql`(a.grade=${input.grade} OR ${input.grade}=ANY(a."gradeLevels"))`);
  if(input.fileType)conditions.push(Prisma.sql`EXISTS(SELECT 1 FROM "AnswerKeyFile" f WHERE f."answerKeyId"=a.id AND f.category::text=${input.fileType})`);
  if(!terms.length)conditions.push(Prisma.sql`false`);
  for(const token of terms)conditions.push(Prisma.sql`strpos(${corpus},${' '+token+' '})>0`);
@@ -26,10 +28,10 @@ export async function suggestCatalog(db:PrismaClient,search:string){
  const terms=catalogTerms(search);
  if(!terms.length||terms.join('').length<2)return [];
  const publisher=normalized(Prisma.sql`p.name`),exam=normalized(Prisma.sql`a."examName"`);
- const corpus=Prisma.sql`(' ' || ${publisher} || ' ' || ${exam} || ' ' || a.grade::text || ' ')`;
+ const corpus=Prisma.sql`(' ' || ${publisher} || ' ' || ${exam} || ' ' || a.grade::text || ' ' || array_to_string(a."gradeLevels",' ') || ' ' || coalesce(lower(a."examType"),'') || ' ' || CASE WHEN 13=ANY(a."gradeLevels") THEN 'mezun' ELSE '' END || ' ')`;
  const inferred=/\b(1[0-2]|[1-9]) sinif\b/.exec(normalizeCatalog(search));
- const conditions:Prisma.Sql[]=[Prisma.sql`a.published=true`];
- if(inferred)conditions.push(Prisma.sql`a.grade=${Number(inferred[1])}`);
+ const conditions:Prisma.Sql[]=[Prisma.sql`a.published=true AND a."publishedAt" <= now() AND p.active=true`];
+ if(inferred)conditions.push(Prisma.sql`(a.grade=${Number(inferred[1])} OR ${Number(inferred[1])}=ANY(a."gradeLevels"))`);
  terms.forEach((token,index)=>conditions.push(index===terms.length-1?Prisma.sql`strpos(${corpus},${' '+token})>0`:Prisma.sql`strpos(${corpus},${' '+token+' '})>0`));
- return db.$queryRaw<{id:string;examName:string;grade:number;publisherId:string;publisherName:string;logoVersion:Date|null}[]>(Prisma.sql`SELECT a.id,a."examName",a.grade,p.id AS "publisherId",p.name AS "publisherName",l."updatedAt" AS "logoVersion" FROM "PublishedAnswerKey" a JOIN "Publisher" p ON p.id=a."publisherId" LEFT JOIN "PublisherLogo" l ON l."publisherId"=p.id WHERE ${Prisma.join(conditions,' AND ')} ORDER BY a."publishedAt" DESC,a.id DESC LIMIT 8`);
+ return db.$queryRaw<{id:string;examName:string;grade:number;publisherId:string;publisherName:string;logoVersion:Date|null}[]>(Prisma.sql`SELECT a.id,a."examName",a.grade,a."educationLevel",a."examType",a."gradeLevels",p.id AS "publisherId",p.name AS "publisherName",l."updatedAt" AS "logoVersion" FROM "PublishedAnswerKey" a JOIN "Publisher" p ON p.id=a."publisherId" LEFT JOIN "PublisherLogo" l ON l."publisherId"=p.id WHERE ${Prisma.join(conditions,' AND ')} ORDER BY a."publishedAt" DESC,a.id DESC LIMIT 8`);
 }

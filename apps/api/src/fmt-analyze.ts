@@ -1,3 +1,5 @@
+import {isPalmeFmt} from '../lib/yks-boundary';
+import {isYksOnlyLayout} from '../lib/yks-boundary';
 import {verifiedFmtLayout} from "./verified-fmt";
 import type { OpticalLayout } from "./optical-core";
 import { inspectFmtCoordinates } from "./fmt-verification";
@@ -6,6 +8,7 @@ const fields:Record<string,string>={OG:"id",OGRENCI:"id",OGRENCINO:"id",OGRENCIN
 const courses:Record<string,string>={TURKCE:"TÜRKÇE",SOSYAL:"SOSYAL",SOSYALBILGILER:"SOSYAL",TARIH:"SOSYAL",INKILAPTARIHI:"SOSYAL",DINKULTURU:"DİN",DIN:"DİN",INGILIZCE:"İNGİLİZCE",MATEMATIK:"MATEMATİK",FEN:"FEN",FENBILIMLERI:"FEN",MAT:"MATEMATİK",ING:"İNGİLİZCE",SOSYALINK:"SOSYAL",DINKULT:"DİN"};
 export const fmtFieldKey=(label:string)=>fields[normalizeFmtLabel(label)];
 export function analyzeFmt(text:string){
+ if(isPalmeFmt(text))throw Error('Palme 8051 yalnız YKS / Lise FMT Merkezi içindir.');
  const lines=text.replace(/^\uFEFF/,"").split(/\r\n|\r|\n/).map((line,index)=>({line,sourceLine:index+1})).filter(row=>row.line.trim());
  const header=lines.shift()?.line.split("=")??[];
  if(header.length<6||!header.slice(0,3).every(v=>/^\d+$/.test(v)))throw new Error("FMT yapısı desteklenen koordinat sözdiziminde değil. Özgün FMT dosyasını kontrol edin; dosya adına göre alan üretilmedi.");
@@ -24,6 +27,7 @@ export function analyzeFmt(text:string){
   mappings.push({sourceLine,values:p[6],coordinates:`satır ${r1}–${r2}, sütun ${c1}–${c2} (${mode})`,sourceName:name,target,start:offset,length,status,reason:"TXT konumu FMT tanım sırasından önerildi; okuyucu çıktısı ile doğrulanmalıdır."});offset+=length;
  }
  layout.lineLength=offset-1;
+ if(isYksOnlyLayout(layout))throw Error('Optik 129 yalnız YKS / Lise FMT Merkezi içindir.');
  const verified=verifiedFmtLayout(text);
  if(verified){layout=structuredClone(verified);
  if(layout.lineLength===206){let pos=1;for(const m of mappings){m.start=pos;if(m.sourceName.toLowerCase()==="header")m.length=40;pos+=m.length;}}for(const m of mappings){

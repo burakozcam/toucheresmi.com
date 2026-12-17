@@ -1,3 +1,4 @@
+import {isYksOnlyLayout} from '../lib/yks-boundary';
 import {mubaLayout} from "./muba-layout";
 import { TXT_MAX_RECORDS, inspectTxt } from "./txt-limits";
 import {readerFamily,recordLayout} from "./optical-readers";
@@ -10,7 +11,7 @@ export function inferFmt(text:string,templates:FmtCandidate[]){
  try{inspectTxt(text);}catch{return {confidence:"failed",message:"FMT tahmini başarısız. Lütfen şablonu manuel seçin.",candidates:[]};}
  const sample=lines; // At most 5,000 records: inspect every record, including the final one.
  const groups=new Map<string,{id:string;name:string;aliases:string[];layout:OpticalLayout}>();
- for(const t of templates){const parsed=opticalLayoutSchema.safeParse(t.layout);if(!parsed.success)continue;const layout=parsed.data;
+ for(const t of templates){if(isYksOnlyLayout(t.layout))continue;const parsed=opticalLayoutSchema.safeParse(t.layout);if(!parsed.success)continue;const layout=parsed.data;
  const key=readerFamily(layout)?.id??JSON.stringify({width:layout.lineLength,
  fields:Object.entries(layout.fields).sort(([a],[b])=>a.localeCompare(b)).map(([name,f])=>[name,f!.start,f!.length]),
  lessons:[...layout.lessons].sort((a,b)=>a.start-b.start).map(l=>[l.name,l.start,l.length]),

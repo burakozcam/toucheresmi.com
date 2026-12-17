@@ -179,6 +179,9 @@ model Dealer {
 }
 
 model School {
+  yksStudents YksStudent[]
+  yksBatches YksBatch[]
+  yksFormats YksFormat[]
   logo SchoolLogo?
   contactEmail String?
   institutionFmts OpticalTemplate[]
@@ -506,6 +509,13 @@ model PublisherRequest {
 }
 
 model PublishedAnswerKey {
+  yksRevisions YksKeyRevision[]
+  educationLevel String @default("MIDDLE")
+  examType String?
+  gradeLevels Int[] @default([])
+  language String?
+  highSchoolQuestions Json?
+  highSchoolDigest String? @unique
   coverImage String? @db.Text
   examDate DateTime? @db.Date
   id              String   @id @default(cuid())
@@ -529,6 +539,7 @@ model PublishedAnswerKey {
   @@index([published, createdAt])
   @@index([published, publishedAt])
   @@index([publisherId, grade])
+  @@index([educationLevel, examType, published])
   pendingSince DateTime? @default(now())
 }
 
@@ -1334,4 +1345,112 @@ model CampusSettings {
   id String @id @default("main")
   open Boolean @default(false)
   updatedAt DateTime @updatedAt
+}
+
+// YKS records never reference OpticalKey, OpticalResult or legacy student portals.
+model YksKeyRevision {
+  id String @id @default(cuid())
+  publicationId String
+  fingerprint String
+  metadata Json
+  questions Json
+  createdAt DateTime @default(now())
+  publication PublishedAnswerKey @relation(fields:[publicationId],references:[id],onDelete:Restrict)
+  evaluations YksEvaluation[]
+  @@unique([publicationId,fingerprint])
+}
+model YksStudent {
+  id String @id @default(cuid())
+  schoolId String
+  matchToken String?
+  identityHash String?
+  name String
+  studentNo String
+  grade String
+  branch String
+  createdAt DateTime @default(now())
+  school School @relation(fields:[schoolId],references:[id],onDelete:Restrict)
+  @@unique([schoolId,matchToken])
+  @@index([schoolId,studentNo])
+  @@index([schoolId,identityHash])
+}
+model YksBatch {
+  id String @id @default(cuid())
+  schoolId String
+  publicationId String
+  sourceChecksum String
+  sourceCanonicalHash String
+  sourcePath String
+  sourceSize Int
+  createdById String
+  deletedAt DateTime?
+  deletedById String?
+  createdAt DateTime @default(now())
+  school School @relation(fields:[schoolId],references:[id],onDelete:Restrict)
+  evaluations YksEvaluation[]
+  @@unique([schoolId,publicationId,sourceCanonicalHash])
+  @@index([schoolId,createdAt])
+}
+model YksEvaluation {
+  id String @id @default(cuid())
+  batchId String
+  keyRevisionId String
+  revision Int
+  contextHash String
+  formatVersion String
+  rules Json
+  snapshot Json
+  createdById String
+  createdAt DateTime @default(now())
+  batch YksBatch @relation(fields:[batchId],references:[id],onDelete:Restrict)
+  keyRevision YksKeyRevision @relation(fields:[keyRevisionId],references:[id],onDelete:Restrict)
+  scoringProfileRevisionId String?
+  scoringProfileRevision YksScoreProfileRevision? @relation(fields:[scoringProfileRevisionId],references:[id],onDelete:Restrict)
+  formatRevisionId String?
+  formatRevision YksFormatRevision? @relation(fields:[formatRevisionId],references:[id],onDelete:Restrict)
+  linkedTytEvaluationId String?
+  linkedTytEvaluation YksEvaluation? @relation("YksCombinedScores",fields:[linkedTytEvaluationId],references:[id],onDelete:Restrict)
+  dependentEvaluations YksEvaluation[] @relation("YksCombinedScores")
+  @@unique([batchId,revision])
+}
+
+model YksScoreProfile {
+  id String @id @default(cuid())
+  currentRevision Int
+  createdById String
+  createdAt DateTime @default(now())
+  revisions YksScoreProfileRevision[]
+}
+model YksScoreProfileRevision {
+  id String @id @default(cuid())
+  profileId String
+  revision Int
+  spec Json
+  createdById String
+  createdAt DateTime @default(now())
+  profile YksScoreProfile @relation(fields:[profileId],references:[id],onDelete:Restrict)
+  evaluations YksEvaluation[]
+  @@unique([profileId,revision])
+}
+
+model YksFormat {
+  id String @id @default(cuid())
+  schoolId String?
+  school School? @relation(fields:[schoolId],references:[id],onDelete:Restrict)
+  currentRevision Int
+  createdById String
+  createdAt DateTime @default(now())
+  revisions YksFormatRevision[]
+  @@index([schoolId])
+}
+model YksFormatRevision {
+  id String @id @default(cuid())
+  formatId String
+  revision Int
+  spec Json
+  createdById String
+  createdAt DateTime @default(now())
+  format YksFormat @relation(fields:[formatId],references:[id],onDelete:Restrict)
+  evaluations YksEvaluation[]
+  @@unique([formatId,revision])
 }

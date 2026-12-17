@@ -1,3 +1,4 @@
+import {highSchoolSummary} from '../lib/high-school-key';
 import {keyMetadata,coverPresence,publicKeySummary} from './optical-metadata';
 import express from 'express';
 import {z} from 'zod';
@@ -28,12 +29,12 @@ publisherPagesRouter.get('/api/publisher-pages/:slug/answer-keys',wrap(async(req
  const page=z.coerce.number().int().min(1).max(100000).default(1).parse(req.query.page),limit=12;
  const publisher=await prisma.publisher.findFirst({where:{publicSlug:slug,active:true},select:{id:true,name:true,logo:{select:{updatedAt:true}}}});
  if(!publisher){res.status(404).json({error:'Yayınevi bulunamadı.'});return;}
- const where={publisherId:publisher.id,published:true,OR:[{opticalKey:{isNot:null}},{files:{some:{category:'ANSWER_KEY' as const}}}]};
+ const where={publisherId:publisher.id,published:true,publishedAt:{lte:new Date()},OR:[{educationLevel:'HIGH'},{opticalKey:{isNot:null}},{files:{some:{category:'ANSWER_KEY' as const}}}]};
  const [rows,total]=await Promise.all([
   prisma.publishedAnswerKey.findMany({where,orderBy:[{publishedAt:'desc'},{id:'desc'}],skip:(page-1)*limit,take:limit,
-   select:{id:true,examName:true,grade:true,publishedAt:true,updatedAt:true,opticalKey:{select:{id:true}}}}),
+   select:{id:true,examName:true,grade:true,educationLevel:true,examType:true,gradeLevels:true,highSchoolQuestions:true,publishedAt:true,updatedAt:true,opticalKey:{select:{id:true}}}}),
   prisma.publishedAnswerKey.count({where})
  ]);
  const [metadata,covers]=await Promise.all([keyMetadata(prisma,rows.map(r=>r.opticalKey?.id!).filter(Boolean)),coverPresence(prisma,rows.map(r=>r.id))]);
- res.json({items:rows.map(({opticalKey,...row})=>({...row,publisher:{id:publisher.id,name:publisherDisplayName(publisher.name),logo:publisher.logo},coverImage:covers.has(row.id)?`/api/answer-keys/${row.id}/thumbnail`:null,...(publicKeySummary(metadata.get(opticalKey?.id!))??questionSummary((opticalKey as any)?.questions))})),page,total,totalPages:Math.max(1,Math.ceil(total/limit))});
+ res.json({items:rows.map(({opticalKey,highSchoolQuestions,...row})=>({...row,publisher:{id:publisher.id,name:publisherDisplayName(publisher.name),logo:publisher.logo},coverImage:covers.has(row.id)?`/api/answer-keys/${row.id}/thumbnail`:null,...(row.educationLevel==='HIGH'?highSchoolSummary(highSchoolQuestions as any):publicKeySummary(metadata.get(opticalKey?.id!))??questionSummary((opticalKey as any)?.questions))})),page,total,totalPages:Math.max(1,Math.ceil(total/limit))});
 }));

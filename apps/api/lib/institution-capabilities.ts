@@ -17,6 +17,23 @@ export function institutionRequest(method:string,path:string,query:Record<string
  if(path==='/api/tools/authorize'&&method==='GET')return ['tools'];
  if(path==='/api/schools'&&method==='GET')return [];
  if(/^\/api\/schools\/[^/]+\/logo$/.test(path)&&method==='GET')return [];
+ if(path.startsWith('/api/yks/')){
+  const route=path.slice('/api/yks'.length);
+  if(method==='GET'){
+   if(route==='/score-profiles')return ['evaluate'];
+   if(route==='/results/rows')return ['viewResults'];
+   if(route==='/results/rows/export')return ['viewResults','excel'];
+   if(['/exams'].includes(route))return ['evaluate'];
+   if(route.startsWith('/formats'))return ['fmt'];
+   if(route==='/students')return ['students','viewResults'];
+   if(/^\/results\/[^/]+\/source$/.test(route))return null;
+   if(route==='/results'||/^\/results\/[^/]+$/.test(route))return ['viewResults'];
+  }
+  if(method==='POST'&&['/formats','/formats/import','/formats/preview'].includes(route)||method==='PUT'&&/^\/formats\/[^/]+$/.test(route))return ['fmt'];
+  if(method==='POST'&&['/preview','/suggestions'].includes(route))return ['readTxt','fmt','evaluate'];
+  if(method==='POST'&&route==='/evaluate')return ['readTxt','fmt','evaluate','saveResults'];
+  return null;
+ }
  const p=path.replace(/^\/api\/optical/,'');if(p===path)return null;
  if(method==='GET'){
   if(['/publishers','/evaluation-exams','/keys','/evaluation-catalog','/evaluation-catalog/index'].includes(p)||p.startsWith('/evaluation-catalog/'))return ['evaluate'];
@@ -38,6 +55,6 @@ export function institutionRequest(method:string,path:string,query:Record<string
  return null;
 }
 export function institutionSectionAllowed(section:string,overrides:unknown){
- const keys:Partial<Record<string,InstitutionCapability[]>>={welcome:[],account:[],calendar:[],exam:['readTxt','fmt','evaluate'],results:['viewResults'],'pdf-tools':['tools']};
+ const keys:Partial<Record<string,InstitutionCapability[]>>={welcome:[],account:[],calendar:[],exam:['readTxt','fmt','evaluate'],results:['viewResults'],'pdf-tools':['tools'],'yks-exam':['readTxt','fmt','evaluate'],'yks-results':['viewResults'],'yks-fmt':['fmt']};
  return institutionAllowed(overrides,keys[section]??null);
 }

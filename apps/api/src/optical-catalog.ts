@@ -6,6 +6,7 @@ import { Prisma } from "@prisma/client";
 import { opticalQuestionsSchema, type OpticalQuestion } from "./optical-core";
 
 export const evaluationPublicationWhere: Prisma.PublishedAnswerKeyWhereInput = {
+  educationLevel:'MIDDLE',
   showInEvaluation:true,
   files: { some: { category: "ANSWER_KEY" } },
 };

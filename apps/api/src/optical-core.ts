@@ -1,3 +1,4 @@
+import {isYksOnlyLayout} from '../lib/yks-boundary';
 import {mubaLayout} from "./muba-layout";
 import shared7108 from '../lib/layout-7108.json';
 import {generalMiddleProfile} from "../lib/score-profile-selection";
@@ -71,6 +72,7 @@ export function decodeOptical(buffer: Uint8Array, encoding: "auto" | "utf-8" | "
 
 /** Canonical A-question order; no identity numbers are returned or stored. */
 export function parseOptical(txt: string, inputLayout: OpticalLayout, inputQuestions: OpticalQuestion[], school: string, options:{institutionId?:string;expectedGrade?:number;missingBooklet?:"A"|"B"|"C"|"D";allowMismatch?:boolean;mergeSessions?:boolean;hashIdentity?:(v:string)=>string;encryptIdentity?:(v:string)=>string}={}): OpticalData {
+  if(isYksOnlyLayout(inputLayout))throw Error('YKS Optik 129 ortaokul motorunda değerlendirilemez.');
   inspectTxt(txt);
   const parsedQuestions = opticalQuestionsSchema.parse(inputQuestions);
   const questions=generalMiddleProfile(parsedQuestions,options.expectedGrade??0);

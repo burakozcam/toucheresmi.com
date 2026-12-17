@@ -7,7 +7,7 @@ import ExamCover from "../exam-cover";
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { API_URL } from "../../lib/api";
-import { answerKeyPath } from "../../lib/answer-key";
+import { answerKeyPath,answerKeyLevel } from "../../lib/answer-key";
 import SiteFooter from "../site-footer";
 import ContactForm from "../contact-form";
 import ThemeToggle from "../theme-toggle";
@@ -19,7 +19,7 @@ export type AnswerKeyRecord = {
   questionCount?:number; lessonCount?:number; booklets?:string[];
   coverImage?:string|null;examDate?:string|null;
   publisherId: string;
-  grade: number;
+  grade: number;educationLevel?:string;examType?:string|null;gradeLevels?:number[];
   examName: string;
   published: boolean;
   publishedAt: string;
@@ -29,9 +29,11 @@ export type AnswerKeyRecord = {
 
 type AnswerKeyPage = { items?: AnswerKeyRecord[]; totalPages?: number; error?: string };
 
-type Props = { initialItems: AnswerKeyRecord[]; initialPublishers: Publisher[]; initialPublishersLoaded: boolean; initialPages: number; initialError: string; filters: { page: number; publisherId: string; grade: string; search: string } };
-function catalogQuery({page,publisherId,grade,search}:Props["filters"]){
+type Props = { initialItems: AnswerKeyRecord[]; initialPublishers: Publisher[]; initialPublishersLoaded: boolean; initialPages: number; initialError: string; filters: { page: number; publisherId: string; grade: string; search: string;educationLevel?:string;examType?:string } };
+function catalogQuery({page,publisherId,grade,search,educationLevel,examType}:Props["filters"]){
   const query=new URLSearchParams({limit:"30",page:String(page)});
+  if(educationLevel)query.set("educationLevel",educationLevel);
+  if(examType)query.set("examType",examType);
   if(publisherId)query.set("publisherId",publisherId);
   if(grade)query.set("grade",grade);
   if(search.trim())query.set("search",search.trim());
@@ -42,6 +44,7 @@ export default function PublicAnswerKeysPage({ initialItems, initialPublishers, 
   const [items, setItems] = useState<AnswerKeyRecord[]>(initialItems);
   const [publisherId, setPublisherId] = useState(filters.publisherId);
   const [grade, setGrade] = useState(filters.grade);
+  const [educationLevel,setEducationLevel]=useState(filters.educationLevel??''),[examType,setExamType]=useState(filters.examType??'');
   const [search, setSearch] = useState(filters.search);
   const [loading, setLoading] = useState(false);
   const [page, setPage] = useState(filters.page);
@@ -73,11 +76,11 @@ export default function PublicAnswerKeysPage({ initialItems, initialPublishers, 
 
   useEffect(() => {
     const controller = new AbortController();
-    const query = new URLSearchParams(catalogQuery({page,publisherId,grade,search}));
+    const query = new URLSearchParams(catalogQuery({page,publisherId,grade,search,educationLevel,examType}));
     const publicQuery = new URLSearchParams(query);
     publicQuery.delete("limit");
     if (page === 1) publicQuery.delete("page");
-    window.dispatchEvent(new CustomEvent("ks-catalog-filters",{detail:{publisherId,grade}}));
+    window.dispatchEvent(new CustomEvent("ks-catalog-filters",{detail:{publisherId,grade,educationLevel,examType}}));
     window.history.replaceState(null, "", `/cevap-anahtarlari${publicQuery.size ? `?${publicQuery}` : ""}`);
     if(displayedQuery.current===query.toString()){
       setLoading(false);
@@ -113,7 +116,7 @@ export default function PublicAnswerKeysPage({ initialItems, initialPublishers, 
       window.clearTimeout(timer);
       controller.abort();
     };
-  }, [grade, page, publisherId, search]);
+  }, [grade, page, publisherId, search,educationLevel,examType]);
 
   useEffect(()=>{const read=(event?:Event)=>{const value=event instanceof CustomEvent?event.detail:document.querySelector<HTMLInputElement>('[data-catalog-search]')?.value;if(typeof value==='string'){setSearch(value.slice(0,200));if(event)setPage(1);}};read();window.addEventListener('ks-catalog-search',read);return()=>window.removeEventListener('ks-catalog-search',read);},[]);
 
@@ -123,17 +126,18 @@ export default function PublicAnswerKeysPage({ initialItems, initialPublishers, 
   }
 
   return <div className="public-catalog-results">
-<section className="answer-filter-panel" aria-label="Cevap anahtarı filtreleri"><label>Yayınevi<select aria-label="Yayınevi" value={publisherId} onChange={e=>updateFilter(()=>setPublisherId(e.target.value))}><option value="">Tümü</option>{publishers.map(p=><option key={p.id} value={p.id}>{p.name}</option>)}</select></label><label>Sınıf<select aria-label="Sınıf" value={grade} onChange={e=>updateFilter(()=>setGrade(e.target.value))}><option value="">Tümü</option>{Array.from({length:12},(_,i)=><option key={i} value={i+1}>{i+1}. Sınıf</option>)}</select></label></section>
+<section className="answer-filter-panel" aria-label="Cevap anahtarı filtreleri"><label>Kademe<select aria-label="Kademe" value={educationLevel} onChange={e=>updateFilter(()=>{setEducationLevel(e.target.value);setGrade('');setExamType('')})}><option value="">Tümü</option><option value="MIDDLE">LGS / Ortaokul</option><option value="HIGH">YKS / Lise</option></select></label>{educationLevel!=='MIDDLE'&&<label>Sınav türü<select aria-label="Sınav türü" value={examType} onChange={e=>updateFilter(()=>{setExamType(e.target.value);if(e.target.value)setEducationLevel('HIGH')})}><option value="">Tümü</option>{['LISE_GENEL','TYT','AYT','YDT'].map(t=><option key={t} value={t}>{t==='LISE_GENEL'?'Lise genel':t}</option>)}</select></label>}<label>Yayınevi<select aria-label="Yayınevi" value={publisherId} onChange={e=>updateFilter(()=>setPublisherId(e.target.value))}><option value="">Tümü</option>{publishers.map(p=><option key={p.id} value={p.id}>{p.name}</option>)}</select></label><label>Sınıf<select aria-label="Sınıf" value={grade} onChange={e=>updateFilter(()=>setGrade(e.target.value))}><option value="">Tümü</option>{Array.from({length:educationLevel==='MIDDLE'?8:13},(_,i)=>i+1).filter(n=>educationLevel!=='HIGH'||n>=9).map(n=><option key={n} value={n}>{n===13?'Mezun':n+'. Sınıf'}</option>)}</select></label></section>
 <section><div className="catalog-section-title"><h2>{publisherId ? `${publishers.find(p=>p.id===publisherId)?.name ?? "Yayınevi"} sınavları` : "Tüm Cevap Anahtarları"}</h2><span aria-live="polite">{loading?'Aranıyor…':`${items.length} sınav · ${page}/${totalPages}`}</span></div>{loadError&&<p className="notice error" role="alert">{loadError}</p>}{!loading&&!loadError&&!items.length&&<p>Bu filtrelere uygun sınav bulunamadı.</p>}<div className="exam-rows" aria-busy={loading}>{items.map(item=>{
  const href=answerKeyPath(item);
  return <article className="exam-row" key={item.id}>
    <Link prefetch={false} className="exam-row-link" href={href} onClick={()=>rememberCatalog(href)}>
      <ExamCover item={item}/>
-     <div className="exam-row-copy"><small>{item.publisher.name} · {item.grade}. Sınıf</small><h3>{displayExamName(item.examName,{publisherName:item.publisher.name,grade:item.grade})}</h3>
+     <div className="exam-row-copy"><small>{item.publisher.name} · {answerKeyLevel(item)}</small><h3>{displayExamName(item.examName,{publisherName:item.publisher.name,grade:item.grade})}</h3>
        <div className="exam-tags">{!!item.questionCount&&<span>{item.questionCount} Soru</span>}{!!item.lessonCount&&<span>{item.lessonCount} Ders</span>}{!!item.booklets?.length&&<span>{item.booklets.join("/")} {item.booklets.length===1?"Kitapçığı":"Kitapçıkları"}</span>}</div>
      </div>
-     <time dateTime={item.examDate??item.publishedAt}>{item.examDate?"Sınav":"Yayın"} · {new Date(item.examDate??item.publishedAt).toLocaleDateString("tr-TR",{timeZone:"Europe/Istanbul"})}</time>
+     {item.educationLevel==='HIGH'&&!item.examDate?<span className="exam-date-unknown">Sınav tarihi belirtilmedi</span>:<time dateTime={item.examDate??item.publishedAt}>{item.examDate?"Sınav":"Yayın"} · {new Date(item.examDate??item.publishedAt).toLocaleDateString("tr-TR",{timeZone:"Europe/Istanbul"})}</time>}
    </Link>
+   {item.educationLevel==='HIGH'&&<div className="exam-row-files"><a href={`${API_URL}/api/high-school-answer-keys/${item.id}/excel`}>Cevap anahtarı ve kazanımları indir</a></div>}
    {item.files.length>0&&<div className="exam-row-files">{(["ANSWER_KEY","LEARNING_OUTCOMES"] as const).map(category=>{
      const file=item.files.find(entry=>entry.category===category);
      return file&&<a key={category} href={`${API_URL}/api/answer-key-files/${file.id}`} target="_blank" rel="noreferrer">{category==="ANSWER_KEY"?"Cevap anahtarını indir":"Kazanımları indir"}</a>;

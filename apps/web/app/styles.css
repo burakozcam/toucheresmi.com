@@ -2100,3 +2100,12 @@ a:focus-visible,button:focus-visible,summary:focus-visible,[tabindex="0"]:focus-
 @media(max-width:700px){.panel-footer-brand{gap:8px;max-width:100%}.panel-footer-brand .brand{font-size:15px;gap:6px}.panel-footer-brand .brand-mark{width:32px;height:32px}.panel-footer-brand .turkish-flag{width:24px;height:16px}}
 
 .password-strength{display:grid;gap:6px;margin-top:9px;color:var(--muted);font-size:12px;line-height:1.5}.password-strength-track{display:block;height:4px;border-radius:4px;background:var(--line);overflow:hidden}.password-strength-track i{display:block;height:100%;width:30%;background:#b42318}.password-strength[data-level="1"] .password-strength-track i{width:65%;background:#ac6a00}.password-strength[data-level="2"] .password-strength-track i{width:100%;background:#16844c}
+
+/* Scoped YKS answer-key editor: wide question tables scroll inside their fieldset. */
+.high-school-keys fieldset{min-width:0;max-width:100%}
+.high-school-keys .table-scroll{max-width:100%;overflow:auto}
+.high-school-keys .table-scroll input,.high-school-keys .table-scroll select{max-width:100%}
+
+/* YKS tables retain their own horizontal scroll and readable management text. */
+.yks-workspace .member-table :is(th,td){font-size:13px}
+.yks-workspace .member-table .button{font-size:12px;white-space:normal;min-width:90px}

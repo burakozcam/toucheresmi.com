@@ -163,3 +163,9 @@ import "./v189.test";
 import "./v190.test";
 
 import "./v191.test";
+
+import "./v200.test";
+
+import "./yks-v200.test";
+import "./yks-scoring-v200.test";
+import "./yks-ayt-v200.test";

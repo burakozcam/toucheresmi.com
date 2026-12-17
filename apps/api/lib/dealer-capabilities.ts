@@ -1,5 +1,6 @@
 export const pdfToolIds=['edit','scan','merge','cutter','split','pdf-image','image-pdf','image-image','excel-pdf','pdf-excel','split-text','text-edit','image-crop','image-resize','image-blur','audio-cutter','optical-txt'] as const;
 export const capabilityGroups=[
+ {name:'YKS / Lise',color:'purple',items:[['menu:yks-exam','TYT değerlendir'],['menu:yks-results','TYT sonuçları'],['menu:yks-reevaluate','TYT tekrar değerlendir'],['menu:yks-edit','TYT verilerini düzenle'],['menu:yks-delete','TYT veri silme'],['menu:yks-fmt','YKS FMT merkezi']]},
  {name:'Sınavlar',color:'purple',items:[['menu:exam','Sınav değerlendir'],['menu:reevaluate','Tekrar değerlendir'],['menu:fmt-upload','FMT yönetimi'],['menu:txt-converter','FMT dönüştürücü']]},
  {name:'Öğrenci Sonuçları',color:'blue',items:[['menu:results','Görüntüle'],['menu:result-editor','Düzenle'],['results.publish','Yayımla'],['results.download','İndir'],['menu:data-delete','Veri silme'],['menu:students','Öğrenci / veli hesapları'],['menu:student-codes','Öğrenci erişim kodları']]},
  {name:'Kurumlar',color:'teal',items:[['menu:school-add','Kurumları görüntüle'],['schools.edit','Kurumları düzenle']]},
@@ -17,6 +18,7 @@ export function capabilityAllowed(overrides:unknown,key:string){
 /** Applied in requireAuth on every protected request, after current account/session checks. */
 export function requestCapabilities(method:string,path:string):string[]{
  const p=path.split('?')[0],read=method==='GET';
+ if(p.startsWith('/api/yks/')){if(p.includes('/score-profiles')&&method!=='GET')return ['menu:yks-scoring'];if(p.includes('/rows/export'))return ['menu:yks-results','menu:results','results.download'];const area=p.includes('/formats')?'fmt':p.includes('/deletion')?'delete':(p.includes('re-evaluate')||p.includes('re-score'))?'reevaluate':p.includes('/results')||p.includes('/students')?'results':'exam';return area==='fmt'?['menu:fmt-upload','menu:yks-fmt']:area==='delete'?['menu:data-delete','menu:yks-delete']:area==='reevaluate'?['menu:reevaluate','menu:yks-reevaluate']:area==='results'?['menu:results','menu:yks-results']:['menu:exam','menu:yks-exam'];}
  if(p.startsWith('/api/document-catalog'))return ['menu:answer-keys'];
  if(/^\/api\/optical\/(result|exam-analysis|deletion)/.test(p))return [p.includes('re-evaluate')?'menu:reevaluate':p.includes('/edit')?'menu:result-editor':/delete|restore|deletion/.test(p)?'menu:data-delete':'menu:results',...(p.includes('/export')?['results.download']:[]),...(p.includes('/publication')?['results.publish']:[])];
  if(/^\/api\/optical\/(preview|evaluate|suggest-exams|infer-fmt|evaluation-)/.test(p))return ['menu:exam'];

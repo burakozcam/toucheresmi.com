@@ -1,0 +1,3 @@
+const database='postgresql://ks_v200_p3:isolated-v200-phase3-only@127.0.0.1:55492/ks_v200_p3';
+if(process.env.DATABASE_URL&&process.env.DATABASE_URL!==database)throw Error('Only isolated phase3 localhost database allowed.');
+Object.assign(process.env,{NODE_ENV:'test',DATABASE_URL:database,ALLOW_REMOTE_DATABASE:'false',JWT_SECRET:'v200-phase3-isolated-never-production-secret',TXT_STORAGE_KEY:'v200-phase3-isolated-source-archive-secret',MFA_ENCRYPTION_KEY:'e8'.repeat(32),WEB_ORIGIN:'http://127.0.0.1:3188',STORAGE_DIR:'/tmp/ks-v200-phase3-storage',RECAPTCHA_ENABLED:'false',TURNSTILE_ENABLED:'false',RATE_LIMIT_STORE:'memory',SMTP_HOST:'127.0.0.1',SMTP_PORT:'2526',SMTP_USER:'',SMTP_PASSWORD:'',SMTP_FROM:'test@example.invalid',CONTACT_EMAIL:'test@example.invalid'});

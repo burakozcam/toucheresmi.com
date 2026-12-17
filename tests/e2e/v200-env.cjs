@@ -1,0 +1,4 @@
+// Hard guard: never use the project's configured datasource or a remote service.
+const database='postgresql://ks_v200:isolated-v200-only@127.0.0.1:55490/ks_v200';
+if(process.env.DATABASE_URL&&process.env.DATABASE_URL!==database)throw Error('Only the disposable v200 localhost database is permitted.');
+Object.assign(process.env,{NODE_ENV:'test',DATABASE_URL:database,ALLOW_REMOTE_DATABASE:'false',JWT_SECRET:'v200-isolated-test-secret-at-least-32-characters',MFA_ENCRYPTION_KEY:'e8'.repeat(32),TXT_STORAGE_KEY:'v200-isolated-storage-secret-at-least-32-characters',STORAGE_DIR:'/tmp/ks-v200-storage',WEB_ORIGIN:'http://127.0.0.1:3186',RECAPTCHA_ENABLED:'false',TURNSTILE_ENABLED:'false',RATE_LIMIT_STORE:'memory',SMTP_HOST:'127.0.0.1',SMTP_PORT:'2526',SMTP_USER:'',SMTP_PASSWORD:'',SMTP_FROM:'test@example.invalid',CONTACT_EMAIL:'test@example.invalid'});

@@ -1,0 +1,2319 @@
+{
+  "description": "17 reordered source response rows; all personal header values replaced. Independent Python expected metrics.",
+  "rows": [
+    "              12 00000000000BOGR AYT 01          BCEBA C    ACCDBBCE     CDBEACEADCEDDABBBAEEEAB DECABBBADCDCEDEB ACECECCEAADCBBC                                                                                      12",
+    "              MZ 00000000000AOGR AYT 02                                                                                                DDAAB A  EDE   E  BADDBD  B DCDDC BDACBD   C BBBA    DBAACCDA  DBEBBACAEEDCEACED22",
+    "              MZ 00000000000BOGR AYT 03                                                                                                 A        A      DA          A          B                BBEBB   C BAC DE CDE EC22",
+    "                 00000000000BOGR AYT 04           EEBEDCE   ACADBBCE  D BCBCEABEADCEDBACE                                               E    D   A     DDAA         A                                                  32",
+    "              MZ 00000000000BOGR AYT 05                                                                                                DA ABBDDB ACBB CDDAABBACCEDEAAAB D  D BDCD E B DECDAAB D D EBBAACC EDAEDBACACEEE22",
+    "                 00000000000AOGR AYT 06                                                                                                ADDDC      E      A                D C  E BAEACBC     B                  E      22",
+    "                 00000000000BOGR AYT 07                                                                                                  C B    D  B A D AD         AA        DEB    D  A  A     E BAEC        B EB  C 22",
+    "              MZ 00000000000AOGR AYT 08                                                                                                D AA  AC CD  A E   BDE  BD      CABD C DEE CDA A  CBECBA CC E  DBEBDC ACDCDBACED22",
+    "                 00000000000BOGR AYT 09          DEEC BC CB ACADDBCE     CBAEABEADC CBC C                                               D        B     AEAE         A                                                  32",
+    "              MZ 00000000000BOGR AYT 10                                                                                                 E   B            AA   EDCD  E CED DC BDD DBDBEBBCEAAA   DEEBBAACCBEADBDCACAEDEC22",
+    "                 00000000000AOGR AYT 11                                                                                                ADDEB             A       B        D       CE CAB E   B            A EC        B22",
+    "                 00000000000AOGR AYT 12          ECD BCE     D   D      ABEADCCBBEA A B DBCDEDBADDEEDCDCECABA D   CEED C    BEA D                                                                                      12",
+    "                 00000000000BOGR AYT 13           BB D  D D AECDBBCA     ABBEABEADC  BA B                                              DE  A     BC    B A C      E                                                    32",
+    "                 00000000000AOGR AYT 14                                                                                                DDAA  A CAD  ACE   A      B             EDECEABADD   BBD  C    D   D CA        B22",
+    "                 00000000000BOGR AYT 15                                                                                                  A             DDAA         A          CE E B   C                      C C     22",
+    "                 00000000000AOGR AYT 16                                                                                                DDADB ACBDC  E E  DB  B B A  C B        E BCEBCAD A E BAACCDC  DBE BAC          22",
+    "                 00000000000AOGR AYT 17                                                                                                  AB         E A    D        A           B  EABAC  E  E   C    D   D D   D  B   22"
+  ],
+  "expected": [
+    {
+      "line": 1,
+      "total": {
+        "capacity": 160,
+        "correct": 51,
+        "wrong": 17,
+        "blank": 92,
+        "cancelled": 0,
+        "net": 46.75
+      },
+      "tests": {
+        "Edebiyat-Sosyal Bilimler 1": {
+          "capacity": 40,
+          "correct": 25,
+          "wrong": 5,
+          "blank": 10,
+          "cancelled": 0,
+          "net": 23.75
+        },
+        "Sosyal Bilimler 2": {
+          "capacity": 40,
+          "correct": 26,
+          "wrong": 12,
+          "blank": 2,
+          "cancelled": 0,
+          "net": 23.0
+        },
+        "Matematik": {
+          "capacity": 40,
+          "correct": 0,
+          "wrong": 0,
+          "blank": 40,
+          "cancelled": 0,
+          "net": 0.0
+        },
+        "Fen Bilimleri": {
+          "capacity": 40,
+          "correct": 0,
+          "wrong": 0,
+          "blank": 40,
+          "cancelled": 0,
+          "net": 0.0
+        }
+      },
+      "lessons": {
+        "Türk Dili ve Edebiyatı": {
+          "capacity": 24,
+          "correct": 13,
+          "wrong": 1,
+          "blank": 10,
+          "cancelled": 0,
+          "net": 12.75
+        },
+        "Tarih-1": {
+          "capacity": 10,
+          "correct": 8,
+          "wrong": 2,
+          "blank": 0,
+          "cancelled": 0,
+          "net": 7.5
+        },
+        "Coğrafya-1": {
+          "capacity": 6,
+          "correct": 4,
+          "wrong": 2,
+          "blank": 0,
+          "cancelled": 0,
+          "net": 3.5
+        },
+        "Tarih-2": {
+          "capacity": 11,
+          "correct": 8,
+          "wrong": 2,
+          "blank": 1,
+          "cancelled": 0,
+          "net": 7.5
+        },
+        "Coğrafya-2": {
+          "capacity": 11,
+          "correct": 8,
+          "wrong": 3,
+          "blank": 0,
+          "cancelled": 0,
+          "net": 7.25
+        },
+        "Felsefe Grubu": {
+          "capacity": 12,
+          "correct": 6,
+          "wrong": 5,
+          "blank": 1,
+          "cancelled": 0,
+          "net": 4.75
+        },
+        "Din Kültürü": {
+          "capacity": 6,
+          "correct": 4,
+          "wrong": 2,
+          "blank": 0,
+          "cancelled": 0,
+          "net": 3.5
+        },
+        "Matematik": {
+          "capacity": 40,
+          "correct": 0,
+          "wrong": 0,
+          "blank": 40,
+          "cancelled": 0,
+          "net": 0.0
+        },
+        "Fizik": {
+          "capacity": 14,
+          "correct": 0,
+          "wrong": 0,
+          "blank": 14,
+          "cancelled": 0,
+          "net": 0.0
+        },
+        "Kimya": {
+          "capacity": 13,
+          "correct": 0,
+          "wrong": 0,
+          "blank": 13,
+          "cancelled": 0,
+          "net": 0.0
+        },
+        "Biyoloji": {
+          "capacity": 13,
+          "correct": 0,
+          "wrong": 0,
+          "blank": 13,
+          "cancelled": 0,
+          "net": 0.0
+        }
+      }
+    },
+    {
+      "line": 2,
+      "total": {
+        "capacity": 160,
+        "correct": 46,
+        "wrong": 12,
+        "blank": 102,
+        "cancelled": 0,
+        "net": 43.0
+      },
+      "tests": {
+        "Edebiyat-Sosyal Bilimler 1": {
+          "capacity": 40,
+          "correct": 0,
+          "wrong": 0,
+          "blank": 40,
+          "cancelled": 0,
+          "net": 0.0
+        },
+        "Sosyal Bilimler 2": {
+          "capacity": 40,
+          "correct": 0,
+          "wrong": 0,
+          "blank": 40,
+          "cancelled": 0,
+          "net": 0.0
+        },
+        "Matematik": {
+          "capacity": 40,
+          "correct": 25,
+          "wrong": 3,
+          "blank": 12,
+          "cancelled": 0,
+          "net": 24.25
+        },
+        "Fen Bilimleri": {
+          "capacity": 40,
+          "correct": 21,
+          "wrong": 9,
+          "blank": 10,
+          "cancelled": 0,
+          "net": 18.75
+        }
+      },
+      "lessons": {
+        "Türk Dili ve Edebiyatı": {
+          "capacity": 24,
+          "correct": 0,
+          "wrong": 0,
+          "blank": 24,
+          "cancelled": 0,
+          "net": 0.0
+        },
+        "Tarih-1": {
+          "capacity": 10,
+          "correct": 0,
+          "wrong": 0,
+          "blank": 10,
+          "cancelled": 0,
+          "net": 0.0
+        },
+        "Coğrafya-1": {
+          "capacity": 6,
+          "correct": 0,
+          "wrong": 0,
+          "blank": 6,
+          "cancelled": 0,
+          "net": 0.0
+        },
+        "Tarih-2": {
+          "capacity": 11,
+          "correct": 0,
+          "wrong": 0,
+          "blank": 11,
+          "cancelled": 0,
+          "net": 0.0
+        },
+        "Coğrafya-2": {
+          "capacity": 11,
+          "correct": 0,
+          "wrong": 0,
+          "blank": 11,
+          "cancelled": 0,
+          "net": 0.0
+        },
+        "Felsefe Grubu": {
+          "capacity": 12,
+          "correct": 0,
+          "wrong": 0,
+          "blank": 12,
+          "cancelled": 0,
+          "net": 0.0
+        },
+        "Din Kültürü": {
+          "capacity": 6,
+          "correct": 0,
+          "wrong": 0,
+          "blank": 6,
+          "cancelled": 0,
+          "net": 0.0
+        },
+        "Matematik": {
+          "capacity": 40,
+          "correct": 25,
+          "wrong": 3,
+          "blank": 12,
+          "cancelled": 0,
+          "net": 24.25
+        },
+        "Fizik": {
+          "capacity": 14,
+          "correct": 2,
+          "wrong": 4,
+          "blank": 8,
+          "cancelled": 0,
+          "net": 1.0
+        },
+        "Kimya": {
+          "capacity": 13,
+          "correct": 10,
+          "wrong": 1,
+          "blank": 2,
+          "cancelled": 0,
+          "net": 9.75
+        },
+        "Biyoloji": {
+          "capacity": 13,
+          "correct": 9,
+          "wrong": 4,
+          "blank": 0,
+          "cancelled": 0,
+          "net": 8.0
+        }
+      }
+    },
+    {
+      "line": 3,
+      "total": {
+        "capacity": 160,
+        "correct": 16,
+        "wrong": 6,
+        "blank": 138,
+        "cancelled": 0,
+        "net": 14.5
+      },
+      "tests": {
+        "Edebiyat-Sosyal Bilimler 1": {
+          "capacity": 40,
+          "correct": 0,
+          "wrong": 0,
+          "blank": 40,
+          "cancelled": 0,
+          "net": 0.0
+        },
+        "Sosyal Bilimler 2": {
+          "capacity": 40,
+          "correct": 0,
+          "wrong": 0,
+          "blank": 40,
+          "cancelled": 0,
+          "net": 0.0
+        },
+        "Matematik": {
+          "capacity": 40,
+          "correct": 4,
+          "wrong": 1,
+          "blank": 35,
+          "cancelled": 0,
+          "net": 3.75
+        },
+        "Fen Bilimleri": {
+          "capacity": 40,
+          "correct": 12,
+          "wrong": 5,
+          "blank": 23,
+          "cancelled": 0,
+          "net": 10.75
+        }
+      },
+      "lessons": {
+        "Türk Dili ve Edebiyatı": {
+          "capacity": 24,
+          "correct": 0,
+          "wrong": 0,
+          "blank": 24,
+          "cancelled": 0,
+          "net": 0.0
+        },
+        "Tarih-1": {
+          "capacity": 10,
+          "correct": 0,
+          "wrong": 0,
+          "blank": 10,
+          "cancelled": 0,
+          "net": 0.0
+        },
+        "Coğrafya-1": {
+          "capacity": 6,
+          "correct": 0,
+          "wrong": 0,
+          "blank": 6,
+          "cancelled": 0,
+          "net": 0.0
+        },
+        "Tarih-2": {
+          "capacity": 11,
+          "correct": 0,
+          "wrong": 0,
+          "blank": 11,
+          "cancelled": 0,
+          "net": 0.0
+        },
+        "Coğrafya-2": {
+          "capacity": 11,
+          "correct": 0,
+          "wrong": 0,
+          "blank": 11,
+          "cancelled": 0,
+          "net": 0.0
+        },
+        "Felsefe Grubu": {
+          "capacity": 12,
+          "correct": 0,
+          "wrong": 0,
+          "blank": 12,
+          "cancelled": 0,
+          "net": 0.0
+        },
+        "Din Kültürü": {
+          "capacity": 6,
+          "correct": 0,
+          "wrong": 0,
+          "blank": 6,
+          "cancelled": 0,
+          "net": 0.0
+        },
+        "Matematik": {
+          "capacity": 40,
+          "correct": 4,
+          "wrong": 1,
+          "blank": 35,
+          "cancelled": 0,
+          "net": 3.75
+        },
+        "Fizik": {
+          "capacity": 14,
+          "correct": 0,
+          "wrong": 1,
+          "blank": 13,
+          "cancelled": 0,
+          "net": -0.25
+        },
+        "Kimya": {
+          "capacity": 13,
+          "correct": 5,
+          "wrong": 1,
+          "blank": 7,
+          "cancelled": 0,
+          "net": 4.75
+        },
+        "Biyoloji": {
+          "capacity": 13,
+          "correct": 7,
+          "wrong": 3,
+          "blank": 3,
+          "cancelled": 0,
+          "net": 6.25
+        }
+      }
+    },
+    {
+      "line": 4,
+      "total": {
+        "capacity": 160,
+        "correct": 32,
+        "wrong": 9,
+        "blank": 119,
+        "cancelled": 0,
+        "net": 29.75
+      },
+      "tests": {
+        "Edebiyat-Sosyal Bilimler 1": {
+          "capacity": 40,
+          "correct": 24,
+          "wrong": 9,
+          "blank": 7,
+          "cancelled": 0,
+          "net": 21.75
+        },
+        "Sosyal Bilimler 2": {
+          "capacity": 40,
+          "correct": 0,
+          "wrong": 0,
+          "blank": 40,
+          "cancelled": 0,
+          "net": 0.0
+        },
+        "Matematik": {
+          "capacity": 40,
+          "correct": 8,
+          "wrong": 0,
+          "blank": 32,
+          "cancelled": 0,
+          "net": 8.0
+        },
+        "Fen Bilimleri": {
+          "capacity": 40,
+          "correct": 0,
+          "wrong": 0,
+          "blank": 40,
+          "cancelled": 0,
+          "net": 0.0
+        }
+      },
+      "lessons": {
+        "Türk Dili ve Edebiyatı": {
+          "capacity": 24,
+          "correct": 11,
+          "wrong": 6,
+          "blank": 7,
+          "cancelled": 0,
+          "net": 9.5
+        },
+        "Tarih-1": {
+          "capacity": 10,
+          "correct": 9,
+          "wrong": 1,
+          "blank": 0,
+          "cancelled": 0,
+          "net": 8.75
+        },
+        "Coğrafya-1": {
+          "capacity": 6,
+          "correct": 4,
+          "wrong": 2,
+          "blank": 0,
+          "cancelled": 0,
+          "net": 3.5
+        },
+        "Tarih-2": {
+          "capacity": 11,
+          "correct": 0,
+          "wrong": 0,
+          "blank": 11,
+          "cancelled": 0,
+          "net": 0.0
+        },
+        "Coğrafya-2": {
+          "capacity": 11,
+          "correct": 0,
+          "wrong": 0,
+          "blank": 11,
+          "cancelled": 0,
+          "net": 0.0
+        },
+        "Felsefe Grubu": {
+          "capacity": 12,
+          "correct": 0,
+          "wrong": 0,
+          "blank": 12,
+          "cancelled": 0,
+          "net": 0.0
+        },
+        "Din Kültürü": {
+          "capacity": 6,
+          "correct": 0,
+          "wrong": 0,
+          "blank": 6,
+          "cancelled": 0,
+          "net": 0.0
+        },
+        "Matematik": {
+          "capacity": 40,
+          "correct": 8,
+          "wrong": 0,
+          "blank": 32,
+          "cancelled": 0,
+          "net": 8.0
+        },
+        "Fizik": {
+          "capacity": 14,
+          "correct": 0,
+          "wrong": 0,
+          "blank": 14,
+          "cancelled": 0,
+          "net": 0.0
+        },
+        "Kimya": {
+          "capacity": 13,
+          "correct": 0,
+          "wrong": 0,
+          "blank": 13,
+          "cancelled": 0,
+          "net": 0.0
+        },
+        "Biyoloji": {
+          "capacity": 13,
+          "correct": 0,
+          "wrong": 0,
+          "blank": 13,
+          "cancelled": 0,
+          "net": 0.0
+        }
+      }
+    },
+    {
+      "line": 5,
+      "total": {
+        "capacity": 160,
+        "correct": 51,
+        "wrong": 15,
+        "blank": 94,
+        "cancelled": 0,
+        "net": 47.25
+      },
+      "tests": {
+        "Edebiyat-Sosyal Bilimler 1": {
+          "capacity": 40,
+          "correct": 0,
+          "wrong": 0,
+          "blank": 40,
+          "cancelled": 0,
+          "net": 0.0
+        },
+        "Sosyal Bilimler 2": {
+          "capacity": 40,
+          "correct": 0,
+          "wrong": 0,
+          "blank": 40,
+          "cancelled": 0,
+          "net": 0.0
+        },
+        "Matematik": {
+          "capacity": 40,
+          "correct": 29,
+          "wrong": 4,
+          "blank": 7,
+          "cancelled": 0,
+          "net": 28.0
+        },
+        "Fen Bilimleri": {
+          "capacity": 40,
+          "correct": 22,
+          "wrong": 11,
+          "blank": 7,
+          "cancelled": 0,
+          "net": 19.25
+        }
+      },
+      "lessons": {
+        "Türk Dili ve Edebiyatı": {
+          "capacity": 24,
+          "correct": 0,
+          "wrong": 0,
+          "blank": 24,
+          "cancelled": 0,
+          "net": 0.0
+        },
+        "Tarih-1": {
+          "capacity": 10,
+          "correct": 0,
+          "wrong": 0,
+          "blank": 10,
+          "cancelled": 0,
+          "net": 0.0
+        },
+        "Coğrafya-1": {
+          "capacity": 6,
+          "correct": 0,
+          "wrong": 0,
+          "blank": 6,
+          "cancelled": 0,
+          "net": 0.0
+        },
+        "Tarih-2": {
+          "capacity": 11,
+          "correct": 0,
+          "wrong": 0,
+          "blank": 11,
+          "cancelled": 0,
+          "net": 0.0
+        },
+        "Coğrafya-2": {
+          "capacity": 11,
+          "correct": 0,
+          "wrong": 0,
+          "blank": 11,
+          "cancelled": 0,
+          "net": 0.0
+        },
+        "Felsefe Grubu": {
+          "capacity": 12,
+          "correct": 0,
+          "wrong": 0,
+          "blank": 12,
+          "cancelled": 0,
+          "net": 0.0
+        },
+        "Din Kültürü": {
+          "capacity": 6,
+          "correct": 0,
+          "wrong": 0,
+          "blank": 6,
+          "cancelled": 0,
+          "net": 0.0
+        },
+        "Matematik": {
+          "capacity": 40,
+          "correct": 29,
+          "wrong": 4,
+          "blank": 7,
+          "cancelled": 0,
+          "net": 28.0
+        },
+        "Fizik": {
+          "capacity": 14,
+          "correct": 6,
+          "wrong": 5,
+          "blank": 3,
+          "cancelled": 0,
+          "net": 4.75
+        },
+        "Kimya": {
+          "capacity": 13,
+          "correct": 9,
+          "wrong": 0,
+          "blank": 4,
+          "cancelled": 0,
+          "net": 9.0
+        },
+        "Biyoloji": {
+          "capacity": 13,
+          "correct": 7,
+          "wrong": 6,
+          "blank": 0,
+          "cancelled": 0,
+          "net": 5.5
+        }
+      }
+    },
+    {
+      "line": 6,
+      "total": {
+        "capacity": 160,
+        "correct": 11,
+        "wrong": 8,
+        "blank": 141,
+        "cancelled": 0,
+        "net": 9.0
+      },
+      "tests": {
+        "Edebiyat-Sosyal Bilimler 1": {
+          "capacity": 40,
+          "correct": 0,
+          "wrong": 0,
+          "blank": 40,
+          "cancelled": 0,
+          "net": 0.0
+        },
+        "Sosyal Bilimler 2": {
+          "capacity": 40,
+          "correct": 0,
+          "wrong": 0,
+          "blank": 40,
+          "cancelled": 0,
+          "net": 0.0
+        },
+        "Matematik": {
+          "capacity": 40,
+          "correct": 4,
+          "wrong": 5,
+          "blank": 31,
+          "cancelled": 0,
+          "net": 2.75
+        },
+        "Fen Bilimleri": {
+          "capacity": 40,
+          "correct": 7,
+          "wrong": 3,
+          "blank": 30,
+          "cancelled": 0,
+          "net": 6.25
+        }
+      },
+      "lessons": {
+        "Türk Dili ve Edebiyatı": {
+          "capacity": 24,
+          "correct": 0,
+          "wrong": 0,
+          "blank": 24,
+          "cancelled": 0,
+          "net": 0.0
+        },
+        "Tarih-1": {
+          "capacity": 10,
+          "correct": 0,
+          "wrong": 0,
+          "blank": 10,
+          "cancelled": 0,
+          "net": 0.0
+        },
+        "Coğrafya-1": {
+          "capacity": 6,
+          "correct": 0,
+          "wrong": 0,
+          "blank": 6,
+          "cancelled": 0,
+          "net": 0.0
+        },
+        "Tarih-2": {
+          "capacity": 11,
+          "correct": 0,
+          "wrong": 0,
+          "blank": 11,
+          "cancelled": 0,
+          "net": 0.0
+        },
+        "Coğrafya-2": {
+          "capacity": 11,
+          "correct": 0,
+          "wrong": 0,
+          "blank": 11,
+          "cancelled": 0,
+          "net": 0.0
+        },
+        "Felsefe Grubu": {
+          "capacity": 12,
+          "correct": 0,
+          "wrong": 0,
+          "blank": 12,
+          "cancelled": 0,
+          "net": 0.0
+        },
+        "Din Kültürü": {
+          "capacity": 6,
+          "correct": 0,
+          "wrong": 0,
+          "blank": 6,
+          "cancelled": 0,
+          "net": 0.0
+        },
+        "Matematik": {
+          "capacity": 40,
+          "correct": 4,
+          "wrong": 5,
+          "blank": 31,
+          "cancelled": 0,
+          "net": 2.75
+        },
+        "Fizik": {
+          "capacity": 14,
+          "correct": 5,
+          "wrong": 3,
+          "blank": 6,
+          "cancelled": 0,
+          "net": 4.25
+        },
+        "Kimya": {
+          "capacity": 13,
+          "correct": 1,
+          "wrong": 0,
+          "blank": 12,
+          "cancelled": 0,
+          "net": 1.0
+        },
+        "Biyoloji": {
+          "capacity": 13,
+          "correct": 1,
+          "wrong": 0,
+          "blank": 12,
+          "cancelled": 0,
+          "net": 1.0
+        }
+      }
+    },
+    {
+      "line": 7,
+      "total": {
+        "capacity": 160,
+        "correct": 11,
+        "wrong": 14,
+        "blank": 135,
+        "cancelled": 0,
+        "net": 7.5
+      },
+      "tests": {
+        "Edebiyat-Sosyal Bilimler 1": {
+          "capacity": 40,
+          "correct": 0,
+          "wrong": 0,
+          "blank": 40,
+          "cancelled": 0,
+          "net": 0.0
+        },
+        "Sosyal Bilimler 2": {
+          "capacity": 40,
+          "correct": 0,
+          "wrong": 0,
+          "blank": 40,
+          "cancelled": 0,
+          "net": 0.0
+        },
+        "Matematik": {
+          "capacity": 40,
+          "correct": 8,
+          "wrong": 3,
+          "blank": 29,
+          "cancelled": 0,
+          "net": 7.25
+        },
+        "Fen Bilimleri": {
+          "capacity": 40,
+          "correct": 3,
+          "wrong": 11,
+          "blank": 26,
+          "cancelled": 0,
+          "net": 0.25
+        }
+      },
+      "lessons": {
+        "Türk Dili ve Edebiyatı": {
+          "capacity": 24,
+          "correct": 0,
+          "wrong": 0,
+          "blank": 24,
+          "cancelled": 0,
+          "net": 0.0
+        },
+        "Tarih-1": {
+          "capacity": 10,
+          "correct": 0,
+          "wrong": 0,
+          "blank": 10,
+          "cancelled": 0,
+          "net": 0.0
+        },
+        "Coğrafya-1": {
+          "capacity": 6,
+          "correct": 0,
+          "wrong": 0,
+          "blank": 6,
+          "cancelled": 0,
+          "net": 0.0
+        },
+        "Tarih-2": {
+          "capacity": 11,
+          "correct": 0,
+          "wrong": 0,
+          "blank": 11,
+          "cancelled": 0,
+          "net": 0.0
+        },
+        "Coğrafya-2": {
+          "capacity": 11,
+          "correct": 0,
+          "wrong": 0,
+          "blank": 11,
+          "cancelled": 0,
+          "net": 0.0
+        },
+        "Felsefe Grubu": {
+          "capacity": 12,
+          "correct": 0,
+          "wrong": 0,
+          "blank": 12,
+          "cancelled": 0,
+          "net": 0.0
+        },
+        "Din Kültürü": {
+          "capacity": 6,
+          "correct": 0,
+          "wrong": 0,
+          "blank": 6,
+          "cancelled": 0,
+          "net": 0.0
+        },
+        "Matematik": {
+          "capacity": 40,
+          "correct": 8,
+          "wrong": 3,
+          "blank": 29,
+          "cancelled": 0,
+          "net": 7.25
+        },
+        "Fizik": {
+          "capacity": 14,
+          "correct": 1,
+          "wrong": 4,
+          "blank": 9,
+          "cancelled": 0,
+          "net": 0.0
+        },
+        "Kimya": {
+          "capacity": 13,
+          "correct": 1,
+          "wrong": 4,
+          "blank": 8,
+          "cancelled": 0,
+          "net": 0.0
+        },
+        "Biyoloji": {
+          "capacity": 13,
+          "correct": 1,
+          "wrong": 3,
+          "blank": 9,
+          "cancelled": 0,
+          "net": 0.25
+        }
+      }
+    },
+    {
+      "line": 8,
+      "total": {
+        "capacity": 160,
+        "correct": 40,
+        "wrong": 11,
+        "blank": 109,
+        "cancelled": 0,
+        "net": 37.25
+      },
+      "tests": {
+        "Edebiyat-Sosyal Bilimler 1": {
+          "capacity": 40,
+          "correct": 0,
+          "wrong": 0,
+          "blank": 40,
+          "cancelled": 0,
+          "net": 0.0
+        },
+        "Sosyal Bilimler 2": {
+          "capacity": 40,
+          "correct": 0,
+          "wrong": 0,
+          "blank": 40,
+          "cancelled": 0,
+          "net": 0.0
+        },
+        "Matematik": {
+          "capacity": 40,
+          "correct": 16,
+          "wrong": 4,
+          "blank": 20,
+          "cancelled": 0,
+          "net": 15.0
+        },
+        "Fen Bilimleri": {
+          "capacity": 40,
+          "correct": 24,
+          "wrong": 7,
+          "blank": 9,
+          "cancelled": 0,
+          "net": 22.25
+        }
+      },
+      "lessons": {
+        "Türk Dili ve Edebiyatı": {
+          "capacity": 24,
+          "correct": 0,
+          "wrong": 0,
+          "blank": 24,
+          "cancelled": 0,
+          "net": 0.0
+        },
+        "Tarih-1": {
+          "capacity": 10,
+          "correct": 0,
+          "wrong": 0,
+          "blank": 10,
+          "cancelled": 0,
+          "net": 0.0
+        },
+        "Coğrafya-1": {
+          "capacity": 6,
+          "correct": 0,
+          "wrong": 0,
+          "blank": 6,
+          "cancelled": 0,
+          "net": 0.0
+        },
+        "Tarih-2": {
+          "capacity": 11,
+          "correct": 0,
+          "wrong": 0,
+          "blank": 11,
+          "cancelled": 0,
+          "net": 0.0
+        },
+        "Coğrafya-2": {
+          "capacity": 11,
+          "correct": 0,
+          "wrong": 0,
+          "blank": 11,
+          "cancelled": 0,
+          "net": 0.0
+        },
+        "Felsefe Grubu": {
+          "capacity": 12,
+          "correct": 0,
+          "wrong": 0,
+          "blank": 12,
+          "cancelled": 0,
+          "net": 0.0
+        },
+        "Din Kültürü": {
+          "capacity": 6,
+          "correct": 0,
+          "wrong": 0,
+          "blank": 6,
+          "cancelled": 0,
+          "net": 0.0
+        },
+        "Matematik": {
+          "capacity": 40,
+          "correct": 16,
+          "wrong": 4,
+          "blank": 20,
+          "cancelled": 0,
+          "net": 15.0
+        },
+        "Fizik": {
+          "capacity": 14,
+          "correct": 7,
+          "wrong": 3,
+          "blank": 4,
+          "cancelled": 0,
+          "net": 6.25
+        },
+        "Kimya": {
+          "capacity": 13,
+          "correct": 9,
+          "wrong": 0,
+          "blank": 4,
+          "cancelled": 0,
+          "net": 9.0
+        },
+        "Biyoloji": {
+          "capacity": 13,
+          "correct": 8,
+          "wrong": 4,
+          "blank": 1,
+          "cancelled": 0,
+          "net": 7.0
+        }
+      }
+    },
+    {
+      "line": 9,
+      "total": {
+        "capacity": 160,
+        "correct": 21,
+        "wrong": 16,
+        "blank": 123,
+        "cancelled": 0,
+        "net": 17.0
+      },
+      "tests": {
+        "Edebiyat-Sosyal Bilimler 1": {
+          "capacity": 40,
+          "correct": 19,
+          "wrong": 11,
+          "blank": 10,
+          "cancelled": 0,
+          "net": 16.25
+        },
+        "Sosyal Bilimler 2": {
+          "capacity": 40,
+          "correct": 0,
+          "wrong": 0,
+          "blank": 40,
+          "cancelled": 0,
+          "net": 0.0
+        },
+        "Matematik": {
+          "capacity": 40,
+          "correct": 2,
+          "wrong": 5,
+          "blank": 33,
+          "cancelled": 0,
+          "net": 0.75
+        },
+        "Fen Bilimleri": {
+          "capacity": 40,
+          "correct": 0,
+          "wrong": 0,
+          "blank": 40,
+          "cancelled": 0,
+          "net": 0.0
+        }
+      },
+      "lessons": {
+        "Türk Dili ve Edebiyatı": {
+          "capacity": 24,
+          "correct": 8,
+          "wrong": 8,
+          "blank": 8,
+          "cancelled": 0,
+          "net": 6.0
+        },
+        "Tarih-1": {
+          "capacity": 10,
+          "correct": 9,
+          "wrong": 1,
+          "blank": 0,
+          "cancelled": 0,
+          "net": 8.75
+        },
+        "Coğrafya-1": {
+          "capacity": 6,
+          "correct": 2,
+          "wrong": 2,
+          "blank": 2,
+          "cancelled": 0,
+          "net": 1.5
+        },
+        "Tarih-2": {
+          "capacity": 11,
+          "correct": 0,
+          "wrong": 0,
+          "blank": 11,
+          "cancelled": 0,
+          "net": 0.0
+        },
+        "Coğrafya-2": {
+          "capacity": 11,
+          "correct": 0,
+          "wrong": 0,
+          "blank": 11,
+          "cancelled": 0,
+          "net": 0.0
+        },
+        "Felsefe Grubu": {
+          "capacity": 12,
+          "correct": 0,
+          "wrong": 0,
+          "blank": 12,
+          "cancelled": 0,
+          "net": 0.0
+        },
+        "Din Kültürü": {
+          "capacity": 6,
+          "correct": 0,
+          "wrong": 0,
+          "blank": 6,
+          "cancelled": 0,
+          "net": 0.0
+        },
+        "Matematik": {
+          "capacity": 40,
+          "correct": 2,
+          "wrong": 5,
+          "blank": 33,
+          "cancelled": 0,
+          "net": 0.75
+        },
+        "Fizik": {
+          "capacity": 14,
+          "correct": 0,
+          "wrong": 0,
+          "blank": 14,
+          "cancelled": 0,
+          "net": 0.0
+        },
+        "Kimya": {
+          "capacity": 13,
+          "correct": 0,
+          "wrong": 0,
+          "blank": 13,
+          "cancelled": 0,
+          "net": 0.0
+        },
+        "Biyoloji": {
+          "capacity": 13,
+          "correct": 0,
+          "wrong": 0,
+          "blank": 13,
+          "cancelled": 0,
+          "net": 0.0
+        }
+      }
+    },
+    {
+      "line": 10,
+      "total": {
+        "capacity": 160,
+        "correct": 31,
+        "wrong": 21,
+        "blank": 108,
+        "cancelled": 0,
+        "net": 25.75
+      },
+      "tests": {
+        "Edebiyat-Sosyal Bilimler 1": {
+          "capacity": 40,
+          "correct": 0,
+          "wrong": 0,
+          "blank": 40,
+          "cancelled": 0,
+          "net": 0.0
+        },
+        "Sosyal Bilimler 2": {
+          "capacity": 40,
+          "correct": 0,
+          "wrong": 0,
+          "blank": 40,
+          "cancelled": 0,
+          "net": 0.0
+        },
+        "Matematik": {
+          "capacity": 40,
+          "correct": 10,
+          "wrong": 6,
+          "blank": 24,
+          "cancelled": 0,
+          "net": 8.5
+        },
+        "Fen Bilimleri": {
+          "capacity": 40,
+          "correct": 21,
+          "wrong": 15,
+          "blank": 4,
+          "cancelled": 0,
+          "net": 17.25
+        }
+      },
+      "lessons": {
+        "Türk Dili ve Edebiyatı": {
+          "capacity": 24,
+          "correct": 0,
+          "wrong": 0,
+          "blank": 24,
+          "cancelled": 0,
+          "net": 0.0
+        },
+        "Tarih-1": {
+          "capacity": 10,
+          "correct": 0,
+          "wrong": 0,
+          "blank": 10,
+          "cancelled": 0,
+          "net": 0.0
+        },
+        "Coğrafya-1": {
+          "capacity": 6,
+          "correct": 0,
+          "wrong": 0,
+          "blank": 6,
+          "cancelled": 0,
+          "net": 0.0
+        },
+        "Tarih-2": {
+          "capacity": 11,
+          "correct": 0,
+          "wrong": 0,
+          "blank": 11,
+          "cancelled": 0,
+          "net": 0.0
+        },
+        "Coğrafya-2": {
+          "capacity": 11,
+          "correct": 0,
+          "wrong": 0,
+          "blank": 11,
+          "cancelled": 0,
+          "net": 0.0
+        },
+        "Felsefe Grubu": {
+          "capacity": 12,
+          "correct": 0,
+          "wrong": 0,
+          "blank": 12,
+          "cancelled": 0,
+          "net": 0.0
+        },
+        "Din Kültürü": {
+          "capacity": 6,
+          "correct": 0,
+          "wrong": 0,
+          "blank": 6,
+          "cancelled": 0,
+          "net": 0.0
+        },
+        "Matematik": {
+          "capacity": 40,
+          "correct": 10,
+          "wrong": 6,
+          "blank": 24,
+          "cancelled": 0,
+          "net": 8.5
+        },
+        "Fizik": {
+          "capacity": 14,
+          "correct": 5,
+          "wrong": 8,
+          "blank": 1,
+          "cancelled": 0,
+          "net": 3.0
+        },
+        "Kimya": {
+          "capacity": 13,
+          "correct": 8,
+          "wrong": 2,
+          "blank": 3,
+          "cancelled": 0,
+          "net": 7.5
+        },
+        "Biyoloji": {
+          "capacity": 13,
+          "correct": 8,
+          "wrong": 5,
+          "blank": 0,
+          "cancelled": 0,
+          "net": 6.75
+        }
+      }
+    },
+    {
+      "line": 11,
+      "total": {
+        "capacity": 160,
+        "correct": 7,
+        "wrong": 12,
+        "blank": 141,
+        "cancelled": 0,
+        "net": 4.0
+      },
+      "tests": {
+        "Edebiyat-Sosyal Bilimler 1": {
+          "capacity": 40,
+          "correct": 0,
+          "wrong": 0,
+          "blank": 40,
+          "cancelled": 0,
+          "net": 0.0
+        },
+        "Sosyal Bilimler 2": {
+          "capacity": 40,
+          "correct": 0,
+          "wrong": 0,
+          "blank": 40,
+          "cancelled": 0,
+          "net": 0.0
+        },
+        "Matematik": {
+          "capacity": 40,
+          "correct": 4,
+          "wrong": 4,
+          "blank": 32,
+          "cancelled": 0,
+          "net": 3.0
+        },
+        "Fen Bilimleri": {
+          "capacity": 40,
+          "correct": 3,
+          "wrong": 8,
+          "blank": 29,
+          "cancelled": 0,
+          "net": 1.0
+        }
+      },
+      "lessons": {
+        "Türk Dili ve Edebiyatı": {
+          "capacity": 24,
+          "correct": 0,
+          "wrong": 0,
+          "blank": 24,
+          "cancelled": 0,
+          "net": 0.0
+        },
+        "Tarih-1": {
+          "capacity": 10,
+          "correct": 0,
+          "wrong": 0,
+          "blank": 10,
+          "cancelled": 0,
+          "net": 0.0
+        },
+        "Coğrafya-1": {
+          "capacity": 6,
+          "correct": 0,
+          "wrong": 0,
+          "blank": 6,
+          "cancelled": 0,
+          "net": 0.0
+        },
+        "Tarih-2": {
+          "capacity": 11,
+          "correct": 0,
+          "wrong": 0,
+          "blank": 11,
+          "cancelled": 0,
+          "net": 0.0
+        },
+        "Coğrafya-2": {
+          "capacity": 11,
+          "correct": 0,
+          "wrong": 0,
+          "blank": 11,
+          "cancelled": 0,
+          "net": 0.0
+        },
+        "Felsefe Grubu": {
+          "capacity": 12,
+          "correct": 0,
+          "wrong": 0,
+          "blank": 12,
+          "cancelled": 0,
+          "net": 0.0
+        },
+        "Din Kültürü": {
+          "capacity": 6,
+          "correct": 0,
+          "wrong": 0,
+          "blank": 6,
+          "cancelled": 0,
+          "net": 0.0
+        },
+        "Matematik": {
+          "capacity": 40,
+          "correct": 4,
+          "wrong": 4,
+          "blank": 32,
+          "cancelled": 0,
+          "net": 3.0
+        },
+        "Fizik": {
+          "capacity": 14,
+          "correct": 2,
+          "wrong": 4,
+          "blank": 8,
+          "cancelled": 0,
+          "net": 1.0
+        },
+        "Kimya": {
+          "capacity": 13,
+          "correct": 1,
+          "wrong": 0,
+          "blank": 12,
+          "cancelled": 0,
+          "net": 1.0
+        },
+        "Biyoloji": {
+          "capacity": 13,
+          "correct": 0,
+          "wrong": 4,
+          "blank": 9,
+          "cancelled": 0,
+          "net": -1.0
+        }
+      }
+    },
+    {
+      "line": 12,
+      "total": {
+        "capacity": 160,
+        "correct": 37,
+        "wrong": 15,
+        "blank": 108,
+        "cancelled": 0,
+        "net": 33.25
+      },
+      "tests": {
+        "Edebiyat-Sosyal Bilimler 1": {
+          "capacity": 40,
+          "correct": 18,
+          "wrong": 4,
+          "blank": 18,
+          "cancelled": 0,
+          "net": 17.0
+        },
+        "Sosyal Bilimler 2": {
+          "capacity": 40,
+          "correct": 19,
+          "wrong": 11,
+          "blank": 10,
+          "cancelled": 0,
+          "net": 16.25
+        },
+        "Matematik": {
+          "capacity": 40,
+          "correct": 0,
+          "wrong": 0,
+          "blank": 40,
+          "cancelled": 0,
+          "net": 0.0
+        },
+        "Fen Bilimleri": {
+          "capacity": 40,
+          "correct": 0,
+          "wrong": 0,
+          "blank": 40,
+          "cancelled": 0,
+          "net": 0.0
+        }
+      },
+      "lessons": {
+        "Türk Dili ve Edebiyatı": {
+          "capacity": 24,
+          "correct": 6,
+          "wrong": 3,
+          "blank": 15,
+          "cancelled": 0,
+          "net": 5.25
+        },
+        "Tarih-1": {
+          "capacity": 10,
+          "correct": 10,
+          "wrong": 0,
+          "blank": 0,
+          "cancelled": 0,
+          "net": 10.0
+        },
+        "Coğrafya-1": {
+          "capacity": 6,
+          "correct": 2,
+          "wrong": 1,
+          "blank": 3,
+          "cancelled": 0,
+          "net": 1.75
+        },
+        "Tarih-2": {
+          "capacity": 11,
+          "correct": 8,
+          "wrong": 3,
+          "blank": 0,
+          "cancelled": 0,
+          "net": 7.25
+        },
+        "Coğrafya-2": {
+          "capacity": 11,
+          "correct": 4,
+          "wrong": 6,
+          "blank": 1,
+          "cancelled": 0,
+          "net": 2.5
+        },
+        "Felsefe Grubu": {
+          "capacity": 12,
+          "correct": 3,
+          "wrong": 2,
+          "blank": 7,
+          "cancelled": 0,
+          "net": 2.5
+        },
+        "Din Kültürü": {
+          "capacity": 6,
+          "correct": 4,
+          "wrong": 0,
+          "blank": 2,
+          "cancelled": 0,
+          "net": 4.0
+        },
+        "Matematik": {
+          "capacity": 40,
+          "correct": 0,
+          "wrong": 0,
+          "blank": 40,
+          "cancelled": 0,
+          "net": 0.0
+        },
+        "Fizik": {
+          "capacity": 14,
+          "correct": 0,
+          "wrong": 0,
+          "blank": 14,
+          "cancelled": 0,
+          "net": 0.0
+        },
+        "Kimya": {
+          "capacity": 13,
+          "correct": 0,
+          "wrong": 0,
+          "blank": 13,
+          "cancelled": 0,
+          "net": 0.0
+        },
+        "Biyoloji": {
+          "capacity": 13,
+          "correct": 0,
+          "wrong": 0,
+          "blank": 13,
+          "cancelled": 0,
+          "net": 0.0
+        }
+      }
+    },
+    {
+      "line": 13,
+      "total": {
+        "capacity": 160,
+        "correct": 24,
+        "wrong": 11,
+        "blank": 125,
+        "cancelled": 0,
+        "net": 21.25
+      },
+      "tests": {
+        "Edebiyat-Sosyal Bilimler 1": {
+          "capacity": 40,
+          "correct": 19,
+          "wrong": 7,
+          "blank": 14,
+          "cancelled": 0,
+          "net": 17.25
+        },
+        "Sosyal Bilimler 2": {
+          "capacity": 40,
+          "correct": 0,
+          "wrong": 0,
+          "blank": 40,
+          "cancelled": 0,
+          "net": 0.0
+        },
+        "Matematik": {
+          "capacity": 40,
+          "correct": 5,
+          "wrong": 4,
+          "blank": 31,
+          "cancelled": 0,
+          "net": 4.0
+        },
+        "Fen Bilimleri": {
+          "capacity": 40,
+          "correct": 0,
+          "wrong": 0,
+          "blank": 40,
+          "cancelled": 0,
+          "net": 0.0
+        }
+      },
+      "lessons": {
+        "Türk Dili ve Edebiyatı": {
+          "capacity": 24,
+          "correct": 8,
+          "wrong": 5,
+          "blank": 11,
+          "cancelled": 0,
+          "net": 6.75
+        },
+        "Tarih-1": {
+          "capacity": 10,
+          "correct": 9,
+          "wrong": 1,
+          "blank": 0,
+          "cancelled": 0,
+          "net": 8.75
+        },
+        "Coğrafya-1": {
+          "capacity": 6,
+          "correct": 2,
+          "wrong": 1,
+          "blank": 3,
+          "cancelled": 0,
+          "net": 1.75
+        },
+        "Tarih-2": {
+          "capacity": 11,
+          "correct": 0,
+          "wrong": 0,
+          "blank": 11,
+          "cancelled": 0,
+          "net": 0.0
+        },
+        "Coğrafya-2": {
+          "capacity": 11,
+          "correct": 0,
+          "wrong": 0,
+          "blank": 11,
+          "cancelled": 0,
+          "net": 0.0
+        },
+        "Felsefe Grubu": {
+          "capacity": 12,
+          "correct": 0,
+          "wrong": 0,
+          "blank": 12,
+          "cancelled": 0,
+          "net": 0.0
+        },
+        "Din Kültürü": {
+          "capacity": 6,
+          "correct": 0,
+          "wrong": 0,
+          "blank": 6,
+          "cancelled": 0,
+          "net": 0.0
+        },
+        "Matematik": {
+          "capacity": 40,
+          "correct": 5,
+          "wrong": 4,
+          "blank": 31,
+          "cancelled": 0,
+          "net": 4.0
+        },
+        "Fizik": {
+          "capacity": 14,
+          "correct": 0,
+          "wrong": 0,
+          "blank": 14,
+          "cancelled": 0,
+          "net": 0.0
+        },
+        "Kimya": {
+          "capacity": 13,
+          "correct": 0,
+          "wrong": 0,
+          "blank": 13,
+          "cancelled": 0,
+          "net": 0.0
+        },
+        "Biyoloji": {
+          "capacity": 13,
+          "correct": 0,
+          "wrong": 0,
+          "blank": 13,
+          "cancelled": 0,
+          "net": 0.0
+        }
+      }
+    },
+    {
+      "line": 14,
+      "total": {
+        "capacity": 160,
+        "correct": 20,
+        "wrong": 12,
+        "blank": 128,
+        "cancelled": 0,
+        "net": 17.0
+      },
+      "tests": {
+        "Edebiyat-Sosyal Bilimler 1": {
+          "capacity": 40,
+          "correct": 0,
+          "wrong": 0,
+          "blank": 40,
+          "cancelled": 0,
+          "net": 0.0
+        },
+        "Sosyal Bilimler 2": {
+          "capacity": 40,
+          "correct": 0,
+          "wrong": 0,
+          "blank": 40,
+          "cancelled": 0,
+          "net": 0.0
+        },
+        "Matematik": {
+          "capacity": 40,
+          "correct": 10,
+          "wrong": 3,
+          "blank": 27,
+          "cancelled": 0,
+          "net": 9.25
+        },
+        "Fen Bilimleri": {
+          "capacity": 40,
+          "correct": 10,
+          "wrong": 9,
+          "blank": 21,
+          "cancelled": 0,
+          "net": 7.75
+        }
+      },
+      "lessons": {
+        "Türk Dili ve Edebiyatı": {
+          "capacity": 24,
+          "correct": 0,
+          "wrong": 0,
+          "blank": 24,
+          "cancelled": 0,
+          "net": 0.0
+        },
+        "Tarih-1": {
+          "capacity": 10,
+          "correct": 0,
+          "wrong": 0,
+          "blank": 10,
+          "cancelled": 0,
+          "net": 0.0
+        },
+        "Coğrafya-1": {
+          "capacity": 6,
+          "correct": 0,
+          "wrong": 0,
+          "blank": 6,
+          "cancelled": 0,
+          "net": 0.0
+        },
+        "Tarih-2": {
+          "capacity": 11,
+          "correct": 0,
+          "wrong": 0,
+          "blank": 11,
+          "cancelled": 0,
+          "net": 0.0
+        },
+        "Coğrafya-2": {
+          "capacity": 11,
+          "correct": 0,
+          "wrong": 0,
+          "blank": 11,
+          "cancelled": 0,
+          "net": 0.0
+        },
+        "Felsefe Grubu": {
+          "capacity": 12,
+          "correct": 0,
+          "wrong": 0,
+          "blank": 12,
+          "cancelled": 0,
+          "net": 0.0
+        },
+        "Din Kültürü": {
+          "capacity": 6,
+          "correct": 0,
+          "wrong": 0,
+          "blank": 6,
+          "cancelled": 0,
+          "net": 0.0
+        },
+        "Matematik": {
+          "capacity": 40,
+          "correct": 10,
+          "wrong": 3,
+          "blank": 27,
+          "cancelled": 0,
+          "net": 9.25
+        },
+        "Fizik": {
+          "capacity": 14,
+          "correct": 5,
+          "wrong": 6,
+          "blank": 3,
+          "cancelled": 0,
+          "net": 3.5
+        },
+        "Kimya": {
+          "capacity": 13,
+          "correct": 3,
+          "wrong": 1,
+          "blank": 9,
+          "cancelled": 0,
+          "net": 2.75
+        },
+        "Biyoloji": {
+          "capacity": 13,
+          "correct": 2,
+          "wrong": 2,
+          "blank": 9,
+          "cancelled": 0,
+          "net": 1.5
+        }
+      }
+    },
+    {
+      "line": 15,
+      "total": {
+        "capacity": 160,
+        "correct": 7,
+        "wrong": 6,
+        "blank": 147,
+        "cancelled": 0,
+        "net": 5.5
+      },
+      "tests": {
+        "Edebiyat-Sosyal Bilimler 1": {
+          "capacity": 40,
+          "correct": 0,
+          "wrong": 0,
+          "blank": 40,
+          "cancelled": 0,
+          "net": 0.0
+        },
+        "Sosyal Bilimler 2": {
+          "capacity": 40,
+          "correct": 0,
+          "wrong": 0,
+          "blank": 40,
+          "cancelled": 0,
+          "net": 0.0
+        },
+        "Matematik": {
+          "capacity": 40,
+          "correct": 5,
+          "wrong": 1,
+          "blank": 34,
+          "cancelled": 0,
+          "net": 4.75
+        },
+        "Fen Bilimleri": {
+          "capacity": 40,
+          "correct": 2,
+          "wrong": 5,
+          "blank": 33,
+          "cancelled": 0,
+          "net": 0.75
+        }
+      },
+      "lessons": {
+        "Türk Dili ve Edebiyatı": {
+          "capacity": 24,
+          "correct": 0,
+          "wrong": 0,
+          "blank": 24,
+          "cancelled": 0,
+          "net": 0.0
+        },
+        "Tarih-1": {
+          "capacity": 10,
+          "correct": 0,
+          "wrong": 0,
+          "blank": 10,
+          "cancelled": 0,
+          "net": 0.0
+        },
+        "Coğrafya-1": {
+          "capacity": 6,
+          "correct": 0,
+          "wrong": 0,
+          "blank": 6,
+          "cancelled": 0,
+          "net": 0.0
+        },
+        "Tarih-2": {
+          "capacity": 11,
+          "correct": 0,
+          "wrong": 0,
+          "blank": 11,
+          "cancelled": 0,
+          "net": 0.0
+        },
+        "Coğrafya-2": {
+          "capacity": 11,
+          "correct": 0,
+          "wrong": 0,
+          "blank": 11,
+          "cancelled": 0,
+          "net": 0.0
+        },
+        "Felsefe Grubu": {
+          "capacity": 12,
+          "correct": 0,
+          "wrong": 0,
+          "blank": 12,
+          "cancelled": 0,
+          "net": 0.0
+        },
+        "Din Kültürü": {
+          "capacity": 6,
+          "correct": 0,
+          "wrong": 0,
+          "blank": 6,
+          "cancelled": 0,
+          "net": 0.0
+        },
+        "Matematik": {
+          "capacity": 40,
+          "correct": 5,
+          "wrong": 1,
+          "blank": 34,
+          "cancelled": 0,
+          "net": 4.75
+        },
+        "Fizik": {
+          "capacity": 14,
+          "correct": 1,
+          "wrong": 4,
+          "blank": 9,
+          "cancelled": 0,
+          "net": 0.0
+        },
+        "Kimya": {
+          "capacity": 13,
+          "correct": 0,
+          "wrong": 0,
+          "blank": 13,
+          "cancelled": 0,
+          "net": 0.0
+        },
+        "Biyoloji": {
+          "capacity": 13,
+          "correct": 1,
+          "wrong": 1,
+          "blank": 11,
+          "cancelled": 0,
+          "net": 0.75
+        }
+      }
+    },
+    {
+      "line": 16,
+      "total": {
+        "capacity": 160,
+        "correct": 29,
+        "wrong": 13,
+        "blank": 118,
+        "cancelled": 0,
+        "net": 25.75
+      },
+      "tests": {
+        "Edebiyat-Sosyal Bilimler 1": {
+          "capacity": 40,
+          "correct": 0,
+          "wrong": 0,
+          "blank": 40,
+          "cancelled": 0,
+          "net": 0.0
+        },
+        "Sosyal Bilimler 2": {
+          "capacity": 40,
+          "correct": 0,
+          "wrong": 0,
+          "blank": 40,
+          "cancelled": 0,
+          "net": 0.0
+        },
+        "Matematik": {
+          "capacity": 40,
+          "correct": 12,
+          "wrong": 7,
+          "blank": 21,
+          "cancelled": 0,
+          "net": 10.25
+        },
+        "Fen Bilimleri": {
+          "capacity": 40,
+          "correct": 17,
+          "wrong": 6,
+          "blank": 17,
+          "cancelled": 0,
+          "net": 15.5
+        }
+      },
+      "lessons": {
+        "Türk Dili ve Edebiyatı": {
+          "capacity": 24,
+          "correct": 0,
+          "wrong": 0,
+          "blank": 24,
+          "cancelled": 0,
+          "net": 0.0
+        },
+        "Tarih-1": {
+          "capacity": 10,
+          "correct": 0,
+          "wrong": 0,
+          "blank": 10,
+          "cancelled": 0,
+          "net": 0.0
+        },
+        "Coğrafya-1": {
+          "capacity": 6,
+          "correct": 0,
+          "wrong": 0,
+          "blank": 6,
+          "cancelled": 0,
+          "net": 0.0
+        },
+        "Tarih-2": {
+          "capacity": 11,
+          "correct": 0,
+          "wrong": 0,
+          "blank": 11,
+          "cancelled": 0,
+          "net": 0.0
+        },
+        "Coğrafya-2": {
+          "capacity": 11,
+          "correct": 0,
+          "wrong": 0,
+          "blank": 11,
+          "cancelled": 0,
+          "net": 0.0
+        },
+        "Felsefe Grubu": {
+          "capacity": 12,
+          "correct": 0,
+          "wrong": 0,
+          "blank": 12,
+          "cancelled": 0,
+          "net": 0.0
+        },
+        "Din Kültürü": {
+          "capacity": 6,
+          "correct": 0,
+          "wrong": 0,
+          "blank": 6,
+          "cancelled": 0,
+          "net": 0.0
+        },
+        "Matematik": {
+          "capacity": 40,
+          "correct": 12,
+          "wrong": 7,
+          "blank": 21,
+          "cancelled": 0,
+          "net": 10.25
+        },
+        "Fizik": {
+          "capacity": 14,
+          "correct": 5,
+          "wrong": 5,
+          "blank": 4,
+          "cancelled": 0,
+          "net": 3.75
+        },
+        "Kimya": {
+          "capacity": 13,
+          "correct": 9,
+          "wrong": 1,
+          "blank": 3,
+          "cancelled": 0,
+          "net": 8.75
+        },
+        "Biyoloji": {
+          "capacity": 13,
+          "correct": 3,
+          "wrong": 0,
+          "blank": 10,
+          "cancelled": 0,
+          "net": 3.0
+        }
+      }
+    },
+    {
+      "line": 17,
+      "total": {
+        "capacity": 160,
+        "correct": 5,
+        "wrong": 15,
+        "blank": 140,
+        "cancelled": 0,
+        "net": 1.25
+      },
+      "tests": {
+        "Edebiyat-Sosyal Bilimler 1": {
+          "capacity": 40,
+          "correct": 0,
+          "wrong": 0,
+          "blank": 40,
+          "cancelled": 0,
+          "net": 0.0
+        },
+        "Sosyal Bilimler 2": {
+          "capacity": 40,
+          "correct": 0,
+          "wrong": 0,
+          "blank": 40,
+          "cancelled": 0,
+          "net": 0.0
+        },
+        "Matematik": {
+          "capacity": 40,
+          "correct": 2,
+          "wrong": 4,
+          "blank": 34,
+          "cancelled": 0,
+          "net": 1.0
+        },
+        "Fen Bilimleri": {
+          "capacity": 40,
+          "correct": 3,
+          "wrong": 11,
+          "blank": 26,
+          "cancelled": 0,
+          "net": 0.25
+        }
+      },
+      "lessons": {
+        "Türk Dili ve Edebiyatı": {
+          "capacity": 24,
+          "correct": 0,
+          "wrong": 0,
+          "blank": 24,
+          "cancelled": 0,
+          "net": 0.0
+        },
+        "Tarih-1": {
+          "capacity": 10,
+          "correct": 0,
+          "wrong": 0,
+          "blank": 10,
+          "cancelled": 0,
+          "net": 0.0
+        },
+        "Coğrafya-1": {
+          "capacity": 6,
+          "correct": 0,
+          "wrong": 0,
+          "blank": 6,
+          "cancelled": 0,
+          "net": 0.0
+        },
+        "Tarih-2": {
+          "capacity": 11,
+          "correct": 0,
+          "wrong": 0,
+          "blank": 11,
+          "cancelled": 0,
+          "net": 0.0
+        },
+        "Coğrafya-2": {
+          "capacity": 11,
+          "correct": 0,
+          "wrong": 0,
+          "blank": 11,
+          "cancelled": 0,
+          "net": 0.0
+        },
+        "Felsefe Grubu": {
+          "capacity": 12,
+          "correct": 0,
+          "wrong": 0,
+          "blank": 12,
+          "cancelled": 0,
+          "net": 0.0
+        },
+        "Din Kültürü": {
+          "capacity": 6,
+          "correct": 0,
+          "wrong": 0,
+          "blank": 6,
+          "cancelled": 0,
+          "net": 0.0
+        },
+        "Matematik": {
+          "capacity": 40,
+          "correct": 2,
+          "wrong": 4,
+          "blank": 34,
+          "cancelled": 0,
+          "net": 1.0
+        },
+        "Fizik": {
+          "capacity": 14,
+          "correct": 1,
+          "wrong": 6,
+          "blank": 7,
+          "cancelled": 0,
+          "net": -0.5
+        },
+        "Kimya": {
+          "capacity": 13,
+          "correct": 2,
+          "wrong": 1,
+          "blank": 10,
+          "cancelled": 0,
+          "net": 1.75
+        },
+        "Biyoloji": {
+          "capacity": 13,
+          "correct": 0,
+          "wrong": 4,
+          "blank": 9,
+          "cancelled": 0,
+          "net": -1.0
+        }
+      }
+    }
+  ]
+}

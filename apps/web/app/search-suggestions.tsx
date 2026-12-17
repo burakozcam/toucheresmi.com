@@ -1,4 +1,5 @@
 'use client';
+import {answerKeyLevel} from '../lib/answer-key';
 import {useEffect,useLayoutEffect,useRef,useState} from 'react';
 import {createPortal} from 'react-dom';
 import Link from 'next/link';
@@ -6,7 +7,7 @@ import {catalogTerms} from '../../api/src/catalog-terms';
 import {API_URL} from '../lib/api';
 import PublisherLogo from './publisher-logo';
 import {answerKeyPath} from '../lib/answer-key';
-type RecordItem={id:string;examName:string;grade:number;publisherId:string;publisherName:string;logoVersion:string|null};
+type RecordItem={id:string;examName:string;grade:number;educationLevel?:string;examType?:string|null;gradeLevels?:number[];publisherId:string;publisherName:string;logoVersion:string|null};
 export type Suggestion={id:string;label:string;detail:string;href:string;publisherId:string;publisherName:string;logoVersion:string|null};
 const cache=new Map<string,{until:number;items:Suggestion[]}>();
 export function useSearchSuggestions(value:string,enabled:boolean){
@@ -22,7 +23,7 @@ export function useSearchSuggestions(value:string,enabled:boolean){
     if(!response.ok)throw Error();const data=await response.json();if(current.current!==sequence)return;
     const rows:RecordItem[]=Array.isArray(data.items)?data.items.slice(0,8):[],seen=new Set<string>(),next:Suggestion[]=[];
     for(const row of rows){if(!seen.has(row.publisherId)&&seen.size<2){seen.add(row.publisherId);next.push({...row,id:'publisher-'+row.publisherId,label:row.publisherName,detail:'Yayınevi',href:`/cevap-anahtarlari?publisherId=${encodeURIComponent(row.publisherId)}`})}}
-    for(const row of rows)next.push({...row,label:row.examName,detail:`Sınav · ${row.grade}. sınıf · ${row.publisherName}`,href:answerKeyPath({...row,publisher:{name:row.publisherName}})});
+    for(const row of rows)next.push({...row,label:row.examName,detail:`Sınav · ${answerKeyLevel(row)} · ${row.publisherName}`,href:answerKeyPath({...row,publisher:{name:row.publisherName}})});
     const result=next.slice(0,8);if(cache.size>=24)cache.delete(cache.keys().next().value!);cache.set(term,{until:Date.now()+60000,items:result});setItems(result);setState('done');
    }catch{if(!controller.signal.aborted&&current.current===sequence)setState('error')}
   },350);

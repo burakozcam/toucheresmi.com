@@ -1,3 +1,6 @@
+import {highSchoolRouter} from './high-school-routes';
+import {yksRouter} from './yks-routes';
+import {highSchoolSummary} from '../lib/high-school-key';
 import {suggestCatalog,searchCatalog} from './catalog-search';
 import {publisherBulkRouter} from './publisher-bulk';
 import {validateScoringScope} from '../lib/scoring-selection';
@@ -102,6 +105,7 @@ app.use("/api/optical/templates/bulk", requireAuth, requireRole(Role.SUPER_ADMIN
 app.use("/api/admin/bulk-exams",requireAuth,requireRole(Role.SUPER_ADMIN),express.json({limit:"24mb"}));
 app.use("/api/admin/answer-keys/:id/cover",requireAuth,requireRole(Role.SUPER_ADMIN),express.json({limit:"2mb"}));
 app.use("/api/optical/result-exams/:id",requireAuth,express.json({limit:"6mb"}));
+app.use('/api/yks',requireAuth,express.json({limit:'6mb'}));
 app.use(express.json({ limit: "1mb" }));
 app.use(publicResponseCache);
 // Audit only stable route templates and record references; no bodies, queries or credentials.
@@ -120,6 +124,12 @@ app.use((request:AuthenticatedRequest,response,next)=>{
 
 app.use(schoolLogoRouter);
 app.use(institutionRouter);
+// Legacy management endpoints cannot mutate or expose high-school keys.
+app.use('/api/admin/answer-keys/:id',requireAuth,requireRole(Role.SUPER_ADMIN),async(q,r,n)=>{try{
+ const row=await prisma.publishedAnswerKey.findUnique({where:{id:String(q.params.id)},select:{educationLevel:true}});
+ if(row?.educationLevel==='HIGH'){r.status(409).json({error:'Bu kayıt YKS / Lise yönetiminde açılmalıdır.'});return;}n();
+}catch(e){n(e)}});
+app.use(highSchoolRouter);
 app.use(examAuthoringRouter);
 // API responses may contain accounts or student results; CDN caching is never implicit.
 app.use("/api",(_req,res,next)=>{res.setHeader("Cache-Control","private, no-store");next();});
@@ -304,7 +314,7 @@ const answerKeyUploadBodySchema = z.object({
   showInEvaluation: z.preprocess(v=>v===undefined?undefined:v===true||v==="true"||v==="on"?true:v===false||v==="false"?false:v,z.boolean().optional()),
   penalty: z.preprocess(v=>v===undefined||v===""?undefined:Number(v),z.union([z.literal(0),z.literal(3),z.literal(4)]).optional()),
   publisherId: z.string().min(1),
-  grade: z.coerce.number().int().min(1).max(12),
+  grade: z.coerce.number().int().min(1).max(8),
   examName: z.string().trim().min(2).max(180),
   published: z.preprocess((value) => {
     if (value === undefined) return undefined;
@@ -1801,11 +1811,11 @@ app.post(
 
 // One lightweight snapshot avoids pagination gaps while the public index changes.
 app.get('/api/answer-key-index',async(_request,response,next)=>{
- try{response.json(await prisma.publishedAnswerKey.findMany({where:{published:true},select:{id:true,examName:true,grade:true,publishedAt:true,updatedAt:true,publisher:{select:{name:true}}},orderBy:[{publishedAt:'desc'},{id:'desc'}]}));}catch(error){next(error);}
+ try{response.json(await prisma.publishedAnswerKey.findMany({where:{published:true,publishedAt:{lte:new Date()},publisher:{active:true}},select:{id:true,examName:true,grade:true,educationLevel:true,examType:true,gradeLevels:true,publishedAt:true,updatedAt:true,publisher:{select:{name:true}}},orderBy:[{publishedAt:'desc'},{id:'desc'}]}));}catch(error){next(error);}
 });
 app.get("/api/answer-keys/:id/thumbnail",async(request,response,next)=>{
   try{
-    const item=await prisma.publishedAnswerKey.findFirst({where:{id:request.params.id,published:true},select:{coverImage:true}});
+    const item=await prisma.publishedAnswerKey.findFirst({where:{id:request.params.id,published:true,publishedAt:{lte:new Date()},publisher:{active:true}},select:{coverImage:true}});
     if(!item?.coverImage){response.sendStatus(404);return;}
     const bytes=Buffer.from(item.coverImage.split(",")[1],"base64");
     const thumbnail=await sharp(bytes).resize(144,180,{fit:"inside",withoutEnlargement:true}).webp({quality:74}).toBuffer();
@@ -1831,8 +1841,8 @@ app.get("/api/answer-keys", async (request, response, next) => {
       response.status(400).json({ error: "Sayfa numarası veya sayfa boyutu geçersiz." });
       return;
     }
-    if (grade !== undefined && (!Number.isInteger(grade) || grade < 1 || grade > 12)) {
-      response.status(400).json({ error: "Sınıf filtresi 1 ile 12 arasında olmalıdır." });
+    if (grade !== undefined && (!Number.isInteger(grade) || grade < 1 || grade > 13)) {
+      response.status(400).json({ error: "Sınıf filtresi 1 ile 12 veya Mezun (13) olmalıdır." });
       return;
     }
     if (fileType && !Object.values(AnswerKeyFileCategory).includes(fileType as AnswerKeyFileCategory)) {
@@ -1840,11 +1850,14 @@ app.get("/api/answer-keys", async (request, response, next) => {
       return;
     }
 
-    const ranked=search?await searchCatalog(prisma,{search,publisherId,grade,fileType,page,limit}):null;
+    const educationLevel=z.enum(['MIDDLE','HIGH']).optional().parse(request.query.educationLevel);
+    const examType=z.enum(['LISE_GENEL','TYT','AYT','YDT']).optional().parse(request.query.examType);
+    const scope:Prisma.PublishedAnswerKeyWhereInput={...(educationLevel?{educationLevel}:{}),...(examType?{educationLevel:'HIGH',examType}:{}),...(grade!==undefined?{OR:[{educationLevel:'MIDDLE',grade},{educationLevel:'HIGH',gradeLevels:{has:grade}}]}:{})};
+    const ranked=search?await searchCatalog(prisma,{search,publisherId,grade,fileType,page,limit,educationLevel,examType}):null;
     const where: Prisma.PublishedAnswerKeyWhereInput = {
-      published: true,
+      published: true,publishedAt:{lte:new Date()},publisher:{active:true},...scope,
       ...(publisherId ? { publisherId } : {}),
-      ...(grade !== undefined ? { grade } : {}),
+
       ...(ranked?{id:{in:ranked.ids}}:{}),
       ...(fileType ? { files: { some: { category: fileType as AnswerKeyFileCategory } } } : {}),
     };
@@ -1852,7 +1865,7 @@ app.get("/api/answer-keys", async (request, response, next) => {
     const [items, total] = await Promise.all([
       prisma.publishedAnswerKey.findMany({
         where,
-        omit:{coverImage:true},
+        omit:{coverImage:true,highSchoolDigest:true},
         include: {
           opticalKey: { select: { id: true } },
           publisher: { select: { id: true, name: true, logo: {select: {updatedAt: true}} } },
@@ -1870,8 +1883,8 @@ app.get("/api/answer-keys", async (request, response, next) => {
 
     const [metadata,covers]=await Promise.all([keyMetadata(prisma,items.map(i=>i.opticalKey?.id!).filter(Boolean)),coverPresence(prisma,items.map(i=>i.id))]);
     if(ranked)items.sort((a,b)=>ranked.ids.indexOf(a.id)-ranked.ids.indexOf(b.id));
-    const summaries=items.map(({opticalKey,...item})=>({
-      ...item,...(publicKeySummary(metadata.get(opticalKey?.id!))??questionSummary((opticalKey as any)?.questions)),
+    const summaries=items.map(({opticalKey,highSchoolQuestions,...item})=>({
+      ...item,...(item.educationLevel==='HIGH'?highSchoolSummary(highSchoolQuestions as any):publicKeySummary(metadata.get(opticalKey?.id!))??questionSummary((opticalKey as any)?.questions)),
       coverImage:covers.has(item.id) ? `/api/answer-keys/${item.id}/thumbnail` : null,
     }));
     response.json({ items:summaries, total, page, totalPages: Math.ceil(total / limit) || 1 });
@@ -1884,7 +1897,7 @@ app.get("/api/answer-keys/:id", async (request, response, next) => {
   try {
     const answerKeyId = getRouteParamId(request.params.id);
     const item = await prisma.publishedAnswerKey.findFirst({
-      where: { id: answerKeyId, published: true },
+      where: { id: answerKeyId, published: true,publishedAt:{lte:new Date()},publisher:{active:true} },
       include: {
         publisher: { select: { id: true, name: true, logo: {select: {updatedAt: true}} } },
         opticalKey: {select:{id:true}},
@@ -1898,9 +1911,9 @@ app.get("/api/answer-keys/:id", async (request, response, next) => {
       response.status(404).json({ error: "Yayımlanmış cevap anahtarı bulunamadı." });
       return;
     }
-    const {opticalKey,...details}=item;
+    const {opticalKey,highSchoolQuestions,highSchoolDigest,...details}=item;
     const metadata=await keyMetadata(prisma,opticalKey?[opticalKey.id]:[]);
-    response.json({...details,...(publicKeySummary(metadata.get(opticalKey?.id!))??questionSummary((opticalKey as any)?.questions))});
+    response.json({...details,...(item.educationLevel==='HIGH'?highSchoolSummary(item.highSchoolQuestions as any):publicKeySummary(metadata.get(opticalKey?.id!))??questionSummary((opticalKey as any)?.questions))});
   } catch (error) {
     next(error);
   }
@@ -1913,6 +1926,7 @@ app.get(
   async (_request: AuthenticatedRequest, response, next) => {
     try {
       const items = await prisma.publishedAnswerKey.findMany({
+        where:{educationLevel:'MIDDLE'},
         include: {
           publisher: true,
           files: true,
@@ -1957,7 +1971,7 @@ app.get("/api/answer-key-files/:id", async (request, response, next) => {
   try {
     const fileId = getRouteParamId(request.params.id);
     const fileRecord = await prisma.answerKeyFile.findFirst({
-      where: { id: fileId, publishedAnswerKey: { published: true } },
+      where: { id: fileId, publishedAnswerKey: { published: true,publishedAt:{lte:new Date()},publisher:{active:true} } },
       include: { publishedAnswerKey: { include: { publisher: true } } },
     });
     if (!fileRecord) {
@@ -1986,7 +2000,7 @@ app.post("/api/admin/outcome-preview",requireAuth,requireRole(Role.SUPER_ADMIN),
 
 // Definition creation is explicit and contains no files or evaluation side effects.
 app.post("/api/admin/exam-definitions",requireAuth,requireRole(Role.SUPER_ADMIN),async(request:AuthenticatedRequest,response,next)=>{
- const parsed=z.object({publisherId:z.string().min(1),grade:z.coerce.number().int().min(1).max(12),examName:z.string().trim().min(2).max(180)}).safeParse(request.body);
+ const parsed=z.object({publisherId:z.string().min(1),grade:z.coerce.number().int().min(1).max(8),examName:z.string().trim().min(2).max(180)}).safeParse(request.body);
  if(!parsed.success){response.status(400).json({error:"Yayınevi, sınıf ve sınav adını kontrol edin."});return;}
  try{
   const data=parsed.data;
@@ -2234,6 +2248,7 @@ app.use(temporaryRouter);
 app.use(exportRouter);
 app.use(auditMaintenanceRouter);
 app.use(fmtShareRouter);
+app.use('/api/yks',yksRouter);
 app.use("/api/optical", opticalRouter);
 app.use("/api/public-results", publicResultsRouter);
 app.use("/api", readerRouter);

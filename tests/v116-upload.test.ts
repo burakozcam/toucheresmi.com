@@ -75,6 +75,6 @@ test("sınav kataloğu: yayınevi/sınav, görünürlükten bağımsız; yalnız
   assert.equal(ready.evaluationReady,true);assert.equal(ready.questionCount,90);assert.equal(ready.publisher.name,"Ankara Yayınları");
   const pdf=evaluationExamChoice({...base,opticalKey:null});assert.equal(pdf.evaluationReady,false);assert.match(pdf.evaluationIssue!,/kitapçık/);
   const {prisma}=await import("../apps/api/src/db"),{opticalRouter}=await import("../apps/api/src/optical-routes");const original=prisma.publishedAnswerKey.findMany;
-  prisma.publishedAnswerKey.findMany=(async({where}:any)=>{assert.deepEqual(where,{showInEvaluation:true,files:{some:{category:"ANSWER_KEY"}}});return[{...base,published:false,showInEvaluation:false,opticalKey:{id:"key",active:false,questions,penalty:3}},{...base,id:"pdf",opticalKey:null}];}) as any;
+  prisma.publishedAnswerKey.findMany=(async({where}:any)=>{assert.deepEqual(where,{educationLevel:'MIDDLE',showInEvaluation:true,files:{some:{category:"ANSWER_KEY"}}});return[{...base,published:false,showInEvaluation:false,opticalKey:{id:"key",active:false,questions,penalty:3}},{...base,id:"pdf",opticalKey:null}];}) as any;
   try{const handler=(opticalRouter as any).stack.find((layer:any)=>layer.route?.path==="/evaluation-exams").route.stack.at(-1).handle;let list:any;await handler({user:{role:"DEALER"}},{json(value:any){list=value;}},(error:any)=>{if(error)throw error;});assert.equal(list.length,2);assert.equal(list[0].evaluationReady,true);assert.equal(list[1].evaluationReady,false);}finally{prisma.publishedAnswerKey.findMany=original;}
 });
