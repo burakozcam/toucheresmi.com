@@ -1,0 +1,23 @@
+/* A document-space clip moves with scrolling, while the original sky keeps its viewport coordinates. */
+.ks-app>.shared-sky{position:absolute;inset:0 0 auto;height:var(--sky-document-height,0px);clip:rect(0,auto,auto,0);clip-path:none!important;overflow:visible;background:none;transition:none}
+.ks-app>.shared-sky>.login-sky,.ks-app>.shared-sky>.sky-click-layer{position:fixed;inset:0;height:100vh;border-radius:0}
+.ks-app>.shared-sky[data-full=true],.ks-app>.shared-sky[data-transition=true],.ks-app:has(.login-session-screen)>.shared-sky{position:fixed;height:100vh;clip:auto}
+/* Suggestion placement never changes form or hero flow. */
+.ks-home-hero .hero-search>div{position:relative;overflow:visible}
+.ks-app .home-search-options{position:absolute;z-index:30;top:calc(100% + 6px);left:0;right:0;max-height:min(380px,48dvh);overflow:auto;list-style:none;margin:0;padding:6px;background:var(--ks-surface);color:var(--ks-ink);border:1px solid var(--ks-line);border-radius:16px;box-shadow:0 14px 32px #04132f44;text-align:left}
+.home-search-options li{margin:0;padding:0}.home-search-options li>a{display:flex;align-items:center;gap:10px;padding:9px;border-radius:10px;color:inherit;text-decoration:none}.home-search-options li[aria-selected=true]>a,.home-search-options li>a:hover{background:color-mix(in srgb,var(--ks-blue) 12%,var(--ks-surface))}.home-search-options li>span{display:block;padding:12px;font-size:12px}.home-search-options a>span{display:grid;gap:3px;min-width:0}.home-search-options strong{font-size:13px;overflow-wrap:anywhere}.home-search-options small{font-size:11px;color:var(--ks-muted)}.home-search-options .publisher-logo-box{flex:none;width:32px;height:32px;min-height:0;padding:2px;overflow:hidden}.home-search-options .publisher-logo-box img{width:100%;height:100%;object-fit:contain}.home-search-options .publisher-logo-fallback small{display:none}
+.ks-app .home-books .showcase-book time{font-size:10px;color:var(--ks-muted);line-height:18px;margin-top:4px}
+.recent-exam-skeletons{display:flex;gap:20px;overflow:hidden;padding:16px 4px 24px}.recent-exam-skeletons>div{flex:0 0 220px;height:360px;border-radius:16px;border:1px solid var(--ks-line);background:linear-gradient(110deg,var(--ks-surface) 25%,color-mix(in srgb,var(--ks-blue) 8%,var(--ks-surface)) 45%,var(--ks-surface) 65%);background-size:220% 100%;animation:skeleton-191 2.8s ease infinite}
+@keyframes skeleton-191{to{background-position:-220% 0}}
+.ks-role-workspace .ks-role-workspace-grid{grid-template-columns:repeat(auto-fit,minmax(min(100%,190px),1fr));gap:10px}.ks-role-workspace .ks-role-entry{min-height:0;padding:14px;display:grid;grid-template-columns:34px 1fr;gap:6px 10px;text-align:left;align-items:center}.ks-role-workspace .ks-role-entry>svg{width:34px;height:34px;grid-row:span 2}.ks-role-workspace .ks-role-entry>strong{font-size:13px}.ks-role-workspace .ks-role-entry>span{font-size:11px}
+@media(prefers-reduced-motion:reduce){.recent-exam-skeletons>div{animation:none}}
+.privacy-metal-lock{position:absolute;left:32%;top:20%;width:36%;height:68%;overflow:visible;filter:drop-shadow(4px 7px 5px #05152d30)}
+.privacy-steel-shackle{transform-box:view-box;transform-origin:91px 124px;animation:privacy-mechanics-191 15s infinite}
+@keyframes privacy-mechanics-191{0%,24%,100%{transform:translateY(-22px) rotateY(-48deg)}33%{transform:translateY(-22px)}42%,85%{transform:none}93%{transform:translateY(-22px)}}
+.k-mascot[data-resting=true] *{animation-play-state:paused!important}
+.assistant-welcome-mascot .bob,.assistant-welcome-mascot .shadow{animation-iteration-count:1}
+[data-playing=false] .privacy-steel-shackle{animation-play-state:paused!important}
+@media(prefers-reduced-motion:reduce){.privacy-steel-shackle{animation:none;transform:none}}
+
+.ks-app>.shared-sky>.login-sky{background:var(--ks-night-sky)}
+.privacy-metal-lock{z-index:4}

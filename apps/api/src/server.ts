@@ -1,4 +1,4 @@
-import {searchCatalog} from './catalog-search';
+import {suggestCatalog,searchCatalog} from './catalog-search';
 import {publisherBulkRouter} from './publisher-bulk';
 import {validateScoringScope} from '../lib/scoring-selection';
 import {examMetadataRouter,assertExamGradeChange} from './exam-metadata';
@@ -1812,6 +1812,13 @@ app.get("/api/answer-keys/:id/thumbnail",async(request,response,next)=>{
     response.set("Cache-Control","no-store").type("image/webp").send(thumbnail);
   }catch(error){next(error);}
 });
+app.get("/api/answer-key-suggestions",async(request,response,next)=>{
+ try{const search=typeof request.query.search==='string'?request.query.search.trim():'';
+ if(search.length>200){response.status(400).json({error:'Arama en fazla 200 karakter olabilir.'});return;}
+ response.setHeader('Cache-Control','no-store');response.json({items:await suggestCatalog(prisma,search)});
+ }catch(error){next(error)}
+});
+
 app.get("/api/answer-keys", async (request, response, next) => {
   try {
     const publisherId = typeof request.query.publisherId === "string" ? request.query.publisherId : undefined;
