@@ -15,12 +15,14 @@ const SERVER = {
   web: { root: '/home/kurums22/web', node: '/home/kurums22/nodevenv/web/22/bin/node' },
   api: { root: '/home/kurums22/api', node: '/home/kurums22/nodevenv/api/22/bin/node' },
 };
+const hostingSecurity = require('./web-hosting-security.cjs');
+const {names: PROTECTED_PDF_FILES, legacyToolPaths, assertNoPublicTools} = require('./protected-tool-files.cjs');
 const INPUTS = {
-  web: ['app', 'lib', 'config', 'data', 'public', 'scripts', 'middleware.ts', 'next.config.ts', 'next-env.d.ts', 'tsconfig.json', 'package.json'],
+  web: ['server-assets', 'app', 'lib', 'config', 'data', 'public', 'scripts', 'middleware.ts', 'next.config.ts', 'next-env.d.ts', 'tsconfig.json', 'package.json'],
   api: ['src', 'lib', 'assets', 'prisma', 'scripts', 'tsconfig.json', 'package.json'],
 };
 const PRIVATE = /^(?:node_modules|storage|uploads?|private|tmp|logs?|\.git|\.env(?:\..*)?|\.htaccess|\.user\.ini)$/i;
-const PDF_FILES = ['araclar/pdf-text-editor.html','araclar/pdf-text-editor.js','araclar/pdf-text-edit-core.js','araclar/tool-authorization.js','araclar/pdf-tools.html', 'araclar/pdf-page-editor.html', 'araclar/pdf-page-editor.js', 'araclar/pdf-text-selection.js', 'araclar/tool-theme.js', 'araclar/tool-theme.css', 'vendor/pdfjs/pdf.min.mjs', 'vendor/pdfjs/pdf.worker.min.mjs'];
+const PDF_FILES = ['araclar/tool-authorization.js', 'araclar/pdf-text-selection.js', 'araclar/tool-theme.js', 'araclar/tool-theme.css', 'vendor/pdfjs/pdf.min.mjs', 'vendor/pdfjs/pdf.worker.min.mjs'];
 const exists = p => { try { return fs.lstatSync(p); } catch (e) { if (e.code === 'ENOENT') return null; throw e; } };
 const json = p => JSON.parse(fs.readFileSync(p, 'utf8'));
 const inside = (root, file) => file === root || file.startsWith(root + path.sep);
@@ -188,7 +190,8 @@ function build(c, stage, env, execute, commitPrefix, commitHash = sourceCommitHa
 }
 
 function artifacts(stage) {
-  for (const file of ['apps/api/dist/src/server.js', 'apps/api/dist/src/build-info.json', 'apps/api/dist/lib/pdf-text.cjs', 'apps/api/dist/assets/fonts/LiberationSans-Regular.ttf', 'apps/web/.next/BUILD_ID', 'apps/web/.next/build-manifest.json', 'apps/web/.next/routes-manifest.json', 'apps/web/.next/required-server-files.json', ...PDF_FILES.map(p => 'apps/web/public/' + p)]) {
+  assertNoPublicTools(path.join(stage, 'apps/web'));
+  for (const file of ['apps/api/dist/src/server.js', 'apps/api/dist/src/build-info.json', 'apps/api/dist/lib/pdf-text.cjs', 'apps/api/dist/assets/fonts/LiberationSans-Regular.ttf', 'apps/web/.next/BUILD_ID', 'apps/web/.next/build-manifest.json', 'apps/web/.next/routes-manifest.json', 'apps/web/.next/required-server-files.json', ...PROTECTED_PDF_FILES.map(p => 'apps/web/server-assets/pdf-tools/' + p), ...PDF_FILES.map(p => 'apps/web/public/' + p)]) {
     const stat = exists(path.join(stage, file));
     need(stat?.isFile() && stat.size > 0, `Derleme dosyası eksik/boş: ${file}`);
   }
@@ -242,13 +245,21 @@ function transferPlan(c, stage, settings) {
     destination(settings[name].restart, true);
     destination(path.join(settings[name].restart, 'restart.txt'));
   }
+  // Deletions use the same destination checks and paired rollback journal as writes.
+  for (const rel of legacyToolPaths) {
+    const to = path.join(c.web.root, rel);
+    destination(to);
+    need(!settings.web.protectedPaths.some(p => inside(p, to)), 'Eski PDF yolu korunan canlı alanla çakışıyor.');
+    if (exists(to)) plan.unshift({ to, remove: true });
+  }
   return plan;
 }
 
 function transfer(plan) {
-  // Merge only. Unknown live files and old hashed static assets are never deleted.
-  for (const { from, to } of plan) {
+  // Only exact legacy protected PDF paths are removed. Unknown files and hashed assets remain.
+  for (const { from, to, remove } of plan) {
     destination(to);
+    if (remove) { if (exists(to)) fs.unlinkSync(to); continue; }
     fs.mkdirSync(path.dirname(to), { recursive: true });
     const temporary = path.join(path.dirname(to), `.ks-quick-${process.pid}.tmp`);
     try {
@@ -307,7 +318,7 @@ function backupRelease(c,plan,settings,commit){
  const bytes=plan.reduce((n,p)=>n+(exists(p.to)?.size??0),0),stats=fs.statfsSync(root);
  need(Number(stats.bavail)*Number(stats.bsize)>bytes+1024**3,'Uygulama geri dönüş yedeği için yeterli boş alan yok; en az yedek boyutu + 1 GiB gerekir.');
  const dir=fs.mkdtempSync(path.join(root,'quick-'));fs.chmodSync(dir,0o700);
- const files=plan.map(({from,to},i)=>{const stat=exists(to),saved=stat?String(i):null;if(saved){fs.copyFileSync(to,path.join(dir,saved),fs.constants.COPYFILE_EXCL);fs.chmodSync(path.join(dir,saved),0o600);}return{to,saved,original:stat?sha(to):null,mode:stat?.mode&0o777,deployed:sha(from)};});
+ const files=plan.map(({from,to,remove},i)=>{const stat=exists(to),saved=stat?String(i):null;if(saved){fs.copyFileSync(to,path.join(dir,saved),fs.constants.COPYFILE_EXCL);fs.chmodSync(path.join(dir,saved),0o600);}return{to,saved,original:stat?sha(to):null,mode:stat?.mode&0o777,deployed:remove?null:sha(from)};});
  const journal={format:1,createdAt:new Date().toISOString(),commit,roots:{api:c.api.root,web:c.web.root},restart:{api:settings.api.restart,web:settings.web.restart},files};
  fs.writeFileSync(path.join(dir,'release.json'),JSON.stringify(journal,null,2)+'\n',{mode:0o600});
  for(const file of files)if(file.saved)need(sha(path.join(dir,file.saved))===file.original,'Geri dönüş yedeği checksum doğrulaması başarısız.');
@@ -321,6 +332,7 @@ function rollback(c,dir){
  const journal=json(path.join(dir,'release.json'));
  need(journal.format===1&&journal.roots.api===c.api.root&&journal.roots.web===c.web.root,'Yedek hedefleri bu sunucuyla eşleşmiyor.');
  const settings={api:liveSettings(c.api),web:liveSettings(c.web)};
+ const hosting=c.source===SERVER.source?hostingSecurity.snapshot(c.web.root):null;
  let routeCache;
  if(journal.routeCache){
   const cache=path.join(c.web.root,'.next/server/route-cache'),saved=path.join(journal.routeCache,'route-cache');
@@ -341,6 +353,7 @@ function rollback(c,dir){
   else if(exists(file.to))fs.unlinkSync(file.to);
  }
  if(routeCache&&exists(routeCache.saved)){if(exists(routeCache.cache))fs.renameSync(routeCache.cache,path.join(dir,'post-release-route-cache'));fs.renameSync(routeCache.saved,routeCache.cache);}
+ if(hosting)hostingSecurity.verify(hosting);
  restart(settings);console.log('Önceki API/Web dosyaları birlikte geri yüklendi. DB, storage, nodevenv ve kullanıcı dosyaları korunur. Önceki sürüm için health check yapın.');
 }
 
@@ -386,6 +399,7 @@ function deploy(c = SERVER, execute = run, afterRestart) {
   try {
     const settings = { web: liveSettings(c.web), api: liveSettings(c.api) };
     deploymentPreflight(c, settings);
+    const hosting = c.source === SERVER.source ? hostingSecurity.snapshot(c.web.root) : null;
     const commitHash = sourceCommitHash(c.source);
     const commitPrefix = commitHash.slice(0, 32);
     stage = fs.mkdtempSync(path.join(os.tmpdir(), 'ks-quick-deploy-'));
@@ -405,8 +419,11 @@ function deploy(c = SERVER, execute = run, afterRestart) {
     updating = true;
     const cache=quarantineRouteCache(c, settings);
     if(cache){const journal=json(path.join(backup,'release.json'));journal.routeCache=cache;fs.writeFileSync(path.join(backup,'release.json'),JSON.stringify(journal,null,2)+'\n',{mode:0o600});}
+    if(hosting)hostingSecurity.verify(hosting);
     transfer(plan);
+    if(hosting)hostingSecurity.verify(hosting);
     restart(settings);
+    if(hosting)hostingSecurity.verify(hosting);
     if(afterRestart)afterRestart({backup,commit:commitHash,version:json(path.join(c.source,'package.json')).version});
     console.log(`Geri dönüş kaydı: ${backup}`);
     return {backup,commit:commitHash};
@@ -419,7 +436,7 @@ function deploy(c = SERVER, execute = run, afterRestart) {
   }
 }
 
-module.exports = { SERVER, PDF_FILES, deploy, run, sourceCommitPrefix, sourceCommitHash, deploymentPreflight, cacheLockRecoveryReady, sourceState, backupRelease, rollback, stageSource, build, artifacts, liveSettings, lockedDependencies, databaseReady, transferPlan, transfer, quarantineRouteCache, restart };
+module.exports = { SERVER, PDF_FILES, PROTECTED_PDF_FILES, deploy, run, sourceCommitPrefix, sourceCommitHash, deploymentPreflight, cacheLockRecoveryReady, sourceState, backupRelease, rollback, stageSource, build, artifacts, liveSettings, lockedDependencies, databaseReady, transferPlan, transfer, quarantineRouteCache, restart };
 if (require.main === module) {
   try {
     need(path.resolve(__dirname, '..') === SERVER.source, `Bu komut yalnız ${SERVER.source} deposunda çalıştırılmalı.`);

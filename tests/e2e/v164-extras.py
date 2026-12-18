@@ -16,7 +16,7 @@ async def route(route):
  elif p.endswith('/deletion-browser'):
   level=q['level'][0];value={'rows':[{'id':level+'1','name':'Test '+level,'recordCount':1,'studentCount':2,'unreadableCount':0}],'total':1}
  elif p.startswith('/araclar/pdf-tools.html'):
-  await route.fulfill(content_type='text/html',body=(ROOT/'apps/web/public/araclar/pdf-tools.html').read_text());return
+  await route.fulfill(content_type='text/html',body=(ROOT/'apps/web/server-assets/pdf-tools/pdf-tools.html').read_text());return
  if value is None:await f.api(route)
  else:await route.fulfill(content_type='application/json',body=json.dumps(value,ensure_ascii=False),headers={'Access-Control-Allow-Origin':'http://127.0.0.1:3000'})
 async def main():

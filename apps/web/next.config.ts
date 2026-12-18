@@ -6,6 +6,7 @@ const {seoRedirects}=require('./scripts/seo-routing.cjs');
 const nextConfig: NextConfig = {
   // Resolve metadata (and missing-resource status) before streaming any HTML.
   htmlLimitedBots: /.*/,
+  outputFileTracingIncludes: { '/araclar/*': ['./server-assets/pdf-tools/**/*'] },
   async redirects(){return seoRedirects;},
   // Avoid child-process module resolution failures on Node 22 build hosts.
   experimental: {

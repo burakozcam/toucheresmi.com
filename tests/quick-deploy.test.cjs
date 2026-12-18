@@ -79,6 +79,7 @@ function fixture(t) {
     }
     if (label === 'Web OCR/PDF dosyaları') {
       for (const file of d.PDF_FILES) put(path.join(cwd, 'public', file), 'new PDF asset');
+      for (const file of d.PROTECTED_PDF_FILES) put(path.join(cwd, 'server-assets/pdf-tools', file), 'new protected PDF asset');
       put(path.join(cwd, 'public/araclar/pdf-text-recovery.js'), 'generated recovery');
       put(path.join(cwd, 'public/vendor/ocr/worker.min.js'), 'generated OCR');
     }
@@ -216,11 +217,11 @@ test('missing SWC fails without allowing Next to download into live dependencies
 });
 test('destination symlink collision is found before any live write', t => {
   const f = fixture(t);
-  put(path.join(f.home, 'private-outside/pdf-tools.html'), 'private outside');
+  put(path.join(f.home, 'private-outside/sample.js'), 'private outside');
   fs.symlinkSync(path.join(f.home, 'private-outside'), path.join(f.c.web.root, 'public/araclar/link'));
-  put(path.join(f.c.source, 'apps/web/public/araclar/link/pdf-tools.html'), 'must not overwrite private');
+  put(path.join(f.c.source, 'apps/web/public/araclar/link/sample.js'), 'must not overwrite private');
   const before = f.before(); A.throws(() => d.deploy(f.c, f.execute), /hedefi symlink/); A.deepEqual(f.before(), before);
-  A.equal(read(path.join(f.home, 'private-outside/pdf-tools.html')), 'private outside');
+  A.equal(read(path.join(f.home, 'private-outside/sample.js')), 'private outside');
 });
 test('custom storage directory is protected even if source contains a matching file', t => {
   const f = fixture(t);
@@ -356,4 +357,34 @@ test('rollback rejects noncanonical destination paths before restoring any file'
  const f=fixture(t),result=d.deploy(f.c,f.execute),file=path.join(result.backup,'release.json'),journal=JSON.parse(read(file));
  journal.files[0].to=f.c.web.root+'/../outside';put(file,JSON.stringify(journal));const before=f.before();
  A.throws(()=>d.rollback(f.c,result.backup),/korunan alan/);A.deepEqual(f.before(),before);
+});
+
+test('v202 exact legacy PDF files and precompressed copies are journaled, deleted and restored by rollback', t=>{
+ const f=fixture(t),{legacyToolPaths}=require('../scripts/protected-tool-files.cjs');
+ for(const rel of legacyToolPaths)put(path.join(f.c.web.root,rel),'old protected '+rel);
+ const before=f.before(),result=d.deploy(f.c,f.execute);
+ for(const rel of legacyToolPaths)A(!fs.existsSync(path.join(f.c.web.root,rel)),rel);
+ for(const name of d.PROTECTED_PDF_FILES)A.equal(read(path.join(f.c.web.root,'server-assets/pdf-tools',name)),'new protected PDF asset');
+ const journal=JSON.parse(read(path.join(result.backup,'release.json')));
+ A.equal(journal.files.filter(file=>file.deployed===null).length,legacyToolPaths.length);
+ d.rollback(f.c,result.backup);
+ for(const rel of legacyToolPaths)A.equal(read(path.join(f.c.web.root,rel)),'old protected '+rel);
+ A.deepEqual(f.before().web['public/custom-user-file.pdf'],before.web['public/custom-user-file.pdf']);
+ A.equal(read(path.join(f.c.web.root,'.htaccess')),'PassengerStartupFile scripts/custom.cjs\n# original rules\n');
+});
+test('v202 legacy-file symlink aborts before live writes or deletion', t=>{
+ const f=fixture(t);put(path.join(f.home,'private-outside.pdf'),'private');
+ fs.mkdirSync(path.join(f.c.web.root,'araclar'),{recursive:true});
+ fs.symlinkSync(path.join(f.home,'private-outside.pdf'),path.join(f.c.web.root,'araclar/pdf-tools.html'));
+ const before=f.before();A.throws(()=>d.deploy(f.c,f.execute),/symlink/);A.deepEqual(f.before(),before);
+ A.equal(read(path.join(f.home,'private-outside.pdf')),'private');
+});
+test('v202 hosting merge preserves HTTPS and Passenger text and remains idempotent', t=>{
+ const h=require('../scripts/web-hosting-security.cjs'),f=fixture(t);
+ const original='RewriteEngine On\nRewriteCond %{HTTPS} !=on\nRewriteRule ^ https://example.test%{REQUEST_URI} [R=308,L]\nPassengerAppRoot /private/app\nPassengerNodejs /private/node\n';
+ const merged=h.merge(original);A(merged.endsWith(original));A.equal(h.merge(merged),merged);
+ put(path.join(f.c.web.root,'.htaccess'),merged);
+ const saved=h.snapshot(f.c.web.root);h.verify(saved);
+ put(path.join(f.c.web.root,'.htaccess'),merged+'# changed');A.throws(()=>h.verify(saved),/değişti/);
+ A.throws(()=>h.merge('# BEGIN KS WEB SECURITY v202'),/Belirsiz/);
 });

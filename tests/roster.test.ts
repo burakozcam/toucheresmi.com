@@ -61,7 +61,7 @@ test("sayısal ekleme iframe içindeki engellenen native onaya bağlı değildir
   assert.match(html, /id="cloneNumericExportBtn"/);
 });
 test("liste, PDF aracı ve statik önizleme betikleri sözdizimi açısından geçerlidir", () => {
-  for (const path of ["../apps/web/public/rebuilder.html", "../rebuilder.html", "../apps/web/public/araclar/pdf-tools.html", "../index.html"]) {
+  for (const path of ["../apps/web/public/rebuilder.html", "../rebuilder.html", "../apps/web/server-assets/pdf-tools/pdf-tools.html", "../index.html"]) {
     const html = fs.readFileSync(new URL(path, import.meta.url), "utf8");
     for (const match of html.matchAll(/<script\b([^>]*)>([\s\S]*?)<\/script>/gi)) {
       if (!match[2].trim()) continue;

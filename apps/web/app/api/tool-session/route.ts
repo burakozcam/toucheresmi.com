@@ -1,8 +1,8 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { API_URL } from '../../../lib/api';
+import { authorizeTool, toolResponseHeaders } from '../../../lib/tool-authorization';
 import { toolSessionOrigin, validToolSessionOrigin } from '../../../lib/tool-session-origin';
 
-const headers = { 'Cache-Control': 'private, no-store' };
+const headers = toolResponseHeaders;
 const json = (data: unknown, status = 200) => NextResponse.json(data, { status, headers });
 const sameOrigin = (request: NextRequest) => validToolSessionOrigin(request.headers.get('origin'), request.nextUrl.origin);
 const cookieOptions = (request: NextRequest) => ({
@@ -16,12 +16,9 @@ export async function POST(request: NextRequest) {
   const authorization = request.headers.get('authorization') ?? '';
   if (!/^Bearer [A-Za-z0-9._-]+$/.test(authorization) || authorization.length > 8192) return json({ error: 'Panelden giriş yapın.' }, 401);
   try {
-    const upstream = await fetch(`${API_URL}${kind==='portal'?'/api/student-portal/tools/authorize':'/api/tools/authorize'}`, {
-      headers: { Authorization: authorization }, cache: 'no-store', signal: AbortSignal.timeout(10000),
-    });
-    const data = await upstream.json();
-    if (!upstream.ok) return json(data, upstream.status);
-    const response = json(data);
+    const access = await authorizeTool(authorization.slice(7), kind);
+    if (access.status !== 200) return json(access.data, access.status);
+    const response = json(access.data);
     response.cookies.set('ks-tool-session', authorization.slice(7), cookieOptions(request));
     response.cookies.set('ks-tool-kind',kind,cookieOptions(request));
     return response;
@@ -33,12 +30,8 @@ export async function GET(request: NextRequest) {
   if (!token) return json({ error: 'Panelden giriş yapın.' }, 401);
   const kind=request.cookies.get('ks-tool-kind')?.value==='portal'?'portal':'account';
   const tool = request.nextUrl.searchParams.get('tool') ?? '';
-  try {
-    const upstream = await fetch(`${API_URL}${kind==='portal'?'/api/student-portal/tools/authorize':'/api/tools/authorize'}?tool=${encodeURIComponent(tool)}`, {
-      headers: { Authorization: `Bearer ${token}` }, cache: 'no-store', signal: AbortSignal.timeout(10000),
-    });
-    return json(await upstream.json(), upstream.status);
-  } catch { return json({ error: 'Yetki doğrulanamadı.' }, 503); }
+  const access = await authorizeTool(token, kind, tool);
+  return json(access.data, access.status);
 }
 
 export async function DELETE(request: NextRequest) {

@@ -1,5 +1,15 @@
 # KurumsalSınav — Değişiklik kaydı
 
+## v2.0.2 — PDF araçları güvenlik düzeltmesi (yerel aday)
+
+- Çıkış sonrası bildirim sağ üstte fixed, tema uyumlu yeşil onay toast'ına dönüştürüldü; 3,66 saniyede kaybolur ve navbar/sayfa yerleşimini değiştirmez. Oturum ve animasyon kodları korunur.
+- Altı korumalı HTML/JS dosyası public ağacından sunucu dizinine taşındı; mevcut adreslerde her istekte gerçek API oturum/yetki kontrolü zorunlu.
+- API erişimsizliği/bozuk yanıtında erişim reddi; öğrenci portalı ve kurum/bayi araç izinleri korunur.
+- Quick Publish eski statik kopyaları aynı release yedeğine alıp kaldırır; rollback uyumludur. Hosting kaynak/yedek koruması ve mevcut HTTPS/Passenger ayarlarını koruma kapısı eklendi.
+- Yeni migration veya bağımlılık yok; 54 migration, motorlar, animasyonlar ve SEO korunur. Canlı sitemap mevcut v201 betiğiyle 1343 URL doğrulandı; sıfır sayımı yeniden üretilemedi.
+- Commit/push/deploy/canlı DB bağlantısı yapılmadı. [Sonuç raporu](docs/v202-release-report.md), [cPanel talimatı](docs/v202-cpanel-release.md).
+
+
 ## v2.0.1 — 18 Aralık 2026 (yayın adayı; henüz yayımlanmadı)
 
 - Lise/YKS Excel yüklemesinde kontrollü kuyruk, zaman aşımı, güvenli tekrar, yayınevi eşleştirme ve sınırlı anonim tanılama.

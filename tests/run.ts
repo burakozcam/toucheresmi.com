@@ -175,3 +175,5 @@ import "./v210-upload.test";
 import "./v210-diagnostics.test";
 
 import "./v210-seo.test";
+
+import "./v202.test";
