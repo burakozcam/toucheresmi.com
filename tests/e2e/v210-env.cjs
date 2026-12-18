@@ -1,0 +1,4 @@
+const baseDatabase='postgresql://ks_v210:isolated-v210-only@127.0.0.1:55494/ks_v210';
+const database=baseDatabase+(process.env.KS_V210_POOL_TEST==='1'?'?connection_limit=1&pool_timeout=1':'');
+if(process.env.DATABASE_URL&&process.env.DATABASE_URL!==database)throw Error('Only isolated v210 localhost database allowed.');
+Object.assign(process.env,{NODE_ENV:'test',DATABASE_URL:database,ALLOW_REMOTE_DATABASE:'false',JWT_SECRET:'v210-isolated-never-production-secret',TXT_STORAGE_KEY:'v210-isolated-source-archive-secret',MFA_ENCRYPTION_KEY:'e9'.repeat(32),WEB_ORIGIN:'http://127.0.0.1:3190',STORAGE_DIR:'/tmp/ks-v210-storage',RECAPTCHA_ENABLED:'false',TURNSTILE_ENABLED:'false',RATE_LIMIT_STORE:'memory',SMTP_HOST:'127.0.0.1',SMTP_PORT:'2526',SMTP_USER:'',SMTP_PASSWORD:'',SMTP_FROM:'test@example.invalid',CONTACT_EMAIL:'test@example.invalid'});

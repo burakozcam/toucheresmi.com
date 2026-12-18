@@ -1,7 +1,12 @@
 import type { NextConfig } from "next";
 const {releaseHeaders}=require("./scripts/release-headers.cjs");
 
+const {seoRedirects}=require('./scripts/seo-routing.cjs');
+
 const nextConfig: NextConfig = {
+  // Resolve metadata (and missing-resource status) before streaming any HTML.
+  htmlLimitedBots: /.*/,
+  async redirects(){return seoRedirects;},
   // Avoid child-process module resolution failures on Node 22 build hosts.
   experimental: {
     webpackBuildWorker: false,
@@ -14,7 +19,7 @@ const nextConfig: NextConfig = {
     const csp = ["default-src 'self'", "base-uri 'self'", "object-src 'none'", "frame-ancestors 'self'", "form-action 'self'", "script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval' https://www.google.com https://www.gstatic.com https://challenges.cloudflare.com https://cdn.jsdelivr.net https://unpkg.com"+(process.env.NODE_ENV!=="production"?" 'unsafe-eval'":""), "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com", "font-src 'self' data: https://fonts.gstatic.com", `img-src 'self' data: blob: ${apiOrigin}`, `connect-src 'self' ${apiOrigin} https://www.google.com https://www.gstatic.com https://challenges.cloudflare.com https://cdn.jsdelivr.net https://unpkg.com https://api.bigdatacloud.net`, "worker-src 'self' blob:", "frame-src 'self' https://www.youtube-nocookie.com blob: https://www.google.com https://recaptcha.google.com https://maps.google.com https://challenges.cloudflare.com"].join("; ");
     return releaseHeaders([
       {source:"/:path*",headers:[{key:"Content-Security-Policy",value:csp},{key:"X-Content-Type-Options",value:"nosniff"},{key:"X-Frame-Options",value:"SAMEORIGIN"},{key:"Referrer-Policy",value:"strict-origin-when-cross-origin"},{key:"Permissions-Policy",value:"camera=(self), microphone=(), geolocation=()"},...(process.env.NODE_ENV==="production"?[{key:"Strict-Transport-Security",value:"max-age=31536000"}]:[])]},
-      ...["/gecici-giris","/panel/:path*","/sonuclar/:path*","/sonuclarim/:path*","/login","/sifremi-unuttum","/hesap-kur/:path*","/fmt-paylasim/:path*","/dosya-paylasim/:path*"].map(source=>({source,headers:[{key:"Cache-Control",value:"private, no-store"},{key:"X-Robots-Tag",value:"noindex, nofollow"}]})),
+      ...["/gecici-giris","/panel/:path*","/sonuclar/:path*","/sonuclarim/:path*","/login","/sifremi-unuttum","/hesap-kur/:path*","/fmt-paylasim/:path*","/dosya-paylasim/:path*","/pdf-paylasim/:path*","/uye-ol","/release-candidate"].map(source=>({source,headers:[{key:"Cache-Control",value:"private, no-store"},{key:"X-Robots-Tag",value:"noindex, nofollow"}]})),
       { source: "/sonuclar", headers: [{key:"Permissions-Policy",value:"camera=(self), microphone=(), geolocation=(self)"}] },
       { source: "/sifremi-unuttum", headers: [{key:"Referrer-Policy",value:"no-referrer"}] },
       { source: "/gecici-giris", headers: [{key:"Referrer-Policy",value:"no-referrer"}] },

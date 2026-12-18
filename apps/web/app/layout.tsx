@@ -1,3 +1,4 @@
+import {googleVerification} from '../lib/seo-policy';
 import {Suspense} from "react";
 import type { Metadata } from "next";
 import type { ReactNode } from "react";
@@ -31,11 +32,11 @@ import './stabilization.css';
 import './assistant-v172.css';
 
 export const metadata: Metadata = {
-  verification: {google:process.env.NEXT_PUBLIC_GOOGLE_SITE_VERIFICATION||undefined},
+  verification: {google:googleVerification(process.env.NEXT_PUBLIC_GOOGLE_SITE_VERIFICATION)},
   metadataBase: new URL(SITE_URL),
   title: {
-    default: "KurumsalSınav | Sınav, Sonuç ve Değerlendirme",
-    template: "%s | KurumsalSınav",
+    default: "Kurumsal Sınav | Sınav, Sonuç ve Değerlendirme",
+    template: "%s | Kurumsal Sınav",
   },
   description: "Deneme sınavı cevap anahtarlarını bulun, sonuçları görüntüleyin ve sınav değerlendirme araçlarını kullanın.",
   applicationName: SITE_NAME,
@@ -43,14 +44,14 @@ export const metadata: Metadata = {
     type: "website",
     locale: "tr_TR",
     siteName: SITE_NAME,
-    title: "KurumsalSınav | Sınav, Sonuç ve Değerlendirme",
+    title: "Kurumsal Sınav | Sınav, Sonuç ve Değerlendirme",
     description: "Deneme sınavı cevap anahtarlarını bulun, sonuçları görüntüleyin ve sınav değerlendirme araçlarını kullanın.",
     url: SITE_URL,
     images: [{ url: `${SITE_URL}/opengraph-image`, width: 1200, height: 630, type: "image/png", alt: "Kurumsal Sınav" }],
   },
   twitter: {
     card: "summary_large_image",
-    title: "KurumsalSınav | Sınav, Sonuç ve Değerlendirme",
+    title: "Kurumsal Sınav | Sınav, Sonuç ve Değerlendirme",
     description: "Deneme sınavı cevap anahtarlarını bulun, sonuçları görüntüleyin ve sınav değerlendirme araçlarını kullanın.",
   },
   icons: { icon: [{ url: `/favicon.svg?v=${SITE_VERSION.slice(1)}`, type: "image/svg+xml" }] },

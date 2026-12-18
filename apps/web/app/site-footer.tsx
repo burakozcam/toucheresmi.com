@@ -25,8 +25,13 @@ export default function SiteFooter({home=false}:{home?:boolean}) {
         </div><div className="footer-link-column">
         <Link href="/verilerinizin-guvenligi">Verilerinizin Güvenliği</Link>
         <Link href="/pdf-duzenleyici">PDF ve Belge Araçları</Link>
+        <Link href="/kurumsal-sinav-degerlendirme">Kurumsal Sınav Değerlendirme</Link>
+        <Link href="/lgs-sinav-degerlendirme">LGS Değerlendirme</Link>
+        <Link href="/yks-sinav-degerlendirme">YKS Değerlendirme</Link>
+        <Link href="/optik-form-degerlendirme">Optik Form ve FMT</Link>
+        <Link href="/sinav-sonuc-analizi">Sınav Sonuç Analizi</Link>
         </div><div className="footer-link-column">
-        <Link href="/contact">İletişim</Link>
+        <Link href="/hakkimizda">Kurumsal Sınav Hakkında</Link><Link href="/yayinevleri">Yayınevi Dizini</Link><Link href="/kullanim-kosullari">Kullanım Koşulları</Link><Link href="/contact">İletişim</Link>
         <a href="/contact#contact-form">destek@kurumsalsinav.com</a>
         <a className="footer-maker" href="https://burakweb.com" target="_blank" rel="noopener noreferrer">burakweb.com</a><ConsentPreferences/>
         {home && <a href="/seasonal/music-credit.txt">Noel müziği: Musicphrase</a>}

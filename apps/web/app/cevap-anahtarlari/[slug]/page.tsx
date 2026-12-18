@@ -1,3 +1,4 @@
+import Breadcrumbs from '../../breadcrumbs';
 import {answerKeyLevel} from '../../../lib/answer-key';
 import ExamPublisherLogo from "../../exam-publisher-logo";
 import {Illustration} from '../../experience';
@@ -19,7 +20,7 @@ import { cache } from "react";
 
 type AnswerKeyDetails = {
   coverImage?:string|null;examDate?:string|null;
-  booklets?:string[];
+  questionCount?:number;lessonCount?:number;booklets?:string[];
   id: string;
   grade: number;educationLevel?:string;examType?:string|null;gradeLevels?:number[];
   examName: string;
@@ -46,14 +47,14 @@ export async function generateMetadata({
 }): Promise<Metadata> {
   const { slug } = await params;
   const separator = slug.lastIndexOf("-");
-  if (separator < 1) return { robots: { index: false, follow: false } };
+  if (separator < 1) notFound();
   const item = await getAnswerKey(slug.slice(separator + 1));
-  if (!item) return { title: "Cevap Anahtarı Bulunamadı", robots: { index: false, follow: false } };
+  if (!item) notFound();
   const title = answerKeyTitle(item);
   const description = descriptionFor(item);
   const canonical = answerKeyPath(item);
   return {
-    title:{absolute:`${title} | KurumsalSınav`},
+    title:{absolute:`${title} | Kurumsal Sınav`},
     description,
     alternates: { canonical },
     openGraph: {
@@ -116,16 +117,17 @@ export default async function AnswerKeyDetailPage({
           <ThemeToggle/><Link className="button button-navy" href="/login">Giriş Yap</Link>
         </nav>
       </header>
-      <article className="answer-detail">
+      <article className="answer-detail"><Breadcrumbs items={[{name:"Ana sayfa",path:"/"},{name:"Cevap anahtarları",path:"/cevap-anahtarlari"},{name:answerKeyTitle(item),path:canonicalPath}]}/>
         <p className="hero-tag">YAYIMLANMIŞ CEVAP ANAHTARI</p>
         {item.coverImage&&<img className="detail-cover" src={item.coverImage} alt={`${item.examName} kapağı`} width="225" height="300"/>}<div className="ks-route-intro"><div><h1>{answerKeyTitle(item)}</h1></div><ExamPublisherLogo publisher={item.publisher} fallback={<Illustration name="exam"/>}/></div>
         {item.educationLevel!=='HIGH'&&<AnswerPdfOptions key={item.id} id={item.id} name={item.examName} booklets={item.booklets}/>}
-        {item.educationLevel==='HIGH'&&<p><a className="button button-navy" href={`${API_URL}/api/high-school-answer-keys/${item.id}/excel`}>Cevap anahtarı ve kazanımları indir (Excel)</a></p>}<dl className="answer-exam-facts"><div><dt>Yayınevi</dt><dd>{item.publisher.name}</dd></div><div><dt>Sınıf</dt><dd>{answerKeyLevel(item)}</dd></div><div><dt>Sınav</dt><dd>{item.examName}</dd></div>{!!item.booklets?.length&&<div><dt>Kitapçık</dt><dd>{item.booklets.join(' / ')}</dd></div>}{item.examDate?<div><dt>Sınav tarihi</dt><dd>{new Date(item.examDate).toLocaleDateString('tr-TR',{timeZone:'Europe/Istanbul'})}</dd></div>:item.educationLevel==='HIGH'?<div><dt>Sınav tarihi</dt><dd>Belirtilmedi</dd></div>:null}</dl><p className="answer-detail-meta">Yayın tarihi: {new Intl.DateTimeFormat("tr-TR", { dateStyle: "long" }).format(new Date(item.publishedAt))}</p>
+        {item.educationLevel==='HIGH'&&<p><a className="button button-navy" href={`${API_URL}/api/high-school-answer-keys/${item.id}/excel`}>Cevap anahtarı ve kazanımları indir (Excel)</a></p>}<dl className="answer-exam-facts"><div><dt>Yayınevi</dt><dd>{item.publisher.name}</dd></div><div><dt>Sınıf</dt><dd>{answerKeyLevel(item)}</dd></div><div><dt>Sınav</dt><dd>{item.examName}</dd></div>{item.questionCount!==undefined&&<div><dt>Aktif soru sayısı / kitapçık</dt><dd>{item.questionCount}</dd></div>}{item.lessonCount!==undefined&&<div><dt>Ders sayısı</dt><dd>{item.lessonCount}</dd></div>}{!!item.booklets?.length&&<div><dt>Kitapçık</dt><dd>{item.booklets.join(' / ')}</dd></div>}{item.examDate?<div><dt>Sınav tarihi</dt><dd>{new Date(item.examDate).toLocaleDateString('tr-TR',{timeZone:'Europe/Istanbul'})}</dd></div>:item.educationLevel==='HIGH'?<div><dt>Sınav tarihi</dt><dd>Belirtilmedi</dd></div>:null}</dl><p className="answer-detail-meta">Yayın tarihi: {new Intl.DateTimeFormat("tr-TR", { dateStyle: "long" }).format(new Date(item.publishedAt))}</p>
         <p className="answer-detail-description">{descriptionFor(item)}</p>
         <div className="download-actions">
           {answerFile && <a className="button button-navy" href={`${API_URL}/api/answer-key-files/${answerFile.id}`} target="_blank" rel="noreferrer">Cevap Anahtarını İndir</a>}
           {learningFile && <a className="button button-quiet" href={`${API_URL}/api/answer-key-files/${learningFile.id}`} target="_blank" rel="noreferrer">Kazanım Dosyasını İndir</a>}
         </div>
+        <section><h2>Bu cevap anahtarını nasıl kullanmalısınız?</h2><p>{item.publisher.name} yayınevinin bu kaydını, elinizdeki {item.examName} denemesi ve {answerKeyLevel(item)} kapsamıyla karşılaştırın. Kitapçığınızı kontrol edin; A/B soru sıralarının aynı olduğu varsayılmaz. Tarih belirtilmemişse yalnız tarihe göre eşleştirme yapmayın.</p><p>İndirilen anahtar öğrenci sonucu değildir. Net hesabı, seçilen değerlendirme kuralına ve kaynak cevaplarına dayanır. Kazanım bilgisi yalnız belgede mevcutsa kullanılabilir.</p><p><Link href={item.educationLevel==='HIGH'?'/yks-sinav-degerlendirme':'/lgs-sinav-degerlendirme'}>İlgili değerlendirme rehberini okuyun</Link> · <Link href="/sinav-sonuc-analizi">Net ve kazanım sonuçlarını yorumlayın</Link></p></section>
       </article>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(structuredData).replace(/</g, "\\u003c") }} />
       {item.educationLevel!=='HIGH'&&<section className="evaluation-promo"><div><h2>Cevaplarından bir karne oluştur.</h2><p>Excel şablonunu doldur, doğru ve yanlışlarını kontrol et; öğrenci ve şube sonuçlarını al.</p></div><Link className="button button-navy" href="/sinav-degerlendir">Sınav Değerlendir <UiIcon name="arrow-right"/></Link></section>}

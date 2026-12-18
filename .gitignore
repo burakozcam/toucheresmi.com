@@ -31,3 +31,6 @@ output/pdf/
 
 # Exclusive Quick Deploy operator lock (never release content).
 .quick-deploy.lock
+
+# Generated delivery workbooks and other outputs are never release source.
+/outputs/

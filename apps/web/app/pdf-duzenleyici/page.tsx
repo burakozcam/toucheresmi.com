@@ -1,3 +1,4 @@
+import Link from 'next/link';
 import type { Metadata } from "next";
 import ToolsDashboard from "../tools-dashboard";
 import SiteFooter from "../site-footer";
@@ -14,11 +15,11 @@ export const metadata: Metadata = {
   openGraph: {
     type: "website",
     locale: "tr_TR",
-    siteName: "KurumsalSınav",
+    siteName: "Kurumsal Sınav",
     title: pageTitle,
     description: pageDescription,
     url: "/pdf-duzenleyici",
-    images: [{ url: "/opengraph-image", width: 1200, height: 630, alt: "KurumsalSınav PDF ve görsel araçları" }],
+    images: [{ url: "/opengraph-image", width: 1200, height: 630, alt: "Kurumsal Sınav PDF ve görsel araçları" }],
   },
   twitter: {
     card: "summary_large_image",
@@ -92,7 +93,7 @@ export default function PdfEditorPage() {
         </div>
       </section>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(structuredData).replace(/</g, "\\u003c") }} />
-      <SiteFooter />
+      <p><Link href="/optik-form-degerlendirme">Optik TXT ve FMT dosyalarının farkını öğrenin</Link></p><SiteFooter />
     </div>
   );
 }

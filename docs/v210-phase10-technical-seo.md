@@ -1,0 +1,25 @@
+# v2.1.0 — Aşama 10: teknik SEO
+
+Başlangıç incelemesi Aşama 8 raporundadır. SEO değişiklikleri yalnız yerel çalışma ağacındadır. Aşağıdaki uygulama, ortak üretim HTML/HTTP kabulünde ayrıca doğrulanacaktır.
+
+- Canonical alan adı HTTPS ve www'siz `kurumsalsinav.com` olarak korunur. `next.config.ts` üretim www host'u için kalıcı 308, üretim host'unda güvenilir ön proxy `X-Forwarded-Proto:http` ile gelen isteğe HTTPS 308 kuralı içerir. localhost ve mevcut PDF araç yetkilendirme middleware'i değişmez. Doğrudan HTTP→HTTPS yönlendirmesinin web sunucusunda tamamlanması için cPanel kuralı Aşama 12 teslimindedir; canlı düzelmiş sayılmaz.
+- Marka metadata'sı, title template, Open Graph/Twitter aynı site adıyla tutarlıdır. Yayınevi sayfa 2 artık kendi canonical URL'sini ve ayrı başlığını taşır. Konu/iletişim varyasyonları noindex/follow'dur. Cevap anahtarı filtreleri noindex/follow olarak kalır; filtreleri Google'a ayrı sayfalar gibi çoğaltma yapılmaz.
+- Olmayan cevap anahtarı/blog/yayınevi için metadata üretimi de notFound kullanır. Sahte içerik veya başarılı boş detay üretilmez. Mevcut sınav URL'leri değişmedi; eski yanlış cevap anahtarı slug'ı aynı kimliğin canonical yoluna kalıcı yönlenir.
+- Cevap anahtarı, yayınevi ve sınav takvimi detaylarına görünür içerik yolu ve aynı yolu anlatan BreadcrumbList eklendi. Mevcut LearningResource ve BlogPosting korunur; doğrulanmamış Event, AggregateRating veya resmî sınav skoru eklenmez.
+- Sitemap girdileri tek origin, HTTPS, izinli halka açık yollar ve geçerli sayfalama ile sınırlandırılır; özel sonuçlar, panel, paylaşım bağlantıları, ham araç dosyaları ve parametreli aramalar kabul edilmez. Yinelenen URL'ler tekilleştirilir. Statik sayfalara lastmod uydurulmaz; dinamik kayıtlarda gerçek updatedAt/logo tarihi kullanılır. İçerik API'si kapalıysa taslak/özel kayda geri düşülmez.
+- PDF paylaşımı, üyelik ve sürüm hazırlığına HTTP X-Robots-Tag eklendi; e-posta tercihlerine noindex/referrer metadata'sı eklendi. Mevcut özel sayfa metadata/HTTP noindex kuralları ve gerçek erişim kontrolleri korunur. Robots, Google'ın noindex'i okuyabilmesi için halka açık giriş/paylaşım kabuklarını engellemez; bu kabuklar meta ve HTTP noindex taşır. Gerçek özel verilerdeki yetkilendirme değişmedi. [Google noindex ve robots ilişkisi](https://developers.google.com/search/docs/crawling-indexing/block-indexing).
+- Çalışma planının mevcut başlık/açıklaması istemci hazır olmasını beklemek yerine aynı görünümle sunucuda üretilir. Plan verisi tarayıcıda kalır; hesaplama, takvim ve görünür metin değiştirilmez. Kullanım koşullarına eksik canonical/description eklendi.
+
+Hedefli 3 SEO testi ve Web TypeScript geçti. Ortak kabulde sitemap'teki bütün sentetik URL'ler, canonical, durum kodları, structured data, özel sayfa noindex ve kırık bağlantılar taranacaktır. Henüz çalışmamış kontroller burada geçmiş gibi raporlanmaz.
+
+İlk iki aşamanın kuyruk/yayın kodlarına dokunulmadı. Eski CSS, yıldız, SharedSky, login/logo/sayaç ve 54 migration dosyası değişmedi. Yeni CSS dosyası yok; yalnız H1 üzerindeki inline stil mevcut H2 tipografisini korur.
+
+Kaynaklar: [Google canonical yönergeleri](https://developers.google.com/search/docs/crawling-indexing/consolidate-duplicate-urls), [sitemap ve gerçek lastmod](https://developers.google.com/search/docs/crawling-indexing/sitemaps/build-sitemap), [site adı](https://developers.google.com/search/docs/appearance/site-names). Google'ın canonical seçimi ve indekslemesi, kodda belirtilen tercihten farklı olabilir; yayından sonra Search Console ile kontrol edilir.
+
+Ortak kabulde aralık dışı blog/katalog/yayınevi sayfalarının 200 dönebildiği bulundu. Üç liste metadata ve içerik üretiminde aynı önbellekli veriyle sayfa aralığını denetler; metadata bütün istemciler için HTML akışından önce çözülür. Olmayan sayfa 404 üretir. İlk H1 karşılaştırmasında genel stilin 48 px yaptığı görüldü; görünümü korumak için yalnız H1 üzerinde başlangıçtaki tipografi açıkça uygulandı. Başarısız denemeler başarılı kabul sayılmadı.
+
+Next.js kök Suspense altında metadata kontrolü tek başına bütün istemcilerde 404 durumunu korumadı; bu ilk HTTP kabulünde açıkça görüldü. Son çözüm, yalnız halka açık cevap anahtarı/blog/yayınevi detayları ve ikinci/sonraki katalog sayfalarında çalışan `public-seo-gate.ts` kontrolüdür. Var olmayan kaynağı akış başlamadan mevcut 404 ekranına 404 durumuyla yönlendirir; API kesintisinde 503/Retry-After verir. Eski cevap anahtarı slug'ı akış öncesi 308 alır. Özel veri veya tarayıcı cookie/token'ı iletilmez; outbound origin yalnız mevcut API yapılandırmasıdır. PDF araç middleware'inin mevcut token/yetki bloğu aynen korunur. Başarılı detaylarda bir ek sınırlı (8 sn timeout) halka açık API kontrolü maliyeti vardır; ilk katalog/ana sayfada ek API sorgusu yoktur.
+
+## Son ortak kabul
+
+680/680 test ve üretim HTML/HTTP/tarayıcı kabulü tamamlandı. Son ölçümler, başarısız ilk denemeler ve canlıya bağlı kalanlar [SEO sonuç raporunda](v210-seo-results.md). Önceki “bekleniyor” ifadeleri bu son kabul kaydıyla güncellenmiştir.

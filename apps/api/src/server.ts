@@ -91,14 +91,17 @@ import { contentRouter, imageSchema } from "./admin-content";
 import { answerPdfRouter } from "./answer-pdf-routes";
 import { publisherLogoRouter } from "./publisher-logos";
 
+import {requestDiagnostics,diagnosticFailure} from './request-diagnostics';
+
 export const app = express();
+app.use(requestDiagnostics);
 app.disable("x-powered-by");
 if(env.TRUST_PROXY_CIDRS)app.set("trust proxy",env.TRUST_PROXY_CIDRS.split(",").map(v=>v.trim()).filter(Boolean));
 app.use((_q,r,n)=>{r.setHeader("Cache-Control","private, no-store");r.setHeader("X-Content-Type-Options","nosniff");r.setHeader("X-Frame-Options","DENY");r.setHeader("Referrer-Policy","no-referrer");r.setHeader("Content-Security-Policy","default-src 'none'; frame-ancestors 'none'");if(process.env.NODE_ENV==="production")r.setHeader("Strict-Transport-Security","max-age=31536000");n();});
 app.use((q,r,n)=>{if(["POST","PUT","PATCH","DELETE"].includes(q.method)&&q.header("origin")&&q.header("origin")!==env.WEB_ORIGIN){r.status(403).json({error:"İstek kaynağına izin verilmiyor."});return;}n();});
 app.use(systemObserver);
 app.use(authTiming);
-app.use(cors({ origin: env.WEB_ORIGIN, credentials: true, exposedHeaders: ["Content-Disposition","X-Audit-Archive","X-Audit-Sha256","Server-Timing"] }));
+app.use(cors({ origin: env.WEB_ORIGIN, credentials: true, exposedHeaders: ["Content-Disposition","X-Audit-Archive","X-Audit-Sha256","Server-Timing","X-Request-Id"] }));
 app.use("/api/admin/exam-schedule", requireAuth, requireRole(Role.SUPER_ADMIN), express.json({ limit: "20mb" }));
 app.use("/api/optical/templates/bulk-rows", requireAuth, requireRole(Role.SUPER_ADMIN), express.json({ limit: "8mb" }));
 app.use("/api/optical/templates/bulk", requireAuth, requireRole(Role.SUPER_ADMIN), express.json({ limit: "8mb" }));
@@ -2255,7 +2258,7 @@ app.use("/api", readerRouter);
 
 app.use(
   (error: unknown, _request: express.Request, response: express.Response, _next: express.NextFunction) => {
-    if(databaseUnavailable(error)){response.setHeader('Retry-After','15');response.status(503).json({error:'Veritabanı hizmetine geçici olarak ulaşılamıyor. İşlem doğrulanamadı; yeniden denemeden önce kayıt durumunu kontrol edin.',code:'DATABASE_UNAVAILABLE'});return;}
+    if(databaseUnavailable(error)){const requestId=diagnosticFailure(_request,response,error);response.setHeader('Retry-After','15');response.status(503).json({error:'Veritabanı hizmetine geçici olarak ulaşılamıyor. İşlem doğrulanamadı; yeniden denemeden önce kayıt durumunu kontrol edin.',code:'DATABASE_UNAVAILABLE',requestId});return;}
     if(error instanceof z.ZodError){response.status(400).json({error:"Gönderilen alanlar geçersiz. Formdaki seçimleri ve dosya biçimini kontrol edin.",code:"VALIDATION_ERROR"});return;}
     if(error instanceof SecurityError){response.status(error.status).json({error:error.message,code:error.code});return;}
     if(isTransactionConflict(error)){response.status(409).json({error:"Eşzamanlı işlem nedeniyle kayıt değişti. Önizlemeyi yenileyip tekrar deneyin."});return;}
@@ -2266,9 +2269,7 @@ app.use(
       return;
     }
     response.locals.failureKind = error instanceof Prisma.PrismaClientKnownRequestError || error instanceof Prisma.PrismaClientInitializationError ? "DATABASE_ERROR" : /pdf/i.test(_request.route?.path ?? "") ? "PDF_ERROR" : "SERVER_ERROR";
-    console.error("API request failed", { category: error instanceof Prisma.PrismaClientKnownRequestError ? "DATABASE" : "SERVER", route: _request.route?.path ?? "unknown" });
-    const requestId=crypto.randomUUID();
-    console.error("API failure reference",{requestId,route:_request.route?.path??"unknown",category:response.locals.failureKind,...(error instanceof Prisma.PrismaClientKnownRequestError&&/^P[0-9]{4}$/.test(error.code)?{prismaCode:error.code}:{}),...(_request.route?.path==="/evaluate"?{operationStep:response.locals.evaluationStep??"prepare"}:{})});
+    const requestId=diagnosticFailure(_request,response,error);
     response.status(500).json({ error: `İşlem sunucuda tamamlanamadı. Tekrar denemeden önce kayıt durumunu kontrol edin. Destek takip kodu: ${requestId}`,code:"INTERNAL_ERROR",requestId });
   },
 );

@@ -1,3 +1,7 @@
+## 18 Aralık 2026 — v2.0.1 ara sürüm hazırlığı
+
+Kullanıcı 1,2,8–12 yerel kabulünü onayladı; bunların v2.0.1 ara sürüm olarak hazırlanmasını istedi. Commit, push ve canlı yayın hâlâ yasak; rapordan sonra onay beklenir. Yeni migration yok, 54 dosya korunur. Paket sürümleri 2.0.1'e hazırlandı. [Ara sürüm raporu](docs/v201-release-report.md), [işletim talimatı](docs/v201-cpanel-release.md), [kalan v2.1.0 işleri](docs/v210-progress.md). Gerçek API nodevenv üzerinde Prisma Client üretimi gerekliliği korunur; Quick Publish otomatik generate/migration yapmaz. outputs, test-results, gerçek oturum/token ve öğrenci kaynakları commit kapsamı dışıdır.
+
 # Kurumsal Sınav — Proje hafızası
 
 Güncel çalışma **v1.7.5**, 12 Aralık 2026. Başlangıç HEAD `337639d0bae02953f81b186fe9e8fdbfb6f3706d`; kullanıcı v1.7.4 canlı yayınının başarılı olduğunu bildirdi. [Teslim ve güncel kabul](docs/v175-release-report.md), [rota/panel/araç envanteri](docs/v175-work-plan.md). Ortak `design-system.css/tsx`, semantik ActionButton ve gerçek alanlarına bağlı switchler; kurum ekranı bağımsız bölüm kayıtlarına, asistan koç yüzeyine geçti. 12 Aralık 2026 kullanıcı onayıyla v1.7.5 commit/push kapsamına alındı. Güncel Aiven yedeği ayrı ağsız PG18 restore ve pg_amcheck ile doğrulandı; bağlantı/CA/canlı DB ayarları korundu, Neon silinmedi. Hosting yayını uygulanmadı. Yeni migration/npm bağımlılığı yok, 48 zinciri korunur. [cPanel komutları](docs/v175-cpanel-release.md).

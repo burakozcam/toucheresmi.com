@@ -28,7 +28,8 @@ test('v200: eksik cevap, tekrarlı numara, eksik kitapçık dersi, yanlış alte
 });
 test('v200: yayınevi kesin eşleşir, benzer adlar birleştirilmez; digest satır sırasından bağımsız',()=>{
  const publishers=[{id:'p',name:'Sentetik Yayınları'},{id:'other',name:'Sentetik Akademi'}];
- assert.equal(matchHighSchoolPublisher(' Sentetik Yayınları ',publishers),'p');assert.equal(matchHighSchoolPublisher('Sentetik',publishers),null);assert.equal(matchHighSchoolPublisher('Sentetik Yayınları',[...publishers,publishers[0]]),null);
+ assert.equal(matchHighSchoolPublisher(' Sentetik Yayınları ',publishers),'p');assert.equal(matchHighSchoolPublisher('Sentetik',publishers),'p');assert.equal(matchHighSchoolPublisher('Sentetik Yayınları',[...publishers,publishers[0]]),null);
+ assert.equal(matchHighSchoolPublisher('Sentetik',[...publishers,{id:'ambiguous',name:'Sentetik Yayıncılık'}]),null);
  const key=syntheticHighSchool('TYT');assert.equal(highSchoolDigest(key,'p'),highSchoolDigest({...key,questions:[...key.questions].reverse()},'p'));assert.notEqual(highSchoolDigest(key,'p'),highSchoolDigest({...key,metadata:{...key.metadata,examName:key.metadata.examName+' 2'}},'p'));
  assert.equal(evaluationPublicationWhere.educationLevel,'MIDDLE');assert(canOpenSection('high-school-keys','SUPER_ADMIN'));for(const role of ['DEALER','SCHOOL_ADMIN','MEMBER','TEMPORARY'])assert(!canOpenSection('high-school-keys',role));
 });

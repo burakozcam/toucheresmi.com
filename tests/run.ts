@@ -169,3 +169,9 @@ import "./v200.test";
 import "./yks-v200.test";
 import "./yks-scoring-v200.test";
 import "./yks-ayt-v200.test";
+
+import "./v210-upload.test";
+
+import "./v210-diagnostics.test";
+
+import "./v210-seo.test";

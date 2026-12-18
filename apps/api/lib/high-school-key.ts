@@ -77,7 +77,7 @@ export function parseHighSchoolRows(rows:unknown[][]):HighSchoolKey{
   const text=(n:number)=>String(row[n]??'').trim(),number=(n:number)=>Number(text(n));
   try{
    if(row.length>highSchoolHeaders.length&&row.slice(highSchoolHeaders.length).some(v=>v!==''))throw Error('Fazladan sütun var.');
-   const current=highSchoolMetadata.parse({publisherName:text(0),examName:text(1),examType:text(2),gradeLevels:text(3).split(',').map(s=>s.trim()==='Mezun'?13:Number(s.trim())),examDate:text(4),language:text(5)||null});
+   const current=highSchoolMetadata.parse({publisherName:text(0),examName:text(1),examType:text(2).toLocaleUpperCase('tr-TR').replace(/LİSE/g,'LISE').replace(/\s+/g,'_'),gradeLevels:text(3).split(',').map(s=>/^(mezun|mz)$/i.test(s.trim())?13:Number(s.trim())),examDate:text(4),language:text(5)||null});
    if(metadata&&JSON.stringify(metadata)!==JSON.stringify(current))throw Error('Bir dosyada yalnız bir sınav ve tutarlı sınav bilgileri bulunabilir.');
    metadata=current;
    if(!['EVET','HAYIR',''].includes(text(16)))throw Error('Alternatif Felsefe EVET veya HAYIR olmalıdır.');

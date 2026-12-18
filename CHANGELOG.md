@@ -1,5 +1,14 @@
 # KurumsalSınav — Değişiklik kaydı
 
+## v2.0.1 — 18 Aralık 2026 (yayın adayı; henüz yayımlanmadı)
+
+- Lise/YKS Excel yüklemesinde kontrollü kuyruk, zaman aşımı, güvenli tekrar, yayınevi eşleştirme ve sınırlı anonim tanılama.
+- Kaydedilmiş lise taslaklarını yeniden dosya yüklemeden onaylı toplu yayın/kaldırma; halka açık katalog kabulü.
+- Kurumsal Sınav marka metadatası, özgün rehberler, canonical/sitemap/noindex/gerçek 404-503 ve iç bağlantılar.
+- Yeni migration veya bağımlılık yok; mevcut 54 migration, yıldız/SharedSky ve motorlar korunur. v2.1.0'ın karne ve diğer kalan aşamaları kapsam dışındadır; iptal edilmemiştir.
+- Commit/push/canlı yayın yapılmadı. [Ara sürüm raporu](docs/v201-release-report.md).
+
+
 ## v1.7.5 — 12 Aralık 2026
 
 - Merkezi açık/koyu tema tokenları, semantik işlem butonları, ayar switchleri, renkli bölüm/durum/boş ekran bileşenleri; mevcut sayfa, panel ve iframe yüzeylerine ortak uygulama.
