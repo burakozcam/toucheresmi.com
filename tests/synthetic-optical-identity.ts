@@ -1,4 +1,17 @@
 import crypto from 'node:crypto';
+import fs from 'node:fs';
+/** Reproduce positive fixture numbers in memory; no derived TXT test data in Git. */
+export function read7108WithNumbers(file:fs.PathLike,encoding:'utf8'):string;
+export function read7108WithNumbers(file:fs.PathLike):Buffer;
+export function read7108WithNumbers(file:fs.PathLike,encoding?:'utf8'){
+ const bytes=Buffer.from(fs.readFileSync(file));
+ for(let start=0;start<bytes.length;){
+  const end=bytes.indexOf(10,start),next=end<0?bytes.length:end;
+  if(next-start>=48&&bytes.subarray(start,start+4).toString('ascii')==='7108'&&bytes.subarray(start+10,start+15).toString('ascii')==='     ')bytes.write('00002',start+10,'ascii');
+  if(end<0)break;start=end+1;
+ }
+ return encoding?bytes.toString(encoding):bytes;
+}
 /** Valid check digits are generated only in memory. No real or complete TC is stored. */
 export function syntheticIdentity(seed:string){
  const n=900000000+crypto.createHash('sha256').update('optical-test-only:'+seed).digest().readUInt32BE(0)%100000000;

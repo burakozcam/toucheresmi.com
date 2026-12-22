@@ -1,0 +1,5 @@
+import express from 'express';import {z} from 'zod';
+import {RequestLimiter} from './rate-limit';import {diagnostics} from './request-diagnostics';import {API_VERSION} from './version';
+export const clientDiagnosticSchema=z.object({route:z.enum(['/','/cevap-anahtarlari','/sinav-takvimi']),version:z.string().regex(/^v?\d+\.\d+\.\d+$/).max(24),clientCommit:z.string().regex(/^(?:[a-f0-9]{32})?$/i),servedBuildId:z.string().regex(/^[a-zA-Z0-9_-]{0,128}$/),category:z.enum(['runtime','chunk','hydration','http','network','timeout']),status:z.number().int().min(0).max(599)}).strict();
+export const clientDiagnosticsRouter=express.Router();
+clientDiagnosticsRouter.post('/api/diagnostics/client',new RequestLimiter(20,60_000).middleware(),(q,r)=>{const parsed=clientDiagnosticSchema.safeParse(q.body);if(!parsed.success){r.status(400).json({error:'Tanılama alanları geçersiz.'});return;}diagnostics.write({timestamp:new Date().toISOString(),event:'client_failure',source:'client-reported',requestId:r.locals.requestId,apiVersion:API_VERSION,...parsed.data});r.status(202).json({requestId:r.locals.requestId});});

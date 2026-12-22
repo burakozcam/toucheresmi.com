@@ -1,4 +1,5 @@
 "use client";
+import {publicRead} from '../../lib/public-read';
 import {displayExamName} from "../../lib/display-exam-name";
 import {rememberCatalog,restoreCatalog} from "./catalog-return";
 
@@ -29,9 +30,10 @@ export type AnswerKeyRecord = {
 
 type AnswerKeyPage = { items?: AnswerKeyRecord[]; totalPages?: number; error?: string };
 
-type Props = { initialItems: AnswerKeyRecord[]; initialPublishers: Publisher[]; initialPublishersLoaded: boolean; initialPages: number; initialError: string; filters: { page: number; publisherId: string; grade: string; search: string;educationLevel?:string;examType?:string } };
-function catalogQuery({page,publisherId,grade,search,educationLevel,examType}:Props["filters"]){
+type Props = { initialItems: AnswerKeyRecord[]; initialPublishers: Publisher[]; initialPublishersLoaded: boolean; initialPages: number; initialError: string; filters: { page: number; publisherId: string; grade: string; search: string;educationLevel?:string;examType?:string;dateFrom?:string;dateTo?:string } };
+function catalogQuery({page,publisherId,grade,search,educationLevel,examType,dateFrom,dateTo}:Props["filters"]){
   const query=new URLSearchParams({limit:"30",page:String(page)});
+  if(dateFrom)query.set("dateFrom",dateFrom);if(dateTo)query.set("dateTo",dateTo);
   if(educationLevel)query.set("educationLevel",educationLevel);
   if(examType)query.set("examType",examType);
   if(publisherId)query.set("publisherId",publisherId);
@@ -42,6 +44,8 @@ function catalogQuery({page,publisherId,grade,search,educationLevel,examType}:Pr
 export default function PublicAnswerKeysPage({ initialItems, initialPublishers, initialPublishersLoaded, initialPages, initialError, filters }: Props) {
   const [publishers, setPublishers] = useState<Publisher[]>(initialPublishers);
   const [items, setItems] = useState<AnswerKeyRecord[]>(initialItems);
+  const [retry,setRetry]=useState(0);
+  const [dateFrom,setDateFrom]=useState(filters.dateFrom??''),[dateTo,setDateTo]=useState(filters.dateTo??'');
   const [publisherId, setPublisherId] = useState(filters.publisherId);
   const [grade, setGrade] = useState(filters.grade);
   const [educationLevel,setEducationLevel]=useState(filters.educationLevel??''),[examType,setExamType]=useState(filters.examType??'');
@@ -76,11 +80,11 @@ export default function PublicAnswerKeysPage({ initialItems, initialPublishers, 
 
   useEffect(() => {
     const controller = new AbortController();
-    const query = new URLSearchParams(catalogQuery({page,publisherId,grade,search,educationLevel,examType}));
+    const query = new URLSearchParams(catalogQuery({page,publisherId,grade,search,educationLevel,examType,dateFrom,dateTo}));
     const publicQuery = new URLSearchParams(query);
     publicQuery.delete("limit");
     if (page === 1) publicQuery.delete("page");
-    window.dispatchEvent(new CustomEvent("ks-catalog-filters",{detail:{publisherId,grade,educationLevel,examType}}));
+    window.dispatchEvent(new CustomEvent("ks-catalog-filters",{detail:{publisherId,grade,educationLevel,examType,dateFrom,dateTo}}));
     window.history.replaceState(null, "", `/cevap-anahtarlari${publicQuery.size ? `?${publicQuery}` : ""}`);
     if(displayedQuery.current===query.toString()){
       setLoading(false);
@@ -91,12 +95,8 @@ export default function PublicAnswerKeysPage({ initialItems, initialPublishers, 
     const timer = window.setTimeout(async () => {
       setLoadError("");
       try {
-        const response = await fetch(`${API_URL}/api/answer-keys?${query.toString()}`, { signal: controller.signal });
-        const result = await response.json() as AnswerKeyPage;
-        if (!response.ok || !Array.isArray(result.items)) {
-          throw new Error(result.error ?? "Cevap anahtarı listesi yüklenemedi.");
-        }
-        setItems(result.items);
+        const result=await publicRead<AnswerKeyPage>(`${API_URL}/api/answer-keys?${query.toString()}`,{signal:controller.signal,valid:v=>Array.isArray((v as AnswerKeyPage)?.items)});
+        setItems(result.items!);
         displayedQuery.current=query.toString();
         setTotalPages(result.totalPages ?? 1);
         requestAnimationFrame(()=>{if(!controller.signal.aborted)restoreCatalog();});
@@ -116,7 +116,7 @@ export default function PublicAnswerKeysPage({ initialItems, initialPublishers, 
       window.clearTimeout(timer);
       controller.abort();
     };
-  }, [grade, page, publisherId, search,educationLevel,examType]);
+  }, [grade, page, publisherId, search,educationLevel,examType,dateFrom,dateTo,retry]);
 
   useEffect(()=>{const read=(event?:Event)=>{const value=event instanceof CustomEvent?event.detail:document.querySelector<HTMLInputElement>('[data-catalog-search]')?.value;if(typeof value==='string'){setSearch(value.slice(0,200));if(event)setPage(1);}};read();window.addEventListener('ks-catalog-search',read);return()=>window.removeEventListener('ks-catalog-search',read);},[]);
 
@@ -126,8 +126,8 @@ export default function PublicAnswerKeysPage({ initialItems, initialPublishers, 
   }
 
   return <div className="public-catalog-results">
-<section className="answer-filter-panel" aria-label="Cevap anahtarı filtreleri"><label>Kademe<select aria-label="Kademe" value={educationLevel} onChange={e=>updateFilter(()=>{setEducationLevel(e.target.value);setGrade('');setExamType('')})}><option value="">Tümü</option><option value="MIDDLE">LGS / Ortaokul</option><option value="HIGH">YKS / Lise</option></select></label>{educationLevel!=='MIDDLE'&&<label>Sınav türü<select aria-label="Sınav türü" value={examType} onChange={e=>updateFilter(()=>{setExamType(e.target.value);if(e.target.value)setEducationLevel('HIGH')})}><option value="">Tümü</option>{['LISE_GENEL','TYT','AYT','YDT'].map(t=><option key={t} value={t}>{t==='LISE_GENEL'?'Lise genel':t}</option>)}</select></label>}<label>Yayınevi<select aria-label="Yayınevi" value={publisherId} onChange={e=>updateFilter(()=>setPublisherId(e.target.value))}><option value="">Tümü</option>{publishers.map(p=><option key={p.id} value={p.id}>{p.name}</option>)}</select></label><label>Sınıf<select aria-label="Sınıf" value={grade} onChange={e=>updateFilter(()=>setGrade(e.target.value))}><option value="">Tümü</option>{Array.from({length:educationLevel==='MIDDLE'?8:13},(_,i)=>i+1).filter(n=>educationLevel!=='HIGH'||n>=9).map(n=><option key={n} value={n}>{n===13?'Mezun':n+'. Sınıf'}</option>)}</select></label></section>
-<section><div className="catalog-section-title"><h2>{publisherId ? `${publishers.find(p=>p.id===publisherId)?.name ?? "Yayınevi"} sınavları` : "Tüm Cevap Anahtarları"}</h2><span aria-live="polite">{loading?'Aranıyor…':`${items.length} sınav · ${page}/${totalPages}`}</span></div>{loadError&&<p className="notice error" role="alert">{loadError}</p>}{!loading&&!loadError&&!items.length&&<p>Bu filtrelere uygun sınav bulunamadı.</p>}<div className="exam-rows" aria-busy={loading}>{items.map(item=>{
+<section className="answer-filter-panel" aria-label="Cevap anahtarı filtreleri"><label>Sınav tarihi başlangıcı<input type="date" aria-label="Sınav tarihi başlangıcı" value={dateFrom} onChange={e=>updateFilter(()=>setDateFrom(e.target.value))}/></label><label>Sınav tarihi bitişi<input type="date" aria-label="Sınav tarihi bitişi" value={dateTo} onChange={e=>updateFilter(()=>setDateTo(e.target.value))}/></label><label>Kademe<select aria-label="Kademe" value={educationLevel} onChange={e=>updateFilter(()=>{setEducationLevel(e.target.value);setGrade('');setExamType('')})}><option value="">Tümü</option><option value="MIDDLE">LGS / Ortaokul</option><option value="HIGH">YKS / Lise</option></select></label>{educationLevel!=='MIDDLE'&&<label>Sınav türü<select aria-label="Sınav türü" value={examType} onChange={e=>updateFilter(()=>{setExamType(e.target.value);if(e.target.value)setEducationLevel('HIGH')})}><option value="">Tümü</option>{['LISE_GENEL','TYT','AYT','YDT'].map(t=><option key={t} value={t}>{t==='LISE_GENEL'?'Lise genel':t}</option>)}</select></label>}<label>Yayınevi<select aria-label="Yayınevi" value={publisherId} onChange={e=>updateFilter(()=>setPublisherId(e.target.value))}><option value="">Tümü</option>{publishers.map(p=><option key={p.id} value={p.id}>{p.name}</option>)}</select></label><label>Sınıf<select aria-label="Sınıf" value={grade} onChange={e=>updateFilter(()=>setGrade(e.target.value))}><option value="">Tümü</option>{Array.from({length:educationLevel==='MIDDLE'?8:13},(_,i)=>i+1).filter(n=>educationLevel!=='HIGH'||n>=9).map(n=><option key={n} value={n}>{n===13?'Mezun':n+'. Sınıf'}</option>)}</select></label></section>
+<section><div className="catalog-section-title"><h2>{publisherId ? `${publishers.find(p=>p.id===publisherId)?.name ?? "Yayınevi"} sınavları` : "Tüm Cevap Anahtarları"}</h2><span aria-live="polite">{loading?'Aranıyor…':`${items.length} sınav · ${page}/${totalPages}`}</span></div>{loadError&&<div role="alert"><p className="notice error">{loadError}</p><button type="button" className="button button-quiet" disabled={loading} onClick={()=>setRetry(v=>v+1)}>Listeyi yeniden dene</button></div>}{!loading&&!loadError&&!items.length&&<p>Bu filtrelere uygun sınav bulunamadı.</p>}<div className="exam-rows" aria-busy={loading}>{items.map(item=>{
  const href=answerKeyPath(item);
  return <article className="exam-row" key={item.id}>
    <Link prefetch={false} className="exam-row-link" href={href} onClick={()=>rememberCatalog(href)}>

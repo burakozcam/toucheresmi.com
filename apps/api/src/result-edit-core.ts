@@ -1,3 +1,4 @@
+import {withoutUnnecessaryIdentifiers} from './data-minimization';
 import {mergeStudentData} from "./result-data";
 import {opticalSchoolCode} from "./optical-student-matching";
 import {lessonIdentity} from "../lib/evaluation-compatibility";
@@ -17,7 +18,6 @@ export function applyResultEdits(data:OpticalData,edits:z.infer<typeof editsSche
    const target=next.students.find(p=>p.id===after);
    if(!target||target===s)throw Error('Birleştirmek için iki farklı öğrenci kaydı seçin.');
    if(s.institutionId&&target.institutionId&&s.institutionId!==target.institutionId)throw Error('Farklı kurumların kayıtları birleştirilemez.');
-   if(s.identityHash&&target.identityHash&&s.identityHash!==target.identityHash)throw Error('TC kimlikleri çelişiyor. Önce kurum kaydı veya özgün TXT kimliği düzeltilmeli.');
    if(s.branch.split('-')[0]!==target.branch.split('-')[0])throw Error('Farklı sınıfların kayıtları birleştirilemez.');
    if(s.rosterKey&&target.rosterKey&&s.rosterKey!==target.rosterKey)throw Error('Kurum öğrenci bağlantıları çelişiyor; önce kurum kaydını düzeltin.');
    if(s.school!==target.school||s.schoolCode&&target.schoolCode&&opticalSchoolCode(s.schoolCode)!==opticalSchoolCode(target.schoolCode))throw Error('Farklı kurumların kayıtları birleştirilemez.');
@@ -26,7 +26,7 @@ export function applyResultEdits(data:OpticalData,edits:z.infer<typeof editsSche
    const base={...next,students:[{...target,rosterKey:reviewedKey,unverifiedIdentityHash:undefined,matchingIssue:false,separateSession:false}],lineCount:0,warnings:[]};
    const merged=mergeStudentData(base,{...next,students:[incoming],warnings:[]});
    if(merged.students.length!==1||merged.warnings.some(w=>w.includes('çelişkili cevaplar')))throw Error('Ders cevapları çelişiyor; önce cevapları inceleyip düzeltin veya kontrollü TXT güncellemesini kullanın.');
-   const combined=merged.students[0];combined.rosterKey=target.rosterKey??s.rosterKey;combined.unverifiedIdentityHash=target.unverifiedIdentityHash??s.unverifiedIdentityHash;combined.mergedFromIds=[...new Set([...(target.mergedFromIds??[]),...(s.mergedFromIds??[]),s.id])];
+   const combined=merged.students[0];combined.rosterKey=target.rosterKey??s.rosterKey;delete combined.unverifiedIdentityHash;delete combined.identityHash;delete combined.identityEncrypted;combined.mergedFromIds=[...new Set([...(target.mergedFromIds??[]),...(s.mergedFromIds??[]),s.id])];
    const index=next.students.indexOf(target);next.students[index]=combined;next.students=next.students.filter(p=>p.id!==s.id);before=s.id;
   }else if(edit.field==="answer"){
    const index=edit.question;if(index===undefined||!next.questions[index])throw Error("Soru bulunamadı.");const q=next.questions[index];if(s.missingLessons?.includes(q.lesson))throw Error("Eksik oturumun cevabı düzenlenemez; önce oturum TXT’sini yükleyin.");
@@ -44,5 +44,5 @@ export function applyResultEdits(data:OpticalData,edits:z.infer<typeof editsSche
   else {const parts=s.branch.split('-'),grade=parts.shift()??'',section=parts.join('-');if(edit.field==="grade"){if(after&&!/^(?:[1-9]|1[0-2])$/.test(after))throw Error("Sınıf 1–12 veya boş olmalıdır.");before=grade;s.branch=[after,section].filter(Boolean).join('-');}else{if(after.length>20)throw Error("Şube en fazla 20 karakter olmalıdır.");before=section;s.branch=[grade,after].filter(Boolean).join('-');}}
   if(before!==after)changes.push({studentId:s.id,field:edit.field,question:edit.question,lesson:edit.lesson,session:edit.session,before,after});
  }
- if(!changes.length)throw Error("Kaydedilecek değişiklik yok.");return{data:next,changes};
+ if(!changes.length)throw Error("Kaydedilecek değişiklik yok.");return{data:withoutUnnecessaryIdentifiers(next),changes};
 }

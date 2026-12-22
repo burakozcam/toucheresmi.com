@@ -4,7 +4,6 @@ import {patternedBar} from "./pdf-patterns";
 import path from "node:path";
 import {selectedStudents,type ReportOptions,type ReportView} from "./result-pdf";
 import {resultGrade} from "../lib/result-grade";
-import {decryptIdentity} from "./result-identity";
 const PDFDocument=require("pdfkit");
 const n=(v:number|null)=>typeof v==="number"&&Number.isFinite(v)?v.toLocaleString("tr-TR",{maximumFractionDigits:2}):"-";
 /** Renderers consume the same scoped view as classic PDF and Excel exports. */
@@ -38,7 +37,6 @@ export function designedReportPdf(view:ReportView,options:ReportOptions):Promise
  }
  }else for(const s of students){const r=summary(s),rank=view.rankings[s.id],title=pastel?"SINAV SONUÇ BELGESİ":"SONUÇ BELGESİ · DERS ANALİZİ";
  start(title);const cardPage=page;row([s.name,`No: ${no(s)}`,s.branch],[.6,.25,.15],true);
- if(!options.hideIdentity){const identity=decryptIdentity(s.identityEncrypted);if(identity)row([`TC: ${identity}`],[1]);}
  row([`Puan: ${scoreText(r.score)}`,`Toplam net: ${n(r.net)}`,`Genel: ${rank.generalRank??"—"} / ${rank.generalCount}`],[.34,.33,.33],true);
  row([`Kurum: ${rank.schoolRank??"—"} / ${rank.schoolCount}`,`Sınıf: ${rank.classRank??"—"} / ${rank.classCount}`],[.5,.5]);y+=10;
  row(["Ders","Soru","D","Y","Boş","Net","Başarı %","Sınıf ort.","Kurum ort."],[.25,.08,.07,.07,.08,.1,.09,.13,.13],true);

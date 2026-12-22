@@ -1,3 +1,4 @@
+import {academicGradeKey,academicBranchKey} from '../lib/academic-grade';
 import {Prisma} from '@prisma/client';
 import {z} from 'zod';
 import type {AuthenticatedRequest} from './auth';
@@ -5,7 +6,7 @@ import {schoolScope} from './dealer-policy';
 import {YKS_ENGINE_VERSION} from '../lib/yks-core';
 import {tyt129Profile,yks129} from '../lib/yks-format';
 
-export const yksResultQuery=z.object({examType:z.enum(['TYT','AYT','YDT']).optional(),schoolId:z.string().max(100).optional(),publicationId:z.string().max(100).optional(),search:z.string().trim().max(100).default(''),grade:z.string().max(20).default(''),branch:z.string().max(20).default(''),stale:z.enum(['all','true','false']).default('all'),sort:z.enum(['name','net','score']).default('name'),direction:z.enum(['asc','desc']).default('asc'),page:z.coerce.number().int().min(1).max(1000000).default(1),pageSize:z.coerce.number().pipe(z.union([z.literal(25),z.literal(50),z.literal(100)])).default(25)}).strict();
+export const yksResultQuery=z.object({examType:z.enum(['TYT','AYT','YDT','LISE_GENEL']).optional(),schoolId:z.string().max(100).optional(),publicationId:z.string().max(100).optional(),search:z.string().trim().max(100).default(''),grade:z.string().max(20).default(''),branch:z.string().max(20).default(''),stale:z.enum(['all','true','false']).default('all'),sort:z.enum(['name','net','score']).default('name'),direction:z.enum(['asc','desc']).default('asc'),page:z.coerce.number().int().min(1).max(1000000).default(1),pageSize:z.coerce.number().pipe(z.union([z.literal(25),z.literal(50),z.literal(100)])).default(25)}).strict();
 export type YksResultQuery=z.output<typeof yksResultQuery>;
 export async function queryYksRows(db:any,q:AuthenticatedRequest,filter:YksResultQuery,all=false){
  const schools=await db.school.findMany({where:{...schoolScope(q.user!),...(filter.schoolId?{id:filter.schoolId}:{})},select:{id:true}}),ids=schools.map((s:any)=>s.id);
@@ -31,8 +32,8 @@ export async function queryYksRows(db:any,q:AuthenticatedRequest,filter:YksResul
  ${filter.publicationId?Prisma.sql`AND b."publicationId"=${filter.publicationId}`:Prisma.empty}
  ), filtered AS (SELECT * FROM expanded WHERE true
  ${filter.search?Prisma.sql`AND (student->>'name' ILIKE ${search} OR student->>'studentNo' ILIKE ${search})`:Prisma.empty}
- ${filter.grade?Prisma.sql`AND student->>'grade'=${filter.grade}`:Prisma.empty}
- ${filter.branch?Prisma.sql`AND student->>'branch'=${filter.branch}`:Prisma.empty}
+ ${filter.grade?Prisma.sql`AND CASE WHEN student->>'grade' ~ '^[0-9]{1,2}$' THEN (student->>'grade')::integer::text WHEN upper(student->>'grade')='MEZUN' THEN '13' ELSE upper(btrim(student->>'grade')) END=${academicGradeKey(filter.grade)}`:Prisma.empty}
+ ${filter.branch?Prisma.sql`AND upper(translate(normalize(btrim(student->>'branch'),NFKC),'iı','İI'))=${academicBranchKey(filter.branch)}`:Prisma.empty}
  ${filter.stale!=='all'?Prisma.sql`AND stale=${filter.stale==='true'}`:Prisma.empty})`;
  const order=filter.sort==='score'?Prisma.sql`(student->'scoring'->>'score')::numeric`:filter.sort==='net'?Prisma.sql`(student->'total'->>'net')::numeric`:Prisma.sql`student->>'name'`;
  const direction=filter.direction==='asc'?Prisma.sql`ASC`:Prisma.sql`DESC`;

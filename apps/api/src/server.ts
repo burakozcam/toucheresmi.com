@@ -1,3 +1,9 @@
+import {examDateBounds} from '../lib/exam-date-filter';
+import {rejectUnnecessaryIdentifiers,minimizeJsonResponse} from './data-minimization';
+import {googleRouter} from './google-routes';
+import {clientDiagnosticsRouter} from './client-diagnostics';
+import {yksStudentRouter} from './yks-student-routes';
+import {privacyRouter} from './privacy-center';
 import {highSchoolRouter} from './high-school-routes';
 import {yksRouter} from './yks-routes';
 import {highSchoolSummary} from '../lib/high-school-key';
@@ -110,6 +116,7 @@ app.use("/api/admin/answer-keys/:id/cover",requireAuth,requireRole(Role.SUPER_AD
 app.use("/api/optical/result-exams/:id",requireAuth,express.json({limit:"6mb"}));
 app.use('/api/yks',requireAuth,express.json({limit:'6mb'}));
 app.use(express.json({ limit: "1mb" }));
+app.use(rejectUnnecessaryIdentifiers,minimizeJsonResponse);
 app.use(publicResponseCache);
 // Audit only stable route templates and record references; no bodies, queries or credentials.
 app.use((request:AuthenticatedRequest,response,next)=>{
@@ -159,7 +166,7 @@ app.use("/api/auth/member-registration/cancel",new RequestLimiter(30,30*60_000,1
 app.use("/api/applications", new RequestLimiter(8, 30 * 60_000).middleware());
 app.use("/api/contact", new RequestLimiter(10, 10 * 60_000).middleware());
 
-async function recordAudit(
+async function writeAudit(
   actorUserId: string | null,
   action: string,
   targetType: string | null = null,
@@ -167,13 +174,10 @@ async function recordAudit(
   summary: string | null = null,
 ) {
   try {
-    const actor = actorUserId
-      ? await prisma.user.findUnique({ where: { id: actorUserId }, select: { firstName: true, lastName: true } })
-      : null;
     await prisma.auditLog.create({
       data: {
         actorUserId,
-        actorName: actor ? `${actor.firstName} ${actor.lastName}`.trim() : actorUserId ? "Silinmiş kullanıcı" : "Kimliği doğrulanmamış kullanıcı",
+        actorName: actorUserId ?? "Kimliği doğrulanmamış kullanıcı",
         action,
         targetType,
         targetId,
@@ -185,6 +189,10 @@ async function recordAudit(
   }
 }
 
+
+const pendingAuditWrites=new Set<Promise<void>>();
+function recordAudit(...args:Parameters<typeof writeAudit>){const job=writeAudit(...args);pendingAuditWrites.add(job);void job.finally(()=>pendingAuditWrites.delete(job));return job;}
+export async function flushAuditWrites(){while(pendingAuditWrites.size)await Promise.allSettled([...pendingAuditWrites]);}
 
 function optionalAuth(request: AuthenticatedRequest, response: express.Response, next: express.NextFunction) {
   if (!request.header("authorization")) {
@@ -424,19 +432,19 @@ const profileSchema = z.object({
   firstName: z.string().trim().min(2).max(80),
   lastName: z.string().trim().min(2).max(80),
   email: z.string().trim().email().max(254).transform((value) => value.toLowerCase()),
-  phone: z.string().trim().max(30).refine((value) => !value || (/^[+\d\s().-]+$/.test(value) && value.replace(/\D/g, "").length >= 7)),
+  phone: z.literal("").default(""),
 });
 app.get("/api/owner/games",requireAuth,async(request:AuthenticatedRequest,response,next)=>{
  try{const user=await prisma.user.findUnique({where:{id:request.user!.id},select:{id:true,email:true,role:true,active:true}});if(!ownerGameAccess(user,request.user!.actorAdminId)){response.status(404).json({error:"Sayfa bulunamadı."});return;}response.json({allowed:true});}catch(error){next(error);}
 });
 app.patch("/api/account", requireAuth, async (request: AuthenticatedRequest, response, next) => {
   const parsed = profileSchema.safeParse(request.body);
-  if (!parsed.success) { response.status(400).json({ error: "Ad, soyad, e-posta ve telefon bilgilerini kontrol edin." }); return; }
+  if (!parsed.success) { response.status(400).json({ error: "Ad, soyad ve e-posta bilgilerini kontrol edin." }); return; }
   try {
     const current=await prisma.user.findUniqueOrThrow({where:{id:request.user!.id},select:{email:true,role:true}});
     if(current.role===Role.SCHOOL_ADMIN&&parsed.data.email!==current.email){response.status(403).json({error:'Kurum giriş adresini yalnız yönetici Kurum Hesapları ekranından değiştirebilir. İletişim e-postası ayrı yönetilir.'});return;}
     if(current.role===Role.MEMBER&&parsed.data.email!==current.email){response.status(400).json({error:"Üye hesabının e-posta adresi doğrulama gerektirir. Değişiklik için destek ekibine başvurun."});return;}
-    const user = await prisma.user.update({ where: { id: request.user!.id }, data: { ...parsed.data, phone: parsed.data.phone || null }, select: profileSelect });
+    const user = await prisma.user.update({ where: { id: request.user!.id }, data: (({phone,...data})=>data)(parsed.data), select: profileSelect });
     await recordAudit(user.id, "ACCOUNT_UPDATED", "user", user.id, "Hesap bilgileri güncellendi.");
     response.json(user);
   } catch (error) {
@@ -525,7 +533,7 @@ app.patch("/api/account/password", requireAuth, async (request: AuthenticatedReq
 const registrationSchema = z.object({
   firstName: z.string().trim().min(2).max(80),
   lastName: z.string().trim().min(2).max(80),
-  phone: z.string().trim().min(7).max(30),
+  phone: z.literal("").default(""),
   email: z.string().trim().email().max(254),
   password: normalPasswordSchema,
 });
@@ -573,7 +581,7 @@ const applicationSchema = z.object({
   organization: z.string().trim().min(2).max(160),
   contactName: z.string().trim().min(2).max(120),
   email: z.string().trim().email().max(254),
-  phone: z.string().trim().min(7).max(30),
+  phone: z.literal("").default(""),
   message: z.string().trim().max(2000).optional(),
 });
 
@@ -1853,12 +1861,13 @@ app.get("/api/answer-keys", async (request, response, next) => {
       return;
     }
 
+    const dateFrom=typeof request.query.dateFrom==='string'?request.query.dateFrom:undefined,dateTo=typeof request.query.dateTo==='string'?request.query.dateTo:undefined,dates=examDateBounds({dateFrom,dateTo});
     const educationLevel=z.enum(['MIDDLE','HIGH']).optional().parse(request.query.educationLevel);
     const examType=z.enum(['LISE_GENEL','TYT','AYT','YDT']).optional().parse(request.query.examType);
     const scope:Prisma.PublishedAnswerKeyWhereInput={...(educationLevel?{educationLevel}:{}),...(examType?{educationLevel:'HIGH',examType}:{}),...(grade!==undefined?{OR:[{educationLevel:'MIDDLE',grade},{educationLevel:'HIGH',gradeLevels:{has:grade}}]}:{})};
-    const ranked=search?await searchCatalog(prisma,{search,publisherId,grade,fileType,page,limit,educationLevel,examType}):null;
+    const ranked=search?await searchCatalog(prisma,{search,publisherId,grade,fileType,page,limit,educationLevel,examType,dateFrom,dateTo}):null;
     const where: Prisma.PublishedAnswerKeyWhereInput = {
-      published: true,publishedAt:{lte:new Date()},publisher:{active:true},...scope,
+      published: true,publishedAt:{lte:new Date()},publisher:{active:true},...scope,...(dates.from||dates.to?{examDate:{...(dates.from?{gte:dates.from}:{}),...(dates.to?{lt:dates.to}:{})}}:{}),
       ...(publisherId ? { publisherId } : {}),
 
       ...(ranked?{id:{in:ranked.ids}}:{}),
@@ -1902,7 +1911,7 @@ app.get("/api/answer-keys/:id", async (request, response, next) => {
     const item = await prisma.publishedAnswerKey.findFirst({
       where: { id: answerKeyId, published: true,publishedAt:{lte:new Date()},publisher:{active:true} },
       include: {
-        publisher: { select: { id: true, name: true, logo: {select: {updatedAt: true}} } },
+        publisher: { select: { id: true, name: true, publicSlug:true, logo: {select: {updatedAt: true}} } },
         opticalKey: {select:{id:true}},
         files: {
           orderBy: { createdAt: "desc" },
@@ -2245,6 +2254,10 @@ app.use(testCenterRouter);
 app.use(contentRouter);
 app.use(announcementRouter);
 app.use(supportRouter);
+app.use(googleRouter);
+app.use(clientDiagnosticsRouter);
+app.use(yksStudentRouter);
+app.use(privacyRouter);
 app.use("/api/admin/workspace",adminWorkspace);
 app.use(panelNotificationsRouter);
 app.use(temporaryRouter);

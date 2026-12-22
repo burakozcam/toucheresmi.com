@@ -4,6 +4,7 @@ import ToolsDashboard from "../tools-dashboard";
 import SiteFooter from "../site-footer";
 import { SITE_URL } from "../../config/site";
 import { pdfToolCatalog } from "./tool-catalog";
+import {pdfGuides} from '../../lib/pdf-guides';
 
 const pageTitle = "PDF Araçları: Birleştir, Böl ve Dönüştür";
 const pageDescription = "Çevrimiçi PDF birleştirme, bölme ve düzenleme; PDF–Excel ve PDF–görsel dönüşümü, resim kırpma ve boyutlandırma araçları. Kullanım için giriş gerekir.";
@@ -69,6 +70,7 @@ export default function PdfEditorPage() {
       <section className="pdf-tools-seo" aria-labelledby="pdf-tools-seo-title">
         <h2 id="pdf-tools-seo-title">PDF, belge ve görsel düzenleme araçları</h2>
         <p>PDF ve görsel dosyalarınızı tarayıcıda düzenleyin, dönüştürün ve dışa aktarın. Araçları kullanmak için uygun bir hesapla giriş yapmanız gerekir.</p>
+        <nav aria-label="PDF kullanım rehberleri"><h3>PDF araçlarını kullanma rehberleri</h3><ul>{pdfGuides.map(g=><li key={g.slug}><Link href={'/pdf-araclari/'+g.slug}>{g.title}</Link></li>)}</ul></nav>
         <div className="pdf-tools-seo-group">
           <h3>PDF ve belge araçları</h3>
           <div className="pdf-tools-seo-grid">

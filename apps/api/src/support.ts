@@ -10,7 +10,8 @@ import { requireAuth, type AuthenticatedRequest } from './auth';
 import { SecurityError } from './security-errors';
 import { RequestLimiter } from './rate-limit';
 import { privateStoragePath, validateSupportedUpload } from './upload-security';
-export const SUPPORT_CATEGORIES = ['Sınav Değerlendirme','FMT Yönetimi','Sonuçlar ve Raporlar','Hesap ve Giriş','Teknik Sorun','Genel'] as const;
+import {PRIVACY_CATEGORY} from '../lib/privacy-requests';
+export const SUPPORT_CATEGORIES = ['Sınav Değerlendirme','FMT Yönetimi','Sonuçlar ve Raporlar','Hesap ve Giriş','Teknik Sorun','Genel',PRIVACY_CATEGORY] as const;
 const statuses=['SENT','RECEIVED','IN_PROGRESS','RESOLVED'] as const;
 export const supportRouter=express.Router();
 supportRouter.use('/api/support',requireAuth);
@@ -73,15 +74,16 @@ supportRouter.post('/api/support/:id/read',wrap(async(q,r)=>{
   const field=admin?'adminReadVersion':'ownerReadVersion';
   await prisma.supportTicket.updateMany({where:{id:row.id,[field]:{lt:capped}},data:{[field]:capped}});r.json({ok:true});
 }));
-supportRouter.post('/api/support/:id/reply',new RequestLimiter(60,3600_000,10000,'support-reply').middleware(q=>(q as AuthenticatedRequest).user!.id),wrap(async(q,r)=>{
-  await accessible(q,String(q.params.id));
-  const input=z.object({body:z.string().trim().max(20000).default(''),status:z.enum(statuses).optional()}).strict().parse(q.body);
+export async function appendSupportReply(q:AuthenticatedRequest,ticketId:string,input:{body:string;status?:typeof statuses[number]}){
+  await accessible(q,ticketId);
   const admin=q.user!.role==='SUPER_ADMIN';if(input.status&&!admin)throw new SecurityError(403,'Durumu yalnız Süper Admin değiştirebilir.');
   if(!input.body&&!input.status)throw new SecurityError(400,'Yanıt veya durum seçin.');
   await prisma.$transaction(async tx=>{
-    const id=String(q.params.id);await tx.$queryRaw`SELECT id FROM "SupportTicket" WHERE id=${id} FOR UPDATE`;
+    const id=ticketId;await tx.$queryRaw`SELECT id FROM "SupportTicket" WHERE id=${id} FOR UPDATE`;
     const old=await tx.supportTicket.findUniqueOrThrow({where:{id}}),version=old.version+1;
     await tx.supportUpdate.create({data:{ticketId:id,authorId:q.user!.id,version,body:input.body,status:input.status}});
     await tx.supportTicket.update({where:{id},data:{version,...(input.status?{status:input.status}:{}),...(admin?{adminReadVersion:version}:{ownerReadVersion:version})}});
-  });r.json({ok:true});
-}));
+  });
+}
+export const supportReplyLimit=new RequestLimiter(60,3600_000,10000,'support-reply').middleware(q=>(q as AuthenticatedRequest).user!.id);
+supportRouter.post('/api/support/:id/reply',supportReplyLimit,wrap(async(q,r)=>{const input=z.object({body:z.string().trim().max(20000).default(''),status:z.enum(statuses).optional()}).strict().parse(q.body);await appendSupportReply(q,String(q.params.id),input);r.json({ok:true});}));

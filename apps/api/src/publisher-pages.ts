@@ -27,9 +27,11 @@ publisherPagesRouter.get('/api/publisher-pages/:slug',wrap(async(req,res)=>{
 publisherPagesRouter.get('/api/publisher-pages/:slug/answer-keys',wrap(async(req,res)=>{
  const slug=z.string().regex(/^[a-z0-9]+(?:-[a-z0-9]+)*$/).max(500).parse(req.params.slug);
  const page=z.coerce.number().int().min(1).max(100000).default(1).parse(req.query.page),limit=12;
+ const grade=z.coerce.number().int().min(1).max(13).optional().parse(req.query.grade);
+ const examType=z.enum(['LISE_GENEL','TYT','AYT','YDT']).optional().parse(req.query.examType);
  const publisher=await prisma.publisher.findFirst({where:{publicSlug:slug,active:true},select:{id:true,name:true,logo:{select:{updatedAt:true}}}});
  if(!publisher){res.status(404).json({error:'Yayınevi bulunamadı.'});return;}
- const where={publisherId:publisher.id,published:true,publishedAt:{lte:new Date()},OR:[{educationLevel:'HIGH'},{opticalKey:{isNot:null}},{files:{some:{category:'ANSWER_KEY' as const}}}]};
+ const where={publisherId:publisher.id,published:true,publishedAt:{lte:new Date()},...(examType?{educationLevel:'HIGH',examType}:{}),...(grade?{AND:[{OR:[{educationLevel:'MIDDLE',grade},{educationLevel:'HIGH',gradeLevels:{has:grade}}]}]}:{}),OR:[{educationLevel:'HIGH'},{opticalKey:{isNot:null}},{files:{some:{category:'ANSWER_KEY' as const}}}]};
  const [rows,total]=await Promise.all([
   prisma.publishedAnswerKey.findMany({where,orderBy:[{publishedAt:'desc'},{id:'desc'}],skip:(page-1)*limit,take:limit,
    select:{id:true,examName:true,grade:true,educationLevel:true,examType:true,gradeLevels:true,highSchoolQuestions:true,publishedAt:true,updatedAt:true,opticalKey:{select:{id:true}}}}),

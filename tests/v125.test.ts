@@ -40,8 +40,8 @@ test("v125 çelişen oturum mevcut bütün kaydı korur; yalnız açık güncell
 });
 test("v125 aynı numara: kurum, TC ve ad çelişkileri ayrı tutulur; belirsizlik başkalarını durdurmaz",async()=>{
  const {mergeStudentData}=await merging();
- for(const changed of [put(numeric,2,8,"99999999"),put(numeric,15,11,"99999999999"),put(put(numeric,15,11,""),30,22,"FARKLI OGRENCI")]){
-  const a=changed.includes("99999999")&&!changed.includes("99999999999")?put(verbal,2,8,"11111111"):changed.includes("FARKLI")?put(verbal,15,11,""):verbal,d=parse(a+"\n"+changed);assert.equal(d.students.length,2);assert.equal(new Set(d.students.map(s=>s.id)).size,2);assert.ok(d.warnings.some(w=>w.includes("ayrı tutuldu")));
+ for(const changed of [put(numeric,2,8,"99999999"),put(numeric,10,5,"99999"),put(put(numeric,15,11,""),30,22,"FARKLI OGRENCI")]){
+  const a=changed.includes("99999999")&&!changed.includes("99999999999")?put(verbal,2,8,"11111111"):changed.includes("FARKLI")?put(verbal,15,11,""):verbal,d=parse(a+"\n"+changed);assert.equal(d.students.length,2);assert.equal(new Set(d.students.map(s=>s.id)).size,2);assert.ok(d.warnings.some(w=>w.includes("eksik oturum")||w.includes("ayrı tutuldu")));
   assert.equal(mergeStudentData(parse(a),parse(changed)).students.length,2);
  }
 });
@@ -52,7 +52,7 @@ test("v125 yanlış FMT korunur; açık doğru seçimde bozuk/kısa satırlar ay
 });
 test("v125 çelişen öğrenciler kurum sonuçlarında da birleşmez; karneler engellenmez",async()=>{
  const {aggregateResults}=await merging();
- const a=parse(verbal),b=parse(put(numeric,15,11,"99999999999"));
+ const a=parse(verbal),b=parse(put(numeric,10,5,"99999"));
  const snapshot=(data:any)=>({data,penalty:3,summary:opticalSummary(data,3),schoolName:"Anonim Kurum",keyName:"Test",templateName:"Özdebir"});
  const view=aggregateResults([{id:"1",schoolId:"s",snapshot:snapshot(a),createdAt:new Date(1)},{id:"2",schoolId:"s",snapshot:snapshot(b),createdAt:new Date(2)}])!;assert.equal(view.data.students.length,2);
 });

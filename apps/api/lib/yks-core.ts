@@ -1,5 +1,7 @@
 import {highSchoolKeySchema,type HighSchoolKey,type HighSchoolQuestion} from './high-school-key';
 import {yks129,tyt129Profile,yksRulesSchema,type YksRules} from './yks-format';
+import {redactDeclaredLine} from './optical-privacy';
+import {studentNameKey} from './student-identity';
 
 export const YKS_ENGINE_VERSION='tyt-net-v1';
 export type YksRow={line:number;raw:string;studentNo:string;name:string;grade:string;branch:string;schoolCode:string;area:string;group:string;session:string;booklet:string;identityOrPhone:string;blocks:string[];issues:string[]};
@@ -19,6 +21,7 @@ export function decodeYks(bytes:Uint8Array,encoding:'auto'|'windows-1254'|'utf-8
  if(!lines.length||lines.length>5000)throw Error('1–5.000 kayıt satırı desteklenir.');
  const read=(s:string,start:number,length:number)=>s.slice(start-1,start-1+length).trim();
  const rows:YksRow[]=lines.map((raw,i)=>{
+  if(raw.length===yks129.width)raw=redactDeclaredLine(raw,yks129);
   const issues:string[]=[];if(raw.length!==yks129.width)issues.push(`Fiziksel uzunluk ${raw.length}; ${yks129.width} bekleniyor.`);
   if(!raw.startsWith('129'))issues.push('129 sabit kayıt kodu eşleşmiyor.');if(/[\x00-\x1f\x7f\ufffd]/.test(raw))issues.push('Geçersiz kontrol/kodlama karakteri.');
   const values=Object.fromEntries(Object.entries(yks129.fields).map(([name,f])=>[name,read(raw,f.start,f.length)])) as any;
@@ -37,7 +40,7 @@ function metric(answer:string,mark:string,multipleMark:YksRules['multipleMark'])
  else if(mark===' '||mark===''||mark==='*'&&multipleMark==='blank')m.blank=1;else m.wrong=1;
  m.net=m.correct-m.wrong/4;return m;
 }
-export type YksScoredRow={line:number;studentNo:string;name:string;grade:string;branch:string;schoolCode:string;area:string;group:string;session:string;booklet:string;religion:'religion'|'alternative';identityKind:'national'|'phone-or-unknown'|'empty';issues:string[];warnings:string[];held:boolean;holdReason?:string;studentId?:string;total:YksMetric;tests:Record<string,YksMetric>;lessons:Record<string,YksMetric>;subLessons:Record<string,YksMetric>};
+export type YksScoredRow={netPenalty?:number;line:number;studentNo:string;name:string;grade:string;branch:string;schoolCode:string;area:string;group:string;session:string;booklet:string;religion:'religion'|'alternative';identityKind:'national'|'phone-or-unknown'|'empty';issues:string[];warnings:string[];held:boolean;holdReason?:string;studentId?:string;total:YksMetric;tests:Record<string,YksMetric>;lessons:Record<string,YksMetric>;subLessons:Record<string,YksMetric>};
 /** No LGS normalization, scoring profile, booklet fallback or student-name inference. */
 export function evaluateYks(source:ReturnType<typeof decodeYks>,inputKey:HighSchoolKey,inputRules:YksRules){
  const key=highSchoolKeySchema.parse(inputKey),rules=yksRulesSchema.parse(inputRules);
@@ -50,9 +53,8 @@ export function evaluateYks(source:ReturnType<typeof decodeYks>,inputKey:HighSch
   const issues=row.issues.filter(i=>!(change?.booklet&&i.startsWith('Kitapçık'))&&!(change?.name&&i==='Ad soyad eksik.')&&!(change?.studentNo!==undefined&&i.startsWith('Öğrenci numarası sayısal'))&&!(change?.grade!==undefined&&i.startsWith('Sınıf alanı')));
   const warnings:string[]=[];
   if(!studentNo)warnings.push('Öğrenci numarası boş; yalnız adla başka öğrenciye bağlanmaz.');
-  const identityKind=identityValid(row.identityOrPhone)?'national':row.identityOrPhone?'phone-or-unknown':'empty';
-  if(identityKind==='phone-or-unknown')warnings.push('TC/TEL geçerli TCKN değil; kimlik eşleştirmesinde kullanılmaz.');
-  const identity=identityKind==='national'?'tc:'+row.identityOrPhone:studentNo?'no:'+studentNo+':'+grade+':'+branch:'';
+  const identityKind='empty' as const;
+  const identity=studentNo&&name?'no:'+studentNo+':'+studentNameKey(name):'';
   if(seenRaw.has(row.raw))issues.push(`Aynı kaynak satırı tekrar ediyor (${seenRaw.get(row.raw)}); açık bekletme kararı gerekir.`);else seenRaw.set(row.raw,row.line);
   if(identity&&seenIdentity.has(identity))issues.push(`Öğrenci kimliği/numarası aynı dosyada yineleniyor (${seenIdentity.get(identity)}).`);else if(identity)seenIdentity.set(identity,row.line);
   const qs=key.questions.filter(q=>q.booklet===booklet),tests:Record<string,YksMetric>={},lessons:Record<string,YksMetric>={},subLessons:Record<string,YksMetric>={},total=empty();

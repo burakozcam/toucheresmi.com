@@ -16,6 +16,7 @@ const SERVER = {
   api: { root: '/home/kurums22/api', node: '/home/kurums22/nodevenv/api/22/bin/node' },
 };
 const hostingSecurity = require('./web-hosting-security.cjs');
+const {retainedStaticPlan,transferPriority}=require('./retained-static.cjs');
 const {names: PROTECTED_PDF_FILES, legacyToolPaths, assertNoPublicTools} = require('./protected-tool-files.cjs');
 const INPUTS = {
   web: ['server-assets', 'app', 'lib', 'config', 'data', 'public', 'scripts', 'middleware.ts', 'next.config.ts', 'next-env.d.ts', 'tsconfig.json', 'package.json'],
@@ -191,7 +192,7 @@ function build(c, stage, env, execute, commitPrefix, commitHash = sourceCommitHa
 
 function artifacts(stage) {
   assertNoPublicTools(path.join(stage, 'apps/web'));
-  for (const file of ['apps/api/dist/src/server.js', 'apps/api/dist/src/build-info.json', 'apps/api/dist/lib/pdf-text.cjs', 'apps/api/dist/assets/fonts/LiberationSans-Regular.ttf', 'apps/web/.next/BUILD_ID', 'apps/web/.next/build-manifest.json', 'apps/web/.next/routes-manifest.json', 'apps/web/.next/required-server-files.json', ...PROTECTED_PDF_FILES.map(p => 'apps/web/server-assets/pdf-tools/' + p), ...PDF_FILES.map(p => 'apps/web/public/' + p)]) {
+  for (const file of ['apps/api/dist/src/server.js', 'apps/api/dist/src/build-info.json', 'apps/api/dist/lib/pdf-text.cjs', 'apps/api/dist/assets/fonts/LiberationSans-Regular.ttf', 'apps/api/dist/assets/migrations-manifest.json', 'apps/web/.next/BUILD_ID', 'apps/web/.next/build-manifest.json', 'apps/web/.next/routes-manifest.json', 'apps/web/.next/required-server-files.json', ...PROTECTED_PDF_FILES.map(p => 'apps/web/server-assets/pdf-tools/' + p), ...PDF_FILES.map(p => 'apps/web/public/' + p)]) {
     const stat = exists(path.join(stage, file));
     need(stat?.isFile() && stat.size > 0, `Derleme dosyası eksik/boş: ${file}`);
   }
@@ -252,11 +253,12 @@ function transferPlan(c, stage, settings) {
     need(!settings.web.protectedPaths.some(p => inside(p, to)), 'Eski PDF yolu korunan canlı alanla çakışıyor.');
     if (exists(to)) plan.unshift({ to, remove: true });
   }
-  return plan;
+  plan.push(...retainedStaticPlan(c.web.root,path.join(stage,'apps/web'),plan,to=>{destination(to);need(!settings.web.protectedPaths.some(p=>inside(p,to)),'Statik geçmiş korunan canlı yolla çakışıyor.');}));
+  return plan.sort((a,b)=>transferPriority(a)-transferPriority(b));
 }
 
 function transfer(plan) {
-  // Only exact legacy protected PDF paths are removed. Unknown files and hashed assets remain.
+  // Remove only explicit protected legacy paths or checksum-verified assets retired by our bounded manifest.
   for (const { from, to, remove } of plan) {
     destination(to);
     if (remove) { if (exists(to)) fs.unlinkSync(to); continue; }
@@ -348,7 +350,7 @@ function rollback(c,dir){
   const current=exists(file.to)?sha(file.to):null;
   need(!current||current===file.original||current===file.deployed,`Yayından sonra dosya değişmiş; otomatik üzerine yazılmadı: ${file.to}`);
  }
- for(const file of journal.files){
+ for(const file of [...journal.files].sort((a,b)=>(a.saved?(/[/\\]\.next[/\\]static[/\\]/.test(a.to)?0:1):2)-(b.saved?(/[/\\]\.next[/\\]static[/\\]/.test(b.to)?0:1):2))){
   if(file.saved){fs.mkdirSync(path.dirname(file.to),{recursive:true});const temp=file.to+'.ks-rollback-'+process.pid;fs.copyFileSync(path.join(dir,file.saved),temp,fs.constants.COPYFILE_EXCL);fs.chmodSync(temp,file.mode);fs.renameSync(temp,file.to);}
   else if(exists(file.to))fs.unlinkSync(file.to);
  }

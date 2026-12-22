@@ -1,3 +1,4 @@
+import {API_VERSION} from './version';
 import {Prisma} from '@prisma/client';
 import crypto from 'node:crypto';
 import fs from 'node:fs/promises';
@@ -41,7 +42,7 @@ export const requestDiagnostics:RequestHandler=(q,r,next)=>{
  if(upload)activeUploads++;let ended=false;
  const finish=(disconnected:boolean)=>{if(ended)return;ended=true;if(upload)activeUploads--;
   if(!upload&&r.statusCode<500&&!r.locals.diagnosticCode)return;
-  diagnostics.write({timestamp:new Date().toISOString(),event:disconnected?'request_disconnected':'request_finished',requestId,
+  diagnostics.write({source:'server',version:API_VERSION,timestamp:new Date().toISOString(),event:disconnected?'request_disconnected':'request_finished',requestId,
    method:['GET','HEAD','POST','PUT','PATCH','DELETE','OPTIONS'].includes(q.method)?q.method:'OTHER',
    route:typeof q.route?.path==='string'?q.route.path.slice(0,180):upload?'/api/admin/high-school-answer-keys/*':'unresolved',
    status:r.statusCode,durationMs:Math.round(performance.now()-started),...(r.locals.diagnosticCode?{code:r.locals.diagnosticCode}:{}),

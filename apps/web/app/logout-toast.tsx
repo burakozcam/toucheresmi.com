@@ -9,10 +9,10 @@ export default function LogoutToast() {
   const [leaving, setLeaving] = useState(false);
 
   useEffect(() => {
-    if (sessionStorage.getItem('ks-logout-complete')) {
+    try { if (sessionStorage.getItem('ks-logout-complete')) {
       sessionStorage.removeItem('ks-logout-complete');
       setVisible(true);
-    }
+    }} catch { /* Optional notice must not prevent public content when storage is unavailable. */ }
   }, []);
 
   useEffect(() => {

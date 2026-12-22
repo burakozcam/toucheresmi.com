@@ -1,3 +1,4 @@
+import {exactStudentNumber,studentNameKey} from '../lib/student-identity';
 import {institutionAllowed} from "../lib/institution-capabilities";
 import {withResultSnapshots} from "./result-snapshot-storage";
 import {locationKey} from "../lib/turkey-locations";
@@ -49,7 +50,7 @@ export async function dealerPermission(user: User, permission: DealerPermission,
   return dealer as Dealer & { regions: { publisherId: string | null; city: string | null; district: string | null }[] };
 }
 export const regionError = () => new SecurityError(403, "Bu yayınevinin sınavlarını seçilen bölgede değerlendirme yetkiniz bulunmamaktadır. Bölge yetkileriniz için sistem yöneticinizle iletişime geçin.", "REGION_DENIED");
-export const quotaIdentity = (schoolId: string, student: any) => crypto.createHmac("sha256", env.JWT_SECRET).update(JSON.stringify([schoolId, student.identityHash || [String(student.branch).split("-")[0], studentNumberKey(student.studentNo ?? student.id), String(student.name).trim().toLocaleUpperCase("tr-TR")]])).digest("hex");
+export const quotaIdentity = (schoolId: string, student: any) => crypto.createHmac("sha256", env.JWT_SECRET).update(JSON.stringify([schoolId, [String(student.branch).split("-")[0], exactStudentNumber(student.studentNo ?? student.id), studentNameKey(student.name)]])).digest("hex");
 
 /** Called inside the result transaction under the dealer lock. No previews or rolled-back work consume quota. */
 export async function authorizeEvaluation(db: any, user: User, schoolId: string, keyId: string, students: any[]) {

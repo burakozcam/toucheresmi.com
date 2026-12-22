@@ -32,11 +32,13 @@ function fail(error: unknown, response: any, next: any) {
 scheduleRouter.get("/api/exam-schedule", async (request, response, next) => {
   const level = typeof request.query.level === "string" ? request.query.level : "";
   const month = typeof request.query.month === "string" ? request.query.month : "";
+  const publisherId = typeof request.query.publisherId === 'string' ? request.query.publisherId : undefined;
+  if(request.query.publisherId!==undefined&&(!publisherId||publisherId.length>191)){response.status(400).json({error:'Yayınevi filtresi geçersiz.'});return;}
   if (level && !levels.includes(level) || month && !/^\d{4}-(0[1-9]|1[0-2])$/.test(month)) { response.status(400).json({ error: "Sınıf veya ay filtresi geçersiz." }); return; }
   try {
     const start = month ? new Date(`${month}-01T00:00:00Z`) : undefined;
     const end = start ? new Date(Date.UTC(start.getUTCFullYear(), start.getUTCMonth() + 1, 1)) : undefined;
-    const items = await prisma.examScheduleEntry.findMany({ where: { published: true, ...(level ? { level } : {}), ...(start ? { examDate: { gte: start, lt: end } } : {}) }, include, orderBy: [{ examDate: "asc" }, { publisher: { name: "asc" } }], take: 5000 });
+    const items = await prisma.examScheduleEntry.findMany({ where: { published: true, ...(publisherId?{publisherId}:{}), ...(level ? { level } : {}), ...(start ? { examDate: { gte: start, lt: end } } : {}) }, include, orderBy: [{ examDate: "asc" }, { publisher: { name: "asc" } }], take: publisherId?100:5000 });
     response.json(items.map((item) => ({ ...item, answerKey: item.answerKey?.published ? item.answerKey : null })));
   } catch (error) { next(error); }
 });

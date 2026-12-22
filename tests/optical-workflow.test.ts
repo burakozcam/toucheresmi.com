@@ -1,4 +1,4 @@
-import {synthetic7108Identities} from "./synthetic-optical-identity";
+import {synthetic7108Identities,read7108WithNumbers} from "./synthetic-optical-identity";
 import test from "node:test";
 import assert from "node:assert/strict";
 import fs from "node:fs";
@@ -7,7 +7,7 @@ import { parseOpticalKeyRows } from "../apps/web/lib/optical";
 import { layout7108,parseOptical,opticalSummary } from "../apps/api/src/optical-core";
 import { reviewSnapshot,reEvaluate,keyFingerprint,scoreChanges,checksum,type Snapshot } from "../apps/api/src/optical-review";
 import { analyzeSnapshot } from "../apps/api/src/optical-analysis";
-const txt=synthetic7108Identities(fs.readFileSync(new URL("./fixtures/7108-anonymous.txt",import.meta.url),"utf8"));
+const txt=synthetic7108Identities(read7108WithNumbers(new URL("./fixtures/7108-anonymous.txt",import.meta.url),"utf8"));
 const questions=()=>parseOpticalKeyRows(rows);
 function snapshot():Snapshot{const data=parseOptical(txt,layout7108,questions(),"Kurum");return {data,summary:opticalSummary(data,3),penalty:3,schoolName:"Kurum",keyName:"Deneme",templateName:"7108",expectedGrade:8};}
 test("kontrol özeti: numara tekrarı ve sınıf uyuşmazlığı durdurur; boş ders ve çoklu işaret uyarıdır",()=>{

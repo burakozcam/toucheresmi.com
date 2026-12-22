@@ -1,4 +1,4 @@
-import {synthetic7108Identities} from "./synthetic-optical-identity";
+import {synthetic7108Identities,read7108WithNumbers} from "./synthetic-optical-identity";
 import test from "node:test";
 import assert from "node:assert/strict";
 import fs from "node:fs";
@@ -8,7 +8,7 @@ import rows from "../apps/web/data/nartest-8-optical.json";
 import { canonicalJson } from "../apps/api/src/canonical-json";
 import { compatibleEvaluation } from "../apps/api/lib/evaluation-compatibility";
 
-const txt=synthetic7108Identities(fs.readFileSync(new URL("./fixtures/7108-anonymous.txt",import.meta.url),"utf8"));
+const txt=synthetic7108Identities(read7108WithNumbers(new URL("./fixtures/7108-anonymous.txt",import.meta.url),"utf8"));
 const questions=parseOpticalKeyRows(rows);
 const names:Record<string,string>={SOSYAL:"T.C. İnkılap Tarihi ve Atatürkçülük",DİN:"Din Kültürü ve Ahlak Bilgisi",FEN:"Fen Bilimleri"};
 const renamed=questions.map(q=>({...q,lesson:names[q.lesson]??q.lesson}));

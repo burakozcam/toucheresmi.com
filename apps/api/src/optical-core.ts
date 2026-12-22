@@ -3,6 +3,8 @@ import {mubaLayout} from "./muba-layout";
 import shared7108 from '../lib/layout-7108.json';
 import {generalMiddleProfile} from "../lib/score-profile-selection";
 import {supportingName,opticalSchoolCode} from "./optical-student-matching";
+import {studentNameKey} from '../lib/student-identity';
+import {redactDeclaredLine} from '../lib/optical-privacy';
 import { TXT_MAX_RECORDS, inspectTxt } from "./txt-limits";
 import { z } from "zod";
 import {readerFamily,recordLayout} from "./optical-readers";
@@ -107,7 +109,7 @@ export function parseOptical(txt: string, inputLayout: OpticalLayout, inputQuest
   type Entry={id:string;name:string;branch:string;grade:string;identity:string;unverifiedIdentity:string;schoolCode:string;sourceLines:number[];sourceRecordKeys:string[];records:Map<string,RecordEntry>};
   const entries:Entry[]=[],seenLines=new Set<string>();
   // Candidate indexes narrow the search only; the identity/session predicate below is unchanged.
-  const numberKey=(id:string)=>id.replace(/^0+(?=\d)/,"");
+  const numberKey=(id:string)=>id.trim();
   const byNumber=new Map<string,Set<Entry>>(),byIdentity=new Map<string,Set<Entry>>(),order=new Map<Entry,number>();
   const indexEntry=(entry:Entry)=>{for(const [map,value]of [[byNumber,numberKey(entry.id)],[byIdentity,entry.identity]] as const){if(!value)continue;let bucket=map.get(value);if(!bucket){bucket=new Set();map.set(value,bucket);}bucket.add(entry);}};
   const diagnostics={rejectedLines:[] as Array<{line:number;reason:string}>,duplicateRecords:0,missingVerbal:0,missingNumeric:0};
@@ -126,6 +128,7 @@ export function parseOptical(txt: string, inputLayout: OpticalLayout, inputQuest
     if(family&&!variant){reject(index,"doğrulanmış kayıt türü bulunamadı; satır atlandı.");return;}
     if(variant&&"warning" in variant)warnings.push(`${label}: ${variant.warning}`);
     const rowLayout=variant?.layout??sourceLayout;
+    try{line=redactDeclaredLine(line,rowLayout);}catch{reject(index,'FMT kimlik alanı doğrulanamadı; manuel format kontrolü gerekli.');return;}
     if(muba&&line.length!==sourceLayout.lineLength){reject(index,"MUBA fiziksel uzunluğu seçilen 167/206 tanımıyla eşleşmiyor; farklı offsetlerle okuma engellendi.");return;}
     if(muba==="206"&&!/^[12]$/.test(slice(line,sourceLayout.fields.session))){reject(index,"MUBA oturumu boş veya geçersiz; sınav bağlamıyla inceleyin.");return;}
     const lessons=rowLayout.lessons.map(l=>({...l,name:questionLessons.find(name=>lessonIdentity(name)===lessonIdentity(l.name))??l.name}));
@@ -134,7 +137,7 @@ export function parseOptical(txt: string, inputLayout: OpticalLayout, inputQuest
     const f=rowLayout.fields;
     if([f.name,f.surname,f.booklet].some(v=>v&&v.start+v.length-1>line.length)){reject(index,"kimlik / kitapçık alanları eksik; satır atlandı.");return;}
     if(/[\x00-\x1f\x7f\ufffd]/.test(line)){reject(index,"kontrol karakteri veya çözümlenemeyen karakter var; kodlamayı kontrol edin.");return;}
-    let id=slice(line,f.id),identity=slice(line,f.identity),unverifiedIdentity="";
+    let id=slice(line,f.id),identity="",unverifiedIdentity="";
     // Empty/placeholder identity fields cannot establish a match.
     if(/^(0+|\*+|-+)$/.test(identity))identity="";
     if(identity&&!validNationalIdentity(identity)){warnings.push(`${label}: kimlik alanı geçersiz; eşleştirmede öğrenci no, ad ve kurum bilgileri kullanılacak.`);unverifiedIdentity=identity;identity="";}
@@ -181,8 +184,8 @@ export function parseOptical(txt: string, inputLayout: OpticalLayout, inputQuest
       }
       if(e.grade&&grade&&e.grade!==grade)return false;
       if(e.identity&&identity&&e.identity===identity)return true;
-      return !!id&&e.id.replace(/^0+(?=\d)/,"")===id.replace(/^0+(?=\d)/,"")&&
-       (!!e.name&&!!name&&supportingName(e.name,name))&&(!e.branch||!branch||e.branch===branch);
+      return !!id&&e.id===id&&
+       (!!e.name&&!!name&&studentNameKey(e.name)===studentNameKey(name))&&(!e.branch||!branch||e.branch===branch);
     });
     const numberMatches=byNumber.get(numberKey(id));
     if(id&&identity&&numberMatches&&[...numberMatches].some(e=>e.identity&&e.identity!==identity&&(!e.schoolCode||!schoolCode||opticalSchoolCode(e.schoolCode)===opticalSchoolCode(schoolCode)))){
@@ -225,7 +228,6 @@ export function parseOptical(txt: string, inputLayout: OpticalLayout, inputQuest
     let id=entry.id;if(!id&&entry.identity&&options.hashIdentity)id=`tc-${options.hashIdentity(entry.identity).slice(0,16)}`;
     const noStudentNumber=!entry.id;
     if(!id)id=`row-${entry.sourceLines[0]}`;
-    if(options.hashIdentity&&/^\d{11}$/.test(id)){entry.identity||=id;id=`tc-${options.hashIdentity(entry.identity).slice(0,16)}`;}
     const allChains=[...chains];const markedNumeric=allChains.some(([l,a])=>["MATEMATIK","FEN"].includes(lessonIdentity(l))&&a.trim()),markedVerbal=allChains.some(([l,a])=>!["MATEMATIK","FEN"].includes(lessonIdentity(l))&&a.trim());
     const provisionalSession=fullSessionReader&&sessions.single&&markedNumeric!==markedVerbal?(markedNumeric?"numeric":"verbal"):undefined;
     const repeated=(repeatedHeaders.get(JSON.stringify([entry.grade,entry.id]))??0)>1;

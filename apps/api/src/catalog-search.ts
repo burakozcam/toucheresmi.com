@@ -1,15 +1,17 @@
+import {examDateBounds} from '../lib/exam-date-filter';
 import {Prisma,type PrismaClient} from '@prisma/client';
 import {normalizeCatalog,catalogTerms,generic} from './catalog-terms';
 export {normalizeCatalog,catalogTerms} from './catalog-terms';
 // Extension-free SQL normalization matches the client-independent token rules. All values are bound parameters.
 // Translate each Turkish letter before lower(), avoiding database locale dependence.
 const normalized=(column:Prisma.Sql)=>Prisma.sql`trim(regexp_replace(lower(translate(${column},'IİıÇĞÖŞÜçğöşü','iiiCGOSUcgosu')), '[^a-z0-9]+', ' ', 'g'))`;
-export async function searchCatalog(db:PrismaClient,input:{search:string;publisherId?:string;grade?:number;fileType?:string;educationLevel?:'MIDDLE'|'HIGH';examType?:string;page:number;limit:number}){
+export async function searchCatalog(db:PrismaClient,input:{search:string;publisherId?:string;grade?:number;fileType?:string;educationLevel?:'MIDDLE'|'HIGH';examType?:string;dateFrom?:string;dateTo?:string;page:number;limit:number}){
  const inferred=/\b(1[0-2]|[1-9]) sinif\b/.exec(normalizeCatalog(input.search));
  if(inferred&&input.grade===undefined)input={...input,grade:Number(inferred[1])};
  const terms=catalogTerms(input.search),publisher=normalized(Prisma.sql`p.name`),exam=normalized(Prisma.sql`a."examName"`);
  const corpus=Prisma.sql`(' ' || ${publisher} || ' ' || ${exam} || ' ' || a.grade::text || ' ' || array_to_string(a."gradeLevels",' ') || ' ' || coalesce(lower(a."examType"),'') || ' ' || CASE WHEN 13=ANY(a."gradeLevels") THEN 'mezun' ELSE '' END || ' ')`;
  const conditions:Prisma.Sql[]=[Prisma.sql`a.published = true AND a."publishedAt" <= now() AND p.active = true`];
+ const dates=examDateBounds(input);if(dates.from)conditions.push(Prisma.sql`a."examDate">=${dates.from}`);if(dates.to)conditions.push(Prisma.sql`a."examDate"<${dates.to}`);
  if(input.educationLevel)conditions.push(Prisma.sql`a."educationLevel"=${input.educationLevel}`);
  if(input.examType)conditions.push(Prisma.sql`a."educationLevel"='HIGH' AND a."examType"=${input.examType}`);
  if(input.publisherId)conditions.push(Prisma.sql`a."publisherId"=${input.publisherId}`);

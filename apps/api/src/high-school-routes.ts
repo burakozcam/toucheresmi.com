@@ -1,3 +1,4 @@
+import {highSchoolList} from './high-school-list';
 import express from 'express';
 import {matchPublisher} from '../lib/publisher-match';
 import multer from 'multer';
@@ -21,9 +22,11 @@ export const matchHighSchoolPublisher=matchPublisher;
 export function highSchoolDigest(key:HighSchoolKey,publisherId:string){return crypto.createHash('sha256').update(JSON.stringify({publisherId,metadata:{...key.metadata,examDate:key.metadata.examDate??null,publisherName:undefined},questions:[...key.questions].sort((a,b)=>a.booklet.localeCompare(b.booklet)||a.test.localeCompare(b.test)||a.testNumber-b.testNumber)})).digest('hex');}
 const savedKey=(row:any):HighSchoolKey=>highSchoolKeySchema.parse({metadata:{publisherName:row.publisher.name,examName:row.examName,examType:row.examType,gradeLevels:row.gradeLevels,examDate:row.examDate?.toISOString().slice(0,10)??null,language:row.language},questions:row.highSchoolQuestions});
 highSchoolRouter.get(prefix,...guards,wrap(async(_q,r)=>{
+ if(_q.query.summary==='true'){r.json(await highSchoolList(prisma,_q.query));return;}
  const rows=await prisma.publishedAnswerKey.findMany({where:{educationLevel:'HIGH'},include:{publisher:{select:{id:true,name:true}}},orderBy:[{updatedAt:'desc'},{id:'asc'}]});
  r.json(rows.map(row=>({id:row.id,publisherId:row.publisherId,published:row.published,updatedAt:row.updatedAt,...savedKey(row),...highSchoolSummary(savedKey(row).questions)})));
 }));
+highSchoolRouter.get(prefix+'/:id',...guards,wrap(async(q,r)=>{const row=await prisma.publishedAnswerKey.findFirst({where:{id:String(q.params.id),educationLevel:'HIGH'},include:{publisher:{select:{id:true,name:true}}}});if(!row){r.status(404).json({error:'Lise cevap anahtarı bulunamadı.'});return;}const key=savedKey(row);r.json({id:row.id,publisherId:row.publisherId,published:row.published,updatedAt:row.updatedAt,...key,...highSchoolSummary(key.questions)});}));
 highSchoolRouter.post(prefix+'/preview',...guards,upload.single('file'),wrap(async(q,r)=>{
  if(!q.file||!q.file.originalname.toLowerCase().endsWith('.xlsx')){r.status(400).json({error:'KurumsalSınav lise .xlsx dosyası seçin.'});return;}
  try{

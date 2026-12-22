@@ -11,16 +11,21 @@ export function institutionAllowed(overrides:unknown,keys:InstitutionCapability[
 }
 export function institutionRequest(method:string,path:string,query:Record<string,unknown>={}):InstitutionCapability[]|null{
  if(['/api/account','/api/account/password','/api/security/logout'].includes(path))return [];
+ if(path==='/api/account/google'||path==='/api/auth/google/start'&&method==='POST')return [];
  if(path==='/api/institution')return [];
  if(path==='/api/institution/students'&&method==='GET')return ['students','viewResults'];
  if(path==='/api/institution/exams')return method==='GET'?['viewResults']:method==='POST'?['addExam']:null;
  if(path==='/api/tools/authorize'&&method==='GET')return ['tools'];
  if(path==='/api/schools'&&method==='GET')return [];
  if(/^\/api\/schools\/[^/]+\/logo$/.test(path)&&method==='GET')return [];
+ if(path.startsWith('/api/privacy/')){if(path==='/api/privacy/audit'&&method==='GET')return ['viewResults'];if(path==='/api/privacy/student-portals'&&method==='GET')return ['students','viewResults'];if(/^\/api\/privacy\/student-portals\/[^/]+\/revoke$/.test(path)&&method==='POST')return ['students','saveResults'];if(path==='/api/privacy/students/export'&&method==='GET')return ['students','viewResults','excel'];if(path==='/api/privacy/students'&&method==='GET')return ['students','viewResults'];if(path.startsWith('/api/privacy/requests')||path.startsWith('/api/privacy/retention'))return [];return null;}
  if(path.startsWith('/api/yks/')){
   const route=path.slice('/api/yks'.length);
+  if(route==='/institution-report'&&method==='POST')return ['viewResults'];
+  if(/^\/results\/[^/]+\/(?:student-grants|student-portals)(?:\/[^/]+\/revoke)?$/.test(route)&&['GET','POST'].includes(method))return ['students','viewResults','saveResults'];
   if(method==='GET'){
    if(route==='/score-profiles')return ['evaluate'];
+   if(/^\/results\/[^/]+\/report$/.test(route))return ['viewResults','report','pdf'];
    if(route==='/results/rows')return ['viewResults'];
    if(route==='/results/rows/export')return ['viewResults','excel'];
    if(['/exams'].includes(route))return ['evaluate'];
@@ -55,6 +60,6 @@ export function institutionRequest(method:string,path:string,query:Record<string
  return null;
 }
 export function institutionSectionAllowed(section:string,overrides:unknown){
- const keys:Partial<Record<string,InstitutionCapability[]>>={welcome:[],account:[],calendar:[],exam:['readTxt','fmt','evaluate'],results:['viewResults'],'pdf-tools':['tools'],'yks-exam':['readTxt','fmt','evaluate'],'yks-results':['viewResults'],'yks-fmt':['fmt']};
+ const keys:Partial<Record<string,InstitutionCapability[]>>={'privacy-center':[],'support-mine':[],'support-create':[],welcome:[],account:[],calendar:[],exam:['readTxt','fmt','evaluate'],results:['viewResults'],'pdf-tools':['tools'],'yks-exam':['readTxt','fmt','evaluate'],'yks-results':['viewResults'],'yks-fmt':['fmt']};
  return institutionAllowed(overrides,keys[section]??null);
 }

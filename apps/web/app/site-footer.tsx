@@ -21,9 +21,10 @@ export default function SiteFooter({home=false}:{home?:boolean}) {
         <div className="footer-link-column">
         <Link href="/cevap-anahtarlari">Cevap Anahtarları</Link>
         <Link href="/sinav-degerlendir">Sınav Değerlendir</Link>
+        <Link href="/demo">Etkileşimli Demo</Link><Link href="/net-hesaplama">Net Hesaplama</Link><Link href="/rehberler">Eğitim Bilgi Merkezi</Link>
         <Link href="/sinav-sozlugu">Sınav Sözlüğü</Link><Link href="/blog">Blog</Link><Link href="/sinav-takvimi">Sınav Takvimi</Link>
         </div><div className="footer-link-column">
-        <Link href="/verilerinizin-guvenligi">Verilerinizin Güvenliği</Link>
+        <Link href="/gizlilik-basvurusu">Gizlilik Başvurusu</Link><Link href="/verilerinizin-guvenligi">Verilerinizin Güvenliği</Link>
         <Link href="/pdf-duzenleyici">PDF ve Belge Araçları</Link>
         <Link href="/kurumsal-sinav-degerlendirme">Kurumsal Sınav Değerlendirme</Link>
         <Link href="/lgs-sinav-degerlendirme">LGS Değerlendirme</Link>

@@ -39,13 +39,14 @@ test("v123: 131 karakterlik satır durmaz; eksik cevaplar boş, konumlar sabit k
  const missing=parseOptical(short,layout7108,fullQuestions,"Kurum",{allowMismatch:true});
  assert.equal(missing.students.length,0);assert.equal(missing.status,"failed");assert.ok(missing.diagnostics!.rejectedLines.length);
 });
-test("v123: güvenilir TC ad farkını bildirir; cevap çelişkisinde mevcut bütün oturum kalır",()=>{
+test("v210: farklı tam ad ayrı kalır; aynı adlı cevap çelişkisinde mevcut bütün oturum kalır",()=>{
  let sparse=put(put(line,51,"A"),52,"A         "+" ".repeat(10));
- let dense=put(put(put(line,16,"YENI AD   "),51,"B"),52,"BBBBBBBBBB"+" ".repeat(10));
+ let dense=put(put(line,51,"B"),52,"BBBBBBBBBB"+" ".repeat(10));
+ const renamed=put(dense,16,"YENI AD   ");assert.equal(parseOptical(sparse+"\n"+renamed,layout7108,questions,"Kurum",{allowMismatch:true}).students.length,2);
  const data=parseOptical(sparse+"\n"+dense+"\n"+dense,layout7108,questions,"Kurum",{allowMismatch:true});
  assert.equal(data.students.length,1);assert.deepEqual(data.students[0].answers,["A",...Array(9).fill("")]);assert.ok(data.warnings.some(w=>w.includes("çelişkili oturum")));
  assert.equal(data.students[0].booklets.TÜRKÇE,"A");assert.ok(data.students[0].name.startsWith("ORNEK"));
- assert.deepEqual(data.students[0].sourceLines,[1,2]);assert.ok(data.warnings.some(w=>w.includes("ad bilgileri çelişiyor")));assert.ok(data.warnings.some(w=>w.includes("yinelenen TXT satırı atlandı")));
+ assert.deepEqual(data.students[0].sourceLines,[1,2]);assert.ok(!data.warnings.some(w=>w.includes("ad bilgileri çelişiyor")));assert.ok(data.warnings.some(w=>w.includes("yinelenen TXT satırı atlandı")));
  const tied=put(dense,52,"CCCCCCCCCC"+" ".repeat(10));
  assert.deepEqual(parseOptical(dense+"\n"+tied,layout7108,questions,"Kurum",{allowMismatch:true}).students[0].answers,Array(10).fill("B"));
  const separate=parseOptical(sparse+"\n"+dense,layout7108,questions,"Kurum",{allowMismatch:true,mergeSessions:false});assert.equal(separate.students.length,2);
@@ -87,7 +88,7 @@ test("v124: birleştirme kimliği korur; cevap ve kitapçık ancak kontrollü g�
  const layout={...layout7108,lessons:[layout7108.lessons[0]]};
  const qs=Array.from({length:20},(_,i)=>({...questions[0],number:i+1,positions:{A:i+1,B:20-i}}));
  let sparse=put(put(put(put(original,16,"KISA      "),37,"A"),51,"A"),52,"A"+" ".repeat(19));
- const dense=put(put(put(put(sparse,16,"UZUN AD   "),37," "),51,"B"),52,"BC"+" ".repeat(18));
+ const dense=put(put(put(put(sparse,16,"KISA      "),37," "),51,"B"),52,"BC"+" ".repeat(18));
  const parsed=parseOptical(sparse+"\n"+dense+"\n"+dense,layout,qs,"Kurum");
  assert.equal(parsed.students.length,1);assert.ok(parsed.students[0].name.startsWith("KISA"));
  assert.equal(parsed.students[0].branch,"8-A");assert.equal(parsed.students[0].booklets.TÜRKÇE,"A");
@@ -97,7 +98,7 @@ test("v124: birleştirme kimliği korur; cevap ve kitapçık ancak kontrollü g�
  const merged=mergeStudentData(first,second);
  assert.deepEqual(merged.students[0].answers,parsed.students[0].answers);assert.deepEqual(mergeStudentData(first,second,()=>true).students[0].answers.slice(-2),["C","B"]);assert.equal(merged.students[0].branch,"8-A");
  const blankName=put(sparse,16," ".repeat(20));
- assert.ok(parseOptical(blankName+"\n"+dense,layout,qs,"Kurum").students[0].name.startsWith("UZUN AD"));
+ assert.equal(parseOptical(blankName+"\n"+dense,layout,qs,"Kurum").students.length,2);
  assert.equal(parseOptical(sparse+"\n"+dense,layout,qs,"Kurum",{mergeSessions:false}).students.length,2);
  const fullerName=put(sparse,16,"DAHA UZUN ");
  assert.ok(parseOptical(sparse+"\n"+fullerName,layout,qs,"Kurum").students[0].name.startsWith("KISA"));

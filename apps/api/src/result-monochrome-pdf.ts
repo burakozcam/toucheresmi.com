@@ -2,7 +2,6 @@ import {reportFonts} from './report-resources';
 import {selectedStudents,type ReportOptions} from './result-pdf';
 import {reportBenchmarks} from './report-benchmarks';
 import {resultGrade} from '../lib/result-grade';
-import {decryptIdentity} from './result-identity';
 const PDFDocument=require('pdfkit');
 const n=(v:unknown)=>typeof v==='number'&&Number.isFinite(v)?v.toLocaleString('tr-TR',{maximumFractionDigits:3}):'—';
 /** Dedicated opt-in design. All geometry is measured; continuation pages repeat table headers. */
@@ -23,7 +22,7 @@ export function monochromeReportPdf(view:any,options:ReportOptions):Promise<Buff
  }
  try{for(const student of selectedStudents(view,options)){current=student;const start=doc.bufferedPageRange().count;page();const r=view.summary.find((r:any)=>r.id===student.id),rank=view.rankings[student.id]??{},school=benchmarks.grades[resultGrade(student.branch)]??benchmarks.all;
  let no=String(student.studentNo??student.id);if(no.startsWith('tc-'))no='—';else if(options.hideIdentity&&/^\d{11}$/.test(no))no='***********';
- line(`Kurum: ${[view.schoolName,view.reportMetadata?.city,view.reportMetadata?.district].filter(Boolean).join(" / ")}`);if(view.reportMetadata?.examDate||view.reportMetadata?.publisherName)line([view.reportMetadata?.publisherName,view.reportMetadata?.examDate].filter(Boolean).join(" · "));line(`Öğrenci no: ${no}${!options.hideIdentity&&decryptIdentity(student.identityEncrypted)?' · TC: '+decryptIdentity(student.identityEncrypted):''}`);line(`Puan: ${r.score==null?'Hesaplanmadı':n(r.score)} · Toplam net: ${n(r.net)}`);
+ line(`Kurum: ${[view.schoolName,view.reportMetadata?.city,view.reportMetadata?.district].filter(Boolean).join(" / ")}`);if(view.reportMetadata?.examDate||view.reportMetadata?.publisherName)line([view.reportMetadata?.publisherName,view.reportMetadata?.examDate].filter(Boolean).join(" · "));line(`Öğrenci no: ${no}`);line(`Puan: ${r.score==null?'Hesaplanmadı':n(r.score)} · Toplam net: ${n(r.net)}`);
  const ranks:any[][]=[];if(options.showSchoolParticipation!==false)ranks.push(['Sınıf',n(rank.classRank),n(rank.classCount)],['Kurum',n(rank.schoolRank),n(rank.schoolCount)]);if(options.showGeneralParticipation!==false)ranks.push(['İlçe',n(rank.districtRank),n(rank.districtCount)],['İl',n(rank.cityRank),n(rank.cityCount)],['Genel',n(rank.generalRank),n(rank.generalCount)]);if(ranks.length)table('Sıralama ve katılım',['Kapsam','Sıra','Katılım'],[.5,.25,.25],ranks);
  table('Ders sonuçları',['Ders','D','Y','B','Net',...(options.showSchoolParticipation!==false?['Kurum ort. net']:[])],options.showSchoolParticipation!==false?[.30,.09,.09,.09,.17,.26]:[.4,.12,.12,.12,.24],r.lessons.map((l:any)=>[l.lesson,...(l.missing?['—','—','—','—']:[n(l.correct),n(l.wrong),n(l.blank),n(l.net)]),...(options.showSchoolParticipation!==false?[n(school?.lessons?.[l.lesson])]:[])]));
  if(options.showSchoolParticipation!==false)line(`Kurum puan ortalaması: ${n(school?.score)}`);

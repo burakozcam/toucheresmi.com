@@ -1,11 +1,14 @@
-import "dotenv/config";
+
 import fs from "node:fs";
 import path from "node:path";
 import dotenv from "dotenv";
 // Source and compiled API both find their package root on Windows/Linux.
 const apiRoot=fs.existsSync(path.resolve(__dirname,"../package.json"))?path.resolve(__dirname,".."):path.resolve(__dirname,"../..");
-dotenv.config({path:path.join(apiRoot,".env"),override:false});
-dotenv.config({path:path.resolve(apiRoot,"../../.env"),override:false});
+// Explicit disposable integration runs must not inherit production .env values.
+if(process.env.KS_ISOLATED_TEST==='true'){
+ const d=new URL(process.env.DATABASE_URL??'invalid:');
+ if(process.env.NODE_ENV!=='test'||d.hostname!=='127.0.0.1'||d.port!=='55438'||d.pathname!=='/ks_v210_continuation')throw Error('Isolated test database identity mismatch.');
+}else{dotenv.config();dotenv.config({path:path.join(apiRoot,".env"),override:false});dotenv.config({path:path.resolve(apiRoot,"../../.env"),override:false});}
 import { z } from "zod";
 
 const environmentSchema = z.object({

@@ -114,7 +114,7 @@
     },
     {
       "file": "panel/dealer-management.tsx",
-      "controls": 23
+      "controls": 22
     },
     {
       "file": "panel/dealer-status.tsx",
@@ -241,8 +241,16 @@
       "controls": 1
     },
     {
+      "file": "panel/google-account.tsx",
+      "controls": 2
+    },
+    {
       "file": "panel/grouped-issues.tsx",
       "controls": 2
+    },
+    {
+      "file": "panel/high-school-keys.tsx",
+      "controls": 41
     },
     {
       "file": "panel/home-statistics-management.tsx",
@@ -334,7 +342,7 @@
     },
     {
       "file": "panel/page.tsx",
-      "controls": 27
+      "controls": 26
     },
     {
       "file": "panel/password-operations.tsx",
@@ -347,6 +355,10 @@
     {
       "file": "panel/pdf-share-controls.tsx",
       "controls": 7
+    },
+    {
+      "file": "panel/privacy-center.tsx",
+      "controls": 30
     },
     {
       "file": "panel/publication-definition.tsx",
@@ -362,7 +374,7 @@
     },
     {
       "file": "panel/publisher-management.tsx",
-      "controls": 29
+      "controls": 27
     },
     {
       "file": "panel/publisher-select.tsx",
@@ -489,6 +501,34 @@
       "controls": 0
     },
     {
+      "file": "panel/yks-fmt-center.tsx",
+      "controls": 29
+    },
+    {
+      "file": "panel/yks-institution-center.tsx",
+      "controls": 13
+    },
+    {
+      "file": "panel/yks-result-list.tsx",
+      "controls": 12
+    },
+    {
+      "file": "panel/yks-scoring.tsx",
+      "controls": 28
+    },
+    {
+      "file": "panel/yks-student-sharing.tsx",
+      "controls": 11
+    },
+    {
+      "file": "panel/yks-workspace.tsx",
+      "controls": 49
+    },
+    {
+      "file": "student-yks-center.tsx",
+      "controls": 10
+    },
+    {
       "file": "design-system.tsx",
       "controls": 3
     },
@@ -502,7 +542,7 @@
     },
     {
       "file": "student-workspace.tsx",
-      "controls": 16
+      "controls": 17
     },
     {
       "file": "assistant-composer.tsx",
@@ -542,7 +582,7 @@
     },
     {
       "file": "sinav-takvimi/schedule-calendar.tsx",
-      "controls": 12
+      "controls": 13
     },
     {
       "file": "sinav-degerlendir/report-card.tsx",
@@ -557,7 +597,7 @@
       "controls": 1
     }
   ],
-  "total": 1230,
+  "total": 1453,
   "needsLabelReview": [
     "panel-exam-drafts-3",
     "panel-institution-home-1",

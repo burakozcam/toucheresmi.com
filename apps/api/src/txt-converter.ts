@@ -1,3 +1,4 @@
+import {redactDeclaredLine} from '../lib/optical-privacy';
 import {mubaLayout} from "./muba-layout";
 import { TXT_MAX_RECORDS, inspectTxt } from "./txt-limits";
 import { opticalLayoutSchema, type OpticalLayout } from "./optical-core";
@@ -32,6 +33,7 @@ export function convertTxt(text:string,inputSource:OpticalLayout,inputTarget:Opt
   const unchanged=same&&target.lessons.every(l=>mapping.get(l.name)===l.name);
   const covered=new Set<number>();for(const f of [...Object.values(source.fields),...source.lessons,...(source.literals??[]).map(l=>({start:l.start,length:l.text.length}))].filter(Boolean)as Array<{start:number;length:number}>)for(let i=f.start-1;i<f.start-1+f.length;i++)covered.add(i);
   const output=lines.map((line,index)=>{
+    if(line.length===source.lineLength)line=redactDeclaredLine(line,source);
     const n=index+1,out=(same?line:" ".repeat(target.lineLength)).split("");
     if(line.length!==source.lineLength){issue(n,"Satır","error",`${source.lineLength} karakter bekleniyor; ${line.length} bulundu.`);return out.join("");}
     if(/[\x00-\x1f\x7f]/.test(line)){issue(n,"Satır","error","Satır içinde kontrol karakteri var.");return out.join("");}
@@ -39,7 +41,7 @@ export function convertTxt(text:string,inputSource:OpticalLayout,inputTarget:Opt
     const values:Record<string,string>={};for(const[key,f]of Object.entries(source.fields))if(f)values[key]=line.slice(f.start-1,f.start-1+f.length).trim();
     if(muba&&!/^[12]$/.test(values.session??""))issue(n,"Oturum","error","MUBA oturumu boş veya geçersiz; otomatik oturum atanmadı.");
     if(muba&&/^[12]$/.test(values.session??"")){for(const l of source.lessons){const numeric=["MATEMATİK","FEN"].includes(normalizeLesson(l.name));if((values.session==="1"&&numeric)||(values.session==="2"&&!numeric)){if(line.slice(l.start-1,l.start-1+l.length).trim())issue(n,l.name,"error","Oturum dışında ham işaret var; oturum bilgisi doğrulanmadan dönüştürülemez.");}}}
-    if(!values.name||(!values.id&&!values.identity)||!/^[A-D]$/i.test(values.booklet??""))issue(n,"Kimlik","error","Ad, öğrenci kimliği veya A/B/C/D kitapçık türü eksik/geçersiz.");
+    if(!values.name||!/^[A-D]$/i.test(values.booklet??""))issue(n,"Kimlik","error","Ad, öğrenci kimliği veya A/B/C/D kitapçık türü eksik/geçersiz.");
     if(!source.fields.session){const marker=source.literals?.find(l=>l.start===1&&/^[12]$/.test(l.text));if(marker)values.session=marker.text;}
     const targetSession=target.literals?.find(l=>l.start===1&&/^[12]$/.test(l.text));
     if(targetSession&&values.session&&targetSession.text!==values.session)issue(n,"Oturum","error","Kaynak ve hedef oturumları farklı; cevaplar başka oturum olarak yazılamaz.");
@@ -55,7 +57,7 @@ export function convertTxt(text:string,inputSource:OpticalLayout,inputTarget:Opt
       let value=values[key]??"";if(key==="name"&&!target.fields.surname&&values.surname)value=[values.name,values.surname].filter(Boolean).join(" ");
       put(value,f,labels[key]??key);
     }
-    if(!target.fields.identity&&!values.id)issue(n,"Kimlik","error","Hedefte bu satırın öğrenci numarası ve eşleştirme kimliği birlikte boş kalıyor.");
+    if(!values.id)issue(n,"Öğrenci no","warning","Öğrenci numarası eksik; değerlendirmede otomatik eşleştirme yapılamaz, manuel kontrol gerekir.");
     for(const[key,value]of Object.entries(values))if(value&&!target.fields[key as keyof typeof target.fields]&&!(key==="surname"&&!target.fields.surname)&&!(key==="session"&&targetSession?.text===value))issue(n,labels[key]??key,"loss","Kaynak bilgisi hedef FMT’de yok; aktarılmayacak.");
     for(const l of source.lessons){const raw=line.slice(l.start-1,l.start-1+l.length);if(/[^ABCDE* .-]/i.test(raw))issue(n,l.name,"error","Cevap alanında geçersiz karakter var.");if(!usedLessons.has(l.name)&&raw.replace(/[ .-]/g,""))issue(n,l.name,"loss","İşaretli kaynak ders hedefe eşlenmemiş; cevapları aktarılmayacak.");}
     for(const l of target.lessons){const src=source.lessons.find(s=>s.name===mapping.get(l.name));let raw=src?line.slice(src.start-1,src.start-1+src.length):"";if(raw.length>l.length&&!/[^ .-]/.test(raw.slice(l.length)))raw=raw.slice(0,l.length);put(raw.replace(/ +$/,""),l,l.name,true);}

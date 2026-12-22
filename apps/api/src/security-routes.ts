@@ -1,4 +1,5 @@
 import express from "express";
+import {assertGoogleSessionBinding} from "./google-session-binding";
 import crypto from "node:crypto";
 import jwt from "jsonwebtoken";
 import { z } from "zod";
@@ -24,17 +25,18 @@ const wrap = (fn: Handler): express.RequestHandler => async (q, r, n) => { try {
 const accountFactors = new RequestLimiter(10,5*60_000,10000,"mfa-account");
 async function limitFactor(userId:string){const limit=await accountFactors.checkShared(userId);if(!limit.allowed)throw new SecurityError(429,"Çok sık doğrulama denemesi yapıldı. Beş dakika sonra tekrar deneyin.");}
 const factorInput = z.object({ code: z.string().trim().min(6).max(80) });
-function challenge(user: any, setup: boolean, passwordOperationId?: string) { return jwt.sign({ purpose: setup ? "MFA_SETUP" : "MFA_LOGIN", role: user.role, ...(passwordOperationId ? {passwordOperationId} : {}), credentialVersion: credentialVersion(user.passwordHash), jti: crypto.randomUUID() }, env.JWT_SECRET, { subject: user.id, expiresIn: "5m" }); }
+function challenge(user: any, setup: boolean, passwordOperationId?: string) { return jwt.sign({ purpose: setup ? "MFA_SETUP" : "MFA_LOGIN", role: user.role, ...(passwordOperationId ? {passwordOperationId} : {}), ...(user.googleIdentityId?{googleIdentityId:user.googleIdentityId}:{}), credentialVersion: credentialVersion(user.passwordHash), jti: crypto.randomUUID() }, env.JWT_SECRET, { subject: user.id, expiresIn: "5m" }); }
 async function challengedUser(token: string, purpose: string) {
   let claims: jwt.JwtPayload;
   try { const v = jwt.verify(token, env.JWT_SECRET, { algorithms: ["HS256"] }); if (typeof v === "string" || v.purpose !== purpose || !v.sub) throw Error(); claims = v; } catch { throw new SecurityError(401, "Doğrulama süresi dolmuş. Şifrenizle yeniden giriş yapın."); }
   const user = await prisma.user.findUnique({ where: { id: claims.sub }, include: { dealer: true } });
   if (!user?.active || claims.role !== user.role || claims.credentialVersion !== credentialVersion(user.passwordHash) || user.role === "DEALER" && !user.dealer?.active) throw new SecurityError(401, "Hesap etkin değil veya şifresi değişmiş.");
-  return {...user, ...(typeof claims.passwordOperationId === "string" ? {passwordOperationId:claims.passwordOperationId} : {})};
+  return {...user, ...(typeof claims.googleIdentityId==='string'?{googleIdentityId:claims.googleIdentityId}:{}), ...(typeof claims.passwordOperationId === "string" ? {passwordOperationId:claims.passwordOperationId} : {})};
 }
 async function completedSession(user:any,q:express.Request,options:{trustedDeviceId?:string;passwordOperationId?:string}={}){
  return prisma.$transaction(async tx=>{
   await lockPasswordUser(tx,user.id);
+  if(user.googleIdentityId)await assertGoogleSessionBinding(tx,user.id,user.googleIdentityId);
   const current=await tx.user.findUniqueOrThrow({where:{id:user.id}});
   if(!current.active||current.passwordHash!==user.passwordHash||current.role!==user.role||current.twoFactorEnabled!==user.twoFactorEnabled)throw new SecurityError(401,"Hesap değişmiş. Yeniden giriş yapın.");
   if(options.passwordOperationId){const op=await consumeTemporaryPassword(tx,current,options.passwordOperationId);Object.assign(options,{expiresAt:op.expiresAt});}
@@ -65,6 +67,7 @@ securityRouter.post("/api/security/mfa/login", wrap(async (q, r) => {
   await limitFactor(user.id);
   const result = await prisma.$transaction(async tx => {
     await lockPasswordUser(tx,user.id);
+    if(user.googleIdentityId)await assertGoogleSessionBinding(tx,user.id,user.googleIdentityId);
     const current = await tx.user.findUniqueOrThrow({ where: { id: user.id } }); if (!current.active || current.passwordHash !== user.passwordHash) throw new SecurityError(401, "Hesap değişmiş.");
     const temporaryOp=user.passwordOperationId?await consumeTemporaryPassword(tx,current,user.passwordOperationId):null;
     await consumeFactor(tx, current, data.code); await tx.user.update({ where: { id: user.id }, data: { lastLoginAt: new Date() } });
@@ -79,7 +82,8 @@ securityRouter.post("/api/security/mfa/setup", wrap(async (q, r) => {
   const data = z.object({ challengeToken: z.string().max(2000) }).parse(q.body), user = await challengedUser(data.challengeToken, "MFA_SETUP");
   if (user.twoFactorEnabled || user.role === "TEMPORARY") throw new SecurityError(403, "Bu hesap için kurulum açılamaz.");
   const secret = base32(crypto.randomBytes(20)), encrypted = encryptMfa(secret), now = new Date();
-  await prisma.user.updateMany({ where: { id: user.id, twoFactorEnabled: false, passwordHash: user.passwordHash }, data: { twoFactorPending: encrypted, twoFactorPendingAt: now } });
+  const savePending=(db:any)=>db.user.updateMany({ where: { id: user.id, twoFactorEnabled: false, passwordHash: user.passwordHash }, data: { twoFactorPending: encrypted, twoFactorPendingAt: now } });
+  if(user.googleIdentityId){const identityId=user.googleIdentityId;await prisma.$transaction(async tx=>{await lockPasswordUser(tx,user.id);await assertGoogleSessionBinding(tx,user.id,identityId);await savePending(tx);});}else await savePending(prisma);
   const uri = `otpauth://totp/${encodeURIComponent("Kurumsal Sınav:" + user.email)}?secret=${secret}&issuer=${encodeURIComponent("Kurumsal Sınav")}&algorithm=SHA1&digits=6&period=30`;
   const qr = await require("qrcode").toDataURL(uri, { width: 240, margin: 2, errorCorrectionLevel: "M" });
   r.json({ secret, qr, expiresAt: new Date(+now + 5 * 60_000) });
@@ -89,6 +93,7 @@ securityRouter.post("/api/security/mfa/confirm", wrap(async (q, r) => {
   await limitFactor(user.id);
   const codes = recoveryCodes();
   const result = await prisma.$transaction(async tx => {
+    if(user.googleIdentityId){await lockPasswordUser(tx,user.id);await assertGoogleSessionBinding(tx,user.id,user.googleIdentityId);}
     const current = await tx.user.findUniqueOrThrow({ where: { id: user.id } });
     if (current.twoFactorEnabled || !current.twoFactorPending || !current.twoFactorPendingAt || Date.now() - +current.twoFactorPendingAt > 5 * 60_000) throw new SecurityError(409, "Kurulumu yeniden başlatın.");
     const counter = matchingCounter(decryptMfa(current.twoFactorPending), data.code);

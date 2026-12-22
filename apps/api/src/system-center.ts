@@ -1,8 +1,8 @@
+import {expectedMigrations,migrationHealth} from './migration-health';
 import { analyticsPages } from "./analytics";
 import { API_VERSION } from "./version";
 import express from "express";
 import { bufferVisit, analyticsSummary } from "./analytics";
-import crypto from "node:crypto";
 import { isIP } from "node:net";
 import os from "node:os";
 import fs from "node:fs/promises";
@@ -32,6 +32,7 @@ export async function flushSystemEvents(){
 const flushTimer=setInterval(()=>{void flushSystemEvents();},10_000);flushTimer.unref();
 // Retention only touches the new observability tables, never exam or account data.
 const retentionTimer=setInterval(()=>{void (async()=>{try{
+ if(process.env.OBSERVABILITY_RETENTION_APPROVED!=="true")return;
  const day=new Date(Date.now()-32*86400_000).toLocaleDateString("sv-SE",{timeZone:"Europe/Istanbul"});
  await Promise.allSettled([prisma.systemEvent.deleteMany({where:{createdAt:{lt:new Date(Date.now()-30*86400_000)}}}),prisma.analyticsVisitor.deleteMany({where:{day:{lt:day}}}),prisma.analyticsMetric.deleteMany({where:{day:{lt:day}}})]);}catch{}})();
 },86400_000);retentionTimer.unref();
@@ -55,15 +56,15 @@ const bot=/bot|crawler|spider|headless|preview|curl|wget/i;
 export function trackPage(day:string,page:string,visitor:string,hour:number){
  if(!days.has(day)){if(days.size>=31)days.delete(days.keys().next().value!);days.set(day,{views:0,visitors:new Set(),pages:new Map(),hours:Array(24).fill(0)});}
  bufferVisit(day,page,hour,visitor);
- const b=days.get(day)!;b.views++;if(b.visitors.size<50000)b.visitors.add(visitor);
+ const b=days.get(day)!;b.views++;if(visitor&&b.visitors.size<50000)b.visitors.add(visitor);
  if(b.pages.has(page)||b.pages.size<200)b.pages.set(page,(b.pages.get(page)??0)+1);b.hours[hour]++;
 }
 export const systemRouter=express.Router();
 systemRouter.post("/api/analytics/page",new RequestLimiter(120,60_000).middleware(),(q,r)=>{
- const data=z.object({page:z.string().max(160).regex(/^\/(?:[a-z0-9-]+\/?)*$/),visitor:z.string().uuid()}).safeParse(q.body);
- if(data.success&&!bot.test(q.get("user-agent")??"")&&q.get("origin")===env.WEB_ORIGIN&&analyticsPages.has(data.data.page)){
+ const data=z.object({page:z.string().max(160).regex(/^\/(?:[a-z0-9-]+\/?)*$/),visitor:z.string().uuid().optional()}).safeParse(q.body);
+ if(process.env.FIRST_PARTY_ANALYTICS_APPROVED==="true"&&data.success&&!bot.test(q.get("user-agent")??"")&&q.get("origin")===env.WEB_ORIGIN&&analyticsPages.has(data.data.page)){
  const now=new Date(),day=new Intl.DateTimeFormat("sv-SE",{timeZone:"Europe/Istanbul"}).format(now),hour=Number(new Intl.DateTimeFormat("en-GB",{timeZone:"Europe/Istanbul",hour:"2-digit",hourCycle:"h23"}).format(now));
- trackPage(day,data.data.page,crypto.createHmac("sha256",env.JWT_SECRET).update(day.slice(0,7)+data.data.visitor).digest("hex"),hour);
+ trackPage(day,data.data.page,"",hour);
  }r.status(204).end();
 });
 const admin=express.Router();admin.use(requireAuth,requireRole(Role.SUPER_ADMIN));
@@ -81,22 +82,22 @@ async function health(){
  });
  if((db as {status:string}).status==="ok"&&site.status==="ok")lastSuccess=checkedAt;
  if((db as {status:string}).status==="failed"||site.status==="failed")lastFailure=checkedAt;
- const migrations=await prisma.$queryRaw<Array<{migration_name:string;finished_at:Date|null;rolled_back_at:Date|null}>>`SELECT migration_name, finished_at, rolled_back_at FROM "_prisma_migrations" ORDER BY started_at DESC`.then(rows=>({status:rows.some(v=>!v.finished_at&&!v.rolled_back_at)?"failed":rows.some(v=>v.migration_name==="20261116010000_dealer_security"&&v.finished_at&&!v.rolled_back_at)?"ok":"pending",latest:rows[0]?.migration_name??null})).catch(()=>null);
+ const migrations=await prisma.$queryRaw<Array<{migration_name:string;checksum:string;finished_at:Date|null;rolled_back_at:Date|null}>>`SELECT migration_name,checksum,finished_at,rolled_back_at FROM "_prisma_migrations" ORDER BY started_at DESC`.then(rows=>migrationHealth(expectedMigrations(),rows)).catch(()=>null);
  const disk=await fs.statfs(env.STORAGE_DIR).then(s=>({total:s.blocks*s.bsize,free:s.bavail*s.bsize})).catch(()=>null);
- healthCache={checkedAt,lastSuccess,lastFailure,database:db,site,api:{status:"ok",averageMs:samples.length?Math.round(samples.reduce((a,b)=>a+b,0)/samples.length):null},resources:{scope:"Node süreci / işletim sistemi; hesap türü ve hosting kotası doğrulanmaz",processRam:process.memoryUsage().rss,hostRam:os.totalmem(),hostFreeRam:os.freemem(),cpuLoad:os.loadavg(),disk},version:API_VERSION,apiVersion:API_VERSION,deployment:process.env.RELEASE_ID?.replace(/[^a-zA-Z0-9._-]/g,"").slice(0,80)||null,migrations:migrations?`${migrations.status==="ok"?"Yeni migration uygulanmış":migrations.status==="failed"?"Tamamlanmamış migration var":"Yeni migration bekliyor"} · Son kayıt: ${migrations.latest??"yok"}`:"Kontrol edilemiyor; dağıtım öncesi migration geçmişini ayrı inceleyin."};healthAt=Date.now();return healthCache;
+ healthCache={checkedAt,lastSuccess,lastFailure,database:db,site,api:{status:"ok",averageMs:samples.length?Math.round(samples.reduce((a,b)=>a+b,0)/samples.length):null},resources:{scope:"Node süreci / işletim sistemi; hesap türü ve hosting kotası doğrulanmaz",processRam:process.memoryUsage().rss,hostRam:os.totalmem(),hostFreeRam:os.freemem(),cpuLoad:os.loadavg(),disk},version:API_VERSION,apiVersion:API_VERSION,deployment:process.env.RELEASE_ID?.replace(/[^a-zA-Z0-9._-]/g,"").slice(0,80)||null,migrationState:migrations,migrations:migrations?`${migrations.applied}/${migrations.expected} uygulanmış · ${migrations.pending} bekleyen · ${migrations.unfinished} tamamlanmamış · ${migrations.checksumMismatches} checksum farkı${migrations.extra?' · '+migrations.extra+' kaynakta olmayan kayıt':''}`:"Kontrol edilemiyor; dağıtım öncesi migration geçmişini ayrı inceleyin."};healthAt=Date.now();return healthCache;
  })().finally(()=>{healthTask=null;});return healthTask;
 }
 let usageCache:unknown=null,usageAt=0,usageTask:Promise<unknown>|null=null;
 async function usage(){if(usageCache&&Date.now()-usageAt<300_000)return usageCache;if(usageTask)return usageTask;
  usageTask=(async()=>{try{
- const [publishers,schools,exams,keys,legacyTxt,pdfs,students,results,publisherGroups,schoolGroups]=await Promise.all([prisma.publisher.count(),prisma.school.count(),prisma.exam.count(),prisma.publishedAnswerKey.count(),prisma.uploadBatch.count(),prisma.answerKeyFile.count({where:{generated:true}}),prisma.user.count({where:{role:Role.STUDENT}}),prisma.opticalResult.count({where:{revision:1}}),prisma.publishedAnswerKey.groupBy({by:["publisherId"],_count:{_all:true},orderBy:{_count:{publisherId:"desc"}},take:10}),prisma.opticalResult.groupBy({by:["schoolId"],_count:{_all:true},orderBy:{_count:{schoolId:"desc"}},take:10})]);
+ const [publishers,schools,exams,keys,legacyTxt,pdfs,students,results,publisherGroups,schoolGroups,publishedKeys,uploadStates,privacyOverdue]=await Promise.all([prisma.publisher.count(),prisma.school.count(),prisma.exam.count(),prisma.publishedAnswerKey.count(),prisma.uploadBatch.count(),prisma.answerKeyFile.count({where:{generated:true}}),prisma.user.count({where:{role:Role.STUDENT}}),prisma.opticalResult.count({where:{revision:1}}),prisma.publishedAnswerKey.groupBy({by:["publisherId"],_count:{_all:true},orderBy:{_count:{publisherId:"desc"}},take:10}),prisma.opticalResult.groupBy({by:["schoolId"],_count:{_all:true},orderBy:{_count:{schoolId:"desc"}},take:10}),prisma.publishedAnswerKey.count({where:{published:true,publishedAt:{lte:new Date()},publisher:{active:true}}}),prisma.uploadBatch.groupBy({by:["status"],where:{uploadedAt:{gte:new Date(Date.now()-7*86400_000)}},_count:{_all:true}}),prisma.supportTicket.count({where:{category:"Kişisel Veriler ve Gizlilik",status:{not:"RESOLVED"},createdAt:{lt:new Date(Date.now()-30*86400_000)}}})]);
  const [pubNames,schoolNames,periods]=await Promise.all([prisma.publisher.findMany({where:{id:{in:publisherGroups.map(v=>v.publisherId)}},select:{id:true,name:true}}),prisma.school.findMany({where:{id:{in:schoolGroups.map(v=>v.schoolId)}},select:{id:true,name:true}}),prisma.$queryRaw<Array<{month:string;count:bigint}>>`SELECT to_char("createdAt" AT TIME ZONE 'UTC' AT TIME ZONE 'Europe/Istanbul', 'YYYY-MM') AS month, COUNT(*) AS count FROM "OpticalResult" WHERE "createdAt" > NOW() - INTERVAL '12 months' AND revision = 1 GROUP BY month ORDER BY month DESC`]);
- usageAt=Date.now();return usageCache={publishers,schools,exams,keys,txt:legacyTxt+results,pdfs,students,publisherUsage:publisherGroups.map(v=>({name:pubNames.find(n=>n.id===v.publisherId)?.name??v.publisherId,count:v._count._all})),schoolUsage:schoolGroups.map(v=>({name:schoolNames.find(n=>n.id===v.schoolId)?.name??v.schoolId,count:v._count._all})),periods:periods.map(v=>({month:v.month,count:Number(v.count)})),note:"Öğrenci: kayıtlı öğrenci hesapları (TXT içindeki tekil kişi toplamı değildir). TXT: eski yükleme işleri + ilk optik sonuç kayıtları. PDF: arşivdeki otomatik cevap PDF’leri; tarayıcı çıktıları sayılmaz. Kurum yoğunluğunda sonuç sürümleri dahildir."};
+ usageAt=Date.now();return usageCache={publishers,schools,exams,keys,publishedKeys,privacyOverdue,failedUploads:uploadStates.find(v=>v.status==="FAILED")?._count._all??0,pendingUploads:uploadStates.filter(v=>["RECEIVED","PROCESSING"].includes(v.status)).reduce((n,v)=>n+v._count._all,0),txt:legacyTxt+results,pdfs,students,publisherUsage:publisherGroups.map(v=>({name:pubNames.find(n=>n.id===v.publisherId)?.name??v.publisherId,count:v._count._all})),schoolUsage:schoolGroups.map(v=>({name:schoolNames.find(n=>n.id===v.schoolId)?.name??v.schoolId,count:v._count._all})),periods:periods.map(v=>({month:v.month,count:Number(v.count)})),note:"Öğrenci: kayıtlı öğrenci hesapları (TXT içindeki tekil kişi toplamı değildir). TXT: eski yükleme işleri + ilk optik sonuç kayıtları. PDF: arşivdeki otomatik cevap PDF’leri; tarayıcı çıktıları sayılmaz. Kurum yoğunluğunda sonuç sürümleri dahildir. Başarısız/bekleyen yüklemeler yalnız eski UploadBatch işlerinin son 7 gününü kapsar; tüm toplu Excel girişimlerinin sayısı değildir. Gizlilik aşımı, 30 günden eski çözülmemiş taleplerdir."};
  }catch{return{unavailable:true};}})().finally(()=>{usageTask=null;});return usageTask;}
 admin.get("/",async(_q,r)=>{
  const persistentAnalytics=await analyticsSummary().catch(()=>null);
  const recent=await prisma.systemEvent.findMany({orderBy:{createdAt:"desc"},take:200}).catch(()=>events);
- r.json({mode:"monitor",ipTrust:"Socket adresi; proxy başlıkları kullanılmaz. Proxy arkasında kullanıcı IP’si doğrulanamaz.",analytics:persistentAnalytics??{scope:"Bu Node sürecinin son 31 günü; yeniden başlatmada sıfırlanır. Tekil: aylık anonim tarayıcı kimliği, yaklaşık. Bot filtresi kesin değildir.",days:[...days].map(([day,b])=>({day,views:b.views,unique:b.visitors.size})),pages:[...days.values()].flatMap(b=>[...b.pages]).reduce<Record<string,number>>((a,[k,v])=>{a[k]=(a[k]??0)+v;return a;},{}),hours:Array.from({length:24},(_,i)=>[...days.values()].reduce((n,b)=>n+b.hours[i],0)),uniqueMonth:new Set([...days.values()].flatMap(b=>[...b.visitors])).size},events:recent,suspicious:[...ips].filter(([,v])=>Date.now()-v.since<300_000&&suspiciousLogin(v.failed,v.total)).map(([ip,v])=>({ip,...v,reason:`Son 5 dakikada ${v.failed} başarısız giriş / ${v.total} istek. Ortak kurum IP’si olabilir.`})),restrictions:await prisma.ipRestriction.findMany({orderBy:{createdAt:"desc"},take:100}).catch(()=>[])});
+ r.json({mode:"monitor",ipTrust:"Socket adresi; proxy başlıkları kullanılmaz. Proxy arkasında kullanıcı IP’si doğrulanamaz.",analytics:persistentAnalytics??{uniqueTracking:false,scope:"Bu Node sürecinin son 31 günü; yeniden başlatmada sıfırlanır. Yeni tekil ziyaretçi kimliği tutulmaz. Bot filtresi kesin değildir.",days:[...days].map(([day,b])=>({day,views:b.views,unique:b.visitors.size})),pages:[...days.values()].flatMap(b=>[...b.pages]).reduce<Record<string,number>>((a,[k,v])=>{a[k]=(a[k]??0)+v;return a;},{}),hours:Array.from({length:24},(_,i)=>[...days.values()].reduce((n,b)=>n+b.hours[i],0)),uniqueMonth:new Set([...days.values()].flatMap(b=>[...b.visitors])).size},events:recent,suspicious:[...ips].filter(([,v])=>Date.now()-v.since<300_000&&suspiciousLogin(v.failed,v.total)).map(([ip,v])=>({ip,...v,reason:`Son 5 dakikada ${v.failed} başarısız giriş / ${v.total} istek. Ortak kurum IP’si olabilir.`})),restrictions:await prisma.ipRestriction.findMany({orderBy:{createdAt:"desc"},take:100}).catch(()=>[])});
 });
 admin.get("/health",async(_q,r)=>{try{r.json(await health());}catch{r.json({status:"unavailable"});}});
 admin.get("/usage",async(_q,r)=>r.json(await usage()));

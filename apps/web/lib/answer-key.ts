@@ -14,9 +14,10 @@ export function answerKeyPath(item: { id: string; publisher: { name: string }; e
 }
 
 /** Clean repeated filename labels for display; never change the persisted URL. */
-export function answerKeyTitle(item:{publisher:{name:string};examName:string;grade:number;educationLevel?:string;examType?:string|null;gradeLevels?:number[]}){
+export function answerKeyTitle(item:{publisher:{name:string};examName:string;grade:number;educationLevel?:string;examType?:string|null;gradeLevels?:number[];examDate?:string|null}){
  const name=displayExamName(item.examName,{publisherName:item.publisher.name,grade:item.grade});
- return `${item.publisher.name} ${answerKeyLevel(item)} ${name} Cevap Anahtarı`;
+ const date=item.examDate&&Number.isFinite(Date.parse(item.examDate))?new Intl.DateTimeFormat('tr-TR',{timeZone:'Europe/Istanbul'}).format(new Date(item.examDate)):null;
+ return `${item.publisher.name} ${answerKeyLevel(item)} ${name} Cevap Anahtarı${date?' · '+date:''}`;
 }
 
 export function answerKeyLevel(item:{grade:number;educationLevel?:string;examType?:string|null;gradeLevels?:number[]}){

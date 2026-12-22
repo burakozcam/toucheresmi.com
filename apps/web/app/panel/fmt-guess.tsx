@@ -3,6 +3,7 @@ import ActionButton from "./action-button";
 import {useEffect,useRef,useState,type ReactNode} from "react";
 import MatchMeter,{MatchDetails} from "./match-meter";
 import {opticalRequest,jsonBody} from "../../lib/optical-api";
+import {minimizedLegacyFile} from '../../lib/private-optical-file';
 function MatchNotice({percent,label,children}:{percent?:number;label:string;children:ReactNode}){
  const value=typeof percent==="number"&&Number.isFinite(percent)?Math.max(0,Math.min(100,Math.round(percent))):undefined;
  return <div className="notice match-notice"><div className="match-notice-content">{children}</div>{value!==undefined&&<MatchMeter percent={value} label={label}/>}</div>;
@@ -16,13 +17,13 @@ export default function FmtGuess({token,file,fileIds,onSelect,onExamSelect,onUpl
  async function apply(fmt?:string,key?:string){if(applying.current||disabled)return;const version=sourceVersion.current;applying.current=true;setApplyBusy(true);setError("");setApplied("");try{if(file){if(!onUpload)throw Error("TXT yükleme işlemi kullanılamıyor.");await onUpload(file);}if(version!==sourceVersion.current)return;if(fmt)onSelect(fmt);if(key)onExamSelect?.(key);setApplied(file?"TXT sunucuya yüklendi; önerilen seçimler uygulandı.":"Önerilen seçimler uygulandı.");}catch(e){setError((e as Error).message);}finally{applying.current=false;setApplyBusy(false);}}
  const ids=JSON.stringify(fileIds??[]);
  useEffect(()=>{setReports([]);setError("");setApplied("");if(!file&&ids==="[]")return;let active=true;const controller=new AbortController();setBusy(true);
- const body=new FormData();if(file)body.append("file",file);
- void opticalRequest(token,"/infer-fmt",file?{method:"POST",body,signal:controller.signal}:{...jsonBody({fileIds:JSON.parse(ids)}),signal:controller.signal}).then(data=>{if(active)setReports(data);}).catch(e=>{if(active)setError(e.message);}).finally(()=>{if(active)setBusy(false);});return()=>{active=false;controller.abort();};},[token,file,ids]);
+ const body=new FormData();
+ void (async()=>{if(file)body.append("file",await minimizedLegacyFile(file,token,selectedFmtId));return opticalRequest(token,"/infer-fmt",file?{method:"POST",body,signal:controller.signal}:{...jsonBody({fileIds:JSON.parse(ids)}),signal:controller.signal});})().then(data=>{if(active)setReports(data);}).catch(e=>{if(active)setError(e.message);}).finally(()=>{if(active)setBusy(false);});return()=>{active=false;controller.abort();};},[token,file,ids,selectedFmtId]);
  const best=reports[0]?.candidates?.[0];const same=best&&reports.every(r=>r.candidates[0]?.id===best.id);
  const bestId=same?best.id:"";
  useEffect(()=>{setExams([]);setExamError("");setExamBusy(false);if(!bestId||!onExamSelect)return;let active=true;const controller=new AbortController();setExamBusy(true);
- const body=new FormData();if(file)body.append("file",file);body.append("templateId",bestId);
- void opticalRequest(token,"/suggest-exams",file?{method:"POST",body,signal:controller.signal}:{...jsonBody({fileIds:JSON.parse(ids),templateId:bestId}),signal:controller.signal}).then(data=>{if(active)setExams(data.items??[]);}).catch(e=>{if(active)setExamError(e.message);}).finally(()=>{if(active)setExamBusy(false);});return()=>{active=false;controller.abort();};},[token,file,ids,bestId,!!onExamSelect]);
+ const body=new FormData();body.append("templateId",bestId);
+ void (async()=>{if(file)body.append("file",await minimizedLegacyFile(file,token,bestId));return opticalRequest(token,"/suggest-exams",file?{method:"POST",body,signal:controller.signal}:{...jsonBody({fileIds:JSON.parse(ids),templateId:bestId}),signal:controller.signal});})().then(data=>{if(active)setExams(data.items??[]);}).catch(e=>{if(active)setExamError(e.message);}).finally(()=>{if(active)setExamBusy(false);});return()=>{active=false;controller.abort();};},[token,file,ids,bestId,!!onExamSelect]);
  useEffect(()=>{onBusyChange?.(busy||examBusy);},[busy,examBusy,onBusyChange]);
  useEffect(()=>()=>onBusyChange?.(false),[onBusyChange]);
  const exam=exams[0];

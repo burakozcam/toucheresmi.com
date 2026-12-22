@@ -1,0 +1,6 @@
+// Run: node --import tsx scripts/v210-generate-demo.cjs
+// Pure generated data and PDF renderer; no DB/config imports.
+const fs=require('node:fs');
+const {demoYks,demoHistory}=require('../apps/web/lib/demo-data.ts');
+const {yksReportPdf}=require('../apps/api/src/yks-report.ts');
+(async()=>{fs.mkdirSync('output/pdf',{recursive:true});fs.mkdirSync('apps/web/public/downloads',{recursive:true});for(const examType of ['TYT','AYT']){const d=demoYks(examType),context={schoolId:'synthetic-school',schoolName:'Demo Kurumu (tamamen sentetik)',examName:d.key.metadata.examName,examType,examDate:d.key.metadata.examDate,revision:1,evaluationId:'demo-only',snapshot:d.snapshot,questions:d.key.questions,sourceRows:d.source.rows,history:demoHistory(examType),demo:true};const bytes=await yksReportPdf(context,{kind:'cards',line:1});fs.writeFileSync(examType==='TYT'?'apps/web/public/downloads/kurumsal-sinav-sentetik-demo.pdf':'output/pdf/demo-ayt.pdf',bytes);fs.writeFileSync('output/pdf/demo-'+examType.toLowerCase()+'-kurum.pdf',await yksReportPdf(context,{kind:'school'}));console.log(examType+' synthetic PDF: '+bytes.length+' bytes');}})().catch(error=>{console.error(error.message);process.exitCode=1;});

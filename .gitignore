@@ -34,3 +34,9 @@ output/pdf/
 
 # Generated delivery workbooks and other outputs are never release source.
 /outputs/
+
+# Derived positive optical TXT fixtures are generated only in memory.
+/tests/fixtures/*-required-numbers.txt
+
+# Unapproved legal drafts stay local and must not be published in the public repository.
+/docs/kvkk-drafts/

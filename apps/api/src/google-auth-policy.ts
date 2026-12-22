@@ -1,15 +1,13 @@
 import type {Role} from '@prisma/client';
-/** Preparation only. No OAuth routes or token acceptance exist in this release.
- * Environment variables and client input cannot enable these methods. */
-const closed=()=>Object.freeze({registration:false,link:false,signIn:false});
+import {googleConfiguration} from './google-oidc';
+/** Optional login for explicitly linked existing accounts. Registration stays in the existing flow. */
+const policy=(enabled:boolean)=>Object.freeze({registration:false,link:enabled,signIn:enabled});
 export const googleAuthPolicy=Object.freeze({
- enabled:false,
- roles:Object.freeze({SUPER_ADMIN:closed(),DEALER:closed(),SCHOOL_ADMIN:closed(),MEMBER:closed(),STUDENT:closed(),PARENT:closed(),TEMPORARY:closed()} satisfies Record<Role,ReturnType<typeof closed>>),
+ get enabled(){return !!googleConfiguration();},
+ roles:Object.freeze({SUPER_ADMIN:policy(true),DEALER:policy(true),SCHOOL_ADMIN:policy(true),MEMBER:policy(true),STUDENT:policy(true),PARENT:policy(true),TEMPORARY:policy(false)} satisfies Record<Role,ReturnType<typeof policy>>),
 });
 export type GoogleAuthIntent='registration'|'link'|'signIn';
 export function googleAuthAllowed(intent:GoogleAuthIntent,account?:{role:Role;active:boolean}){
- if(!googleAuthPolicy.enabled)return false;
- if(intent==='registration')return googleAuthPolicy.roles.MEMBER.registration;
- if(!account?.active)return false;
+ if(!googleAuthPolicy.enabled||intent==='registration'||!account?.active)return false;
  return Boolean(googleAuthPolicy.roles[account.role]?.[intent]);
 }

@@ -87,7 +87,7 @@ export default function ContactForm({ showBrand = false, purpose = "support",pub
           <label>Soyad<input autoComplete="family-name" name="lastName" value={values.lastName} onChange={(event) => setValues({ ...values, lastName: event.target.value })} minLength={1} maxLength={80} required /></label>
         </div>
         <div className="contact-name-fields">
-          <label>Telefon <span>(isteğe bağlı)</span><input autoComplete="tel" name="phone" type="tel" value={values.phone} onChange={(event) => setValues({ ...values, phone: event.target.value })} minLength={7} maxLength={30} pattern="[+0-9 ()().-]{7,30}" title="Geçerli bir telefon numarası girin." /></label>
+
           <label>E-posta<input autoComplete="email" name="email" type="email" value={values.email} onChange={(event) => setValues({ ...values, email: event.target.value })} maxLength={254} required /></label>
         </div>
         <label>{purpose === "answer-key" ? "Yayınevi, sınav adı, sınıf ve talebiniz" : "Mesajınız"}<textarea name="message" rows={5} placeholder={purpose === "answer-key" ? "Örn. yayınevi adı, 8. sınıf, deneme numarası / tarihi..." : undefined} value={values.message} onChange={(event) => setValues({ ...values, message: event.target.value.slice(0, purpose === "answer-key" ? 1900 : publisherContext?1500:2000) })} minLength={5} maxLength={purpose === "answer-key" ? 1900 : publisherContext?1500:2000} required /></label>

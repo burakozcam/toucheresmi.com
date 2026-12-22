@@ -4,6 +4,7 @@ import fs from "node:fs";
 import path from "node:path";
 import {layout8050,layout7108,opticalLayoutSchema,decodeOptical} from "../apps/api/src/optical-core";
 import {layout8050 as webLayout} from "../apps/web/lib/optical";
+import {redactOpticalText} from '../apps/api/lib/optical-privacy';
 import {convertTxt} from "../apps/api/src/txt-converter";
 import {fmtBytes} from "../apps/api/src/fmt-download";
 import fmt from "../apps/web/data/optical-8050.json";
@@ -16,18 +17,18 @@ test("8050: gerçek FMT/TXT ile doğrulanan 171 karakterlik yerleşim; ad-soyad 
   const positions=new Set<number>();for(const f of [...Object.values(layout8050.fields),...layout8050.lessons])if(f)for(let i=f.start;i<f.start+f.length;i++)positions.add(i);
   assert.equal(positions.size,171);
 });
-test("8050: 19 satırlık örneğin kimliksiz 9. satırı raporlanır, satırlar sessizce atlanmaz",()=>{
-  const result=convertTxt(input,layout8050,layout8050);assert.equal(result.report.sourceLines,19);assert.equal(result.report.outputLines,19);assert.equal(result.report.errorCount,1);assert.equal(result.report.canDownload,false);
-  assert.equal(result.report.issues[0].line,9);assert.equal(result.report.issues[0].field,"Kimlik");assert.equal(result.report.lossCount,0);
+test("8050: 19 satırlık örneğin numarasız satırları manuel kontrol uyarısıyla korunur",()=>{
+  const result=convertTxt(input,layout8050,layout8050);assert.equal(result.report.sourceLines,19);assert.equal(result.report.outputLines,19);assert.equal(result.report.errorCount,0);assert.equal(result.report.canDownload,true);
+  assert.ok(result.report.issues.some(i=>i.line===9&&i.field==="Öğrenci no"&&i.kind==="warning"));assert.equal(result.report.lossCount,0);
   const valid=input.split(/\r?\n/).filter((line,i)=>line&&i!==8).join("\r\n")+"\r\n";
-  const checked=convertTxt(valid,layout8050,layout8050);assert.equal(checked.report.canDownload,true);assert.equal(decodeOptical(checked.bytes),valid);
+  const checked=convertTxt(valid,layout8050,layout8050);assert.equal(checked.report.canDownload,true);assert.equal(decodeOptical(checked.bytes),redactOpticalText(valid,[layout8050]));
 });
-test("7108 → gerçek 8050: ad-soyad birleşir, numara/kitapçık/TC/cevaplar doğru konumlara taşınır",()=>{
+test("7108 → gerçek 8050: ad-soyad birleşir, numara/kitapçık/cevaplar korunur, TC alanı boşaltılır",()=>{
   const source=fs.readFileSync(path.join(__dirname,"fixtures/7108-anonymous.txt"),"utf8"),result=convertTxt(source,layout7108,layout8050);
   assert.equal(result.report.canDownload,true);assert.equal(result.report.errorCount,0);assert.equal(result.report.lossCount,0);
   const inputLines=source.trimEnd().split(/\r?\n/),outputLines=decodeOptical(result.bytes).split("\r\n").filter(Boolean);
   assert.equal(outputLines.length,4);
-  outputLines.forEach((row,i)=>{const original=source.split(/\r?\n/)[i];assert.equal(row.length,171);assert.equal(row.slice(8,14).trim(),original.slice(10,15).trim());assert.equal(row[14],original[35]);assert.equal(row[36],original[50]);assert.equal(row.slice(37,48),original.slice(37,48));assert.equal(row.slice(48,168),original.slice(51,171));assert.equal(row[169],original[48]);assert.equal(row[170],original[49]);assert.equal(row[168]," ");});
+  outputLines.forEach((row,i)=>{const original=source.split(/\r?\n/)[i];assert.equal(row.length,171);assert.equal(row.slice(8,14).trim(),original.slice(10,15).trim());assert.equal(row[14],original[35]);assert.equal(row[36],original[50]);assert.equal(row.slice(37,48)," ".repeat(11));assert.equal(row.slice(48,168),original.slice(51,171));assert.equal(row[169],original[48]);assert.equal(row[170],original[49]);assert.equal(row[168]," ");});
   assert.equal(outputLines[0].slice(16,36).trim(),"ORNEK BIR");assert.equal(outputLines[0].slice(8,14),"00001 ");assert.equal(outputLines[0][14],"8");assert.equal(outputLines[0].slice(0,8),"        ");assert.equal(inputLines.length,4);
 });
 test("8050: sınav numarası hedefte yoksa kayıp uyarısı; özgün FMT baytları indirmede korunur",()=>{

@@ -9,6 +9,7 @@ function releaseHeaders(rows=[]){
   return {...header,value};
  })}));
  if(!output.some(row=>row.source==='/eposta-tercihleri'))output.push({source:'/eposta-tercihleri',headers:[{key:'Cache-Control',value:'private, no-store'},{key:'Referrer-Policy',value:'no-referrer'},{key:'X-Robots-Tag',value:'noindex, nofollow'}]});
+ for(const source of ['/gizlilik-basvurusu','/google-ile-giris'])if(!output.some(row=>row.source===source))output.push({source,headers:[{key:'Cache-Control',value:'private, no-store'},{key:'Referrer-Policy',value:'no-referrer'},{key:'X-Robots-Tag',value:'noindex, nofollow'}]});
  return output;
 }
 module.exports={releaseHeaders};

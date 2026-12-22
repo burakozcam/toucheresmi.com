@@ -1,7 +1,9 @@
+import {withoutUnnecessaryIdentifiers} from './data-minimization';
 import {supportingName,opticalSchoolCode} from "./optical-student-matching";
 import { canonicalJson } from "./canonical-json";
 import { opticalQuestionsSchema,opticalSummary,type OpticalData,type OpticalStudent } from "./optical-core";
 import { studentNumberKey } from "./result-identity";
+import {exactStudentNumber,sameStudentIdentity} from '../lib/student-identity';
 import {lessonIdentity} from "../lib/evaluation-compatibility";
 import {keyFingerprint,type Snapshot} from "./optical-review";
 export type ResultSnapshot=Snapshot&{deletedAt?:string;mergeSessions?:boolean};
@@ -10,7 +12,7 @@ export const isDeleted=(snapshot:unknown)=>!!(snapshot as ResultSnapshot)?.delet
 const number=(s:OpticalStudent)=>{
  const value=(s.studentNo??s.id).trim();
  if(!value||/^(?:tc-|row-)/.test(value)||/^(?:0+|[*—-]+)$/.test(value))return '';
- return `${s.branch.split('-')[0]}:${studentNumberKey(value)}`;
+ return `${s.branch.split('-')[0]}:${exactStudentNumber(value)}`;
 };
 export const snapshotFingerprint=(s:ResultSnapshot)=>s.keyFingerprint??keyFingerprint(s.data.questions,s.penalty);
 /** Matching requires compatible institution and reliable identity fields. */
@@ -20,27 +22,16 @@ export function compatibleStudent(a:OpticalStudent,b:OpticalStudent){
  if(!(a.institutionId&&a.institutionId===b.institutionId)&&a.school!==b.school)return false;
  if(a.schoolCode&&b.schoolCode&&opticalSchoolCode(a.schoolCode)!==opticalSchoolCode(b.schoolCode))return false;
  if(a.rosterKey&&b.rosterKey&&a.rosterKey!==b.rosterKey)return false;
- if(a.identityHash&&b.identityHash&&a.identityHash!==b.identityHash)return false;
- // Exact physical source evidence also preserves an explicitly reviewed manual repair.
- if(a.sourceRecordKeys?.some(k=>b.sourceRecordKeys?.includes(k)))return true;
- const aToken=a.identityHash??a.unverifiedIdentityHash,bToken=b.identityHash??b.unverifiedIdentityHash;
- if(aToken&&bToken&&aToken!==bToken)return false;
- if(a.identityHash&&b.identityHash)return true;
- if(a.rosterKey&&a.rosterKey===b.rosterKey)return true;
  if(!number(a)||!number(b))return false;
- return number(a)===number(b)&&supportingName(a.name,b.name)&&
+ return number(a)===number(b)&&sameStudentIdentity({studentNo:a.studentNo??a.id,name:a.name},{studentNo:b.studentNo??b.id,name:b.name})&&
   (a.branch===b.branch||a.branch==="Belirtilmedi"||b.branch==="Belirtilmedi"||!a.branch.includes("-")||!b.branch.includes("-"));
 }
 /** Superset index: always apply the original predicate before accepting a match. */
 export function studentMatcher(initial:OpticalStudent[]){
- const records=new Map<string,Set<OpticalStudent>>();
- const rosters=new Map<string,Set<OpticalStudent>>();
- const numbers=new Map<string,Set<OpticalStudent>>(),identities=new Map<string,Set<OpticalStudent>>(),ids=new Map<string,Set<OpticalStudent>>(),order=new Map<OpticalStudent,number>();
- const add=(student:OpticalStudent)=>{if(!order.has(student))order.set(student,order.size);for(const [map,key]of [[numbers,number(student)],[identities,student.identityHash],[ids,student.id],[rosters,student.rosterKey]] as const){if(!key)continue;let bucket=map.get(key);if(!bucket){bucket=new Set();map.set(key,bucket);}bucket.add(student);}for(const key of student.sourceRecordKeys??[]){let bucket=records.get(key);if(!bucket){bucket=new Set();records.set(key,bucket);}bucket.add(student);}};
+ const numbers=new Map<string,Set<OpticalStudent>>(),ids=new Set<string>(),order=new Map<OpticalStudent,number>();
+ const add=(student:OpticalStudent)=>{if(!order.has(student))order.set(student,order.size);ids.add(student.id);const key=number(student);if(key){let bucket=numbers.get(key);if(!bucket){bucket=new Set();numbers.set(key,bucket);}bucket.add(student);}};
  initial.forEach(add);
- return {add,matches:(student:OpticalStudent)=>{const no=number(student)?[...(numbers.get(number(student))??[])].filter(s=>(s.institutionId&&student.institutionId?s.institutionId===student.institutionId:s.school===student.school)&&(!s.schoolCode||!student.schoolCode||opticalSchoolCode(s.schoolCode)===opticalSchoolCode(student.schoolCode))):[],tc=student.identityHash?[...(identities.get(student.identityHash)??[])]:[];if(tc.length&&no.some(s=>s.identityHash&&s.identityHash!==student.identityHash))return [];return [...new Set([...(student.sourceRecordKeys??[]).flatMap(k=>[...(records.get(k)??[])]),...(rosters.get(student.rosterKey??"")??[]),...(numbers.get(number(student))??[]),...(student.identityHash?identities.get(student.identityHash)??[]:[])])].sort((a,b)=>order.get(a)!-order.get(b)!).filter(s=>compatibleStudent(s,student));},hasNumber:(student:OpticalStudent)=>
-   // Preserve legacy missing-number review diagnostics without indexing the empty key.
-   (!(student.studentNo??student.id).trim()&&initial.some(s=>!(s.studentNo??s.id).trim()&&s.branch.split('-')[0]===student.branch.split('-')[0]))||[...(rosters.get(student.rosterKey??"")??[]),...(numbers.get(number(student))??[])].some(s=>!!number(student)&&number(s)===number(student)),hasId:(id:string)=>[...(ids.get(id)??[])].some(s=>s.id===id)};
+ return {add,matches:(student:OpticalStudent)=>[...(numbers.get(number(student))??[])].sort((a,b)=>order.get(a)!-order.get(b)!).filter(s=>compatibleStudent(s,student)),hasNumber:(student:OpticalStudent)=>!!number(student)&&!!numbers.get(number(student))?.size,hasId:(id:string)=>ids.has(id)};
 }
 /** Pick complete session records, including their blanks and booklet; never mix lessons in one session. */
 export function mergeStudentData(previous:OpticalData,next:OpticalData,replaceStudent?:(student:OpticalStudent)=>boolean):OpticalData{
@@ -50,9 +41,14 @@ export function mergeStudentData(previous:OpticalData,next:OpticalData,replaceSt
  if(canonicalJson(beforeQuestions)!==canonicalJson(afterQuestions)&&!generalUpgrade)throw new Error("Oturumların cevap anahtarları farklı. Aynı anahtarla yeniden yükleyin.");
  const students=structuredClone(previous.students),mergeWarnings=[...previous.warnings,...next.warnings];
  const matcher=studentMatcher(students);
+ const replayKeys=new Set(students.flatMap(s=>(s.sourceRecordKeys??[]).map(key=>JSON.stringify([s.institutionId,key]))));
  let duplicateRecords=0;
  for(const sourceStudent of next.students){
   const incoming=structuredClone(sourceStudent);
+  // Exact sanitized-record replay is idempotency, never a person-match fallback.
+  // A different record still requires the full institution/number/name predicate.
+  if(incoming.sourceRecordKeys?.length&&incoming.sourceRecordKeys.every(key=>replayKeys.has(JSON.stringify([incoming.institutionId,key])))){duplicateRecords++;continue;}
+  for(const key of incoming.sourceRecordKeys??[])replayKeys.add(JSON.stringify([incoming.institutionId,key]));
   const matches=incoming.separateSession?[]:matcher.matches(incoming).filter(s=>!s.separateSession);
   const old=matches.length===1?matches[0]:undefined;
   if(!old){
@@ -69,7 +65,7 @@ export function mergeStudentData(previous:OpticalData,next:OpticalData,replaceSt
   if(old.id.startsWith("tc-")&&!incoming.id.startsWith("tc-")){old.id=incoming.id;old.studentNo=incoming.studentNo;}
   if(incoming.institutionId)old.institutionId??=incoming.institutionId;if(incoming.rosterKey)old.rosterKey??=incoming.rosterKey;old.name||=incoming.name;if(old.branch==="Belirtilmedi"||!old.branch.includes("-")&&incoming.branch.startsWith(old.branch+"-"))old.branch=incoming.branch;
   if(old.sourceRecordKeys?.length||incoming.sourceRecordKeys?.length)old.sourceRecordKeys=[...new Set([...(old.sourceRecordKeys??[]),...(incoming.sourceRecordKeys??[])])];
-  old.identityHash??=incoming.identityHash;old.identityEncrypted??=incoming.identityEncrypted;old.schoolCode??=incoming.schoolCode;matcher.add(old);
+  old.schoolCode??=incoming.schoolCode;matcher.add(old);
   const groups=incoming.sessions??Object.fromEntries(Object.keys(incoming.booklets).map(l=>[l,{lessons:[l],marks:previous.questions.reduce((n,q,i)=>n+(q.lesson===l&&incoming.answers[i]?1:0),0),sourceLine:incoming.sourceLines[0]}]));
   const current=old.sessions??Object.fromEntries(Object.keys(old.booklets).map(l=>[l,{lessons:[l],marks:previous.questions.reduce((n,q,i)=>n+(q.lesson===l&&old.answers[i]?1:0),0),sourceLine:old.sourceLines[0]}]));
   for(const [session,record]of Object.entries(groups)){
@@ -101,7 +97,7 @@ export function mergeStudentData(previous:OpticalData,next:OpticalData,replaceSt
  const warnings=[...new Set([...mergeWarnings.filter(w=>!w.includes("eksik oturum / okunamayan dersler:")),...missingWarnings])];
  const diagnostics={rejectedLines:[...(previous.diagnostics?.rejectedLines??[]),...(next.diagnostics?.rejectedLines??[]).map(r=>({...r,line:r.line+previous.lineCount}))],duplicateRecords:(previous.diagnostics?.duplicateRecords??0)+(next.diagnostics?.duplicateRecords??0)+duplicateRecords,
  missingVerbal:students.filter(s=>s.missingLessons?.some(l=>!["MATEMATIK","FEN"].includes(lessonIdentity(l)))).length,missingNumeric:students.filter(s=>s.missingLessons?.some(l=>["MATEMATIK","FEN"].includes(lessonIdentity(l)))).length};
- return {...next,students,lineCount:previous.lineCount+next.lineCount,warnings,diagnostics,status:!students.length?"failed":warnings.length?"completed_with_warnings":"completed"};
+ return {...next,students:withoutUnnecessaryIdentifiers(students),lineCount:previous.lineCount+next.lineCount,warnings,diagnostics,status:!students.length?"failed":warnings.length?"completed_with_warnings":"completed"};
 }
 /** Normalize legacy duplicate rows before a new upload is persisted. */
 export function reconcileStudentData(data:OpticalData){return mergeStudentData({...data,students:[],lineCount:0,warnings:[],diagnostics:undefined},data);}

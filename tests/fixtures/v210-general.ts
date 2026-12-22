@@ -1,0 +1,11 @@
+import {highSchoolKeySchema} from '../../apps/api/lib/high-school-key';
+import {yksFormatSpecSchema,type YksPhysicalFormat} from '../../apps/api/lib/yks-formats';
+export function syntheticAcademic(type:'LISE_GENEL'|'YDT'='LISE_GENEL',counts=[7,11],penalty=3,grade=9,books=['A','B']){
+ const tests=type==='YDT'?['Yabancı Dil']:counts.map((_,i)=>'Test '+(i+1));if(type==='YDT')counts=[80];let position=60;
+ const blocks=counts.map((length,i)=>{const block={id:'block'+i,start:position,length};position+=length;return block});
+ const spec=yksFormatSpecSchema.parse({name:'Tamamen sentetik '+type,width:Math.max(80,position-1),fields:{schoolCode:{start:1,length:8},name:{start:9,length:30},studentNo:{start:39,length:6},grade:{start:45,length:2},branch:{start:47,length:1},booklet:{start:48,length:1},identityOrPhone:{start:49,length:11}},blocks,literals:[],booklets:books,profiles:[{examType:type,tests:tests.map((test,block)=>({test,block})),alternativeStart:null,sessionValues:[],...(type==='LISE_GENEL'?{wrongPenalty:penalty}:{})}],status:'ACTIVE'});
+ const format:YksPhysicalFormat={id:'synthetic-'+type,version:'synthetic-1',revision:1,revisionId:null,spec,system:false,verified:{}};
+ const key=highSchoolKeySchema.parse({metadata:{publisherName:'Sentetik Yayın',examName:type+' Sentetik Deneme',examType:type,gradeLevels:[grade],examDate:'2026-12-10',language:type==='YDT'?'İngilizce':null},questions:books.flatMap(booklet=>tests.flatMap((test,t)=>Array.from({length:counts[t]},(_,i)=>({booklet,test,lesson:type==='YDT'?'Yabancı Dil':test+' dersi',number:i+1,testNumber:i+1,answer:i===1?'X':i===2?'H':'ABCDE'[i%5],topic:'Sentetik konu '+i,outcomeCode:'S-'+t+'-'+i,outcomeName:'Tamamen sentetik kazanım '+i}))))});
+ function row(booklet='A',number='00001',name='Demo Öğrenci',branch='A'){const raw=Array(spec.width).fill(' '),set=(start:number,text:string)=>[...text].forEach((c,i)=>raw[start-1+i]=c);set(1,'SYNTH001');set(9,name.padEnd(30).slice(0,30));set(39,number.padEnd(6));set(45,String(grade).padStart(2,'0'));set(47,branch);set(48,booklet);for(const [t,test] of tests.entries())set(blocks[t].start,key.questions.filter(q=>q.booklet===booklet&&q.test===test).map((q,i)=>i%4===0?' ':i%4===1?'E':q.answer==='H'?'B':q.answer).join(''));return raw.join('');}
+ return {format,key,row};
+}

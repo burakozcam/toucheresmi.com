@@ -67,6 +67,8 @@ import { convertTxt } from "./txt-converter";
 import { matchExamAnswers } from "./optical-exam-matching";
 
 import { systemEvaluationTemplates, systemEvaluationTemplate, systemStorageId, sameExecutableLayout, evaluationTemplateChoices } from "./evaluation-templates";
+import {readerFamily} from './optical-readers';
+import {redactOpticalText} from '../lib/optical-privacy';
 
 export const opticalRouter = express.Router();
 opticalRouter.use((_req,res,next)=>{res.setHeader("Cache-Control","private, no-store");next();});
@@ -124,7 +126,7 @@ opticalRouter.get('/fmt-inspect/:id',wrap(async(req,res)=>{
 opticalRouter.get("/evaluation-templates", wrap(async(req,res)=>{
   const system=systemEvaluationTemplates();
   const saved=await prisma.opticalTemplate.findMany({where:{AND:[fmtScope(req.user!)],OR:[{active:true},...(req.user!.role===Role.SCHOOL_ADMIN?[{ownerSchoolId:req.user!.schoolId!,institutionEnabled:true}]:[]),{id:{in:system.flatMap(t=>[t.id,systemStorageId(t)])}}]},select:{id:true,name:true,layout:true,grade:true,active:true,ownerSchoolId:true,institutionEnabled:true,publisher:{select:{id:true,name:true}}},orderBy:{createdAt:"desc"}});
-  res.json(evaluationTemplateChoices(saved.filter(t=>!isYksOnlyLayout(t.layout)).map(presentFmt)).map(({originalFmt,originalBase64,...metadata}:any)=>metadata));
+  res.json(evaluationTemplateChoices(saved.filter(t=>!isYksOnlyLayout(t.layout)).map(presentFmt)).map(({originalFmt,originalBase64,...metadata}:any)=>({...metadata,privacyLayouts:readerFamily(metadata.layout)?.records.map(r=>r.layout)??[metadata.layout]})));
 }));
 opticalRouter.get("/templates/examples/:code/download",wrap(async(req,res)=>{
  const code=String(req.params.code),entry=findLibraryFmt(code);if(!entry){res.status(404).json({error:"Sistem FMT dosyası bulunamadı."});return;}
@@ -391,13 +393,13 @@ for(const endpoint of ["preview","evaluate"]){
     const portals=await prisma.studentPortal.findMany({where:{schoolId:school.id,academicYear,disabledAt:null},select:{id:true,studentNo:true,studentName:true,identityHash:true}});
     data=resolveInstitutionStudents(data,portals,school.id,academicYear);
     const inputStudentCount=data.students.length;
-    const uploadChecksum=checksum(decoded+"\nmerge:"+input.mergeSessions+"\nbook:"+(input.missingBooklet??""));
+    const uploadChecksum=checksum(redactOpticalText(uploadPlan!.text,readerFamily(template.layout as any)?.records.map(r=>r.layout)??[template.layout as any])+"\nmerge:"+input.mergeSessions+"\nbook:"+(input.missingBooklet??""));
     const duplicateItem=await prisma.opticalResult.findFirst({where:{schoolId:school.id,academicYear,keyId:key.id,templateId:template.id,uploadChecksum},select:{id:true}});
     const [duplicate]=await withResultSnapshots(prisma,duplicateItem?[duplicateItem]:[]);
     const previousRows=await withResultSnapshots(prisma,await prisma.opticalResult.findMany({where:{schoolId:school.id,academicYear,keyId:key.id,nextRevision:null},omit:{snapshot:true},orderBy:{createdAt:"desc"}}));
     const replaceKeys=new Set<string>();
     for(const item of archived.filter(item=>evaluatedContext(item,school.id,key.id))){
-      try{const original=await cpuParse(decodeOptical(item.file.buffer,input.encoding),opticalLayoutSchema.parse(template.layout),evaluationQuestions(key.questions),school.name,{institutionId:school.id,expectedGrade:key.publication?.grade??key.institutionGrade??undefined,missingBooklet:input.missingBooklet,allowMismatch:true,mergeSessions:true},false);for(const student of original.students){if(student.identityHash)replaceKeys.add(student.identityHash);replaceKeys.add(`${student.branch.split("-")[0]}:${studentNumberKey(student.studentNo??student.id)}`);}}catch(error){res.status(400).json({error:(error as Error).message});return;}
+      try{const original=await cpuParse(decodeOptical(item.file.buffer,input.encoding),opticalLayoutSchema.parse(template.layout),evaluationQuestions(key.questions),school.name,{institutionId:school.id,expectedGrade:key.publication?.grade??key.institutionGrade??undefined,missingBooklet:input.missingBooklet,allowMismatch:true,mergeSessions:true},false);for(const student of original.students){replaceKeys.add(`${student.branch.split("-")[0]}:${(student.studentNo??student.id).trim()}`);}}catch(error){res.status(400).json({error:(error as Error).message});return;}
     }
     const reprocessing=replaceKeys.size>0;
     if(archived.length>1&&input.mergeSessions==="false"){res.status(400).json({error:"Ayrı oturum modunda dosyalar sırayla değerlendirilmelidir."});return;}
@@ -411,7 +413,7 @@ for(const endpoint of ["preview","evaluate"]){
     const changes=evaluationChanges(parent?(parent.snapshot as any).data:undefined,data);
     const checks=reviewSnapshot(snapshot);
     if(input.mergeSessions==="false"&&duplicate&&!isDeleted((duplicate as any).snapshot)&&!reprocessing)checks.blockers.push("Bu TXT aynı kurum ve sınav için zaten yüklendi. Sonuç Al ekranından mevcut kaydı açın.");
-    const uploadFingerprint=checksum(canonicalJson({schoolId:school.id,academicYear,fileIds:input.fileIds,template:opticalLayoutSchema.parse(template.layout),key:snapshot.keyFingerprint,uploadChecksum,review:uploadPlan!.review,parent:parent?.id,merged:checksum(canonicalJson(safeSnapshot(snapshot).data))}));
+    const uploadFingerprint=checksum(canonicalJson({schoolId:school.id,academicYear,fileIds:input.fileIds,template:opticalLayoutSchema.parse(template.layout),key:snapshot.keyFingerprint,uploadChecksum,rawReviewDigest:checksum(decoded),review:uploadPlan!.review,parent:parent?.id,merged:checksum(canonicalJson(safeSnapshot(snapshot).data))}));
     if(endpoint==="preview"){
       const dealer=await dealerPermission(req.user!,"canEvaluate");
       // Preview enforces region for new students too, but never reserves quota.

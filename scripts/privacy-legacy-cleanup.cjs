@@ -1,0 +1,6 @@
+'use strict';
+// No dotenv loading or default production connection. Read-only unless explicitly synthetic-approved.
+if(process.env.KS_ISOLATED_TEST!=='true'||process.env.NODE_ENV!=='test')throw Error('Only an explicitly isolated synthetic test session is accepted.');
+const db=new URL(process.env.DATABASE_URL??'invalid:');if(db.hostname!=='127.0.0.1'||db.port!=='55438'||db.pathname!=='/ks_v210_continuation')throw Error('Disposable database host/port/name mismatch.');
+const {prisma}=require('../apps/api/src/db.ts'),{legacyPrivacyScan,purgeSyntheticLegacyPhones}=require('../apps/api/src/legacy-privacy.ts');
+(async()=>{if(process.argv.includes('--apply-synthetic')){const actorId=process.env.KS_TEST_OPERATOR_ID,sessionId=process.env.KS_TEST_OPERATOR_SESSION;if(!actorId||!sessionId||!process.argv.includes('--approve=SYNTHETIC_ONLY'))throw Error('Explicit synthetic approval and active administrator MFA session required.');console.log(JSON.stringify(await purgeSyntheticLegacyPhones(prisma,{actorId,sessionId,approval:'SYNTHETIC_ONLY'}),null,2));}else console.log(JSON.stringify(await legacyPrivacyScan(prisma),null,2));})().catch(()=>{console.error('Privacy operation stopped safely; no personal values are logged. Inspect isolated test evidence.');process.exitCode=1}).finally(()=>prisma.$disconnect());

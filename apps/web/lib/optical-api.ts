@@ -1,10 +1,12 @@
 import {plainText} from "./plain-text";
 import {clearSessionViews} from './session-view-cache';
 import { API_URL } from "./api";
+import {minimizeOpticalForm} from './private-optical-file';
 export class OpticalRequestError extends Error {
   constructor(message:string,public readonly status:number){super(message);this.name="OpticalRequestError";}
 }
 export async function opticalRequest(token:string,path:string,init:RequestInit={}) {
+  if(init.body instanceof FormData)init={...init,body:await minimizeOpticalForm(init.body,token)};
   const deadline=(!init.method||init.method==="GET")?AbortSignal.timeout(12000):undefined;
   const signal=deadline?(init.signal?AbortSignal.any([init.signal,deadline]):deadline):init.signal;
   let response:Response;

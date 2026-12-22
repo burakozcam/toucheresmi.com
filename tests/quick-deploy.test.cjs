@@ -76,6 +76,7 @@ function fixture(t) {
     if (label === 'API statik dosyaları') {
       put(path.join(cwd, 'dist/lib/pdf-text.cjs'), 'PDF helper');
       put(path.join(cwd, 'dist/assets/fonts/LiberationSans-Regular.ttf'), 'font');
+      put(path.join(cwd, 'dist/assets/migrations-manifest.json'), '[]');
     }
     if (label === 'Web OCR/PDF dosyaları') {
       for (const file of d.PDF_FILES) put(path.join(cwd, 'public', file), 'new PDF asset');

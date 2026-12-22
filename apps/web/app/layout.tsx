@@ -7,6 +7,7 @@ import "./styles.css";
 import "./interactions.css";
 import AnalyticsConsent from "./analytics-consent";
 import VisitorTracker from "./visitor-tracker";
+import ClientDiagnostics from './client-diagnostics';
 import BackToTop from "./back-to-top";
 
 import './v149.css';
@@ -80,7 +81,7 @@ export default function RootLayout({ children }: Readonly<{ children: ReactNode 
   return (
     <html lang="tr" data-theme="light" suppressHydrationWarning>
       <head><script dangerouslySetInnerHTML={{__html: "try{document.documentElement.dataset.theme=localStorage.getItem('kurumsal-theme')==='dark'?'dark':'light'}catch(e){}"}}/></head>
-      <body className="ks-app"><SessionObserver/><Suspense fallback={null}><NavigationProgress/></Suspense><VisitorTracker/><SharedSky>{children}</SharedSky><AnalyticsConsent/><BackToTop/></body>
+      <body className="ks-app"><SessionObserver/><ClientDiagnostics/><Suspense fallback={null}><NavigationProgress/></Suspense><VisitorTracker/><SharedSky>{children}</SharedSky><AnalyticsConsent/><BackToTop/></body>
     </html>
   );
 }

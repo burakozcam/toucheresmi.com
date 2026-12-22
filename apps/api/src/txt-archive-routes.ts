@@ -11,10 +11,11 @@ import { RequestLimiter } from "./rate-limit";
 import { archiveScope,archiveDto,archiveChecksum,archiveDirectory,archivePath,sealTxt,archiveName } from "./txt-archive";
 import {originalTxtName,openTxt} from './txt-archive';
 import {schoolScope,dealerPermission} from './dealer-policy';
+import {minimizeOpticalSource} from './private-optical-source';
 export const txtArchiveRouter=express.Router();
 const ownerSelect={role:true,firstName:true,lastName:true,dealer:{select:{name:true}}} as const;
 const wrap=(fn:(req:AuthenticatedRequest,res:express.Response)=>Promise<void>):express.RequestHandler=>async(req,res,next)=>{try{await fn(req as AuthenticatedRequest,res);}catch(error){if(error instanceof Prisma.PrismaClientKnownRequestError&&["P2021","P2022"].includes(error.code)){res.status(503).json({error:"TXT arşivi veritabanı güncellemesi eksik: 20261111010000_optical_txt_archive migration’ını uygulayın."});return;}next(error);}};
-const upload=multer({storage:multer.memoryStorage(),limits:{files:10,fileSize:2*1024*1024,fields:0}});
+const upload=multer({storage:multer.memoryStorage(),limits:{files:10,fileSize:2*1024*1024,fields:1,fieldSize:100}});
 txtArchiveRouter.get("/txt-files",wrap(async(req,res)=>{
  const paged=req.query.page==="1", after=req.query.before, id=req.query.beforeId;
  let boundary:Prisma.OpticalTxtFileWhereInput={};
@@ -39,11 +40,13 @@ txtArchiveRouter.get('/txt-files/:id/download',wrap(async(req,res)=>{
  try{bytes=openTxt(fs.readFileSync(archivePath(row.storedName)));if(bytes.length!==row.size||archiveChecksum(bytes)!==row.checksum)throw Error('integrity');}
  catch{res.status(410).json({error:'Bu kaydın özgün TXT kaynağı bulunamıyor veya bütünlüğü doğrulanamıyor. Ayrıştırılmış sonuçlardan dosya oluşturulmadı.'});return;}
  res.setHeader('Cache-Control','private, no-store');res.setHeader('Referrer-Policy','no-referrer');
+ bytes=await minimizeOpticalSource(bytes,req.user!,typeof req.query.templateId==='string'?req.query.templateId:undefined);
  res.attachment(row.name).type('application/octet-stream').send(bytes);
 }));
 txtArchiveRouter.post("/txt-files",new RequestLimiter(30,10*60_000).middleware(),upload.array("files",10),wrap(async(req,res)=>{
  const files=(req.files??[]) as Express.Multer.File[];if(!files.length||files.some(f=>!f.buffer.length||!/\.txt$/i.test(f.originalname))){res.status(400).json({error:"1–10 adet, boş olmayan TXT dosyası seçin. Her dosya en fazla 2 MB olabilir."});return;}
- for(const file of files)inspectTxt(decodeOptical(file.buffer));
+ const templateId=typeof req.body?.templateId==='string'?req.body.templateId:undefined;
+ for(const file of files){inspectTxt(decodeOptical(file.buffer));file.buffer=await minimizeOpticalSource(file.buffer,req.user!,templateId);file.size=file.buffer.length;}
  const paths:string[]=[];let committed=false;
  try{fs.mkdirSync(archiveDirectory(),{recursive:true,mode:0o700});
  const saved=await prisma.$transaction(async tx=>{await tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtext(${"txt-upload:"+req.user!.id}))`;const rows=[];for(const file of files){const checksum=archiveChecksum(file.buffer);const previous=await tx.opticalTxtFile.findFirst({where:{createdById:req.user!.id,checksum,deletedAt:null},include:{createdBy:{select:ownerSelect}}});if(previous){rows.push(previous);continue;}const storedName=`${crypto.randomUUID()}.txt.enc`,target=archivePath(storedName);fs.writeFileSync(target,sealTxt(file.buffer),{mode:0o600,flag:"wx"});paths.push(target);rows.push(await tx.opticalTxtFile.create({data:{name:originalTxtName(file.originalname),storedName,size:file.buffer.length,checksum,createdById:req.user!.id},include:{createdBy:{select:ownerSelect}}}));}return rows;});committed=true;res.status(201).json(saved.map(archiveDto));

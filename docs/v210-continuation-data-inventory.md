@@ -1,0 +1,20 @@
+# 22 Aralık 2026 — veri envanterine yerel geliştirme eki
+
+[Önceki envanter](v210-data-inventory.md) ve [hukuki taslaklar](kvkk-drafts/README.md) tarihsel kapsamıyla korunur. Aşağıdaki yeni akışlar yayımlanmış bir hukuk metni veya tam KVKK uyumu beyanı değildir. Canlı veri/hesap/sağlayıcı okunmadı; Aiven rol/konum/sözleşme ve temsil/saklama kararları açık kalır.
+
+| Yeni akış | Asgari veri ve erişim | Saklama / karar |
+| --- | --- | --- |
+| Açık YKS öğrenci erişimi | `YksStudentGrant`: mevcut portal ve sürümü, kurum, öğrenci ID’si, kaynak/değerlendirme ID’si, bitiş/iptal ve yetkili oluşturan ID. Öğrenci yalnız mevcut hesap/kod oturumuyla kendi grant’ına erişir. | Bitiş erişimi durdurur; geçmiş satır kendiliğinden silinmez. Hukuki saklama kararı ayrı. Eski öğrenci ID’si, kod, identityKey ve LGS grant’ı yeniden yazılmaz. |
+| Google bağlantısı | `GoogleIdentity`: mevcut hesap ID’si, Google `sub`, oluşturma zamanı. E-posta eşitliği bağ kurmaz. Sağlayıcı e-postası/adı/profili, access/refresh token’ı saklanmaz. | İsteğe bağlı ve varsayılan kapalı. Hesap sahibi şifresiyle bağlar/kaldırır. Gerçek Google aktarımı, onay ekranı ve hukuki dayanak işletmeci/hukuk incelemesi ister. |
+| Google geçici protokol durumu | `GoogleAuthFlow`: state/nonce/tarayıcı özetleri, şifreli PKCE, mod/aşama, mevcut hesap/oturum ID’si, geçici sub, geçerlilik/tüketim zamanı. HttpOnly/Secure/Lax çerez; on dakika. | Tüketimde sırlar boşaltılır; yeni başlangıçta süresi dolan sırlar da boşaltılır. Geçici durum satırlarının fiziksel saklama/imha süresi onaylanmalı. Sırları temizlemek bütün satırı/anlamlı ilişki metadata’sını anonimleştirmez. |
+| Kamusal hata tanılaması | Yalnız üç sabit kamusal rota, sürüm, sınırlandırılmış client commit / sunulan build ID, sabit hata kategorisi, durum, otomatik request ID ve zaman. İstemciden bildirildiği belirtilir. | İsim, telefon, TC, e-posta, token, URL sorgusu, hata mesajı/stack/body gönderilmez. Altı kategori/durum olayı/sayfa ve sunucu hız sınırı; sınırlı dönen özel log dosyaları. Saklama ve eski loglar ayrıca onaylanmalı. Bu, kullanıcı davranışı/ziyaretçi analitiğini açmaz. |
+| Kurum/çoklu kaynak raporu | Yetkili kurumun açık seçtiği en fazla 20 güncel kaynak / 5000 satır; tam kimlik doğrulanan mevcut öğrenci ID’si, ders ortalaması, kaynak katılımı, son karşılaştırılabilir kazanımlar. | Özel no-store JSON/PDF/Excel. İndirilen kopyaların yönetimi kurum/ilgili kişi sürecidir; DB rapor geçmişini silmez. Farklı tür/dil/yapı/net kuralı ayrılır; kurum nüfusu ve katılım yüzdesi uydurulmaz. |
+| Gizlilik yazışması ve kurum denetimi | Mevcut özel SupportTicket/Update; başvuru sahibi ve yetkili admin. Kurum audit görünümü yalnız kendi izinli işlem/ID/zaman metadata’sıdır; başvuru içeriği/kişi adı/genel audit yok. | Temsil/veli ve kimlik değerlendirmesi ayrı insan incelemesidir. Açıklamaya gereksiz kimlik belgesi, TC veya telefon eklenmemesi istenir; serbest metnin tamamını temizleyen DLP iddiası yoktur. |
+
+## Eski verinin kaldırılmasının sınırı
+
+Yalnız sentetik, açıkça izole DB’deki uygulama kanıtı: gereksiz telefon ve portal identityHash alanları küçük transaction’larla temizlenebilir; son beş dakika MFA doğrulaması, aktif SUPER_ADMIN rolü, güncel parola sürümü ve açık onay gerekir. Sayım/dry-run, idempotent tekrar ve mevcut ID/FK/identityKey/grant/kodun korunması doğrulanır. Gerçek veri imhası kapalıdır.
+
+Immutable YksStudent identityHash ve eski snapshot/arşiv/yedekler için otomatik atlatma/trigger kapatma yapılmaz. İçerik ve ilişki anahtarları birlikte incelenmeden hash’i değiştirmek, eski erişimi veya kişi bağını bozabilir. Bilinen optik FMT’nin yeni yükleme ve yeni arşivde temizlenmesi, geçmiş bütün kopyaların temizlendiği anlamına gelmez. Yeni bir hukuki saklama süresi belirlenmedi.
+
+Gerçek geçiş; faaliyet/rol envanteri, kurum yetkisi, saklama kararı, ilişki ve dosya etki planı, onaylı yedek/geri yükleme ve küçük kapsamlı prova sonrası ayrı yürütülmelidir. [İşletim notları](v210-continuation-operations.md) teknik kapıları açıklar.

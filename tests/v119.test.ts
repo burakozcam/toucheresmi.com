@@ -1,4 +1,4 @@
-import {synthetic7108Identities} from "./synthetic-optical-identity";
+import {synthetic7108Identities,read7108WithNumbers} from "./synthetic-optical-identity";
 import test from "node:test";
 import assert from "node:assert/strict";
 import fs from "node:fs";
@@ -10,7 +10,7 @@ import {reportTemplate} from "../apps/api/lib/report-templates";
 import {resultGrade} from "../apps/api/lib/result-grade";
 import {parseOpticalKeyRows} from "../apps/web/lib/optical";
 import rows from "../apps/web/data/nartest-8-optical.json";
-const txt=synthetic7108Identities(fs.readFileSync(new URL("./fixtures/7108-anonymous.txt",import.meta.url),"utf8")),q=parseOpticalKeyRows(rows);
+const txt=synthetic7108Identities(read7108WithNumbers(new URL("./fixtures/7108-anonymous.txt",import.meta.url),"utf8")),q=parseOpticalKeyRows(rows);
 const templates=[{id:"7108",name:"Sistem FMT 7108",layout:layout7108},{id:"8050",name:"Sistem FMT 8050",layout:layout8050}];
 
 test("v119 FMT inference: 7108/8050, confidence, aliases, ambiguity and misleading prefixes",()=>{
@@ -87,7 +87,7 @@ test("v119 public grade lookup: publication, school isolation, ambiguous number 
  published=false;assert.equal((await lookupStudentResults({schoolId:"school",grade:"8",identifier:"00001"})).length,0);published=true;numberCollision=true;
  await assert.rejects(()=>lookupStudentResults({schoolId:"school",grade:"8",identifier:"00001"}),/birden fazla/);
  await assert.rejects(()=>lookupStudentResults({schoolId:"school",grade:"8",identifier:"00001",studentId:"r1"}),/birden fazla/);
- assert.equal((await lookupStudentResults({schoolId:"school",grade:"8",identifier:"11111111110"})).length,1);
+ assert.equal((await lookupStudentResults({schoolId:"school",grade:"8",identifier:"11111111110"})).length,0);
  // Legacy branch-based links remain supported.
  assert.equal((await lookupStudentResults({schoolId:"school",branch:"8-A",identifier:"00001"})).length,1);
  const route=(publicResultsRouter as any).stack.find((l:any)=>l.route?.path==="/grades").route.stack.at(-1).handle;let grades:any;
@@ -110,7 +110,7 @@ test("v119 inference/converter API accepts system layouts and keeps archived fil
 
 
 test("v119 supplied 7108 bytes: anonymous Windows-1254 preserves four records and session join",()=>{
- const bytes=fs.readFileSync(new URL("./fixtures/7108-windows1254-anonymous.txt",import.meta.url));
+ const bytes=read7108WithNumbers(new URL("./fixtures/7108-windows1254-anonymous.txt",import.meta.url));
  assert.equal(bytes.length,692);assert.throws(()=>new TextDecoder("utf-8",{fatal:true}).decode(bytes));
  const decoded=synthetic7108Identities(decodeOptical(bytes)),data=parseOptical(decoded,layout7108,q,"Anonim Kurum");
  assert.equal(data.lineCount,4);assert.equal(data.students.length,2);
@@ -129,7 +129,7 @@ test("v119 wrong saved 7108 booklet position is rejected without substituting an
  prisma.opticalTemplate.findFirst=(async()=>({id:"wrong-saved",name:"7108",layout:wrong,active:true})) as any;
  prisma.opticalKey.findFirst=(async()=>({id:"key",questions:q,penalty:3,publication:{grade:8}})) as any;
  try{const route=(opticalRouter as any).stack.find((l:any)=>l.route?.path==="/preview").route.stack.at(-1).handle;let status=200,value:any;
- await route({user:{id:"dealer-user",role:"DEALER",dealerId:"dealer"},body:{schoolId:"school",templateId:"wrong-saved",keyId:"key"},file:{originalname:"input.txt",buffer:fs.readFileSync(new URL("./fixtures/7108-windows1254-anonymous.txt",import.meta.url))}}, {status(n:number){status=n;return this;},json(v:any){value=v;}},(e:any)=>{if(e)throw e;});
+ await route({user:{id:"dealer-user",role:"DEALER",dealerId:"dealer"},body:{schoolId:"school",templateId:"wrong-saved",keyId:"key"},file:{originalname:"input.txt",buffer:read7108WithNumbers(new URL("./fixtures/7108-windows1254-anonymous.txt",import.meta.url))}}, {status(n:number){status=n;return this;},json(v:any){value=v;}},(e:any)=>{if(e)throw e;});
  assert.equal(status,422);assert.match(value.error,/eski FMT/);assert.equal(value.previewToken,undefined);assert.equal(value.data,undefined);
  }finally{prisma.school.findFirst=original[0] as any;prisma.opticalTemplate.findFirst=original[1] as any;prisma.opticalKey.findFirst=original[2] as any;prisma.opticalResult.findFirst=original[3] as any;prisma.opticalResult.findMany=original[4] as any;}
 });
@@ -138,7 +138,7 @@ test("v119 original 7108 FMT analysis and Windows-1254 TXT use identical executa
  const {analyzeFmt}=await import("../apps/api/src/fmt-analyze");
  const {previewFmt}=await import("../apps/api/src/fmt-preview");
  const original=decodeOptical(fs.readFileSync(new URL("../apps/api/assets/templates/7108.fmt",import.meta.url)));
- const txt=synthetic7108Identities(decodeOptical(fs.readFileSync(new URL("./fixtures/7108-windows1254-anonymous.txt",import.meta.url))));
+ const txt=synthetic7108Identities(decodeOptical(read7108WithNumbers(new URL("./fixtures/7108-windows1254-anonymous.txt",import.meta.url))));
  const analysis=analyzeFmt(original);
  assert.deepEqual(analysis.issues,[]);
  assert.equal(analysis.layout.lineLength,171);

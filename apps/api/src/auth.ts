@@ -1,3 +1,4 @@
+import {SecurityError} from './security-errors';
 import type { NextFunction, Request, Response } from "express";
 import {requestSpan} from './request-timing';
 import {capabilityAllowed,requestCapabilities} from "../lib/dealer-capabilities";
@@ -16,9 +17,17 @@ export interface AuthenticatedRequest extends Request {
 }
 // Trust is shared only within the same HTTP request, never across requests/processes.
 const verifiedRequests=new WeakMap<Request,{authorization:string;path:string;method:string;user:unknown;principal:string}>();
+/** Long operations must recheck the current DB session before releasing private output. */
+export async function recheckAuthorization(request:AuthenticatedRequest){
+ verifiedRequests.delete(request);let allowed=false,status=401,message='Oturum artık geçerli değil.';
+ const probe={locals:{},status(value:number){status=value;return this},json(value:any){message=value?.error??message;return this}} as unknown as Response;
+ await requireAuth(request,probe,(error?:unknown)=>{if(error)throw error;allowed=true;});
+ if(!allowed)throw new SecurityError(status,message,'REPORT_SESSION_ENDED');
+}
 const principal=(u:AuthenticatedRequest['user'])=>JSON.stringify(u&&[u.id,u.role,u.dealerId,u.schoolId,u.sessionId,u.actorAdminId,u.parentSessionId,u.mustChangePassword]);
 function memberPathAllowed(method:string,pathname:string){
-  return ['GET','PATCH'].includes(method)&&pathname==='/api/account/email-preferences'
+  return (['GET','DELETE'].includes(method)&&pathname==='/api/account/google'||method==='POST'&&pathname==='/api/auth/google/start') || (method==='GET'&&/^\/api\/privacy\/requests(?:\/[^/]+)?$/.test(pathname)||method==='POST'&&(pathname==='/api/privacy/requests'||/^\/api\/privacy\/requests\/[^/]+\/reply$/.test(pathname)))
+    || ['GET','PATCH'].includes(method)&&pathname==='/api/account/email-preferences'
     || method==="GET"&&pathname==="/api/account"
     || method==="PATCH"&&pathname==="/api/account"
     || method==="PATCH"&&pathname==="/api/account/password"

@@ -2,9 +2,10 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import fs from "node:fs";
 import path from "node:path";
+import {redactOpticalText} from '../apps/api/lib/optical-privacy';
 import {convertTxt,encodeTxt} from "../apps/api/src/txt-converter";
 import {layout7108,decodeOptical,type OpticalLayout} from "../apps/api/src/optical-core";
-const input=fs.readFileSync(path.join(__dirname,"fixtures/7108-anonymous.txt"),"utf8");
+const originalInput=fs.readFileSync(path.join(__dirname,"fixtures/7108-anonymous.txt"),"utf8");const input=redactOpticalText(originalInput,[layout7108]);
 function rearranged(){const target=structuredClone(layout7108);target.literals=[{start:1,text:"TEST"}];target.fields.name.start=26;target.fields.surname!.start=16;[target.lessons[0].start,target.lessons[5].start]=[target.lessons[5].start,target.lessons[0].start];return target;}
 test("TXT dönüşümü: oturum satırları ve A/B kitapçıkları korunur; farklı yerleşimden geri dönüş kayıpsızdır",()=>{
   const same=convertTxt(input,layout7108,layout7108);assert.equal(same.report.canDownload,true);assert.equal(decodeOptical(same.bytes),input);assert.equal(same.report.lossCount,0);
@@ -16,7 +17,7 @@ test("TXT dönüşümü: sığmayan ad/numara/cevap kesilmez ve veri kaybı onay
   const tooShort=structuredClone(layout7108);tooShort.fields.name.length=2;
   const r=convertTxt(input,layout7108,tooShort,{allowLoss:true});assert.ok(r.report.errorCount>0);assert.equal(r.report.canDownload,false);assert.ok(r.report.issues.some(i=>i.field==="Ad"&&i.message.includes("kesme yapılmadı")));
   const questions=structuredClone(layout7108);questions.lessons[0].length=10;assert.ok(convertTxt(input,layout7108,questions).report.errorCount>0);
-  const identity=structuredClone(layout7108);delete identity.fields.identity;assert.ok(convertTxt(input,layout7108,identity,{allowLoss:true}).report.errorCount>0);
+  const identity=structuredClone(layout7108);delete identity.fields.identity;assert.equal(convertTxt(input,layout7108,identity,{allowLoss:true}).report.errorCount,0);assert(!decodeOptical(convertTxt(originalInput,layout7108,layout7108).bytes).includes(originalInput.slice(37,48)));
 });
 test("TXT dönüşümü: eşlenmeyen işaretli ders ve tanımsız alanlar açık onay ister",()=>{
   const r=convertTxt(input,layout7108,rearranged(),{lessonMap:{FEN:""}});assert.equal(r.report.errorCount,0);assert.ok(r.report.lossCount>0);assert.equal(r.report.canDownload,false);

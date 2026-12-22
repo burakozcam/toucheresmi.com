@@ -17,7 +17,7 @@ test('v177 sign-in never transliterates malformed identifiers or strips an unexp
  assert.equal(institutionSignInAddress('ada@kurumsalsinav.com.evil.invalid'),'ada@kurumsalsinav.com.evil.invalid');
  assert.notEqual(institutionSignInAddress('ada@another.invalid'),'ada@kurumsalsinav.com');
 });
-test('v177 every Google method remains disabled for all roles, inactive users and crafted roles',()=>{
+test('v177 Google methods stay disabled without provider configuration for all roles, inactive users and crafted roles',()=>{
  assert.equal(Object.isFrozen(googleAuthPolicy),true);assert.equal(Object.isFrozen(googleAuthPolicy.roles),true);
  for(const role of Object.keys(googleAuthPolicy.roles) as (keyof typeof googleAuthPolicy.roles)[]){assert(Object.isFrozen(googleAuthPolicy.roles[role]));for(const intent of ['registration','link','signIn'] as const)for(const active of [true,false])assert.equal(googleAuthAllowed(intent,{role,active}),false);}
  for(const intent of ['registration','link','signIn'] as const){assert.equal(googleAuthAllowed(intent),false);assert.equal(googleAuthAllowed(intent,{role:'ADMIN' as any,active:true}),false);}

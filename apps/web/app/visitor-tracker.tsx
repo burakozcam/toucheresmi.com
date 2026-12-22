@@ -6,12 +6,12 @@ import {analyticsPage,CONSENT_KEY} from "../lib/analytics-policy";
 declare global {interface Window {dataLayer?:unknown[];gtag?:(...args:unknown[])=>void;}}
 export default function VisitorTracker(){
  const pathname=usePathname(),[consent,setConsent]=useState(false);
- useEffect(()=>{const read=()=>{try{setConsent(localStorage.getItem(CONSENT_KEY)==="granted"&&navigator.doNotTrack!=="1");}catch{setConsent(false);}};read();window.addEventListener("ks-consent",read);window.addEventListener("storage",read);return()=>{window.removeEventListener("ks-consent",read);window.removeEventListener("storage",read);};},[]);
+ useEffect(()=>{const read=()=>{try{setConsent(localStorage.getItem(CONSENT_KEY)==="granted"&&navigator.doNotTrack!=="1");}catch{setConsent(false);}};try{localStorage.removeItem("ks-visitor-month");}catch{}read();window.addEventListener("ks-consent",read);window.addEventListener("storage",read);return()=>{window.removeEventListener("ks-consent",read);window.removeEventListener("storage",read);};},[]);
  useEffect(()=>{
   if(!consent){if(window.gtag){window.gtag("consent","update",{analytics_storage:"denied"});const id=process.env.NEXT_PUBLIC_GA4_ID;if(id)(window as any)[`ga-disable-${id}`]=true;}return;}
   if(!pathname||document.querySelector("[data-page-not-found]"))return;
   const page=analyticsPage(pathname,location.search,location.hash);if(!page)return;
-  try{const month=new Date().toISOString().slice(0,7),key="ks-visitor-month";let record=JSON.parse(localStorage.getItem(key)??"null");if(record?.month!==month){record={month,id:crypto.randomUUID()};localStorage.setItem(key,JSON.stringify(record));}void fetch(`${API_URL}/api/analytics/page`,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({page,visitor:record.id}),keepalive:true}).catch(()=>{});}catch{}
+  if(process.env.NEXT_PUBLIC_FIRST_PARTY_ANALYTICS_APPROVED==="true")void fetch(`${API_URL}/api/analytics/page`,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({page}),keepalive:true}).catch(()=>{});
   const gtm=process.env.NEXT_PUBLIC_GTM_ID?.trim();
   if(process.env.NEXT_PUBLIC_GTM_APPROVED==="true"&&gtm&&/^GTM-[A-Z0-9]+$/.test(gtm)){
    // Approved containers may listen only to this sanitized event, never form/DOM triggers.

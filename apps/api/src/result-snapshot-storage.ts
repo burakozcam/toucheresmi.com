@@ -1,9 +1,11 @@
 import {readResultSnapshot} from './result-snapshot-validation';
+import {withoutUnnecessaryIdentifiers} from './data-minimization';
 import {Prisma} from '@prisma/client';
 /** Transfer large JSON as a single text parameter instead of a native object tree.
  * Caller must supply its existing transaction; metadata and snapshot commit together.
  */
 export async function writeResultSnapshot(tx:Prisma.TransactionClient,id:string,json:string){
+ json=JSON.stringify(withoutUnnecessaryIdentifiers(JSON.parse(json)));
  const changed=await tx.$executeRaw`UPDATE "OpticalResult" SET "snapshot" = ${json}::jsonb WHERE "id" = ${id}`;
  if(changed!==1)throw new Error('Sonuç kaydı değişti. Önizlemeyi yenileyin.');
 }

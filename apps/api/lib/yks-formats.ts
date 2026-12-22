@@ -3,22 +3,22 @@ import {yksEncodings} from './yks-text';
 import {yks129,tyt129Profile,yks129Fmt,yksRulesSchema} from './yks-format';
 import {standardHighSchool} from './high-school-key';
 
-export const yksExamTypes=['TYT','AYT','YDT'] as const;
+export const yksExamTypes=['TYT','AYT','YDT','LISE_GENEL'] as const;
 export const fieldNames=['schoolCode','studentNo','grade','branch','identityOrPhone','booklet','name','area','session','group'] as const;
 const field=z.object({start:z.number().int().min(1).max(2000),length:z.number().int().min(1).max(200)}).strict();
-export const academicBindingSchema=z.object({examType:z.enum(yksExamTypes),tests:z.array(z.object({test:z.string().min(1).max(80),block:z.number().int().min(0).max(7)}).strict()).min(1).max(4),alternativeStart:z.number().int().min(1).max(2000).nullable(),sessionValues:z.array(z.string().regex(/^[A-Z0-9]$/)).max(10)}).strict();
+export const academicBindingSchema=z.object({examType:z.enum(yksExamTypes),tests:z.array(z.object({test:z.string().min(1).max(80),block:z.number().int().min(0).max(7)}).strict()).min(1).max(8),wrongPenalty:z.number().int().min(0).max(10).optional(),alternativeStart:z.number().int().min(1).max(2000).nullable(),sessionValues:z.array(z.string().regex(/^[A-Z0-9]$/)).max(10)}).strict();
 export const yksFormatSpecSchema=z.object({name:z.string().trim().min(3).max(160),description:z.string().max(1000).default(''),width:z.number().int().min(80).max(2000),encoding:z.enum(yksEncodings).default('auto'),
  fields:z.object(Object.fromEntries(fieldNames.map(n=>[n,field.optional()])) as Record<typeof fieldNames[number],z.ZodOptional<typeof field>>).strict(),
  blocks:z.array(z.object({id:z.string().regex(/^[a-zA-Z0-9_-]{1,30}$/),start:z.number().int().positive().max(2000),length:z.number().int().min(1).max(300)}).strict()).min(1).max(8),
  literals:z.array(z.object({start:z.number().int().positive(),text:z.string().min(1).max(100)}).strict()).max(20).default([]),
- booklets:z.array(z.enum(['A','B','C','D'])).min(1).max(4),areaCodes:z.array(z.string().regex(/^[A-Z0-9]$/)).max(10).default([]),profiles:z.array(academicBindingSchema).max(3),status:z.enum(['DRAFT','ACTIVE','ARCHIVED']),originalFmt:z.string().max(64000).default(''),
+ booklets:z.array(z.enum(['A','B','C','D'])).min(1).max(4),areaCodes:z.array(z.string().regex(/^[A-Z0-9]$/)).max(10).default([]),profiles:z.array(academicBindingSchema).max(4),status:z.enum(['DRAFT','ACTIVE','ARCHIVED']),originalFmt:z.string().max(64000).default(''),
 }).strict().superRefine((s,c)=>{
  const fail=(message:string)=>c.addIssue({code:'custom',message});const occupied=new Set<number>();
  for(const f of [...Object.values(s.fields).filter(Boolean),...s.blocks,...s.literals.map(l=>({start:l.start,length:l.text.length}))] as {start:number;length:number}[]){if(f.start+f.length-1>s.width)fail('Alan satır sınırını aşıyor.');for(let p=f.start;p<f.start+f.length;p++){if(occupied.has(p))fail('TXT karakter alanları çakışıyor.');occupied.add(p)}}
  if(!s.fields.name||!s.fields.booklet)fail('Ad soyad ve kitapçık alanı gerekir.');
  if(new Set(s.booklets).size!==s.booklets.length||new Set(s.blocks.map(b=>b.id)).size!==s.blocks.length||new Set(s.profiles.map(p=>p.examType)).size!==s.profiles.length)fail('Kitapçık, blok ve profil kimlikleri yinelenemez.');
  if(s.status==='ACTIVE'&&!s.profiles.length)fail('Etkin format için açık akademik profil eşlemesi gerekir.');
- for(const p of s.profiles){const tests=standardHighSchool[p.examType];if(p.tests.length!==Object.keys(tests).length||new Set(p.tests.map(t=>t.test)).size!==p.tests.length||new Set(p.tests.map(t=>t.block)).size!==p.tests.length)fail('Akademik testler benzersiz ve tam eşlenmeli.');
+ for(const p of s.profiles){if(p.examType==='LISE_GENEL'){if(p.wrongPenalty===undefined)fail('Genel lise için net kuralını açıkça tanımlayın.');if(p.alternativeStart!==null)fail('Genel lise alternatif alan kullanmaz; dersleri açıkça eşleyin.');if(new Set(p.tests.map(t=>t.test)).size!==p.tests.length||new Set(p.tests.map(t=>t.block)).size!==p.tests.length||p.tests.some(t=>!s.blocks[t.block]))fail('Genel lise testleri tekil ve mevcut bloklara açıkça eşlenmeli.');continue;}if(p.wrongPenalty!==undefined&&p.wrongPenalty!==4)fail('TYT/AYT/YDT net kuralı değiştirilemez.');const tests=standardHighSchool[p.examType];if(p.tests.length!==Object.keys(tests).length||new Set(p.tests.map(t=>t.test)).size!==p.tests.length||new Set(p.tests.map(t=>t.block)).size!==p.tests.length)fail('Akademik testler benzersiz ve tam eşlenmeli.');
   for(const t of p.tests){const lessons=tests[t.test],count=lessons?Object.values(lessons).reduce((a,b)=>a+b,0):Infinity,b=s.blocks[t.block];if(!b||b.length<count)fail('Akademik test cevap bloğuna sığmıyor.');if(p.alternativeStart&&lessons?.['Din Kültürü']&&(p.alternativeStart<=count||p.alternativeStart+lessons['Din Kültürü']-1>b.length))fail('Alternatif alan standart testin sonrasında ve blok içinde olmalı.');}
  }
 });

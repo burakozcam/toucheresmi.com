@@ -1,4 +1,6 @@
 "use client";
+import GoogleLoginButton from '../google-login-button';
+import {loginDestination} from '../../lib/login-destination';
 import LoginVisual from '../login-visual';
 import LoginSessionScreen,{LoginStageContext} from '../login-session-screen';
 import ConsentPreferences from '../consent-preferences';
@@ -137,7 +139,7 @@ export default function LoginPage() {
       setDisplayName([result.user.firstName,result.user.lastName].filter(Boolean).join(" "));
       setSuccess(true);
       setMessage("Giriş başarılı. Yönetim paneline yönlendiriliyorsunuz...");
-      setDestination(result.user!.role==="MEMBER"?"/araclar":result.user!.role === "STUDENT" || result.user!.role === "PARENT" ? "/sonuclarim" : "/panel");
+      setDestination(loginDestination(result.user!.role));
     } catch (error) {
       setMessage(error instanceof Error&&error.name==='TimeoutError'?"Giriş doğrulaması 15 saniyede tamamlanamadı. Yeniden deneyebilirsiniz.":error instanceof Error?error.message:"Sunucuya bağlanılamadı. Lütfen daha sonra tekrar deneyin.");
       setSubmitting(false);setHumanToken("");setAttempt(n=>n+1);
@@ -158,7 +160,7 @@ export default function LoginPage() {
         body: JSON.stringify({
           firstName: form.get("firstName"),
           lastName: form.get("lastName"),
-          phone: form.get("phone"),
+
           humanToken:await getHumanToken("register",humanToken),
           email: form.get("email"),
           password: form.get("password"),
@@ -192,7 +194,7 @@ export default function LoginPage() {
         <Link className="brand" href={homeHref}><BrandMark/><span>kurumsal<span className="brand-light">sinav.com</span></span></Link>
         <div className="header-actions"><ThemeToggle /><Link className="header-link" href="/"><UiIcon name="arrow-left"/> Ana sayfa</Link></div>
       </header>}
-      {mfa?<MfaLogin {...mfa} onCancel={()=>setMfa(null)} onComplete={result=>{sessionStorage.setItem("kurumsal-auth-token",result.token);sessionStorage.setItem("kurumsal-auth-user",JSON.stringify(result.user));setDisplayName([result.user.firstName,result.user.lastName].filter(Boolean).join(" "));setSuccess(true);setMfa(null);setDestination("/panel");}}/>:<section className="auth-layout">
+      {mfa?<MfaLogin {...mfa} onCancel={()=>setMfa(null)} onComplete={result=>{sessionStorage.setItem("kurumsal-auth-token",result.token);sessionStorage.setItem("kurumsal-auth-user",JSON.stringify(result.user));setDisplayName([result.user.firstName,result.user.lastName].filter(Boolean).join(" "));setSuccess(true);setMfa(null);setDestination(loginDestination(result.user.role));}}/>:<section className="auth-layout">
         <section className="login-card" data-login-type={selectedType}>
           {!transitioning&&<><Link href="/" className="login-brand"><BrandMark/><span>KurumsalSınav.com</span></Link>
           <h2>{registering ? "Bayi Üyelik Talebi" : "Giriş Yap"}</h2>
@@ -205,13 +207,13 @@ export default function LoginPage() {
             </button>)}
           </div>}
           </>}
-          <div className="login-form-area">
+          <div className="login-form-area">{!registering&&selectedType!=="temporary"&&<GoogleLoginButton/>}
           {!transitioning&&selectedType&&!registering&&<div className="login-form-heading"><UiIcon name={typeIcon}/><h3>{loginTypes.find(type=>type.id===selectedType)?.title}</h3></div>}
           {!registering&&!selectedType&&<div className="login-form-prompt"><UiIcon name="key"/><h3>Giriş türünüzü seçin</h3><p>Hesabınıza uygun seçeneğe tıklayarak devam edin.</p></div>}
           {ownTransition?null:registering ? <form className="login-form registration-form" onSubmit={submitRegistration}>
             <label>Ad<div className="input-wrap"><input name="firstName" autoComplete="given-name" maxLength={80} required /></div></label>
             <label>Soyad<div className="input-wrap"><input name="lastName" autoComplete="family-name" maxLength={80} required /></div></label>
-            <label>Telefon<div className="input-wrap"><input name="phone" type="tel" autoComplete="tel" minLength={7} maxLength={30} required /></div></label>
+
             <label>E-posta<div className="input-wrap"><input name="email" type="email" autoComplete="email" maxLength={254} required /></div></label>
             <label>Şifre <small>(en az 6 karakter)</small><PasswordField name="password" newPassword/></label>
             <HumanVerification key={attempt} action={registering?"register":"login"} onToken={setHumanToken}/><button className="button button-navy login-submit" type="submit" disabled={submitting}>{submitting ? "Gönderiliyor..." : "Üyelik talebi gönder"} <span><UiIcon name="arrow-right"/></span></button>

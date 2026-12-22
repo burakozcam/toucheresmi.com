@@ -1,7 +1,6 @@
 import {drawBrandLogo} from "./brand-logo";
 const scoreText=(v:unknown)=>typeof v==="number"&&Number.isFinite(v)?v.toLocaleString("tr-TR",{minimumFractionDigits:3,maximumFractionDigits:3}):"Hesaplanmadı";
 import {patternedBar} from "./pdf-patterns";
-import {decryptIdentity} from "./result-identity";
 import path from "node:path";
 import {selectedStudents,type ReportOptions} from "./result-pdf";
 import {resultGrade} from "../lib/result-grade";
@@ -17,7 +16,7 @@ export function professionalReportPdf(view:any,options:ReportOptions):Promise<Bu
  let y=24,pages=0,title="",subject="",stripe=0;
  const text=(value:unknown,x:number,top:number,width:number,size=8,bold=false,color=colors.ink)=>{doc.font(bold?"B":"R").fontSize(size).fillColor(color).text(String(value??"-"),x,top,{width,lineGap:1});};
  const height=(value:unknown,width:number,size=8,bold=false)=>{doc.font(bold?"B":"R").fontSize(size);return doc.heightOfString(String(value??"-"),{width,lineGap:1});};
- const number=(s:any)=>{const no=s.studentNo??s.id,identity=!options.hideIdentity?decryptIdentity(s.identityEncrypted):"";const displayed=no.startsWith("tc-")||no==="—"?"-":options.hideIdentity&&/^\d{11}$/.test(no)?"***********":no;return displayed+(/^\d{11}$/.test(identity)?`\nTC/Tel: ${identity}`:"");};
+ const number=(s:any)=>{const no=s.studentNo??s.id;const displayed=no.startsWith("tc-")||no==="—"?"-":options.hideIdentity&&/^\d{11}$/.test(no)?"***********":no;return displayed;};
  const summaries=new Map<string,any>(view.summary.map((row:any)=>[row.id,row]));
  const result=(s:any)=>summaries.get(s.id);
  function page(newTitle=title,newSubject=subject){title=newTitle;subject=newSubject;doc.addPage();pages++;y=24;

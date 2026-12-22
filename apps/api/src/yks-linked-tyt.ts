@@ -1,6 +1,9 @@
 import crypto from 'node:crypto';import {canonicalJson} from './canonical-json';import {schoolScope} from './dealer-policy';import {SecurityError} from './security-errors';import {runtimeStale} from '../lib/yks-academic';import type {AuthenticatedRequest} from './auth';import type {LinkedTyt} from '../lib/yks-scoring';
-export async function resolveLinkedTyt(db:any,q:AuthenticatedRequest,id:string|null,schoolId:string,lock=false):Promise<LinkedTyt|null>{
- if(!id)return null;const e=await db.yksEvaluation.findFirst({where:{id,batch:{schoolId,deletedAt:null,school:schoolScope(q.user!)}},include:{batch:{include:{evaluations:{orderBy:{revision:'desc'},take:1}}},keyRevision:true,formatRevision:{include:{format:true}}}});
+export async function resolveLinkedTyt(db:any,q:AuthenticatedRequest,id:string|null,schoolId:string,lock=false):Promise<LinkedTyt|null>{return resolveInScope(db,id,schoolId,schoolScope(q.user!),lock);}
+// Internal report reads only: schoolId must come from a freshly authorized student grant.
+export async function resolveGrantedLinkedTyt(db:any,id:string|null,schoolId:string){return resolveInScope(db,id,schoolId,{id:schoolId,active:true},false);}
+async function resolveInScope(db:any,id:string|null,schoolId:string,scope:object,lock:boolean):Promise<LinkedTyt|null>{
+ if(!id)return null;const e=await db.yksEvaluation.findFirst({where:{id,batch:{schoolId,deletedAt:null,school:scope}},include:{batch:{include:{evaluations:{orderBy:{revision:'desc'},take:1}}},keyRevision:true,formatRevision:{include:{format:true}}}});
  if(!e||e.keyRevision.metadata.examType!=='TYT')throw new SecurityError(404,'Bağlanacak TYT sonucu kurum kapsamında bulunamadı.');
  if(lock&&e.formatRevisionId){await db.$queryRaw`SELECT id FROM "YksFormat" WHERE id=${e.formatRevision.formatId} FOR SHARE`;const fresh=await db.yksFormat.findUnique({where:{id:e.formatRevision.formatId}});if(fresh?.currentRevision!==e.formatRevision.revision)throw new SecurityError(409,'TYT kaynak FMT sürümü değişti.');}
  if(lock)await db.$executeRaw`SELECT pg_advisory_xact_lock(hashtext(${'high-school-id:'+e.batch.publicationId}))`;

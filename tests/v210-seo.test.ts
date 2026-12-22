@@ -44,7 +44,7 @@ test('v210 public SEO preflight returns actual missing status before streaming, 
  try{
   globalThis.fetch=async(_url,init)=>{calls++;assert.equal(init?.headers,undefined);return {status:404,ok:false} as Response;};
   const missing=await publicSeoGate(new NextRequest('http://localhost/blog/nonexistent'));assert.equal(missing.status,404);assert(missing.headers.get('x-middleware-rewrite')?.endsWith('/seo-resource-not-found'));
-  await publicSeoGate(new NextRequest('http://localhost/cevap-anahtarlari'));assert.equal(calls,1);
+  assert.equal((await publicSeoGate(new NextRequest('http://localhost/cevap-anahtarlari'))).status,404);assert.equal(calls,2);
   globalThis.fetch=async()=>{throw Error('PRIVATE DATABASE DETAILS');};const failed=await publicSeoGate(new NextRequest('http://localhost/yayinevleri/cap'));assert.equal(failed.status,503);assert.equal(failed.headers.get('retry-after'),'15');assert(!(await failed.text()).includes('PRIVATE'));
   globalThis.fetch=async()=>({status:200,ok:true,json:async()=>({items:[],totalPages:1})}) as Response;
   assert.equal((await publicSeoGate(new NextRequest('http://localhost/cevap-anahtarlari?page=2'))).status,404);

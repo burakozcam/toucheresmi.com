@@ -5,7 +5,6 @@ import path from "node:path";
 import {selectedStudents,type ReportOptions} from "./result-pdf";
 import {reportBenchmarks} from "./report-benchmarks";
 import {resultGrade} from "../lib/result-grade";
-import {decryptIdentity} from "./result-identity";
 const PDFDocument=require("pdfkit");
 const C={ink:"#092e58",muted:"#53677c",line:"#d5e1ee",pale:"#eef4f9",green:"#d3f5df",red:"#ffdddd",yellow:"#fff0c3"};
 const palette=["#e8eff6","#edf2f7","#e8eff6","#edf2f7","#e8eff6","#edf2f7"];
@@ -33,7 +32,7 @@ export function referenceReportPdf(view:any,options:ReportOptions):Promise<Buffe
  function row(cells:any[],widths:number[],x:number,t:number,w:number,header=false,size=8,min=17,pad=6){const h=Math.max(min,...cells.map((c,i)=>ht(c,w*widths[i]-8,size,header)+pad));let left=x;cells.forEach((c,i)=>{const cw=w*widths[i];doc.rect(left,t,cw,h).fillAndStroke(header?C.ink:((Math.round(t)%2)?"#ffffff":"#f5f8fc"),C.line);tx(c,left+4,t+pad/2,cw-8,size,header,header?"#ffffff":C.ink);left+=cw;});return h;}
  function outcomes(s:any){const map=new Map<string,any>();view.data.questions.forEach((q:any,i:number)=>{if(q.answer==="X"||s.missingLessons?.includes(q.lesson)||(!q.outcomeName&&!q.outcomeCode))return;const key=JSON.stringify([q.lesson,q.outcomeName||q.outcomeCode]),o=map.get(key)??{lesson:q.lesson,description:q.outcomeName||q.outcomeCode,codes:new Set<string>(),count:0,correct:0,wrong:0,blank:0};if(q.outcomeCode)o.codes.add(q.outcomeCode);o.count++;const state=answerState(q,s.answers[i]);o[state]++;map.set(key,o);});return [...map.values()].map(o=>({...o,name:[o.description,o.codes.size?`Kodlar: ${[...o.codes].join(", ")}`:""].filter(Boolean).join(" · ")}));}
  function answerState(q:any,a:any):"correct"|"wrong"|"blank" {return q.answer==="H"||a===q.answer?"correct":!a||a==="-"||a==="*"&&q.multipleMark==="blank"?"blank":"wrong";}
- function identity(s:any){const raw=s.studentNo??s.id;const no=raw.startsWith("tc-")?"—":options.hideIdentity&&/^\d{11}$/.test(raw)?"***********":raw;const id=!options.hideIdentity?decryptIdentity(s.identityEncrypted):"";return `${no}${/^\d{11}$/.test(id)?` · TC: ${id}`:""}`;}
+ function identity(s:any){const raw=s.studentNo??s.id;const no=raw.startsWith("tc-")?"—":options.hideIdentity&&/^\d{11}$/.test(raw)?"***********":raw;return no;}
  function summary(s:any){const r=summaries.get(s.id),rank=view.rankings[s.id],school=schoolBenchmarks.grades[resultGrade(s.branch)]??schoolBenchmarks.all;page();
   const info=[['Öğrenci',s.name],['Öğrenci No',identity(s)],['Sınıf',s.branch],['Kurum',[view.schoolName,view.reportMetadata?.city,view.reportMetadata?.district].filter(Boolean).join(' / ')]];
   const widths=[.32,.19,.14,.35],infoH=Math.max(49,...info.map((v,i)=>ht(v[1],W*widths[i]-16,9,true)+25));let x=L;info.forEach((v,i)=>{box(x,y,W*widths[i]-3,infoH);tx(v[0],x+8,y+7,W*widths[i]-18,8);tx(v[1],x+8,y+24,W*widths[i]-18,9,true);x+=W*widths[i];});y+=infoH+12;

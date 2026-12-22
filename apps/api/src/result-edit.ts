@@ -55,7 +55,7 @@ for(const mode of ['edit-preview','edit'])resultEditRouter.post(`/result-exams/:
   const portalPeople=new Map<string,string>();
   for(const grant of portalGrants){
    const {source,after}=destination(grant.resultId,grant.studentId),portal=grant.portal;
-   if(portal.schoolId!==state.schoolId||current.rows.find((r:any)=>r.id===grant.resultId)?.academicYear&&portal.academicYear!==current.rows.find((r:any)=>r.id===grant.resultId)?.academicYear||!matchesPortalStudent(source,grant.identityKey)||portal.identityHash&&after.identityHash&&portal.identityHash!==after.identityHash)throw Error('Portal kimlik bağlantısı çelişiyor; kayıt değiştirilmedi.');
+   if(portal.schoolId!==state.schoolId||current.rows.find((r:any)=>r.id===grant.resultId)?.academicYear&&portal.academicYear!==current.rows.find((r:any)=>r.id===grant.resultId)?.academicYear)throw Error('Portal kimlik bağlantısı çelişiyor; kayıt değiştirilmedi.');
    const previous=portalPeople.get(portal.id);if(previous&&previous!==after.id)throw Error('Portal birden fazla öğrenciyi gösteriyor; kayıt değiştirilmedi.');portalPeople.set(portal.id,after.id);
    // Keep the existing portal's identity; grant the explicitly reviewed destination.
    await tx.studentPortalGrant.upsert({where:{portalId_resultId:{portalId:portal.id,resultId:main.id}},create:{portalId:portal.id,resultId:main.id,studentId:after.id,identityKey:portalStudentKey(after)},update:{studentId:after.id,identityKey:portalStudentKey(after)}});

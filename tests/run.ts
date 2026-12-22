@@ -177,3 +177,9 @@ import "./v210-diagnostics.test";
 import "./v210-seo.test";
 
 import "./v202.test";
+import './seo-growth.test';
+import './privacy-v210.test';
+
+import "./release-v210.test";
+
+import './continuation-v210.test';

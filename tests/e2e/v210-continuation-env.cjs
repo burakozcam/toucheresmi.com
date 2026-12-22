@@ -1,0 +1,4 @@
+// This gate is intentionally exact; never pass arbitrary DATABASE_URL through a test runner.
+const database='postgresql://ks_v210_test:synthetic-v210-local-only@127.0.0.1:55438/ks_v210_continuation?connection_limit=3&pool_timeout=3';
+if(process.env.DATABASE_URL&&process.env.DATABASE_URL!==database)throw Error('Only the explicitly disposable continuation database is allowed.');
+Object.assign(process.env,{KS_ISOLATED_TEST:'true',NODE_ENV:'test',DATABASE_URL:database,ALLOW_REMOTE_DATABASE:'false',JWT_SECRET:'v210-continuation-synthetic-auth-secret',TXT_STORAGE_KEY:'v210-continuation-synthetic-storage-key',MFA_ENCRYPTION_KEY:'db'.repeat(32),WEB_ORIGIN:'http://127.0.0.1:3213',STORAGE_DIR:'/tmp/ks-v210-continuation-storage',RECAPTCHA_ENABLED:'false',TURNSTILE_ENABLED:'false',RATE_LIMIT_STORE:'memory',SMTP_HOST:'127.0.0.1',SMTP_PORT:'2529',SMTP_USER:'',SMTP_PASSWORD:'',SMTP_FROM:'synthetic@example.invalid',CONTACT_EMAIL:'synthetic@example.invalid'});

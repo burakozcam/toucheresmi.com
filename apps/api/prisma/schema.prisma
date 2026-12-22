@@ -54,6 +54,8 @@ enum AnswerKeyFileCategory {
 }
 
 model User {
+  googleIdentity GoogleIdentity?
+  googleFlows GoogleAuthFlow[]
   passwordOperations PasswordOperation[]
   adminNotes AdminNote[]
   enrollment StudentEnrollment?
@@ -179,6 +181,7 @@ model Dealer {
 }
 
 model School {
+  yksStudentGrants YksStudentGrant[]
   yksStudents YksStudent[]
   yksBatches YksBatch[]
   yksFormats YksFormat[]
@@ -874,6 +877,7 @@ model ScoreProfile {
 
 
 model AuthSession {
+  googleFlows GoogleAuthFlow[]
   id String @id @default(uuid())
   userId String
   credentialVersion String
@@ -1058,6 +1062,7 @@ model StoreProduct {
   @@index([active,categoryId,brandId])
 }
 model StudentPortal {
+  yksStudentGrants YksStudentGrant[]
   enrollmentId String?
   enrollment StudentEnrollment? @relation(fields:[enrollmentId], references:[id], onDelete:SetNull)
   id String @id @default(cuid())
@@ -1360,6 +1365,7 @@ model YksKeyRevision {
   @@unique([publicationId,fingerprint])
 }
 model YksStudent {
+  grants YksStudentGrant[]
   id String @id @default(cuid())
   schoolId String
   matchToken String?
@@ -1375,6 +1381,7 @@ model YksStudent {
   @@index([schoolId,identityHash])
 }
 model YksBatch {
+  studentGrants YksStudentGrant[]
   id String @id @default(cuid())
   schoolId String
   publicationId String
@@ -1392,6 +1399,7 @@ model YksBatch {
   @@index([schoolId,createdAt])
 }
 model YksEvaluation {
+  studentGrants YksStudentGrant[]
   id String @id @default(cuid())
   batchId String
   keyRevisionId String
@@ -1453,4 +1461,55 @@ model YksFormatRevision {
   format YksFormat @relation(fields:[formatId],references:[id],onDelete:Restrict)
   evaluations YksEvaluation[]
   @@unique([formatId,revision])
+}
+
+// Explicitly published access; matching identity alone never grants student access.
+model YksStudentGrant {
+  id String @id @default(cuid())
+  portalId String
+  portalVersion Int
+  schoolId String
+  batchId String
+  studentId String
+  evaluationId String
+  expiresAt DateTime
+  revokedAt DateTime?
+  createdById String
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  portal StudentPortal @relation(fields:[portalId],references:[id],onDelete:Restrict)
+  school School @relation(fields:[schoolId],references:[id],onDelete:Restrict)
+  batch YksBatch @relation(fields:[batchId],references:[id],onDelete:Restrict)
+  student YksStudent @relation(fields:[studentId],references:[id],onDelete:Restrict)
+  evaluation YksEvaluation @relation(fields:[evaluationId],references:[id],onDelete:Restrict)
+  @@unique([portalId,batchId])
+  @@index([schoolId,expiresAt,revokedAt])
+  @@index([studentId,batchId])
+}
+
+// Existing-account linking only. No automatic email-based account assignment.
+model GoogleIdentity {
+ id String @id @default(cuid())
+ userId String @unique
+ subject String @unique
+ createdAt DateTime @default(now())
+ user User @relation(fields:[userId],references:[id],onDelete:Cascade)
+}
+model GoogleAuthFlow {
+ id String @id
+ mode String
+ stage String @default("PENDING")
+ stateHash String @unique
+ browserHash String
+ nonceHash String
+ verifierCipher String
+ userId String?
+ sessionId String?
+ subject String?
+ expiresAt DateTime
+ consumedAt DateTime?
+ createdAt DateTime @default(now())
+ user User? @relation(fields:[userId],references:[id],onDelete:Cascade)
+ session AuthSession? @relation(fields:[sessionId],references:[id],onDelete:Cascade)
+ @@index([expiresAt,stage])
 }

@@ -1,4 +1,4 @@
-import {synthetic7108Identities} from "./synthetic-optical-identity";
+import {synthetic7108Identities,read7108WithNumbers} from "./synthetic-optical-identity";
 import test from "node:test";
 import assert from "node:assert/strict";
 import fs from "node:fs";
@@ -10,7 +10,7 @@ import { layout7108, parseOptical, opticalSummary } from "../apps/api/src/optica
 import { parseOpticalKeyRows } from "../apps/web/lib/optical";
 import rows from "../apps/web/data/nartest-8-optical.json";
 import fmt from "../apps/web/data/optical-7108.json";
-const data=parseOptical(synthetic7108Identities(fs.readFileSync(path.join(__dirname,"fixtures/7108-anonymous.txt"),"utf8")),layout7108,parseOpticalKeyRows(rows),"Örnek Kurum");
+const data=parseOptical(synthetic7108Identities(read7108WithNumbers(path.join(__dirname,"fixtures/7108-anonymous.txt"),"utf8")),layout7108,parseOpticalKeyRows(rows),"Örnek Kurum");
 const snapshot={data,summary:opticalSummary(data,3),penalty:3,schoolName:"Örnek Kurum",keyName:"Nartest",templateName:"7108"};
 test("öğrenci karnesi yalnızca kendi cevaplarını ve toplu sıralamayı içerir; diğer öğrenci kaydı sızmaz",()=>{
   const own=privateResult(snapshot,"00001"),serialized=JSON.stringify(own);

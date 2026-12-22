@@ -1,0 +1,264 @@
+Kurumsal Sınav — v2.1.0 devam çalışması dosya manifesti
+22 Aralık 2026 | HEAD e457ebc98bbfdf0bd7d9e63da6f0e302be6313aa | paket 2.0.2
+
+Tüm commit edilmemiş ağaç; başlangıçtaki 189 dosya ayrı baseline ile karşılaştırılır.
+??: yeni/untracked; M: izlenen değişiklik; D: devralınan silme.
+SHA256 son içeriktir; SELF bu dosyanın kendisi; - dosya mevcut değil.
+
+Durum	Kapsam	SHA256	Dosya
+??	devralınan durum korundu	02745cc5592e742a6e1f64813224d0b616a5ff5c25fd98af392965b409c9b07c	AGENTS.md
+ M	devralınan dosya genişletildi	1199262a0b1c757027cb6cf95c99ff8fc546b9009f19c0f6c091f0b3b4cb71b0	PROJECT_MEMORY.md
+??	devralınan dosya genişletildi	b7c9fa7d0621733008119b6c3e774db0e6d9916d147256821a0ac224e1df0640	apps/api/lib/academic-development.ts
+??	devam çalışması	a7fe0670c085f443b269d5be0933adcc860d3710a2db7f52cfc91dcbe9f699d1	apps/api/lib/academic-grade.ts
+ M	devralınan dosya genişletildi	c86d0574968fd69e92cc72fcca58c8c1cd95fe6ba60ac1bb7e2724e4824807cf	apps/api/lib/dealer-capabilities.ts
+??	devralınan durum korundu	539f6c8861c53f167c68b059779bcd53eaf11a855ba8565fcff2073905fc4886	apps/api/lib/exam-date-filter.ts
+ M	devralınan dosya genişletildi	c4a2020a697731e20710b22de70e71c1f22a40334b9053121dd7d2d1421a2b4e	apps/api/lib/institution-capabilities.ts
+??	devralınan durum korundu	a6fdd2a4305d1eea7076f2571edb7ab373d214270d2209c697f6440c03aee019	apps/api/lib/optical-privacy.ts
+??	devralınan durum korundu	d11c7a6727082bf3c1e360d61c08f260969653a92fa91254d985468283ccaaf1	apps/api/lib/privacy-policy.ts
+??	devralınan durum korundu	9975f4d098e369fc21a01bd81b7cdac5f191f29508a66ba29635950e05a7d288	apps/api/lib/privacy-requests.ts
+??	devralınan durum korundu	bd850d16e33800899a9ea7d3df49634040e7b28aead01c4ab03ead759f98c961	apps/api/lib/student-identity.ts
+ M	devralınan dosya genişletildi	c5cb331bb8df30a51902527a3e2198655dc39e66fde3fc0a8117e8aa626183f2	apps/api/lib/yks-academic.ts
+ M	devralınan dosya genişletildi	7e7c4a05da7d08bde454d09adca3d973514b131504646e62c7b720f188ec4ec0	apps/api/lib/yks-core.ts
+ M	devam çalışması	bd38ec6b81b46ec3a4ad2a83435ed0140fe469bde17e577afdc1f2598eacb125	apps/api/lib/yks-formats.ts
+??	devam çalışması	-	apps/api/prisma/migrations/20261221010000_yks_student_grants/
+??	devam çalışması	-	apps/api/prisma/migrations/20261221020000_yks_general_and_grant_scope/
+??	devam çalışması	-	apps/api/prisma/migrations/20261221030000_google_identity_flows/
+ M	devam çalışması	6a7e826452bcdee7420e6c9c547eab64b48e7e429f9dae7d86c60d02eb9f9008	apps/api/prisma/schema.prisma
+ M	devam çalışması	688ea479f3d491e003fc8cb3aa604df59abb26c927f63a1a24d0935da3185d1b	apps/api/scripts/copy-assets.cjs
+ M	devralınan durum korundu	60603a978d031f9269de46ed9928e1d0b91b5c65b9494c378400a92947021afe	apps/api/src/analytics.ts
+ M	devralınan durum korundu	b6959af3c855612d5c625244e06e0cb06c686919bff0298d1493efe65f5d1574	apps/api/src/audit-maintenance.ts
+ M	devralınan dosya genişletildi	40956e607ef96bd22483fc056960c9186b6d435798f923c80c019d432c8a93fd	apps/api/src/auth.ts
+ M	devralınan durum korundu	da4041bab96fa618fc723103d1f948f0dffd14aa49c628b57efa5ef8e057991c	apps/api/src/automatic-portals.ts
+ M	devralınan durum korundu	60b3b57b63a891dec39c2675e0b051b8202472ddaaf37c41f98c1b91f9924273	apps/api/src/catalog-search.ts
+??	devam çalışması	f9190ee20a1a78a384d6ac3e35978db6791c22d3464c6d06f8f6e1f1520b9473	apps/api/src/client-diagnostics.ts
+ M	devam çalışması	141e80cd63254676bab79d4180e680ef92e6c6532cfe35937c1a4a762ffd1751	apps/api/src/config.ts
+ M	devralınan durum korundu	0128cf44e7593e4459734f1d3f0458c46f4984416ab370e8c91f0f0107e67146	apps/api/src/cpu-worker.ts
+??	devralınan durum korundu	dcfce4362dd5533837f041b3765a7fecd23d1f236c140db61e6511bc7c62ddb0	apps/api/src/data-minimization.ts
+ M	devralınan durum korundu	2de1299c30543d4e256ffb6c540bcb9db21a48fbfb12cd994cbd88db650b525c	apps/api/src/dealer-policy.ts
+ M	devralınan durum korundu	9a0efb7fa56e86f920ede4aaadd85bc916ae6d4d302058425be9d33b2580f7c1	apps/api/src/evaluation-changes.ts
+ M	devam çalışması	a488044eefbfa01056868516c7f21b37622529db452ad291b679b261cbbcb33e	apps/api/src/google-auth-policy.ts
+??	devam çalışması	3685a9db2085219731f963b726d437c6b0ecf1b89dbdb0847a72947bee544f27	apps/api/src/google-oidc.ts
+??	devam çalışması	76c55ed7bb8f09e177fd2384bef676c3f6e8619512ebbe75fd6b7987d92d018b	apps/api/src/google-routes.ts
+??	devam çalışması	2b0798ddc0178a7188e8974196b32cd2d0a413f8963c42f99f3cb26a565aec0c	apps/api/src/google-session-binding.ts
+??	devralınan durum korundu	15ce05508fb718a171053045caa4f69d24645ad562ccbbb2f9c30b0700f972ef	apps/api/src/high-school-list.ts
+ M	devralınan durum korundu	a34aadda738d5c592b3a669f74127d3245a00147d1a0aa9568bcfa0bdf4118bb	apps/api/src/high-school-routes.ts
+??	devam çalışması	8a5e808ec56d20f190b95b70e232b774eb14bf6ca329fcf5f936b81562c47d3d	apps/api/src/legacy-privacy.ts
+??	devam çalışması	5ade13fb253c92a89af2a836e831125fcc979db8cec31c4d47800cf3fbaa7348	apps/api/src/migration-health.ts
+ M	devralınan durum korundu	baa67ea015be24650ce759357fdf8b61426d3b8ad9c82e7433a199850f763f1b	apps/api/src/optical-core.ts
+ M	devralınan durum korundu	2b3dce28d782e43ef6f1a6f327aee442d53adf08201c1b23982beaf8316eeba4	apps/api/src/optical-routes.ts
+ M	devralınan durum korundu	93a59cbe06646fd32c7ebebd21245c079103b4214f42cf09026c3875c75a4e32	apps/api/src/optical-student-matching.ts
+??	devralınan dosya genişletildi	1b08a5314bae4865a03ac66ba929f2184c5f2d57959359118fdca73ab6e58d55	apps/api/src/privacy-center.ts
+??	devralınan durum korundu	a2f8f2187ef4f6cfb1cfba2a70e3d1374dead70952f30233d62c9a1a46c58c65	apps/api/src/private-optical-source.ts
+ M	devralınan durum korundu	1c46fd4dbd0d2bdde6e92cbc9201c0b4ddac01cb8a7517f053e14fa11d35dbe6	apps/api/src/public-results.ts
+ M	devralınan durum korundu	453bfee9f2d1ff6355b564db77acdb8fb5f38dd1112474210a86a64b660968fb	apps/api/src/publisher-pages.ts
+ M	devralınan durum korundu	6775be2f2975776d0795e7e0c41915c0d61915c08f10a0d1677f444add20964c	apps/api/src/reader-grants.ts
+ M	devralınan durum korundu	7778aa6885fb606b4d1e6e748bbf4c4c1693d9c71ebd95be15284cca02d3beba	apps/api/src/reader-routes.ts
+ M	devam çalışması	8148aabb65c8e3927580c943169ca6748bfe7936a232bd71a04cd225e6cf9f20	apps/api/src/request-diagnostics.ts
+ M	devralınan durum korundu	116fa922f97e8f3981580d9c664f75c7520e048970f6bdfd8110406a03c04760	apps/api/src/result-data.ts
+ M	devralınan durum korundu	6fd1950efd12bee5c74d36614a365d75be94c26d61803c1a30787ca34a07a924	apps/api/src/result-designed-pdf.ts
+ M	devralınan durum korundu	3ae5c4682fcc4cc91aeacd79c9a9c1ee7116701302bd5cccfc5470ab5aaa9da9	apps/api/src/result-edit-core.ts
+ M	devralınan durum korundu	7da7338ec75514752a0fc9ad8c8620297c5725f5af4140ec004906bf22b42ed9	apps/api/src/result-edit.ts
+ M	devralınan durum korundu	531e94168d0c3f8ada07fc2abcaffd6011ddae0402009c58c0e1a7a8e3f8ad67	apps/api/src/result-monochrome-pdf.ts
+ M	devralınan durum korundu	bd63f00b0b720813310069566d4fce4be22384e00c8b292d903af684450d3029	apps/api/src/result-pdf.ts
+ M	devralınan durum korundu	f240e5acf3ed277b849144d78e31a5c204af67faa3f46987738bc469894d8be2	apps/api/src/result-professional-pdf.ts
+ M	devralınan durum korundu	e66177f4f99536a26292a7b2ce56cd82fb6e5a0f476ae159d7b527381da66af8	apps/api/src/result-reference-pdf.ts
+ M	devralınan durum korundu	652e49522c48fb1beb535a9fbe3443fef1e6a1f3c059b814366a0d790b343fcd	apps/api/src/result-snapshot-storage.ts
+ M	devralınan durum korundu	f2f90999e05208313d9d537cabab4a4604f649838e1f5d4b10ae6e9d6b991248	apps/api/src/schedule.ts
+ M	devralınan durum korundu	2737902b1e11b75db5ea6802750e78795b76d1b0ed7f7faf71331753354f80e4	apps/api/src/search-history.ts
+ M	devam çalışması	af07e5a86fba19114f576f33c8527f483a6f0dccb43a8f4473542ec3f89ad78f	apps/api/src/security-routes.ts
+ M	devralınan dosya genişletildi	d76e41c24b9cd363306262efca7f3282b66c43531eea3d959479ce096336caaa	apps/api/src/server.ts
+ M	devralınan durum korundu	60d57629eee08fd3a5a179017529e20c12732af32f6497f09bdbb58ce917d54e	apps/api/src/student-insights.ts
+ M	devralınan durum korundu	5f0e8d076beeffe0990bf48960f9e0f0a11940c1ba9359e35360d01dc26b4e0e	apps/api/src/student-number-access.ts
+ M	devralınan durum korundu	e167cf97e6b70eb147c052e9b61caebe6782b2ebf1718faa8ac2b6d092a72ac3	apps/api/src/student-portal.ts
+ M	devralınan durum korundu	e532667e41afe141daf02386eef2f03d2d04330053c2b8480eaa49f6f05d04f6	apps/api/src/student-roster.ts
+ M	devralınan durum korundu	3d1939eb6a9523f5cbcfb85ae8c56645ee77a1c18a9e97a5eaf26ad922bbde07	apps/api/src/student-services.ts
+ M	devralınan dosya genişletildi	ba86fc1b2ecc7888fcfdc483d0b3a5600e4f1bbb9a4988c7515802f62de18158	apps/api/src/support.ts
+ M	devralınan dosya genişletildi	2cb1394130e3b6f1a80cb65d62fd2b7d4f797f7d490c86917c3fcad52acf5b0e	apps/api/src/system-center.ts
+ M	devralınan durum korundu	737a82c9f3f70bdbe41efe7b83caa791ec824d59101de9cd4154395c7dff5f14	apps/api/src/txt-archive-routes.ts
+ M	devralınan durum korundu	5da526905a8a7c432e31960816daa3645c6b02f21580a0774f972afa369793ee	apps/api/src/txt-converter.ts
+ M	devam çalışması	7f1a77fdc8af6949b436953ce42240ef69d411a4c47be7961acf74add55cee00	apps/api/src/yks-format-routes.ts
+ M	devam çalışması	ef58c819ec15af96c0f84c7bb731fd960d31ebd5003729dc6e4659e0f43c6d3d	apps/api/src/yks-format-store.ts
+??	devam çalışması	08db442c32386f33178f83a9039f03c939eba65647816ee248dd8681e8f0945b	apps/api/src/yks-institution-report.ts
+ M	devam çalışması	de742ea41f41afcb12e52a6a73ee4da8266114f0b3f66f1cc85ee10870c9c08f	apps/api/src/yks-linked-tyt.ts
+??	devralınan durum korundu	63c8d8d62702c16353b26cbc1b5fae9f5ab5928d5a2209f0f11cdb6fa880ebd5	apps/api/src/yks-report-zip.ts
+??	devralınan dosya genişletildi	0b19814f6cb5daa56d02d1fb9f83e671f1101b20a768ae147d6ae4df85ec5cd1	apps/api/src/yks-report.ts
+ M	devam çalışması	e30423ada3a5ca4ae8ee3b13bef4c608184f6188fa084964e091f691dad703f7	apps/api/src/yks-result-query.ts
+ M	devralınan dosya genişletildi	94a7516cfaef0e8458a5d0efae80880fb81f89ff84f53de032bf725be048b762	apps/api/src/yks-routes.ts
+??	devam çalışması	1e962ce086d78a3f1b9902a2d8048b941df15015997f996f63f30cafeda79637	apps/api/src/yks-student-access.ts
+??	devam çalışması	bf0c20368063b201898c74924427bdf4cad850b2bb727fc3a4c571971f030302	apps/api/src/yks-student-routes.ts
+ M	devralınan durum korundu	1538440925800cf0dc222ecdedf238c6fc67fad860d0b7eae57902096ab5d42c	apps/api/src/yks-students.ts
+ M	devralınan durum korundu	4129235c169a226a05b31be93b2820e83ece4e47fc69fc062268e2aae7021740	apps/web/app/analytics-consent.tsx
+ M	devam çalışması	159a402f7d2a6f17a95f8e8c8067181c3c6a70b6d4df621c8f5722d6fc9b662b	apps/web/app/api/release/route.ts
+ M	devralınan durum korundu	871056539d80841c5598be3685385be63768550c88b183e99397462824770992	apps/web/app/cevap-anahtarlari/[slug]/page.tsx
+ M	devralınan dosya genişletildi	59a88c26827688715b2ef768645def360308761173623a1bf9f31c0a92d3df66	apps/web/app/cevap-anahtarlari/library.tsx
+ M	devralınan durum korundu	bbd6cc4e81633e8dc4ba8d9c9e9d4c2fb866be2340b0756c5fe2184d587a27b5	apps/web/app/cevap-anahtarlari/page.tsx
+ M	devralınan durum korundu	0f3d575ab99fd6a17096607f01c4a53e196e3656d1d2e055395233c0a9537053	apps/web/app/cevap-anahtarlari/search.tsx
+??	devam çalışması	-	apps/web/app/cgi-sys/
+??	devam çalışması	2c253cadb437b3e0dfc7a5d4817036f1b2241c26900410128577ded0a5955c4a	apps/web/app/client-diagnostics.tsx
+ M	devralınan durum korundu	a984db1dfe26170236c34b0bb64a9b4cd48f8961a5bbf4cfd39013df5ea20fb3	apps/web/app/contact-form.tsx
+??	devam çalışması	-	apps/web/app/demo/
+??	devralınan durum korundu	845872ee58924e0b778b2b15fb871af8a4c24967dc0f97412880a77d5687d0b1	apps/web/app/education-article.tsx
+??	devam çalışması	154222e37d107a5d8153e6b936e6b87c887bd2ebcb1466c6e0cffe015614c858	apps/web/app/error.tsx
+??	devam çalışması	-	apps/web/app/gizlilik-basvurusu/
+??	devam çalışması	-	apps/web/app/google-ile-giris/
+??	devam çalışması	8e1eefd84baa49105836b2545077623598da84e5f2903932cd8ab43090a7c4d3	apps/web/app/google-login-button.tsx
+??	devralınan durum korundu	7c1b0287f33e0634255a7ae6c4891cd6a9c0d4a0b5831644d78123377af78ac5	apps/web/app/home-privacy-lock.tsx
+ M	devralınan durum korundu	e9f41bc7124dd99a6bb1fde2a3e03c9f662e212af3f60b904e95c99dc999f22a	apps/web/app/home-scenes.tsx
+ M	devralınan durum korundu	208d3afe19fdc82cea33f6694006898ba0584bc99c1d1d17b51480203ac6f822	apps/web/app/home-search.tsx
+ M	devam çalışması	d43254a5460f742aaf5a69f90a67d239b2ac3e54ab457053d8112d15fcb3adf1	apps/web/app/layout.tsx
+ M	devralınan dosya genişletildi	daaa84b04d0ad3ddcc13e837829cc0fd110028257f5351b1410b451d3d2a9f61	apps/web/app/login/page.tsx
+ M	devam çalışması	f875f8576a1f2747e7cd533416e080955428e6cd638a5eb2b4fa15a2b1358cd3	apps/web/app/logout-toast.tsx
+??	devam çalışması	-	apps/web/app/net-hesaplama/
+ M	devam çalışması	b6215b7ff45717d3dafcedf08f3491989200a7b9c7b7d4723e75520daf698eea	apps/web/app/panel/account-security.tsx
+ M	devralınan durum korundu	9b2d14abea5378a0e875ef88e4b0921817bcd09546ff6a23a6961726b62f8227	apps/web/app/panel/dealer-management.tsx
+ M	devralınan durum korundu	346aad96dfccfae8699de24d7812000fa1b7955481f650a271062ecd2e710f5d	apps/web/app/panel/fmt-guess.tsx
+??	devam çalışması	37fadb17318ade31d50087fd3b89288d0836aa12688798281aab80657a61dfa9	apps/web/app/panel/google-account.tsx
+ M	devralınan dosya genişletildi	b21aa03a497d95e0f6f57e400f18f385b3bb1b957fee32882510b3d4a58a3a25	apps/web/app/panel/help-controls.json
+ M	devralınan durum korundu	a5ccb165649cb78f9fc84e5d5dd5430ae2b7460ee4a05894eccaa739b3969a51	apps/web/app/panel/high-school-keys.tsx
+ M	devralınan durum korundu	94739a26240cd3276aa6b8e222d9d00b364088cb6e47b3b1968ca611cbcf5313	apps/web/app/panel/optical-evaluation.tsx
+ M	devralınan durum korundu	b8cb3198dd2f774ae9540f81ce5423f6a4daa9c8ecfdabf786ebb6677b380113	apps/web/app/panel/page.tsx
+??	devralınan dosya genişletildi	33eb4f5a10e55fd299b118f9ac538d6cc1f2fc3f4f50f64b5392fcaf8ac89e00	apps/web/app/panel/privacy-center.tsx
+ M	devralınan durum korundu	b43de5f7743ac98dc8d781512f5e660ea6080fe33d99d38095c7ed8fd62ba8d5	apps/web/app/panel/publisher-management.tsx
+ M	devralınan durum korundu	40a73583dd6217baa47b42c542057c5877991dfae6b82f93aeb8b32a0d28f093	apps/web/app/panel/search-history.tsx
+ M	devralınan dosya genişletildi	5cf229e8f4e3ae39dab5757a5e808c6690d0e82a80e0f1bfba6d545f47780f98	apps/web/app/panel/system-center.tsx
+ M	devralınan durum korundu	24f8598f9ada05acdfec1c5dd3d75e30d83570c5783b50e90b42eeae2dd7f4b7	apps/web/app/panel/txt-converter.tsx
+ M	devralınan dosya genişletildi	24fe54dc6df15716877d32c835cf26673acf18e8696e91907b03c140e8549fd0	apps/web/app/panel/yks-fmt-center.tsx
+??	devam çalışması	f7890a255324a46b2652ee81c6cb4377a687212754684886650a0a2b7b86ae77	apps/web/app/panel/yks-institution-center.tsx
+ M	devralınan durum korundu	a5827621032c8412070b7cd911a5619ed69d5f506c043d6c82d1d952c8f1e1a4	apps/web/app/panel/yks-result-list.tsx
+ M	devralınan durum korundu	11e9ede7b780df51d8765a1df48325d831309dcf7d8fa3bb59fbd5d3b32363b0	apps/web/app/panel/yks-scoring.tsx
+??	devam çalışması	cf1be11771ed5580963c8ebf68a3f1d7c1366fb411937f79f5b61beaf374f40e	apps/web/app/panel/yks-student-sharing.tsx
+ M	devralınan dosya genişletildi	cca75b1a5d7c465d97ae43943c66d7c9759962fdb3900e2526b7dbc9eb19361f	apps/web/app/panel/yks-workspace.tsx
+??	devam çalışması	-	apps/web/app/pdf-araclari/
+ M	devralınan durum korundu	5927103ad0520e47b1a774c1ac81b910876c9d98d3aa64d11dfc70dca53d666e	apps/web/app/pdf-duzenleyici/page.tsx
+??	devralınan durum korundu	0d85c26d2204b79f3dc2f6275cc1efe350d3681a06523cb520a6c11668cd6d99	apps/web/app/privacy-lock.module.css
+ M	devralınan durum korundu	7a67eb69639020c7d8fc7252aee8e40229f9136b6fe94ba76ff574d70e80ce0b	apps/web/app/promo-illustration.tsx
+ M	devralınan durum korundu	5c019f669a7ce633c9a0654c0593b6e9c91af9f114ee04189317a496ec6059cd	apps/web/app/promo-product-scenes.tsx
+??	devam çalışması	-	apps/web/app/rehberler/
+ M	devam çalışması	3913107fd0a2d7147bea99e0ba3ce9dab8b1200e7565701cf473948d98dea41b	apps/web/app/session-observer.tsx
+??	devam çalışması	-	apps/web/app/sinav-sozlugu/[slug]/
+??	devralınan durum korundu	a52508c007bb72b8f8d09ecff2628d7f0051fdfaf0e755f7c3ab4089cc960674	apps/web/app/sinav-sozlugu/filter.module.css
+??	devralınan durum korundu	2198cdb748294a69f6071c7e101e45236b391f2ebf563fd307cb006177572d3b	apps/web/app/sinav-sozlugu/filter.tsx
+ M	devralınan durum korundu	275a11c46b3b3aed936a36deab7047baf671ff151ea8f226aa38d9cec3a56f76	apps/web/app/sinav-sozlugu/page.tsx
+ M	devralınan durum korundu	8f4c4049f49a415dda158db43948f36dc743a7aeee8eca4542d6b8ff5ecacc31	apps/web/app/sinav-sozlugu/terms.tsx
+ M	devam çalışması	8480218207e269df9a69ca1acfbc1f1b9072b5a30f3c52e1d2a39320f2261ff8	apps/web/app/sinav-takvimi/schedule-calendar.tsx
+ M	devralınan durum korundu	a99e0fe3453b0771189ffb821e518b8a4358b654e0b0bc2dde5751c8fac42337	apps/web/app/site-footer.tsx
+ D	devralınan durum korundu	-	apps/web/app/sitemap.ts
+??	devam çalışması	-	apps/web/app/sitemap.xml/
+ M	devralınan durum korundu	445692dc6bba4b6c498b6fb9127aa9f57dba460d40247b2e565df03e0c2899f3	apps/web/app/student-portal.tsx
+ M	devralınan dosya genişletildi	1b89800a78ef4197f31661b617a5e531878e4ed371f913a0b3443b0a55277922	apps/web/app/student-result-panel.tsx
+ M	devralınan durum korundu	5ffd4cd1dfc3ad8332d4ffe1c1cef6fa1fbd227a415f0f488288c763323ab9cb	apps/web/app/student-workspace.tsx
+??	devam çalışması	7f7cb5789ba7d2c2aaa88102bb775bf8722f3f11a3764e76e6ad813d47afde01	apps/web/app/student-yks-center.module.css
+??	devam çalışması	2c1c5991ab03d468eef3fd681668a2c184754c69288107737507c058f4680220	apps/web/app/student-yks-center.tsx
+ M	devralınan durum korundu	4495bcb5b7b152d5e91cc7cb316d8d727fa69131d0f3bf04c6755b9f30e3f3a1	apps/web/app/tools-dashboard.tsx
+ M	devralınan durum korundu	422438cc1d0e4675549800a5b2f727c6acdd425ce9b0075c3df9c7398c07f8c3	apps/web/app/verilerinizin-guvenligi/page.tsx
+ M	devralınan durum korundu	1d2e49bc6d374e7c997d98344d3cca7ab67b3e4dc49be07297eb5779acebebd4	apps/web/app/visitor-tracker.tsx
+ M	devralınan durum korundu	978f446a57810a818f22c999522d4d66e441964d4a634a823bab53afd511a4cb	apps/web/app/yayinevleri/[slug]/page.tsx
+ M	devralınan durum korundu	158249cdf68afa9ec29ac21e654d5b64bf312c57fbbb9b6ed3be6de0b7fcfcfb	apps/web/lib/access-labels.ts
+ M	devralınan durum korundu	34ec119d605a93d1f3407957deb3c8afd5982a7884db45327b24cae527463042	apps/web/lib/answer-key.ts
+??	devralınan durum korundu	484de0057326d98ee09073af98200855244aeb7b18ac01861cc35c7e7e8f544d	apps/web/lib/demo-data.ts
+??	devralınan durum korundu	dad43970cf61f043862b14ce5c1f66fed680c5715b604ed97c1ebce96a4f9fac	apps/web/lib/education-content.ts
+??	devralınan durum korundu	23c8b00d1223f12ce862df26096ff38268629436084eae0443eb8d1617ee8b1c	apps/web/lib/glossary-details.ts
+??	devralınan durum korundu	485cfa46ea5998eac03cfabd6dace82d36cf85b222588b6305dbdde25dcceaba	apps/web/lib/learning-guides.ts
+??	devam çalışması	1f0d647eb15f0c2e6ef72d5da4f65d5683d4d4d44274baa6d50a740e7e39261e	apps/web/lib/login-destination.ts
+??	devralınan durum korundu	f06807b7e441b8b0a856fc9c7dc2b7098038329afa11757ff942f3a7464548b8	apps/web/lib/net-calculator.ts
+??	devam çalışması	6ed844c071002c7cff7f7bb912e3a11192ba6079337471550999580dd680b2ce	apps/web/lib/net-trend.ts
+ M	devralınan durum korundu	bfcc3b5a47f4c1f399debf5615db48bba7d2a4e458b3103b4db37a81c2b3e3d8	apps/web/lib/optical-api.ts
+ M	devralınan durum korundu	6e7d51709a16c4d9d15cc972a4ebe3cd432cbf516e5131c294ced53fb0c1b59a	apps/web/lib/panel-navigation.ts
+??	devralınan durum korundu	3e133c0fcfd26baa39791f6fd96f7ff4cc9b912ee649696383e2032dad73475b	apps/web/lib/pdf-guides.ts
+??	devralınan durum korundu	8bf72a3bc35835c235eaeebe1e67261208653f63636a00bf1a0229780a4c07b8	apps/web/lib/private-optical-file.ts
+??	devam çalışması	66a3cdc793ab48906852ba7c87f494a576c089b8ad1bbf7414709383402d7f78	apps/web/lib/public-read.ts
+ M	devralınan durum korundu	ccec63642a7d21d6fe9aa06c59036016b0b885761ce1e473ee5ed81fb0dbc905	apps/web/lib/public-seo-gate.ts
+??	devralınan durum korundu	4aa3df8384c33b27b4bd284bf127cf4dc3ef60f925a5159a6da61d761cd8f1ab	apps/web/lib/public-sitemap.ts
+ M	devralınan dosya genişletildi	c8dca2a8c42c004fdeb7189996c02da055331a66ca162bb013f72553e1335260	apps/web/lib/seo-policy.ts
+??	devam çalışması	682b22d25d32cd368cf20bf78263953e5cca156df4f4a9c93cb0d9a6ba32d618	apps/web/lib/session-public-policy.ts
+ M	devralınan durum korundu	ec54ae6e72631ba42c6cf5d46966c79f79870e57055d0181dfea283b92ce6281	apps/web/middleware.ts
+??	devam çalışması	-	apps/web/public/downloads/
+ M	devralınan dosya genişletildi	22d00e96d7b6be19b08d626a6288f9e6e7705025451d7e3deacb76401f0ac0ac	apps/web/scripts/release-headers.cjs
+ M	devralınan durum korundu	40a681a71e917e8cf6aae0f66d7b0dc3c2846a4107e66cab3cfcaa0dd1c69871	apps/web/scripts/seo-routing.cjs
+??	devam çalışması	-	docs/kvkk-drafts/
+??	devralınan durum korundu	c71bbc7c2530651c5cc72c8b5e6bc4582016ea23ecbd69c202d436cd348c1f1f	docs/seo-2026-12-20-cpanel.conf
+??	devralınan durum korundu	7fc7c856711d35337f3ca2134a29f1c623b1665539436bad4979540c79b65b7f	docs/seo-2026-12-20-files.txt
+??	devralınan durum korundu	f9830c10f43654d6430117cb7a8d07c65e832400c1d6915fbf1e5c585ed4ddc5	docs/seo-2026-12-20-initial.md
+??	devralınan durum korundu	409e439e3fc62269d9688e561b24471a08b0ec47c2c9b5e71a4c32373ea64b1e	docs/seo-2026-12-20-results.md
+ M	devralınan dosya genişletildi	96e5d3cda685e769548ca15796958d285feff29df47240a73604071b4fbf4fd8	docs/v139-help-inventory.json
+??	devam çalışması	b8abd3c663175ed98cf94bbfb4aa7d38abcb10ffd16aebbe2d49e60914dfda91	docs/v210-continuation-data-inventory.md
+??	devam çalışması	SELF	docs/v210-continuation-files.txt
+??	devam çalışması	8c2a075bc645e1924e219eba0b950b32a8d500edf785f2077881fd179fc6da81	docs/v210-continuation-operations.md
+??	devam çalışması	3758cf2e094d81e14594809b6e9534d060e588931de93ed2de0a7c8ed7ce32ba	docs/v210-continuation-plan.md
+??	devam çalışması	2c20f405f617156fa9a9f49a8fc03c11234265df96f37a7a2f01939778ad4c12	docs/v210-continuation-results.md
+??	devralınan durum korundu	1c746104cc528e6ee7f92097865af7fa8942c0af70198d1a5b13aae8ee993801	docs/v210-data-inventory.md
+??	devam çalışması	f9ba11b2d94efc916f63e54293d503235a7747b00193bf208b3b41b11bd742c3	docs/v210-opening-errors.md
+??	devralınan durum korundu	7fc8d29b0241ac9b6bb81aa139b991937867e1a9de2cc4fd3ec48079d2f7d14b	docs/v210-release-cpanel.md
+??	devralınan durum korundu	11972dceef8b7670516bf3e6d814021d087346210eb49443c7efd5473bcbaeaf	docs/v210-release-files.txt
+??	devralınan durum korundu	2a782c43fe2e6f82279eabfc1000671e7d7956df28f9e8042409125c926a8f48	docs/v210-release-progress.md
+??	devralınan durum korundu	d73c453733e87c55dd813adadc05a6e9d9d8c1992db065fddffbe776b0ea8213	docs/v210-release-results.md
+ M	devam çalışması	0d0aef9d2b15b6155415e0b88a6df5d1f8640cde72ba90bfdc127d2dad6f9e2d	scripts/help-inventory.cjs
+??	devam çalışması	2871aee138e93e2d9907bba1eb822d0b61b0123c97d03a4f30dc1496e50a847b	scripts/privacy-legacy-cleanup.cjs
+ M	devam çalışması	7ccddab4758cf9eb348f7c1e658f468141db42033782dca94f2cacad7d117dad	scripts/quick-deploy.cjs
+??	devam çalışması	39672b5e8e155f2fda7246e3caa9854998f39733c5ae98f720c66c16364e660b	scripts/retained-static.cjs
+??	devralınan durum korundu	bfda504d24707106a2b7fbd88e09025cb3d55ad2d2b1f7bbd6fdc66d931adaf4	scripts/v210-generate-demo.cjs
+ M	devralınan durum korundu	47dfebaf1232ddf84912a85a40941c914a4b65b14f9951faffc078ac947c0198	tests/8050.test.ts
+??	devam çalışması	127458e6add784dccddee4a8c5fddac3e34861aae2757503ffa74ae50fd8c046	tests/continuation-v210.test.ts
+??	devralınan durum korundu	8e7a16d1594d4c7b7a6937a474cf90c3fcda2d9194e42a67d29976f210733c1e	tests/e2e/seo-growth-browser.cjs
+??	devralınan durum korundu	af8857d38e336987b943eba6aa4cddcdca2ad6b81fc126444ca5e7aa53cac249	tests/e2e/seo-growth-external.cjs
+??	devralınan durum korundu	48b006c63078143291c1b0db556bab6baa2785572737608bf669982b7f458696	tests/e2e/seo-growth-fixture.cjs
+??	devralınan durum korundu	4b99e3fee63dc211257ffe61bfbcf382d9c078384d5275660661db0d84c0c0fa	tests/e2e/seo-growth-http.py
+??	devralınan durum korundu	8b93a84ba5aff2f7ca31114da978b53f43565231772577cc0ce3741b65d5717d	tests/e2e/seo-growth-performance.cjs
+??	devam çalışması	7a3b105497b62091bddffadcf2aeadf0970c24a3a3dc0958d5c10b45d4bd52b0	tests/e2e/v210-build-transition.cjs
+??	devam çalışması	a64a59230f58c3f89f9ffa71f0849937dbbba394efbfc95d2c992b60627c8802	tests/e2e/v210-continuation-api.cjs
+??	devam çalışması	3e4e221e4aca2ef478f9e0071d422aedd44c0899e5f6fce56dacdc0d541491a3	tests/e2e/v210-continuation-browser.cjs
+??	devam çalışması	a8354d9b0fbb5865336fb5039d8c3fa9af98cfaed70cfae448938495faeb76d9	tests/e2e/v210-continuation-env.cjs
+??	devam çalışması	983c185fc9cad448a52824126489a93344851d41fae5ee19b1c8103d7c24d5b9	tests/e2e/v210-continuation-postgres.cjs
+??	devam çalışması	be0d0400c6505f78b50f14308977f7c3bdf6cfa78e8fd3598c7d033ba8fde451	tests/e2e/v210-continuation-seo.py
+??	devam çalışması	0b92ab10b19a7215b430861c9e746d7bb9b5d42355454c27d524867e942e307a	tests/e2e/v210-development-resources.cjs
+??	devam çalışması	275d95aa8bb8ebf5cf7b174e63e8246257e3aa4e6a930b60bcb4c05e21eceef8	tests/e2e/v210-evaluation-browser.cjs
+??	devam çalışması	85afce0c743234c753264421e2ab4cc83b97eaf0e5828af3c735e5c965f7cf18	tests/e2e/v210-export-verify.cjs
+??	devam çalışması	c7550810e92c28ea47da514ab7a5ec769e65799d54424cce43c73156dd9e9e1a	tests/e2e/v210-format-http.cjs
+??	devam çalışması	3f0504bc99a3b01015df79335ec60a929243e2f4941e8adb99957b93e68939ce	tests/e2e/v210-google-postgres.cjs
+??	devam çalışması	0b127ad24ae65832fa913fe4ab89f39766c14490bfbfff9b70611ad89ccc6106	tests/e2e/v210-institution-target-browser.cjs
+??	devam çalışması	545722da980b041106e8431a17e4efc7055577e7906d7f6984af3362a43651e5	tests/e2e/v210-legacy-enrollment-scope.cjs
+??	devam çalışması	e164a95a63dbd3e56785380e6b57547cef905b525a2240964e147057c457e641	tests/e2e/v210-lock-review.cjs
+??	devam çalışması	0154b899348a66b3968d448ec0cc7757352d224ab0eff866920f103957a0c77d	tests/e2e/v210-opening-browser.cjs
+??	devam çalışması	b74481a2c4f0c3e585c4da65097a1b6a34749b6453e99ddf4710986741f3af37	tests/e2e/v210-pdf-empty.cjs
+??	devam çalışması	1f5548051ba7d1c77971e5d2d2bb35cb38599fb24c2a0d415353f6e32cb310e4	tests/e2e/v210-pdf-layout-check.py
+??	devam çalışması	e03c2dcbe9f0bfe434b15aa5fac6b1fef8ce56e3eb8d85fe0d3cb28ba49b369f	tests/e2e/v210-pdf-layout.cjs
+??	devam çalışması	8db5d4fc5948659de797d6c90d5a38b23ea34200ab9be3aff5c1900e5fbc5385	tests/e2e/v210-postgres-pool.cjs
+??	devam çalışması	4f1b091f9cfd76ec2488c707584962973f7abc48b823c6de80c4c2c15627d681	tests/e2e/v210-public-network.cjs
+??	devam çalışması	c73caa34bf156a8b5f9be2422c0fd9218c34fb2f052c7f0b31609475f49c539f	tests/e2e/v210-public-sessions.cjs
+??	devralınan durum korundu	018d627d6b60ae89ca190fa9ec4b72202b9a9d58eee0beaaf14b9fb58b07f160	tests/e2e/v210-release-browser.cjs
+??	devralınan durum korundu	955d10142c955702e3efd15a2965ae928bc0baab15121f5d9fd6f60a1b18097f	tests/e2e/v210-release-extra-http.cjs
+??	devralınan durum korundu	155cba53e5ca19d98d39a82a967c94a2aafe1cfd4fec2de8964d4f0b368a5a8b	tests/e2e/v210-release-fixture.cjs
+??	devralınan durum korundu	88ae7f850aab363f972d10b980be34edc503038f288c5eade0b66f5e21aa5674	tests/e2e/v210-release-http.cjs
+??	devralınan durum korundu	3e7b33b2d960ff4dfc72fd0a3480c68844d8a424462210981fc4d36932d691aa	tests/e2e/v210-release-list-browser.cjs
+??	devralınan durum korundu	ef27e7bd3d80595f6598f6152ac34f120aeb9bfcaf2e4aebba4552ef19280b83	tests/e2e/v210-release-performance.cjs
+??	devam çalışması	8135629f223afab5cc904a113ef069735c46ccdce7576c7b4bbb26639a69a417	tests/e2e/v210-report-demo-browser.cjs
+??	devam çalışması	a0e3b842ab1f821c7aebfa2e9f3a21f075f8bf9d8efc1207b45498057cc20b0e	tests/e2e/v210-student-target-browser.cjs
+??	devam çalışması	afb889f29b323ef2b50cb10a340f11f9d80857413aee36d2334bb4818d86fe3f	tests/e2e/v210-ux-states.cjs
+??	devam çalışması	dc5bd1682b7ac91cf397fc603f8d6b3ddf660a6c63c3ea041e5b6e17a45f58ba	tests/e2e/v210-zip-resources.cjs
+??	devralınan durum korundu	01bb16e09ded0c19ec79122e659c6523f1893c06e4c81ca23841839429e7d2e3	tests/fixtures/7108-anonymous-required-numbers.txt
+??	devralınan durum korundu	5ef5bf6b0ae9522fcf353a4893db6b3f8129015932e2aeec406f66e28945a3f2	tests/fixtures/7108-windows1254-anonymous-required-numbers.txt
+??	devam çalışması	f85b470fc6624544346727d7f9361fd4cb3fbfdc22da4294e0f11cfc9bffa9e0	tests/fixtures/v210-general.ts
+ M	devralınan durum korundu	abde3c8654edf7d747ef18ca700073b5d4b9e023e99f804415312ee2ad6dd8f7	tests/optical-workflow.test.ts
+ M	devralınan durum korundu	93db208ffd16697a106c941b2bbdbecd2cfd432e3657be95723bbba8b780da5a	tests/optical.test.ts
+??	devralınan durum korundu	8448125c417b2a8d5d9373cecd7d2954dc806e31fdb09d56a830e5f772ac2a95	tests/privacy-v210.test.ts
+ M	devam çalışması	fdfc02ace49ce9e332ca59482eeff83a352411eb30fe194a61e1b15017e0b9e0	tests/quick-deploy.test.cjs
+ M	devralınan durum korundu	7fd28b3ea3a8de06166fde13c83202ed8d1f22a0d638caa662a8359324f3d27e	tests/reader-portal.test.ts
+??	devralınan durum korundu	5024ebd673b87c4bd317f7e8a952786a2d27d2b79cc53f9c688bfe1cfdfa2a21	tests/release-v210.test.ts
+ M	devralınan durum korundu	0deed7d4428a854626849dfc3f7dff1fc5a92db8c4b7f52683ff31884745d8df	tests/result-workflow.test.ts
+??	devam çalışması	ae716b2eea61471d5d60de4f69320e4657d91fa87bf77475aa54fe339c054927	tests/retained-static.test.cjs
+ M	devralınan dosya genişletildi	ec4638c52ee749e11c4ac41fec5b39d160e5d25d9cfd9eb236d63df3fc20061b	tests/run.ts
+??	devralınan durum korundu	e7e94d649d754b218ae2d0c81ce867e3639c1d76db5cf06edb8cc6378e7a3562	tests/seo-growth.test.ts
+ M	devralınan durum korundu	048fd5496a0f5996f3e99fc1f172d19a46f4d0f2345bb0492567b5b8fb1e173c	tests/txt-converter.test.ts
+ M	devralınan durum korundu	5bed30d8885bfa78f8d7d265237fed60d5ea6270adadcaacd118692a475496ad	tests/txt-permissive.test.ts
+ M	devralınan durum korundu	1f510415a0b87235b61736f79fa3e9924f171af1fe2cf79a03e8831bde1610ee	tests/v116-upload.test.ts
+ M	devralınan durum korundu	181d9731b21ba9c8c858e2b2ae70e60ef7dc909429479ee2f84d39a83c8f95bc	tests/v119.test.ts
+ M	devralınan durum korundu	008121f99ddf24a753f407e607fa3743b02a5f6973d160192c1c14f42a594364	tests/v125.test.ts
+ M	devralınan durum korundu	f7d2bcf59ac4bd32927480248bdcd63f21a0fff65400c92d66abed51fb8f4123	tests/v136.test.ts
+ M	devralınan durum korundu	e9d6be903440ec1359a25f3d9f15e9f57cc2e628fb5d8eb0eb03f55e1fa6a6c6	tests/v159.test.ts
+ M	devralınan durum korundu	17f3bd27d04b26c47687aaa39606bfb205cf5b8b6ca7e802fed173f0e04bad20	tests/v165.test.ts
+ M	devam çalışması	510e16695a5b1c2d84690fa0a01d252ebdb5652cfe1414bb5e7d63d41a51a37c	tests/v177.test.ts
+ M	devralınan durum korundu	a8f0edf38824e0e7acbe9d3e6abb71f65cbc3df98602bd6bc2c53fa61550c47a	tests/v182.test.ts
+ M	devralınan durum korundu	5b7c6f0ac8880805d55b4d2a22dd0278eeb233cdf297802c025998108ca4e224	tests/v185.test.ts
+ M	devralınan durum korundu	c8a5e569abf5cb068897cc1a02a5e6ffe2ee96a0b2e0947b61e722cfcb1ffac1	tests/v210-seo.test.ts
+ M	devralınan durum korundu	14bb4c110d335de59fe2c4b155fd60de611567881aff9eed59dfeac0dec1e6da	tests/yks-ayt-v200.test.ts
+ M	devralınan durum korundu	23b2684e54c9e5cffdeb0d86fbf5d6f3bc4a200db743bdebf388106b1c335892	tests/yks-v200.test.ts

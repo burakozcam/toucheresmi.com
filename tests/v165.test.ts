@@ -28,7 +28,7 @@ test('v165 roster matches exact text numbers, tolerates blank school code and re
  assert.equal(rosterDecision(row,[person],[]).status,'matched');
  assert.equal(rosterDecision({...row,studentNo:'123'},[person],[]).status,'review');
  assert.equal(rosterDecision({...row,firstName:'Farklı'},[person],[]).status,'review');
- assert.equal(rosterDecision(row,[person,{...person,identityHash:'other'}],[]).status,'review');
+ assert.equal(rosterDecision(row,[person,{...person,identityHash:'other'}],[]).status,'matched');
  assert.equal(rosterDecision(row,[{...person,schoolCode:'other'}],[],[],'school-code').status,'review');
  assert.equal(rosterDecision(row,[],[],[{studentNo:'00123'}]).status,'review');
  assert.equal(rosterDecision(row,[],[{id:'enrolled',studentNo:'00123',user:{firstName:'Örnek',lastName:'Öğrenci'}}]).status,'existing');

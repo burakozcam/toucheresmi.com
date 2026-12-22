@@ -1,3 +1,5 @@
+> **Güncel sürüm adayı: v2.1.0** — Yerel teknik kabul kullanıcı tarafından onaylandı. Genel lise, YKS öğrenci gelişimi, kurum raporları, gizlilik ve ilk açılış düzeltmeleri dahil. Google gerçek yapılandırma tamamlanana kadar kapalıdır. [Teknik kabul](docs/v210-continuation-results.md) · [Yayın hazırlığı](docs/v210-publish-preparation.md) · [cPanel komutları](docs/v210-cpanel-release.md). Canlı işlemler operatör tarafından yürütülecektir. Aşağıdaki notlar tarihseldir.
+
 > **Güncel güvenlik sürümü adayı: v2.0.2** — PDF araçlarında zorunlu dinamik yetkilendirme, eski statik kopyaların güvenli kaldırılması ve kalıcı hosting koruması. [Sonuç raporu](docs/v202-release-report.md) · [cPanel yayın/kabul/rollback](docs/v202-cpanel-release.md). Commit, push, deploy ve canlı DB bağlantısı yapılmadı. Aşağıdaki sürüm notları tarihseldir.
 
 > **Güncel ara sürüm adayı: v2.0.1** — tamamlanan 1, 2 ve SEO 8–12. aşamalar. [Yayın hazırlığı](docs/v201-release-report.md) · [cPanel ve kabul komutları](docs/v201-cpanel-release.md). Henüz commit/push/yayın yapılmadı. Kalan v2.1.0 işleri [ilerleme kaydında](docs/v210-progress.md) korunur. Aşağıdaki eski sürüm notları tarihseldir.

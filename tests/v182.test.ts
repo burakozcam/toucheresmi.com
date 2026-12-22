@@ -25,7 +25,7 @@ import {resultRankings} from '../apps/api/src/result-rankings';
 const qs=(grade=8)=>single.lessons.flatMap(l=>Array.from({length:['DİN','SOSYAL','İNGİLİZCE'].includes(l.name)?10:grade<7?15:20},(_,i)=>({lesson:l.name,number:i+1,answer:'ABCD'[i%4],weight:null,positions:{A:i+1,B:(['DİN','SOSYAL','İNGİLİZCE'].includes(l.name)?10:grade<7?15:20)-i}})));
 // Synthetic identity generated only at runtime, never stored in a fixture or assertion output.
 function tc(seed=1){const d=Array.from(String(100000000+seed*123).slice(0,9),Number);d.push((((d[0]+d[2]+d[4]+d[6]+d[8])*7-(d[1]+d[3]+d[5]+d[7]))%10+10)%10);d.push(d.reduce((n,v)=>n+v,0)%10);return d.join('');}
-function line(layout:OpticalLayout,{no='00101',identity='',name='ANONIM OGRENCI',grade=8,marker='',book='A',session='single',blankLesson=''}={}){
+function line(layout:OpticalLayout,{no='00101',identity='',name='QA KISI',grade=8,marker='',book='A',session='single',blankLesson=''}={}){
  const chars=Array(layout.lineLength).fill(' '),put=(f:{start:number;length:number}|undefined,value:string)=>{if(f)chars.splice(f.start-1,f.length,...value.padEnd(f.length).slice(0,f.length));};
  for(const literal of layout.literals??[])put({start:literal.start,length:literal.text.length},literal.text);
  const f=layout.fields;put(f.schoolCode,'900001');put(f.id,no);put(f.identity,identity);put(f.name,name);put(f.surname,'');put(f.grade,String(grade));put(f.branch,'A');put(f.booklet,book);put(f.gender,'E');if(marker)put(f.session,marker);
@@ -67,16 +67,16 @@ test('v182 present all-blank lessons, missing sessions and unparsed fields are d
 });
 test('v182 valid TC, number normalization, minor OCR typo and institutional TC/number bridge',()=>{
  const identity=tc();assert.equal(validNationalIdentity(identity),true);
- const byTc=parse(line(verbal,{no:'',identity}),verbal),byNo=parse(line(numeric,{no:'00101',name:'ANONIM OGRENCI'}),numeric);
- const records=[{id:'trusted',studentNo:'101',studentName:'Anonim Öğrenci',identityHash:identityHash(identity)}];resolveInstitutionStudents(byTc,records,'school-a','2026-2027');resolveInstitutionStudents(byNo,records,'school-a','2026-2027');assert.equal(mergeStudentData(byTc,byNo).students.length,1);
- const typo=parse(line(numeric,{no:'101',name:'ANONIM OGRENCX'}),numeric);assert.equal(mergeStudentData(parse(line(verbal),verbal),typo).students.length,1);
+ const byTc=parse(line(verbal,{no:'',identity}),verbal),byNo=parse(line(numeric,{no:'00101',name:'QA KISI'}),numeric);
+ const records=[{id:'trusted',studentNo:'101',studentName:'Anonim Öğrenci',identityHash:identityHash(identity)}];resolveInstitutionStudents(byTc,records,'school-a','2026-2027');resolveInstitutionStudents(byNo,records,'school-a','2026-2027');assert.equal(mergeStudentData(byTc,byNo).students.length,2);
+ const typo=parse(line(numeric,{no:'101',name:'ANONIM OGRENCX'}),numeric);assert.equal(mergeStudentData(parse(line(verbal),verbal),typo).students.length,2);
  const hidden=JSON.stringify(safeSnapshot({data:mergeStudentData(byTc,byNo)}));assert.ok(!hidden.includes(identity));assert.ok(!hidden.includes('rosterKey'));assert.ok(!hidden.includes('identityHash'));
 });
 test('v182 conflicting valid TC/number, duplicate numbers and cross-institution records require review',()=>{
- const first=parse(line(verbal,{identity:tc(1)}),verbal),other=parse(line(numeric,{identity:tc(2)}),numeric);assert.equal(mergeStudentData(first,other).students.length,2);
- resolveInstitutionStudents(other,[{id:'one',studentNo:'101',studentName:'Anonim',identityHash:identityHash(tc(1))},{id:'two',studentNo:'102',studentName:'Anonim',identityHash:identityHash(tc(2))}],'school-a','2026-2027');assert.equal(other.students[0].matchingIssue,true);
+ const first=parse(line(verbal,{identity:tc(1)}),verbal),other=parse(line(numeric,{identity:tc(2)}),numeric);assert.equal(mergeStudentData(first,other).students.length,1);
+ resolveInstitutionStudents(other,[{id:'one',studentNo:'00101',studentName:'Farkli',identityHash:identityHash(tc(1))},{id:'two',studentNo:'102',studentName:'Anonim',identityHash:identityHash(tc(2))}],'school-a','2026-2027');assert.equal(other.students[0].matchingIssue,true);
  const foreign=structuredClone(first.students[0]);foreign.institutionId='school-b';assert.equal(compatibleStudent(first.students[0],foreign),false);
- const duplicate=structuredClone(first.students[0]);duplicate.id='different';const prior={...first,students:[first.students[0],duplicate]};assert.equal(mergeStudentData(prior,parse(line(numeric,{identity:tc(1)}),numeric)).students.length,3);
+ const duplicate=structuredClone(first.students[0]);duplicate.id='different';duplicate.studentNo='00101';delete duplicate.sourceRecordKeys;const prior={...first,students:[first.students[0],duplicate]};assert.equal(mergeStudentData(prior,parse(line(numeric,{identity:tc(1)}),numeric)).students.length,3);
 });
 test('v182 answer conflicts preserve existing data until controlled update; canonical booklet equivalence is safe',()=>{
  const a=parse(line(single),single),changed=line(single).split('');changed[51]='D';const b=parse(changed.join(''),single),kept=mergeStudentData(a,b);assert.deepEqual(kept.students[0].answers,a.students[0].answers);assert.ok(kept.warnings.some(w=>w.includes('çelişkili cevaplar')));assert.deepEqual(mergeStudentData(a,b,()=>true).students[0].answers,b.students[0].answers);
@@ -125,7 +125,7 @@ test('v182 manual matching reuses the reviewed result revision and rejects TC/an
  const {applyResultEdits}=await import('../apps/api/src/result-edit-core');
  const a=parse(line(verbal),verbal),b=parse(line(numeric,{no:'00202',name:'FARKLI OKUMA'}),numeric),data={...a,students:[a.students[0],b.students[0]]};
  const result=applyResultEdits(data,[{studentId:'00202',field:'mergeInto',value:'00101'}]);assert.equal(result.data.students.length,1);assert.equal(opticalSummary(result.data,3)[0].score,500);assert.ok(result.data.students[0].mergedFromIds!.includes('00202'));assert.equal(data.students.length,2);
- const conflicting=structuredClone(data);conflicting.students[0].identityHash=identityHash(tc(1));conflicting.students[1].identityHash=identityHash(tc(2));assert.throws(()=>applyResultEdits(conflicting,[{studentId:'00202',field:'mergeInto',value:'00101'}]),/TC kimlikleri/);
+ const conflicting=structuredClone(data);conflicting.students[0].identityHash=identityHash(tc(1));conflicting.students[1].identityHash=identityHash(tc(2));assert.equal(applyResultEdits(conflicting,[{studentId:'00202',field:'mergeInto',value:'00101'}]).data.students.length,1);
 });
 
 test('v182 preview/save persists one selected FMT and a protected snapshot in an isolated transaction',async()=>{
@@ -135,7 +135,7 @@ test('v182 preview/save persists one selected FMT and a protected snapshot in an
  stub(prisma.school,'findFirst',async()=>school);stub(prisma.opticalKey,'findFirst',async()=>key);stub(prisma.opticalTemplate,'findFirst',async()=>null);stub(prisma.opticalTemplate,'upsert',async({create}:any)=>create);stub(prisma.opticalResult,'findFirst',async()=>null);stub(prisma.opticalResult,'create',async({data}:any)=>{writes++;stored=data;return{id:'result',revision:1,seriesId:'series',createdAt:new Date(),...data}});stub(prisma,'$transaction',async(fn:any)=>fn(prisma));
  const request={user:{id:'user',role:'DEALER',dealerId:'dealer'},body:{schoolId:'school-a',templateId:'system-fmt-ozdebir-ortaokul-sozel',keyId:'key',confirmWarnings:'true'} as any,files:{files:[{originalname:'verbal.txt',buffer:Buffer.from(line(verbal,{identity:tc()}))},{originalname:'numeric.txt',buffer:Buffer.from(line(numeric,{identity:tc()}))}]}};
  async function invoke(endpoint:string){let status=200,value:any;const handle=(opticalRouter as any).stack.find((l:any)=>l.route?.path==='/'+endpoint).route.stack.at(-1).handle;await handle(request,{locals:{},status(n:number){status=n;return this},json(v:any){value=v}},(e:any)=>{throw e});return{status,value};}
- try{const preview=await invoke('preview');assert.equal(preview.status,200);assert.equal(writes,0);request.body.previewToken=preview.value.previewToken;const saved=await invoke('evaluate');assert.equal(saved.status,201);assert.equal(writes,1);assert.equal(saved.value.data.students.length,1);assert.equal(stored.templateId,'system-fmt-ozdebir-ortaokul-sozel');assert.equal(stored.snapshot.data.students.length,1);assert.ok(stored.snapshot.data.students[0].identityHash);assert.ok(!JSON.stringify(stored.snapshot).includes(tc()));assert.equal(saved.value.summary[0].score,500);
+ try{const preview=await invoke('preview');assert.equal(preview.status,200);assert.equal(writes,0);request.body.previewToken=preview.value.previewToken;const saved=await invoke('evaluate');assert.equal(saved.status,201);assert.equal(writes,1);assert.equal(saved.value.data.students.length,1);assert.equal(stored.templateId,'system-fmt-ozdebir-ortaokul-sozel');assert.equal(stored.snapshot.data.students.length,1);assert.equal(stored.snapshot.data.students[0].identityHash,undefined);assert.ok(!JSON.stringify(stored.snapshot).includes(tc()));assert.equal(saved.value.summary[0].score,500);
  const mixed=line(verbal,{identity:tc()})+'\nbozuk\n'+line(numeric,{identity:tc()});
  request.files.files=[{originalname:'mixed.txt',buffer:Buffer.from(mixed)}];
  const review=await invoke('preview');assert.equal(review.status,200);assert.equal(writes,1);assert.equal(review.value.uploadReview.acceptedRecords,2);assert.equal(review.value.uploadReview.rejectedRecords,1);assert.deepEqual(review.value.data.students[0].sourceLines,[1,3]);assert.equal(review.value.uploadReview.files[0].rejected[0].line,2);
@@ -157,8 +157,8 @@ test('v182 unverified publisher formats can be previewed, authored and evaluated
 test('v182 invalid identity strings cannot establish a TC match or erase a conflict',()=>{
  const invalid=(seed:number)=>{const value=tc(seed);return value.slice(0,-1)+String((Number(value.at(-1))+1)%10)};
  const a=parse(line(verbal,{identity:invalid(1)}),verbal),b=parse(line(numeric,{identity:invalid(2)}),numeric);
- assert.equal(a.students[0].identityHash,undefined);assert.ok(a.students[0].unverifiedIdentityHash);assert.equal(mergeStudentData(a,b).students.length,2);
- const together=parse(line(verbal,{identity:invalid(1)})+'\n'+line(numeric,{identity:invalid(2)}),verbal);assert.equal(together.students.length,2);assert.ok(!JSON.stringify(safeSnapshot({data:a})).includes('unverifiedIdentityHash'));
+ assert.equal(a.students[0].identityHash,undefined);assert.equal(a.students[0].unverifiedIdentityHash,undefined);assert.equal(mergeStudentData(a,b).students.length,1);
+ const together=parse(line(verbal,{identity:invalid(1)})+'\n'+line(numeric,{identity:invalid(2)}),verbal);assert.equal(together.students.length,1);assert.ok(!JSON.stringify(safeSnapshot({data:a})).includes('unverifiedIdentityHash'));
 });
 
 test('v182 existing unscored snapshots accept a general-profile session without changing a custom profile',()=>{

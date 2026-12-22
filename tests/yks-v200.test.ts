@@ -43,7 +43,7 @@ test('YKS v200: yalnız ad veya boş numara öğrenci birleştirmez; kurum aday�
 test('YKS v200: geçersiz numara/sınıf açık düzeltmeyle giderilir; kaynak ve diğer fiziksel hatalar korunur',()=>{
  const chars=data.rows[0].split('');chars.splice(11,5,...'ABCDE');chars.splice(48,2,...'XX');chars[55]='A';const raw=chars.join(''),decoded=decodeYks(Buffer.from(raw));
  assert(decoded.rows[0].issues.some(s=>s.startsWith('Öğrenci numarası')));assert(decoded.rows[0].issues.some(s=>s.startsWith('Sınıf alanı')));
- const result=evaluateYks(decoded,referenceTytKey(),{...rules(),overrides:[{line:1,studentNo:'00123',grade:'12'}]});assert.equal(result.counts.pending,0);assert.equal(result.students[0].studentNo,'00123');assert.equal(result.students[0].grade,'12');assert.equal(decoded.rows[0].raw,raw);
+ const result=evaluateYks(decoded,referenceTytKey(),{...rules(),overrides:[{line:1,studentNo:'00123',grade:'12'}]});assert.equal(result.counts.pending,0);assert.equal(result.students[0].studentNo,'00123');assert.equal(result.students[0].grade,'12');assert.equal(decoded.rows[0].raw,raw.slice(0,36)+' '.repeat(11)+raw.slice(47));
  assert(!yksRulesSchema.safeParse({...rules(),overrides:[{line:1,studentNo:'INVALID'}]}).success);assert(!yksRulesSchema.safeParse({...rules(),overrides:[{line:1,grade:'INVALID'}]}).success);
  assert.equal(isYks129Layout({lineLength:222,lessons:[null,null,null,null]}),false);
 });

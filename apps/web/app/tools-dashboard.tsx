@@ -46,7 +46,7 @@ export default function ToolsDashboard({showHeader=true,initialTool}:{showHeader
   async function saveProfile(event:FormEvent<HTMLFormElement>){
     event.preventDefault();if(!token)return;setBusy(true);setError("");setNotice("");
     try{
-      const response=await fetch(`${API_URL}/api/account`,{method:"PATCH",headers:{Authorization:`Bearer ${token}`,"Content-Type":"application/json"},body:JSON.stringify(profile)});
+      const response=await fetch(`${API_URL}/api/account`,{method:"PATCH",headers:{Authorization:`Bearer ${token}`,"Content-Type":"application/json"},body:JSON.stringify({...profile,phone:undefined})});
       const result=await response.json() as Account&{error?:string};if(!response.ok)throw new Error(result.error??"Profil güncellenemedi.");
       setAccount(result);setProfile({firstName:result.firstName,lastName:result.lastName,email:result.email,phone:result.phone??"",avatar:result.avatar??null});setNotice("Profil bilgileri güncellendi.");
       sessionStorage.setItem("kurumsal-auth-user",JSON.stringify(result));
@@ -83,7 +83,7 @@ export default function ToolsDashboard({showHeader=true,initialTool}:{showHeader
     {accountOpen&&account&&account.role==="MEMBER"&&<section className="tools-account-panel" aria-label="Hesap ayarları">
       <button type="button" className="button button-quiet tools-account-close" onClick={()=>setAccountOpen(false)}>Kapat</button>
       <h2>Hesabım</h2><p>{account.email} · E-posta doğrulandı</p>
-      <form onSubmit={saveProfile}><h3>Profil bilgileri</h3><div className="tools-profile-grid"><label>Ad<input autoComplete="given-name" required minLength={2} maxLength={80} value={profile.firstName} onChange={event=>setProfile(value=>({...value,firstName:event.target.value}))}/></label><label>Soyad<input autoComplete="family-name" required minLength={2} maxLength={80} value={profile.lastName} onChange={event=>setProfile(value=>({...value,lastName:event.target.value}))}/></label><label>Telefon (isteğe bağlı)<input autoComplete="tel" maxLength={30} value={profile.phone} onChange={event=>setProfile(value=>({...value,phone:event.target.value}))}/></label></div><button className="button button-quiet" disabled={busy}>Profili kaydet</button></form>
+      <form onSubmit={saveProfile}><h3>Profil bilgileri</h3><div className="tools-profile-grid"><label>Ad<input autoComplete="given-name" required minLength={2} maxLength={80} value={profile.firstName} onChange={event=>setProfile(value=>({...value,firstName:event.target.value}))}/></label><label>Soyad<input autoComplete="family-name" required minLength={2} maxLength={80} value={profile.lastName} onChange={event=>setProfile(value=>({...value,lastName:event.target.value}))}/></label></div><button className="button button-quiet" disabled={busy}>Profili kaydet</button></form>
       <form onSubmit={changePassword}><h3>Şifre değiştir</h3><label>Mevcut şifre<PasswordField name="currentPassword" autoComplete="current-password" required value={currentPassword} onChange={event=>setCurrentPassword(event.target.value)}/></label><label>Yeni şifre<PasswordField name="newPassword" autoComplete="new-password" newPassword required value={newPassword} onChange={event=>setNewPassword(event.target.value)}/></label><HumanVerification key={humanAttempt} action="password" onToken={setHumanToken}/><button className="button button-navy" disabled={busy||newPassword.length<6}>{busy?"Kaydediliyor…":"Şifreyi güncelle"}</button></form>
       <EmailPreferences token={token}/>
     </section>}

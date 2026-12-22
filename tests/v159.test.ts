@@ -6,14 +6,13 @@ import {studentNotices,permittedFirstName} from '../apps/api/lib/student-notices
 import {env} from '../apps/api/src/config';
 const student={id:'r1',studentNo:'00123',name:'Deniz Öğrenci'};
 const rows=[{student,academicYear:'2026-2027',createdAt:new Date('2026-12-01')}];
-test('v159 numara oturumu tek sunucu eşleşmesine bağlıdır ve yeni hesap veya kod gerektirmez',()=>{
- const token=issueNumberAccess(rows,'school','123','2026-2027'),claims=jwt.verify(token,env.JWT_SECRET) as jwt.JwtPayload;
- assert.equal(claims.purpose,'STUDENT_NUMBER');assert.equal(claims.studentNo,'123');assert.equal(claims.schoolId,'school');assert.equal(claims.exp!-claims.iat!,1200);assert.deepEqual(claims.years,['2026-2027']);assert(!JSON.stringify(claims).includes('Deniz'));assert.equal(claims.code,undefined);
+test('v210 öğrenci numarasıyla oturum üretimi kapalıdır',()=>{
+ assert.throws(()=>issueNumberAccess(rows,'school','123','2026-2027'),/tek başına/);
 });
 test('v159 numara eşleşmesi farklı ad veya kimlik kanıtında kapalı kalır',()=>{
  assert.throws(()=>numberIdentity([...rows,{student:{...student,name:'Diğer Öğrenci'}}]),/tek bir kişi/);
- assert.throws(()=>numberIdentity([{student:{...student,identityHash:'one'}},{student:{...student,identityHash:'two'}}]),/tek bir kişi/);
- assert.deepEqual(numberIdentity(rows),numberIdentity([{student:{...student,studentNo:'123'}}]));
+ assert.deepEqual(numberIdentity([{student:{...student,identityHash:'one'}},{student:{...student,identityHash:'two'}}]),numberIdentity(rows));
+ assert.notDeepEqual(numberIdentity(rows),numberIdentity([{student:{...student,studentNo:'123'}}]));
 });
 test('v159 karne seçicisi sınav, yıl ve öğrenciye bağlıdır',()=>{
  const identity=numberIdentity(rows).identityKey,a=numberReportId('exam','2026-2027',identity);

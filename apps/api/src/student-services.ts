@@ -1,6 +1,6 @@
 import {readResultSnapshot} from "./result-snapshot-validation";
 import {prisma} from './db';
-import {studentExam,studentInsights} from './student-insights';
+import {studentExam,studentInsights,type StudentExam} from './student-insights';
 import {resultStudent} from './reader-core';
 import {isDeleted,mergeStudentData,snapshotFingerprint} from './result-data';
 import {opticalSummary} from './optical-core';
@@ -11,19 +11,19 @@ import {z} from 'zod';
 import type {Snapshot} from './optical-review';
 
 export const assistantInput=z.object({message:z.string().trim().min(1,"Sorunuzu yazın.").max(500,"Sorunuz en fazla 500 karakter olabilir."),context:z.object({intent:z.enum(['improved','latest','score','highest','lowest','net','wrong','blank','correct','compare','bestLesson','decline','outcomes','analysis','results','report','announcements','help','greeting','assignment','status','files','study','thanks','farewell','wellbeing','totals','videos','weather','ranking','mostWrong','repeatOutcomes','follow']).optional(),examId:z.string().max(100).optional(),lesson:z.string().max(80).optional(),outcome:z.string().max(200).optional()}).strict().optional()}).strict();
-export async function accountInsights(userId:string){
+export async function accountInsights(userId:string,limit:3|5|10=5,onlyComparable=false){
  // Select lightweight grants first. Snapshot JSON is loaded only for candidate exam groups.
  const access=await prisma.studentResultAccess.findMany({where:{userId,result:{studentPublished:true,nextRevision:null,school:{active:true}}},select:{id:true,studentNo:true,result:{select:{id:true,keyId:true,academicYear:true,createdAt:true}}},orderBy:[{result:{createdAt:'desc'}},{id:'asc'}],take:100});
- const seen=new Set<string>(),exams=[];
+ const seen=new Set<string>(),exams:StudentExam[]=[];
  for(const candidate of access){const cohort=candidate.result.keyId+'\0'+candidate.result.academicYear;if(seen.has(cohort))continue;seen.add(cohort);
  const grants=access.filter(a=>a.result.keyId===candidate.result.keyId&&a.result.academicYear===candidate.result.academicYear),rows=await prisma.opticalResult.findMany({where:{id:{in:grants.map(a=>a.result.id)},studentPublished:true,nextRevision:null,school:{active:true}},select:{id:true,snapshot:true,createdAt:true},orderBy:{createdAt:'asc'}});
  let combined:Snapshot|undefined;
  for(const row of rows){if(isDeleted(row.snapshot))continue;const grant=grants.find(g=>g.result.id===row.id)!,snapshot=readResultSnapshot(row.snapshot) as Snapshot,own=resultStudent(snapshot,grant.studentNo) as Snapshot['data']['students'][number],data={...snapshot.data,students:[own]};
  if(combined){if(snapshotFingerprint(combined)!==snapshotFingerprint(snapshot))throw new SecurityError(409,'Sınav yüklemeleri farklı anahtar sürümlerinde; kurumunuzdan kontrol isteyin.');const merged=mergeStudentData(combined.data,data);combined={...snapshot,data:merged,summary:opticalSummary(merged,snapshot.penalty)};}else combined={...snapshot,data,summary:opticalSummary(data,snapshot.penalty)};}
  if(!combined)continue;if(combined.data.students.length!==1)throw new SecurityError(409,'Öğrenci bağlantıları tutarlı değil; kurumunuzdan kontrol isteyin.');
- exams.push(studentExam(combined,combined.data.students[0].id,candidate.id,candidate.result.createdAt));if(exams.length===5)break;
+ exams.push(studentExam(combined,combined.data.students[0].id,candidate.id,candidate.result.createdAt));if(exams.filter(e=>!onlyComparable||e.scale===exams[0].scale).length===limit)break;
  }
- return studentInsights(exams);
+ return studentInsights(exams,limit,onlyComparable);
 }
 /** Mirrors Announcement Center's date/source rules; role targets never become public to students. */
 export async function studentAnnouncements(schoolId:string|null|undefined,userId?:string){

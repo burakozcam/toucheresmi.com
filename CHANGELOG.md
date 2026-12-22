@@ -1,5 +1,15 @@
 # KurumsalSınav — Değişiklik kaydı
 
+## v2.1.0 — 22 Aralık 2026 (onaylı teknik kabul; yayın hazırlığı)
+
+- Genel lise: açık FMT ve net kuralıyla değişken sınıf/test/soru/kitapçık değerlendirmesi, PDF ve Excel.
+- YKS öğrencisi: mevcut hesap/kod, açık süreli grant, 3/5/10 gelişim, ders grafikleri, kazanımlar ve yetkili geçmiş karneleri. Çoklu kaynak kurum PDF/Excel raporlarında ayrı kurum/sınıf/kaynak kapsamları.
+- Kesin öğrenci eşleştirme, TC/telefon minimizasyonu, gizlilik yazışmaları/kurum audit/paylaşım yönetimi. Gerçek veri imhası ve onaysız hukuk metni yayını yok.
+- Google OIDC/PKCE ve güvenli açık hesap bağlama mevcut MFA ile hazır; gerçek sağlayıcı yapılandırması/kabulü tamamlanana kadar kapalı.
+- Kontrollü ilk açılış depolama/oturum hataları, sınırlı public GET kurtarma ve iki build statik koruması. Canlı aralıklı hata nedeni ayrıca doğrulanmalı. Önceki SEO ve animasyonlar korunur.
+- Üç eklemeli migration; eski54 aynı. Yeni npm/runtime bağımlılığı yok. Yerel723/723 kabul korunur; sürüm/yayın için yalnız etkilenen kontroller tekrarlanır.
+- [Yayın hazırlığı ve kontroller](docs/v210-publish-preparation.md) · [cPanel sıralı komutları/rollback](docs/v210-cpanel-release.md).
+
 ## v2.0.2 — PDF araçları güvenlik düzeltmesi (yerel aday)
 
 - Çıkış sonrası bildirim sağ üstte fixed, tema uyumlu yeşil onay toast'ına dönüştürüldü; 3,66 saniyede kaybolur ve navbar/sayfa yerleşimini değiştirmez. Oturum ve animasyon kodları korunur.
