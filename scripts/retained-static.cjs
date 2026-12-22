@@ -1,7 +1,7 @@
 'use strict';
 const fs=require('node:fs'),path=require('node:path'),crypto=require('node:crypto');
 const hash=file=>crypto.createHash('sha256').update(fs.readFileSync(file)).digest('hex');
-const valid=p=>typeof p==='string'&&p.length<=400&&p.startsWith('static/')&&p.split('/').every(s=>s&&s!=='.'&&s!=='..'&&/^[a-zA-Z0-9_.-]+$/.test(s));
+const valid=p=>typeof p==='string'&&p.length<=400&&p.startsWith('static/')&&p.split('/').every(s=>s&&s!=='.'&&s!=='..'&&(/^[a-zA-Z0-9_.-]+$/.test(s)||/^\[[a-zA-Z0-9_-]+\]$/.test(s)));
 /** Own only assets recorded by this mechanism. Unknown existing files are never removed. */
 function retainedStaticPlan(webRoot,stageWeb,plan,validate){
  const prefix=path.join(webRoot,'.next')+path.sep,current=plan.filter(p=>p.from&&!p.remove&&p.to.startsWith(path.join(webRoot,'.next/static')+path.sep)).map(p=>({name:p.to.slice(prefix.length).split(path.sep).join('/'),sha:hash(p.from)}));
