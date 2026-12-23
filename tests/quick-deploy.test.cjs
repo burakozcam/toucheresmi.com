@@ -17,7 +17,15 @@ function snapshot(root) {
   }
   walk(root); return result;
 }
-function fixture(t) {
+function heapEnvironment(t, overrides = {}) {
+  for (const key of ['KS_BUILD_API_HEAP_MB', 'KS_BUILD_WEB_HEAP_MB', 'NODE_OPTIONS']) {
+    const previous = process.env[key];
+    t.after(() => { if (previous === undefined) delete process.env[key]; else process.env[key] = previous; });
+    delete process.env[key];
+  }
+  Object.assign(process.env, overrides);
+}
+function fixture(t, heaps = { api: 768, web: 768 }) {
   const home = fs.mkdtempSync(path.join(os.tmpdir(), 'ks-quick-test-'));
   t.after(() => fs.rmSync(home, { recursive: true, force: true }));
   const c = { source: path.join(home, 'github-deploy') };
@@ -69,7 +77,7 @@ function fixture(t) {
   function execute(label, node, args, cwd, env) {
     calls.push({ label, node, args, cwd, env });
     A.equal(node, process.execPath); A.equal(env.KS_LOW_RESOURCE_BUILD, '1');
-    A.equal(env.NODE_OPTIONS, '--max-old-space-size=768'); A.equal(env.UV_THREADPOOL_SIZE, '1');
+    A.equal(env.NODE_OPTIONS, `--max-old-space-size=${heaps[path.basename(cwd)]}`); A.equal(env.UV_THREADPOOL_SIZE, '1');
     A.equal(env.DATABASE_URL,label==='Migration ve Prisma Client salt okunur kontrolü'?'must-not-reach-build':undefined); A.equal(env.JWT_SECRET, undefined);
     A(!args.some(a => /^(?:install|generate|migrate|db:generate)$/.test(a)));
     if (label === 'API TypeScript derlemesi') put(path.join(cwd, 'dist/src/server.js'), 'new-api');
@@ -105,6 +113,81 @@ test('server constants keep the supplied source, live roots and absolute node pa
     A.equal(d.SERVER[name].node, `/home/kurums22/nodevenv/${name}/22/bin/node`);
   }
 });
+
+for (const [label, overrides, heaps] of [
+  ['defaults', {}, { api: 768, web: 768 }],
+  ['API override only', { KS_BUILD_API_HEAP_MB: '1536' }, { api: 1536, web: 768 }],
+  ['Web override only', { KS_BUILD_WEB_HEAP_MB: '1024' }, { api: 768, web: 1024 }],
+  ['independent overrides', { KS_BUILD_API_HEAP_MB: '1536', KS_BUILD_WEB_HEAP_MB: '1024' }, { api: 1536, web: 1024 }],
+]) {
+  test(`build heap ${label} reaches real Node children and grandchildren without CLI conflicts`, t => {
+    heapEnvironment(t, { NODE_OPTIONS: '--max-old-space-size=256 --trace-warnings', ...overrides });
+    const f = fixture(t, heaps), before = f.before();
+    const stage = fs.mkdtempSync(path.join(f.home, 'stage-'));
+    const env = d.stageSource(f.c, stage, { web: d.liveSettings(f.c.web), api: d.liveSettings(f.c.api) });
+    const probe = `({options:process.env.NODE_OPTIONS,args:process.execArgv,heap:require('node:v8').getHeapStatistics().heap_size_limit})`;
+    const script = `const {spawnSync}=require('node:child_process');
+      const child=spawnSync(process.execPath,['-p',${JSON.stringify('JSON.stringify(' + probe + ')')}],{encoding:'utf8'});
+      if(child.error||child.status!==0)throw Error('Synthetic child failed: '+(child.error?.message||child.stderr));
+      require('node:fs').writeFileSync(require('node:path').basename(__filename)+'.heap.json',JSON.stringify({self:${probe},child:JSON.parse(child.stdout)}));`;
+    for (const app of ['api', 'web']) {
+      const root = path.join(stage, 'apps', app);
+      put(path.join(root, 'node_modules', app === 'api' ? 'typescript/bin/tsc' : 'next/dist/bin/next'), script);
+      put(path.join(root, 'scripts', app === 'api' ? 'copy-assets.cjs' : 'prepare-ocr.cjs'), script);
+    }
+    const calls = [];
+    d.build(f.c, stage, env, (label, node, args, cwd, childEnv) => {
+      calls.push(label);
+      A.equal(childEnv.UV_THREADPOOL_SIZE, '1'); A.equal(childEnv.RAYON_NUM_THREADS, '1');
+      A.equal(childEnv.KS_LOW_RESOURCE_BUILD, '1');
+      A.equal(childEnv.DATABASE_URL, undefined); A.equal(childEnv.JWT_SECRET, undefined);
+      A(!args.some(arg => /max[-_]old[-_]space[-_]size/.test(arg)));
+      d.run(label, node, args, cwd, childEnv);
+    }, 'a'.repeat(32), 'a'.repeat(40));
+    A.deepEqual(calls, ['API TypeScript derlemesi', 'API statik dosyaları', 'Web OCR/PDF dosyaları', 'Web Next.js derlemesi']);
+    for (const app of ['api', 'web']) {
+      for (const file of app === 'api' ? ['tsc', 'copy-assets.cjs'] : ['next', 'prepare-ocr.cjs']) {
+        const result = JSON.parse(read(path.join(stage, 'apps', app, file + '.heap.json')));
+        for (const actual of [result.self, result.child]) {
+          A.equal(actual.options, `--max-old-space-size=${heaps[app]}`);
+          A(!actual.args.some(arg => /^--max[-_]old[-_]space[-_]size/.test(arg)));
+          A(actual.heap >= heaps[app] * 1024 * 1024 && actual.heap <= (heaps[app] + 64) * 1024 * 1024);
+        }
+      }
+    }
+    A.deepEqual(f.before(), before);
+    A.equal(env.NODE_OPTIONS, `--max-old-space-size=${heaps.api}`);
+    A.equal(process.env.NODE_OPTIONS, '--max-old-space-size=256 --trace-warnings');
+  });
+}
+
+for (const key of ['KS_BUILD_API_HEAP_MB', 'KS_BUILD_WEB_HEAP_MB']) {
+  test(`${key} rejects invalid heap settings before compilation or live writes`, t => {
+    heapEnvironment(t);
+    const f = fixture(t), before = f.before();
+    for (const value of ['', '0', '-1', '127', '8193', '1.5', '1e3', 'Infinity', 'NaN', ' 1536', '1536 ', '1536 --require=untrusted.cjs']) {
+      process.env[key] = value;
+      A.throws(() => d.deploy(f.c, (...args) => {
+        A.equal(args[0], 'Migration ve Prisma Client salt okunur kontrolü');
+        f.execute(...args);
+      }), new RegExp(key + ':.*128–8192 MB'));
+      A.deepEqual(f.before(), before);
+      A(!fs.existsSync(path.join(f.c.source, '.quick-deploy.lock')));
+    }
+  });
+}
+
+test('custom build heaps preserve publication and paired rollback', t => {
+  heapEnvironment(t, { KS_BUILD_API_HEAP_MB: '1536', KS_BUILD_WEB_HEAP_MB: '1024' });
+  const f = fixture(t, { api: 1536, web: 1024 });
+  const { backup } = d.deploy(f.c, f.execute);
+  A.equal(read(path.join(f.c.api.root, 'dist/src/server.js')), 'new-api');
+  A.equal(read(path.join(f.c.web.root, '.next/BUILD_ID')), 'new-web');
+  d.rollback(f.c, backup);
+  A.equal(read(path.join(f.c.api.root, 'dist/src/server.js')), 'old-api');
+  A.equal(read(path.join(f.c.web.root, '.next/BUILD_ID')), 'old-web');
+});
+
 test('cache lock recovery preflight requires working Python fcntl and proc identity', () => {
   d.cacheLockRecoveryReady();
   for (const result of [{status:1}, {status:null,error:new Error('ENOENT')}]) {

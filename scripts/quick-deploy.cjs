@@ -32,9 +32,17 @@ function need(ok, message) { if (!ok) throw Error(message); }
 
 function run(label, node, args, cwd, env) {
   console.log(`\n${label}`);
-  const result = spawnSync(node, ['--max-old-space-size=768', ...args], { cwd, env, stdio: 'inherit' });
+  const result = spawnSync(node, args, { cwd, env, stdio: 'inherit' });
   if(result.error||result.status!==0)console.error(buildResources.diagnosis());
   need(!result.error && result.status === 0, `${label} başarısız (${result.error?.message || result.signal || result.status}). Yukarıdaki derleme çıktısını inceleyin.`);
+}
+
+function buildHeapOptions(app) {
+  const key = `KS_BUILD_${app.toUpperCase()}_HEAP_MB`;
+  const value = process.env[key] ?? '768';
+  need(/^\d+$/.test(value) && Number(value) >= 128 && Number(value) <= 8192,
+    `${key}: derleme heap sınırı 128–8192 MB arasında bir tamsayı olmalı.`);
+  return `--max-old-space-size=${Number(value)}`;
 }
 
 function liveSettings(app) {
@@ -130,7 +138,7 @@ function stageSource(c, stage, settings) {
     PATH: `${path.dirname(c.web.node)}${path.delimiter}${process.env.PATH || ''}`,
     HOME: process.env.HOME || os.homedir(), TMPDIR: process.env.TMPDIR || os.tmpdir(),
     LANG: process.env.LANG || 'C.UTF-8', ...publicEnv,
-    NODE_ENV: 'production', NODE_OPTIONS: '--max-old-space-size=768',
+    NODE_ENV: 'production', NODE_OPTIONS: buildHeapOptions('api'),
     KS_LOW_RESOURCE_BUILD: '1', UV_THREADPOOL_SIZE: '1', RAYON_NUM_THREADS: '1',
     NEXT_TELEMETRY_DISABLED: '1', CI: '1', npm_config_offline: 'true', npm_config_ignore_scripts: 'true',
     NEXT_DISABLE_SWC_WASM: '1',
@@ -180,15 +188,18 @@ function sourceCommitHash(source) {
 
 function build(c, stage, env, execute, commitPrefix, commitHash = sourceCommitHash(c.source)) {
   const web = path.join(stage, 'apps/web'), api = path.join(stage, 'apps/api');
+  // Replace inherited Node options; one heap setting reaches each app and its workers.
+  const apiEnv = { ...env, NODE_OPTIONS: buildHeapOptions('api') };
+  const webEnv = { ...env, NODE_OPTIONS: buildHeapOptions('web') };
   const resolve = (app, file) => createRequire(path.join(app, 'package.json')).resolve(file);
-  execute('API TypeScript derlemesi', c.api.node, [resolve(api, 'typescript/bin/tsc'), '-p', 'tsconfig.json'], api, env);
-  execute('API statik dosyaları', c.api.node, ['scripts/copy-assets.cjs'], api, env);
+  execute('API TypeScript derlemesi', c.api.node, [resolve(api, 'typescript/bin/tsc'), '-p', 'tsconfig.json'], api, apiEnv);
+  execute('API statik dosyaları', c.api.node, ['scripts/copy-assets.cjs'], api, apiEnv);
   fs.mkdirSync(path.join(api,'dist/src'),{recursive:true});
   fs.writeFileSync(path.join(api, 'dist/src/build-info.json'), JSON.stringify({ commit: commitHash || '' }) + '\n', { mode: 0o644 });
-  execute('Web OCR/PDF dosyaları', c.web.node, ['scripts/prepare-ocr.cjs'], web, env);
+  execute('Web OCR/PDF dosyaları', c.web.node, ['scripts/prepare-ocr.cjs'], web, webEnv);
   // Direct Next invocation, without npm install/prebuild/generate hooks.
   execute('Web Next.js derlemesi', c.web.node, [resolve(web, 'next/dist/bin/next'), 'build'], web, {
-    ...env, NEXT_PUBLIC_BUILD_COMMIT: commitPrefix || '',
+    ...webEnv, NEXT_PUBLIC_BUILD_COMMIT: commitPrefix || '',
   });
 }
 

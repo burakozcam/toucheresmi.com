@@ -1,3 +1,11 @@
+## 24 Aralık 2026 — v2.1.1 Quick Publish heap düzeltmesi
+
+Kullanıcı `8aea7be` tabanında dar deployment düzeltmesini, başarılı testlerden sonra commit ve normal main push işlemini açıkça yetkilendirdi. Asıl kirli çalışma ağacı korunarak `/tmp/ks-v211-build-heap-h6jB0K/repo` kopyasında çalışıldı; GitHub main başlangıcı `8aea7be` doğrulandı. Uygulama özellikleri/bağımlılıklar/schema/migration değişmedi.
+
+`KS_BUILD_API_HEAP_MB` ve `KS_BUILD_WEB_HEAP_MB` bağımsız; varsayılan ikisi768 MB, geçerli128–8192 tamsayı. Heap yalnız temiz build `NODE_OPTIONS` içinde; `run()` artık sabit768 Node argümanı eklemez. API1536/Web768 cPanel komutu ve kapsam `docs/v211-operations.md` üst bölümünde. NPROC/worker sınırları, salt okunur migration/Client kapısı, kilit/yedek/rollback/aktarım kontrolleri korunur.
+
+Node22.23.5 ile73/73 deployment/resource/DBgate/static/release testi,0fail/skip. Dört varsayılan/ayrı ayar senaryosunda gerçek sentetik Node alt süreçleri+çocuklarında V8 heap ve CLI çakışmaması; geçersiz değer retleri ve özel heap ile yayın/rollback doğrulandı. Başarılı günlük `/tmp/ks-v211-build-heap-h6jB0K/deployment-tests-approved.log`; ilk sandbox koşuları EPERM nedeniyle kabul sayılmadı. Migration/Prisma generate/gerçek uygulama build/canlı yayın/DB erişimi/BurakWeb işlemi yok. Canlı62migration ve Client doğrulaması kullanıcı bildirimiyle zaten tamamlanmış; tekrar uygulanmaz. Önceki geniş sürüm kanıtları bu dar değişikliğin yeni genel kabulü sayılmaz.
+
 ## 24 Aralık 2026 — v2.1.1 devam kabulü ve güncel teslim kaydı
 
 Önceki çalışma ağacından devam edildi; HEAD `27f9588`, paket2.1.1. **Commit/push/deploy/canlı DB/BurakWeb yok.** Güncel belgeler `docs/v211-continuation-results.md`, `docs/v211-progress.md` üst tablosu, `docs/v211-acceptance.json` ve `docs/v211-operations.md`. Eski 22 Aralık ilk paket raporu tarihsel kalır; yapılmış bağlantı/kurum/yıl/erişim/rapor işlerini o eski açık listeye bakarak yeniden yazmayın. Bütün35 aşamanın koşulsuz tamamlandığı veya hosting yayınına onay verildiği ilan edilmez.

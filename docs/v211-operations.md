@@ -2,6 +2,34 @@
 
 24 Aralık 2026: yerel teknik kabul güncel [devam raporunda](v211-continuation-results.md) ve [aşama kaydında](v211-progress.md). Bu kayıt canlı yayın onayı değildir. Aşağıdaki komutlar asistan tarafından canlıda çalıştırılmadı. Canlı yayın, commit/push ve canlı DB işlemi ayrıca açık kullanıcı yetkisi gerektirir. BurakWeb dosya/süreç/ayarları kapsam dışıdır.
 
+## 24 Aralık 2026 — yapılandırılabilir derleme heap sınırları
+
+`8aea7be` tabanındaki API TypeScript heap hatası için Quick Publish derleme belleği komut ortamından ayrı ayrı seçilir:
+
+| Değişken | Varsayılan | Kapsam |
+| --- | --- | --- |
+| `KS_BUILD_API_HEAP_MB` | `768` | API TypeScript ve statik dosya alt süreçleri; mevcut salt okunur DB kontrolü |
+| `KS_BUILD_WEB_HEAP_MB` | `768` | Web OCR/PDF hazırlığı, Next.js ve miras alan build worker süreçleri |
+
+Değerler 128–8192 MB arasında tamsayı olmalıdır; boş veya geçersiz değerler derleme/aktarım başlamadan reddedilir. Bu V8 old-space ayarıdır, toplam süreç RSS veya hosting RAM kotası değildir. API/Web ayarları birbirinden bağımsızdır. Dışarıdan gelen `NODE_OPTIONS` mevcut izinli build ortamı yaklaşımıyla değiştirilir; seçilen heap yalnız `NODE_OPTIONS` içinde taşınır. Node komut argümanlarında ikinci bir heap sınırı bulunmaz. Runtime Passenger ayarları değişmez.
+
+cPanel kaynak deposunda güncel commit alındıktan sonra API 1536 MB, Web 768 MB için:
+
+```sh
+cd /home/kurums22/github-deploy
+git pull --ff-only
+KS_BUILD_API_HEAP_MB=1536 KS_BUILD_WEB_HEAP_MB=768 \
+  /home/kurums22/nodevenv/web/22/bin/node scripts/quick-publish.cjs
+```
+
+Bu düzeltme kapsamında komut çalıştırılmadı. Kullanıcı, canlı Aiven üzerindeki 62 migration ve Prisma Client doğrulamasının zaten tamamlandığını bildirdi; migration veya Prisma generate tekrar çalıştırılmadı. Quick Publish'in mevcut salt okunur migration/Client kontrolleri korunur; komut migrate/generate uygulamaz. NPROC rezerv/bütçesi, UV/Rayon=1, Next CPU=1 ve worker kapıları, sıralı API/Web build, yayın kilidi, yedek/rollback, statik aktarım sırası ve başarısız derlemede aktarım yapmama davranışı korunur.
+
+Yerel doğrulama (Node 22.23.5): aşağıdaki paket **73/73**, sıfır hata/atlama. Gerçek sentetik Node alt süreçleri ve onların çocuklarında varsayılan 768/768, yalnız API 1536, yalnız Web 1024 ve API/Web 1536/1024 ayrımı; V8 heap, CLI çakışmaması, geçersiz ayarlarda ret ve özel heap ile yayın/çift rollback doğrulandı. Gerçek uygulama derlemesi veya canlı kapasite testi yapılmadı.
+
+```sh
+node --test tests/quick-deploy.test.cjs tests/quick-deploy-db-check.test.cjs tests/build-resources.test.cjs tests/retained-static.test.cjs tests/verify-release.test.cjs
+```
+
 ## NPROC ön kontrolü
 
 Quick Publish kaynak ön kontrolünde yalnız gerçek hosting kaynak yolu kullanıldığında `/proc` üzerinden aynı UID'nin görünür süreç sayısını, bu süreçlerin `Threads` toplamını ve RSS toplamını okur. Süreç sayısı thread toplamına tekrar eklenmez. `os.freemem` host boş belleğidir; hesap limiti değildir. Görünürlük yoksa değer `null` kalır; CloudLinux LVE sayacı okunmuş gibi davranılmaz. UID sınırı ile LVE sınırı aynı olmayabilir.
