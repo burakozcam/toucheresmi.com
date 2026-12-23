@@ -1,0 +1,7547 @@
+{
+  "sourceOnly": true,
+  "authorizationMustBeCheckedInHandlers": true,
+  "runtimeCompletenessClaim": false,
+  "routeDeclarations": 451,
+  "middlewareDeclarations": 152,
+  "entries": [
+    {
+      "file": "apps/api/src/access-center.ts",
+      "line": 18,
+      "owner": "accessCenterRouter",
+      "method": "USE",
+      "paths": [],
+      "handlers": [
+        "requireAuth",
+        "inline"
+      ]
+    },
+    {
+      "file": "apps/api/src/access-center.ts",
+      "line": 21,
+      "owner": "accessCenterRouter",
+      "method": "GET",
+      "paths": [
+        "/students"
+      ],
+      "handlers": [
+        "wrap"
+      ]
+    },
+    {
+      "file": "apps/api/src/access-center.ts",
+      "line": 24,
+      "owner": "accessCenterRouter",
+      "method": "POST",
+      "paths": [
+        "/operations"
+      ],
+      "handlers": [
+        "RequestLimiter.middleware",
+        "wrap"
+      ]
+    },
+    {
+      "file": "apps/api/src/access-center.ts",
+      "line": 41,
+      "owner": "accessCenterRouter",
+      "method": "GET",
+      "paths": [
+        "/year"
+      ],
+      "handlers": [
+        "wrap"
+      ]
+    },
+    {
+      "file": "apps/api/src/access-center.ts",
+      "line": 42,
+      "owner": "accessCenterRouter",
+      "method": "POST",
+      "paths": [
+        "/year"
+      ],
+      "handlers": [
+        "wrap"
+      ]
+    },
+    {
+      "file": "apps/api/src/action-items.ts",
+      "line": 6,
+      "owner": "actionItemsRouter",
+      "method": "GET",
+      "paths": [
+        "/api/admin/action-items"
+      ],
+      "handlers": [
+        "requireAuth",
+        "requireRole",
+        "inline"
+      ]
+    },
+    {
+      "file": "apps/api/src/admin-content.ts",
+      "line": 30,
+      "owner": "contentRouter",
+      "method": "GET",
+      "paths": [
+        "/api/blog"
+      ],
+      "handlers": [
+        "wrap"
+      ]
+    },
+    {
+      "file": "apps/api/src/admin-content.ts",
+      "line": 37,
+      "owner": "contentRouter",
+      "method": "GET",
+      "paths": [
+        "/api/blog/:id"
+      ],
+      "handlers": [
+        "wrap"
+      ]
+    },
+    {
+      "file": "apps/api/src/admin-content.ts",
+      "line": 42,
+      "owner": "admin",
+      "method": "USE",
+      "paths": [],
+      "handlers": [
+        "requireAuth",
+        "requireRole"
+      ]
+    },
+    {
+      "file": "apps/api/src/admin-content.ts",
+      "line": 45,
+      "owner": "admin",
+      "method": "GET",
+      "paths": [
+        "/blog"
+      ],
+      "handlers": [
+        "wrap"
+      ]
+    },
+    {
+      "file": "apps/api/src/admin-content.ts",
+      "line": 46,
+      "owner": "admin",
+      "method": "GET",
+      "paths": [
+        "/blog/:id"
+      ],
+      "handlers": [
+        "wrap"
+      ]
+    },
+    {
+      "file": "apps/api/src/admin-content.ts",
+      "line": 47,
+      "owner": "admin",
+      "method": "POST",
+      "paths": [
+        "/blog"
+      ],
+      "handlers": [
+        "wrap"
+      ]
+    },
+    {
+      "file": "apps/api/src/admin-content.ts",
+      "line": 48,
+      "owner": "admin",
+      "method": "PATCH",
+      "paths": [
+        "/blog/:id"
+      ],
+      "handlers": [
+        "wrap"
+      ]
+    },
+    {
+      "file": "apps/api/src/admin-content.ts",
+      "line": 49,
+      "owner": "admin",
+      "method": "DELETE",
+      "paths": [
+        "/blog/:id"
+      ],
+      "handlers": [
+        "wrap"
+      ]
+    },
+    {
+      "file": "apps/api/src/admin-content.ts",
+      "line": 51,
+      "owner": "admin",
+      "method": "GET",
+      "paths": [
+        "/files"
+      ],
+      "handlers": [
+        "wrap"
+      ]
+    },
+    {
+      "file": "apps/api/src/admin-content.ts",
+      "line": 59,
+      "owner": "admin",
+      "method": "GET",
+      "paths": [
+        "/folder-tree"
+      ],
+      "handlers": [
+        "wrap"
+      ]
+    },
+    {
+      "file": "apps/api/src/admin-content.ts",
+      "line": 60,
+      "owner": "admin",
+      "method": "GET",
+      "paths": [
+        "/file-export"
+      ],
+      "handlers": [
+        "wrap"
+      ]
+    },
+    {
+      "file": "apps/api/src/admin-content.ts",
+      "line": 68,
+      "owner": "admin",
+      "method": "POST",
+      "paths": [
+        "/folders"
+      ],
+      "handlers": [
+        "wrap"
+      ]
+    },
+    {
+      "file": "apps/api/src/admin-content.ts",
+      "line": 69,
+      "owner": "admin",
+      "method": "PATCH",
+      "paths": [
+        "/folders/:id"
+      ],
+      "handlers": [
+        "wrap"
+      ]
+    },
+    {
+      "file": "apps/api/src/admin-content.ts",
+      "line": 76,
+      "owner": "admin",
+      "method": "DELETE",
+      "paths": [
+        "/folders/:id"
+      ],
+      "handlers": [
+        "wrap"
+      ]
+    },
+    {
+      "file": "apps/api/src/admin-content.ts",
+      "line": 77,
+      "owner": "admin",
+      "method": "POST",
+      "paths": [
+        "/files"
+      ],
+      "handlers": [
+        "upload.single",
+        "wrap"
+      ]
+    },
+    {
+      "file": "apps/api/src/admin-content.ts",
+      "line": 83,
+      "owner": "admin",
+      "method": "PATCH",
+      "paths": [
+        "/files/:id"
+      ],
+      "handlers": [
+        "wrap"
+      ]
+    },
+    {
+      "file": "apps/api/src/admin-content.ts",
+      "line": 84,
+      "owner": "admin",
+      "method": "DELETE",
+      "paths": [
+        "/files/:id"
+      ],
+      "handlers": [
+        "wrap"
+      ]
+    },
+    {
+      "file": "apps/api/src/admin-content.ts",
+      "line": 85,
+      "owner": "admin",
+      "method": "GET",
+      "paths": [
+        "/files/:id/download"
+      ],
+      "handlers": [
+        "wrap"
+      ]
+    },
+    {
+      "file": "apps/api/src/admin-content.ts",
+      "line": 86,
+      "owner": "admin",
+      "method": "GET",
+      "paths": [
+        "/files/:id/shares"
+      ],
+      "handlers": [
+        "wrap"
+      ]
+    },
+    {
+      "file": "apps/api/src/admin-content.ts",
+      "line": 87,
+      "owner": "admin",
+      "method": "POST",
+      "paths": [
+        "/files/:id/shares"
+      ],
+      "handlers": [
+        "wrap"
+      ]
+    },
+    {
+      "file": "apps/api/src/admin-content.ts",
+      "line": 90,
+      "owner": "admin",
+      "method": "DELETE",
+      "paths": [
+        "/file-shares/:id"
+      ],
+      "handlers": [
+        "wrap"
+      ]
+    },
+    {
+      "file": "apps/api/src/admin-content.ts",
+      "line": 99,
+      "owner": "contentRouter",
+      "method": "USE",
+      "paths": [
+        "/api/admin"
+      ],
+      "handlers": [
+        "admin"
+      ]
+    },
+    {
+      "file": "apps/api/src/admin-workspace.ts",
+      "line": 8,
+      "owner": "adminWorkspace",
+      "method": "USE",
+      "paths": [],
+      "handlers": [
+        "requireAuth",
+        "requireRole"
+      ]
+    },
+    {
+      "file": "apps/api/src/admin-workspace.ts",
+      "line": 12,
+      "owner": "adminWorkspace",
+      "method": "GET",
+      "paths": [
+        "/notes"
+      ],
+      "handlers": [
+        "inline"
+      ]
+    },
+    {
+      "file": "apps/api/src/admin-workspace.ts",
+      "line": 15,
+      "owner": "adminWorkspace",
+      "method": "POST",
+      "paths": [
+        "/notes"
+      ],
+      "handlers": [
+        "inline"
+      ]
+    },
+    {
+      "file": "apps/api/src/admin-workspace.ts",
+      "line": 20,
+      "owner": "adminWorkspace",
+      "method": "PATCH",
+      "paths": [
+        "/notes/:id"
+      ],
+      "handlers": [
+        "inline"
+      ]
+    },
+    {
+      "file": "apps/api/src/admin-workspace.ts",
+      "line": 27,
+      "owner": "adminWorkspace",
+      "method": "DELETE",
+      "paths": [
+        "/notes/:id"
+      ],
+      "handlers": [
+        "inline"
+      ]
+    },
+    {
+      "file": "apps/api/src/admin-workspace.ts",
+      "line": 33,
+      "owner": "adminWorkspace",
+      "method": "GET",
+      "paths": [
+        "/exams"
+      ],
+      "handlers": [
+        "inline"
+      ]
+    },
+    {
+      "file": "apps/api/src/admin-workspace.ts",
+      "line": 37,
+      "owner": "adminWorkspace",
+      "method": "GET",
+      "paths": [
+        "/summary"
+      ],
+      "handlers": [
+        "inline"
+      ]
+    },
+    {
+      "file": "apps/api/src/announcements.ts",
+      "line": 10,
+      "owner": "announcementRouter",
+      "method": "USE",
+      "paths": [
+        "/api/announcements"
+      ],
+      "handlers": [
+        "requireAuth",
+        "inline"
+      ]
+    },
+    {
+      "file": "apps/api/src/announcements.ts",
+      "line": 24,
+      "owner": "announcementRouter",
+      "method": "GET",
+      "paths": [
+        "/api/announcements/settings"
+      ],
+      "handlers": [
+        "wrap"
+      ]
+    },
+    {
+      "file": "apps/api/src/announcements.ts",
+      "line": 25,
+      "owner": "announcementRouter",
+      "method": "PUT",
+      "paths": [
+        "/api/announcements/settings/:kind"
+      ],
+      "handlers": [
+        "wrap"
+      ]
+    },
+    {
+      "file": "apps/api/src/announcements.ts",
+      "line": 26,
+      "owner": "announcementRouter",
+      "method": "GET",
+      "paths": [
+        "/api/announcements"
+      ],
+      "handlers": [
+        "wrap"
+      ]
+    },
+    {
+      "file": "apps/api/src/announcements.ts",
+      "line": 35,
+      "owner": "announcementRouter",
+      "method": "POST",
+      "paths": [
+        "/api/announcements/releases/approve"
+      ],
+      "handlers": [
+        "wrap"
+      ]
+    },
+    {
+      "file": "apps/api/src/announcements.ts",
+      "line": 36,
+      "owner": "announcementRouter",
+      "method": "POST",
+      "paths": [
+        "/api/announcements/history/import"
+      ],
+      "handlers": [
+        "wrap"
+      ]
+    },
+    {
+      "file": "apps/api/src/announcements.ts",
+      "line": 45,
+      "owner": "announcementRouter",
+      "method": "GET",
+      "paths": [
+        "/api/announcements/:id"
+      ],
+      "handlers": [
+        "wrap"
+      ]
+    },
+    {
+      "file": "apps/api/src/announcements.ts",
+      "line": 46,
+      "owner": "announcementRouter",
+      "method": "POST",
+      "paths": [
+        "/api/announcements/:id/read"
+      ],
+      "handlers": [
+        "wrap"
+      ]
+    },
+    {
+      "file": "apps/api/src/announcements.ts",
+      "line": 49,
+      "owner": "announcementRouter",
+      "method": "POST",
+      "paths": [
+        "/api/announcements/:id/action"
+      ],
+      "handlers": [
+        "wrap"
+      ]
+    },
+    {
+      "file": "apps/api/src/audit-maintenance.ts",
+      "line": 23,
+      "owner": "auditMaintenanceRouter",
+      "method": "USE",
+      "paths": [
+        "/api/admin/audit-maintenance"
+      ],
+      "handlers": [
+        "requireAuth",
+        "requireRole"
+      ]
+    },
+    {
+      "file": "apps/api/src/audit-maintenance.ts",
+      "line": 24,
+      "owner": "auditMaintenanceRouter",
+      "method": "GET",
+      "paths": [
+        "/api/admin/audit-maintenance"
+      ],
+      "handlers": [
+        "inline"
+      ]
+    },
+    {
+      "file": "apps/api/src/audit-maintenance.ts",
+      "line": 28,
+      "owner": "auditMaintenanceRouter",
+      "method": "POST",
+      "paths": [
+        "/api/admin/audit-maintenance/cleanup"
+      ],
+      "handlers": [
+        "inline"
+      ]
+    },
+    {
+      "file": "apps/api/src/campus-routes.ts",
+      "line": 8,
+      "owner": "campusRouter",
+      "method": "GET",
+      "paths": [
+        "/api/campus/status"
+      ],
+      "handlers": [
+        "inline"
+      ]
+    },
+    {
+      "file": "apps/api/src/campus-routes.ts",
+      "line": 12,
+      "owner": "admin",
+      "method": "USE",
+      "paths": [],
+      "handlers": [
+        "requireAuth",
+        "requireRole"
+      ]
+    },
+    {
+      "file": "apps/api/src/campus-routes.ts",
+      "line": 13,
+      "owner": "admin",
+      "method": "GET",
+      "paths": [
+        "/settings"
+      ],
+      "handlers": [
+        "inline"
+      ]
+    },
+    {
+      "file": "apps/api/src/campus-routes.ts",
+      "line": 14,
+      "owner": "admin",
+      "method": "PATCH",
+      "paths": [
+        "/settings"
+      ],
+      "handlers": [
+        "inline"
+      ]
+    },
+    {
+      "file": "apps/api/src/campus-routes.ts",
+      "line": 19,
+      "owner": "admin",
+      "method": "GET",
+      "paths": [
+        "/preview"
+      ],
+      "handlers": [
+        "inline"
+      ]
+    },
+    {
+      "file": "apps/api/src/campus-routes.ts",
+      "line": 20,
+      "owner": "campusRouter",
+      "method": "USE",
+      "paths": [
+        "/api/admin/campus"
+      ],
+      "handlers": [
+        "admin"
+      ]
+    },
+    {
+      "file": "apps/api/src/catalog-routes.ts",
+      "line": 15,
+      "owner": "router",
+      "method": "GET",
+      "paths": [
+        "/publishers"
+      ],
+      "handlers": [
+        "wrap"
+      ]
+    },
+    {
+      "file": "apps/api/src/catalog-routes.ts",
+      "line": 16,
+      "owner": "router",
+      "method": "GET",
+      "paths": [
+        "/exams"
+      ],
+      "handlers": [
+        "wrap"
+      ]
+    },
+    {
+      "file": "apps/api/src/catalog-routes.ts",
+      "line": 22,
+      "owner": "router",
+      "method": "GET",
+      "paths": [
+        "/details/:id"
+      ],
+      "handlers": [
+        "wrap"
+      ]
+    },
+    {
+      "file": "apps/api/src/catalog-routes.ts",
+      "line": 28,
+      "owner": "router",
+      "method": "GET",
+      "paths": [
+        "/files/:id/download"
+      ],
+      "handlers": [
+        "wrap"
+      ]
+    },
+    {
+      "file": "apps/api/src/catalog-routes.ts",
+      "line": 38,
+      "owner": "documentCatalogRouter",
+      "method": "USE",
+      "paths": [
+        "/api/document-catalog"
+      ],
+      "handlers": [
+        "requireAuth",
+        "inline",
+        "catalog"
+      ]
+    },
+    {
+      "file": "apps/api/src/client-diagnostics.ts",
+      "line": 5,
+      "owner": "clientDiagnosticsRouter",
+      "method": "POST",
+      "paths": [
+        "/api/diagnostics/client"
+      ],
+      "handlers": [
+        "RequestLimiter.middleware",
+        "inline"
+      ]
+    },
+    {
+      "file": "apps/api/src/dealer-routes.ts",
+      "line": 17,
+      "owner": "admin",
+      "method": "USE",
+      "paths": [],
+      "handlers": [
+        "requireAuth",
+        "requireRole"
+      ]
+    },
+    {
+      "file": "apps/api/src/dealer-routes.ts",
+      "line": 26,
+      "owner": "admin",
+      "method": "GET",
+      "paths": [
+        "/dealers"
+      ],
+      "handlers": [
+        "wrap"
+      ]
+    },
+    {
+      "file": "apps/api/src/dealer-routes.ts",
+      "line": 30,
+      "owner": "admin",
+      "method": "GET",
+      "paths": [
+        "/dealers/:id"
+      ],
+      "handlers": [
+        "wrap"
+      ]
+    },
+    {
+      "file": "apps/api/src/dealer-routes.ts",
+      "line": 35,
+      "owner": "admin",
+      "method": "POST",
+      "paths": [
+        "/dealers"
+      ],
+      "handlers": [
+        "wrap"
+      ]
+    },
+    {
+      "file": "apps/api/src/dealer-routes.ts",
+      "line": 39,
+      "owner": "admin",
+      "method": "PATCH",
+      "paths": [
+        "/dealers/:id"
+      ],
+      "handlers": [
+        "wrap"
+      ]
+    },
+    {
+      "file": "apps/api/src/dealer-routes.ts",
+      "line": 52,
+      "owner": "admin",
+      "method": "POST",
+      "paths": [
+        "/dealers/:id/users"
+      ],
+      "handlers": [
+        "wrap"
+      ]
+    },
+    {
+      "file": "apps/api/src/dealer-routes.ts",
+      "line": 60,
+      "owner": "admin",
+      "method": "POST",
+      "paths": [
+        "/dealers/:id/impersonate"
+      ],
+      "handlers": [
+        "wrap"
+      ]
+    },
+    {
+      "file": "apps/api/src/dealer-routes.ts",
+      "line": 73,
+      "owner": "admin",
+      "method": "GET",
+      "paths": [
+        "/activities"
+      ],
+      "handlers": [
+        "wrap"
+      ]
+    },
+    {
+      "file": "apps/api/src/dealer-routes.ts",
+      "line": 82,
+      "owner": "admin",
+      "method": "GET",
+      "paths": [
+        "/location-requests"
+      ],
+      "handlers": [
+        "wrap"
+      ]
+    },
+    {
+      "file": "apps/api/src/dealer-routes.ts",
+      "line": 83,
+      "owner": "admin",
+      "method": "POST",
+      "paths": [
+        "/location-requests/:id/review"
+      ],
+      "handlers": [
+        "wrap"
+      ]
+    },
+    {
+      "file": "apps/api/src/dealer-routes.ts",
+      "line": 93,
+      "owner": "dealerRouter",
+      "method": "USE",
+      "paths": [
+        "/api/admin/dealer-management"
+      ],
+      "handlers": [
+        "admin"
+      ]
+    },
+    {
+      "file": "apps/api/src/dealer-routes.ts",
+      "line": 94,
+      "owner": "dealerRouter",
+      "method": "GET",
+      "paths": [
+        "/api/dealer-policy"
+      ],
+      "handlers": [
+        "requireAuth",
+        "wrap"
+      ]
+    },
+    {
+      "file": "apps/api/src/dealer-routes.ts",
+      "line": 99,
+      "owner": "dealerRouter",
+      "method": "PATCH",
+      "paths": [
+        "/api/schools/:id"
+      ],
+      "handlers": [
+        "requireAuth",
+        "wrap"
+      ]
+    },
+    {
+      "file": "apps/api/src/dealer-routes.ts",
+      "line": 111,
+      "owner": "dealerRouter",
+      "method": "GET",
+      "paths": [
+        "/api/tools/authorize"
+      ],
+      "handlers": [
+        "requireAuth",
+        "wrap"
+      ]
+    },
+    {
+      "file": "apps/api/src/digital-exams.ts",
+      "line": 42,
+      "owner": "admin",
+      "method": "USE",
+      "paths": [],
+      "handlers": [
+        "requireAuth",
+        "inline"
+      ]
+    },
+    {
+      "file": "apps/api/src/digital-exams.ts",
+      "line": 44,
+      "owner": "admin",
+      "method": "GET",
+      "paths": [
+        "/schools"
+      ],
+      "handlers": [
+        "wrap"
+      ]
+    },
+    {
+      "file": "apps/api/src/digital-exams.ts",
+      "line": 45,
+      "owner": "admin",
+      "method": "GET",
+      "paths": [
+        "/students/template"
+      ],
+      "handlers": [
+        "wrap"
+      ]
+    },
+    {
+      "file": "apps/api/src/digital-exams.ts",
+      "line": 46,
+      "owner": "admin",
+      "method": "GET",
+      "paths": [
+        "/years"
+      ],
+      "handlers": [
+        "wrap"
+      ]
+    },
+    {
+      "file": "apps/api/src/digital-exams.ts",
+      "line": 47,
+      "owner": "admin",
+      "method": "GET",
+      "paths": [
+        "/students"
+      ],
+      "handlers": [
+        "wrap"
+      ]
+    },
+    {
+      "file": "apps/api/src/digital-exams.ts",
+      "line": 48,
+      "owner": "admin",
+      "method": "GET",
+      "paths": [
+        "/students/from-results"
+      ],
+      "handlers": [
+        "wrap"
+      ]
+    },
+    {
+      "file": "apps/api/src/digital-exams.ts",
+      "line": 53,
+      "owner": "admin",
+      "method": "POST",
+      "paths": [
+        "/students/preview"
+      ],
+      "handlers": [
+        "upload.single",
+        "wrap"
+      ]
+    },
+    {
+      "file": "apps/api/src/digital-exams.ts",
+      "line": 59,
+      "owner": "admin",
+      "method": "POST",
+      "paths": [
+        "/students/import"
+      ],
+      "handlers": [
+        "RequestLimiter.middleware",
+        "wrap"
+      ]
+    },
+    {
+      "file": "apps/api/src/digital-exams.ts",
+      "line": 83,
+      "owner": "admin",
+      "method": "GET",
+      "paths": [
+        "/groups"
+      ],
+      "handlers": [
+        "wrap"
+      ]
+    },
+    {
+      "file": "apps/api/src/digital-exams.ts",
+      "line": 86,
+      "owner": "admin",
+      "method": "POST",
+      "paths": [
+        "/groups"
+      ],
+      "handlers": [
+        "wrap"
+      ]
+    },
+    {
+      "file": "apps/api/src/digital-exams.ts",
+      "line": 87,
+      "owner": "admin",
+      "method": "PUT",
+      "paths": [
+        "/groups/:id/members"
+      ],
+      "handlers": [
+        "wrap"
+      ]
+    },
+    {
+      "file": "apps/api/src/digital-exams.ts",
+      "line": 88,
+      "owner": "admin",
+      "method": "GET",
+      "paths": [
+        "/keys"
+      ],
+      "handlers": [
+        "wrap"
+      ]
+    },
+    {
+      "file": "apps/api/src/digital-exams.ts",
+      "line": 90,
+      "owner": "admin",
+      "method": "GET",
+      "paths": [
+        "/exams"
+      ],
+      "handlers": [
+        "wrap"
+      ]
+    },
+    {
+      "file": "apps/api/src/digital-exams.ts",
+      "line": 91,
+      "owner": "admin",
+      "method": "POST",
+      "paths": [
+        "/exams"
+      ],
+      "handlers": [
+        "wrap"
+      ]
+    },
+    {
+      "file": "apps/api/src/digital-exams.ts",
+      "line": 92,
+      "owner": "admin",
+      "method": "POST",
+      "paths": [
+        "/exams/:id/assign"
+      ],
+      "handlers": [
+        "wrap"
+      ]
+    },
+    {
+      "file": "apps/api/src/digital-exams.ts",
+      "line": 93,
+      "owner": "admin",
+      "method": "POST",
+      "paths": [
+        "/exams/:id/publish"
+      ],
+      "handlers": [
+        "wrap"
+      ]
+    },
+    {
+      "file": "apps/api/src/digital-exams.ts",
+      "line": 96,
+      "owner": "admin",
+      "method": "GET",
+      "paths": [
+        "/documents"
+      ],
+      "handlers": [
+        "wrap"
+      ]
+    },
+    {
+      "file": "apps/api/src/digital-exams.ts",
+      "line": 97,
+      "owner": "admin",
+      "method": "POST",
+      "paths": [
+        "/documents"
+      ],
+      "handlers": [
+        "upload.single",
+        "wrap"
+      ]
+    },
+    {
+      "file": "apps/api/src/digital-exams.ts",
+      "line": 98,
+      "owner": "admin",
+      "method": "PUT",
+      "paths": [
+        "/documents/:id/access"
+      ],
+      "handlers": [
+        "wrap"
+      ]
+    },
+    {
+      "file": "apps/api/src/digital-exams.ts",
+      "line": 99,
+      "owner": "admin",
+      "method": "GET",
+      "paths": [
+        "/documents/:id/download"
+      ],
+      "handlers": [
+        "wrap"
+      ]
+    },
+    {
+      "file": "apps/api/src/digital-exams.ts",
+      "line": 100,
+      "owner": "digitalExamRouter",
+      "method": "USE",
+      "paths": [
+        "/api/e-exam-admin"
+      ],
+      "handlers": [
+        "admin"
+      ]
+    },
+    {
+      "file": "apps/api/src/digital-exams.ts",
+      "line": 117,
+      "owner": "student",
+      "method": "USE",
+      "paths": [],
+      "handlers": [
+        "inline"
+      ]
+    },
+    {
+      "file": "apps/api/src/digital-exams.ts",
+      "line": 118,
+      "owner": "student",
+      "method": "GET",
+      "paths": [
+        "/"
+      ],
+      "handlers": [
+        "wrap"
+      ]
+    },
+    {
+      "file": "apps/api/src/digital-exams.ts",
+      "line": 119,
+      "owner": "student",
+      "method": "GET",
+      "paths": [
+        "/attempts/:id"
+      ],
+      "handlers": [
+        "wrap"
+      ]
+    },
+    {
+      "file": "apps/api/src/digital-exams.ts",
+      "line": 120,
+      "owner": "student",
+      "method": "POST",
+      "paths": [
+        "/attempts/:id/start"
+      ],
+      "handlers": [
+        "wrap"
+      ]
+    },
+    {
+      "file": "apps/api/src/digital-exams.ts",
+      "line": 123,
+      "owner": "student",
+      "method": "GET",
+      "paths": [
+        "/documents/:id/download"
+      ],
+      "handlers": [
+        "wrap"
+      ]
+    },
+    {
+      "file": "apps/api/src/digital-exams.ts",
+      "line": 124,
+      "owner": "digitalExamRouter",
+      "method": "USE",
+      "paths": [
+        "/api/e-exams"
+      ],
+      "handlers": [
+        "student"
+      ]
+    },
+    {
+      "file": "apps/api/src/email-preferences.ts",
+      "line": 34,
+      "owner": "emailPreferencesRouter",
+      "method": "GET",
+      "paths": [
+        "/api/account/email-preferences"
+      ],
+      "handlers": [
+        "requireAuth",
+        "wrap"
+      ]
+    },
+    {
+      "file": "apps/api/src/email-preferences.ts",
+      "line": 35,
+      "owner": "emailPreferencesRouter",
+      "method": "PATCH",
+      "paths": [
+        "/api/account/email-preferences"
+      ],
+      "handlers": [
+        "requireAuth",
+        "RequestLimiter.middleware",
+        "wrap"
+      ]
+    },
+    {
+      "file": "apps/api/src/email-preferences.ts",
+      "line": 40,
+      "owner": "emailPreferencesRouter",
+      "method": "POST",
+      "paths": [
+        "/api/email-preferences/unsubscribe"
+      ],
+      "handlers": [
+        "RequestLimiter.middleware",
+        "wrap"
+      ]
+    },
+    {
+      "file": "apps/api/src/exam-analytics-routes.ts",
+      "line": 18,
+      "owner": "examAnalyticsRouter",
+      "method": "USE",
+      "paths": [],
+      "handlers": [
+        "requireAuth",
+        "inline",
+        "RequestLimiter.middleware",
+        "heavyWorkGuard"
+      ]
+    },
+    {
+      "file": "apps/api/src/exam-analytics-routes.ts",
+      "line": 23,
+      "owner": "examAnalyticsRouter",
+      "method": "GET",
+      "paths": [
+        "/schools"
+      ],
+      "handlers": [
+        "wrap"
+      ]
+    },
+    {
+      "file": "apps/api/src/exam-analytics-routes.ts",
+      "line": 24,
+      "owner": "examAnalyticsRouter",
+      "method": "GET",
+      "paths": [
+        "/exams"
+      ],
+      "handlers": [
+        "wrap"
+      ]
+    },
+    {
+      "file": "apps/api/src/exam-analytics-routes.ts",
+      "line": 25,
+      "owner": "examAnalyticsRouter",
+      "method": "GET",
+      "paths": [
+        "/"
+      ],
+      "handlers": [
+        "wrap"
+      ]
+    },
+    {
+      "file": "apps/api/src/exam-analytics-routes.ts",
+      "line": 26,
+      "owner": "examAnalyticsRouter",
+      "method": "GET",
+      "paths": [
+        "/pdf"
+      ],
+      "handlers": [
+        "wrap"
+      ]
+    },
+    {
+      "file": "apps/api/src/exam-analytics-routes.ts",
+      "line": 27,
+      "owner": "examAnalyticsRouter",
+      "method": "GET",
+      "paths": [
+        "/reviews"
+      ],
+      "handlers": [
+        "wrap"
+      ]
+    },
+    {
+      "file": "apps/api/src/exam-analytics-routes.ts",
+      "line": 28,
+      "owner": "examAnalyticsRouter",
+      "method": "POST",
+      "paths": [
+        "/reviews"
+      ],
+      "handlers": [
+        "wrap"
+      ]
+    },
+    {
+      "file": "apps/api/src/exam-analytics-routes.ts",
+      "line": 32,
+      "owner": "examAnalyticsRouter",
+      "method": "GET",
+      "paths": [
+        "/study"
+      ],
+      "handlers": [
+        "wrap"
+      ]
+    },
+    {
+      "file": "apps/api/src/exam-analytics-routes.ts",
+      "line": 35,
+      "owner": "examAnalyticsRouter",
+      "method": "POST",
+      "paths": [
+        "/comparison"
+      ],
+      "handlers": [
+        "wrap"
+      ]
+    },
+    {
+      "file": "apps/api/src/exam-authoring.ts",
+      "line": 21,
+      "owner": "examAuthoringRouter",
+      "method": "USE",
+      "paths": [
+        "/api/admin"
+      ],
+      "handlers": [
+        "requireAuth",
+        "requireRole"
+      ]
+    },
+    {
+      "file": "apps/api/src/exam-authoring.ts",
+      "line": 22,
+      "owner": "examAuthoringRouter",
+      "method": "PATCH",
+      "paths": [
+        "/api/admin/answer-keys/:id/cover"
+      ],
+      "handlers": [
+        "inline"
+      ]
+    },
+    {
+      "file": "apps/api/src/exam-authoring.ts",
+      "line": 23,
+      "owner": "examAuthoringRouter",
+      "method": "POST",
+      "paths": [
+        "/api/admin/bulk-exams"
+      ],
+      "handlers": [
+        "inline"
+      ]
+    },
+    {
+      "file": "apps/api/src/exam-authoring.ts",
+      "line": 48,
+      "owner": "examAuthoringRouter",
+      "method": "GET",
+      "paths": [
+        "/api/admin/answer-keys/:id/copy-template"
+      ],
+      "handlers": [
+        "inline"
+      ]
+    },
+    {
+      "file": "apps/api/src/exam-metadata.ts",
+      "line": 31,
+      "owner": "examMetadataRouter",
+      "method": "PATCH",
+      "paths": [
+        "/api/admin/answer-keys/:id/metadata"
+      ],
+      "handlers": [
+        "requireAuth",
+        "requireRole",
+        "inline"
+      ]
+    },
+    {
+      "file": "apps/api/src/exam-report-logo.ts",
+      "line": 18,
+      "owner": "examReportLogoRouter",
+      "method": "GET",
+      "paths": [
+        "/result-exams/:id/report-logo"
+      ],
+      "handlers": [
+        "wrap"
+      ]
+    },
+    {
+      "file": "apps/api/src/exam-report-logo.ts",
+      "line": 23,
+      "owner": "examReportLogoRouter",
+      "method": "PUT",
+      "paths": [
+        "/result-exams/:id/report-logo"
+      ],
+      "handlers": [
+        "RequestLimiter.middleware",
+        "wrap"
+      ]
+    },
+    {
+      "file": "apps/api/src/exam-visibility.ts",
+      "line": 14,
+      "owner": "examVisibilityRouter",
+      "method": "PATCH",
+      "paths": [
+        "/api/admin/answer-keys/:id/visibility"
+      ],
+      "handlers": [
+        "requireAuth",
+        "requireRole",
+        "inline"
+      ]
+    },
+    {
+      "file": "apps/api/src/exports.ts",
+      "line": 24,
+      "owner": "exportRouter",
+      "method": "USE",
+      "paths": [
+        "/api/admin/exports"
+      ],
+      "handlers": [
+        "requireAuth",
+        "requireRole",
+        "heavyWorkGuard",
+        "inline"
+      ]
+    },
+    {
+      "file": "apps/api/src/exports.ts",
+      "line": 45,
+      "owner": "exportRouter",
+      "method": "POST",
+      "paths": [
+        "/api/admin/exports/preview"
+      ],
+      "handlers": [
+        "RequestLimiter.middleware",
+        "wrap"
+      ]
+    },
+    {
+      "file": "apps/api/src/exports.ts",
+      "line": 46,
+      "owner": "exportRouter",
+      "method": "POST",
+      "paths": [
+        "/api/admin/exports/download"
+      ],
+      "handlers": [
+        "RequestLimiter.middleware",
+        "wrap"
+      ]
+    },
+    {
+      "file": "apps/api/src/fmt-share.ts",
+      "line": 32,
+      "owner": "fmtShareRouter",
+      "method": "POST",
+      "paths": [
+        "/api/optical/fmt-shares"
+      ],
+      "handlers": [
+        "requireAuth",
+        "manager",
+        "limit",
+        "wrap"
+      ]
+    },
+    {
+      "file": "apps/api/src/fmt-share.ts",
+      "line": 41,
+      "owner": "fmtShareRouter",
+      "method": "GET",
+      "paths": [
+        "/api/optical/fmt-shares"
+      ],
+      "handlers": [
+        "requireAuth",
+        "manager",
+        "wrap"
+      ]
+    },
+    {
+      "file": "apps/api/src/fmt-share.ts",
+      "line": 55,
+      "owner": "fmtShareRouter",
+      "method": "POST",
+      "paths": [
+        "/api/optical/templates/:id/shares"
+      ],
+      "handlers": [
+        "requireAuth",
+        "manager",
+        "limit",
+        "wrap"
+      ]
+    },
+    {
+      "file": "apps/api/src/fmt-share.ts",
+      "line": 62,
+      "owner": "fmtShareRouter",
+      "method": "GET",
+      "paths": [
+        "/api/optical/templates/:id/shares"
+      ],
+      "handlers": [
+        "requireAuth",
+        "manager",
+        "wrap"
+      ]
+    },
+    {
+      "file": "apps/api/src/fmt-share.ts",
+      "line": 65,
+      "owner": "fmtShareRouter",
+      "method": "DELETE",
+      "paths": [
+        "/api/optical/fmt-shares/:id"
+      ],
+      "handlers": [
+        "requireAuth",
+        "manager",
+        "wrap"
+      ]
+    },
+    {
+      "file": "apps/api/src/fmt-share.ts",
+      "line": 70,
+      "owner": "fmtShareRouter",
+      "method": "GET",
+      "paths": [
+        "/api/public/fmt-shares/:id/info"
+      ],
+      "handlers": [
+        "limit",
+        "wrap"
+      ]
+    },
+    {
+      "file": "apps/api/src/fmt-share.ts",
+      "line": 88,
+      "owner": "fmtShareRouter",
+      "method": "GET",
+      "paths": [
+        "/api/shares/browser"
+      ],
+      "handlers": [
+        "expression",
+        "wrap"
+      ]
+    },
+    {
+      "file": "apps/api/src/fmt-share.ts",
+      "line": 105,
+      "owner": "fmtShareRouter",
+      "method": "GET",
+      "paths": [
+        "/api/shares"
+      ],
+      "handlers": [
+        "expression",
+        "wrap"
+      ]
+    },
+    {
+      "file": "apps/api/src/fmt-share.ts",
+      "line": 117,
+      "owner": "fmtShareRouter",
+      "method": "PATCH",
+      "paths": [
+        "/api/shares/:id"
+      ],
+      "handlers": [
+        "expression",
+        "wrap"
+      ]
+    },
+    {
+      "file": "apps/api/src/fmt-share.ts",
+      "line": 145,
+      "owner": "fmtShareRouter",
+      "method": "POST",
+      "paths": [
+        "/api/answer-keys/:id/shares"
+      ],
+      "handlers": [
+        "expression",
+        "limit",
+        "wrap"
+      ]
+    },
+    {
+      "file": "apps/api/src/google-routes.ts",
+      "line": 15,
+      "owner": "googleRouter",
+      "method": "GET",
+      "paths": [
+        "/api/auth/providers"
+      ],
+      "handlers": [
+        "inline"
+      ]
+    },
+    {
+      "file": "apps/api/src/google-routes.ts",
+      "line": 16,
+      "owner": "googleRouter",
+      "method": "POST",
+      "paths": [
+        "/api/auth/google/start"
+      ],
+      "handlers": [
+        "RequestLimiter.middleware",
+        "wrap"
+      ]
+    },
+    {
+      "file": "apps/api/src/google-routes.ts",
+      "line": 23,
+      "owner": "googleRouter",
+      "method": "GET",
+      "paths": [
+        "/api/auth/google/callback"
+      ],
+      "handlers": [
+        "wrap"
+      ]
+    },
+    {
+      "file": "apps/api/src/google-routes.ts",
+      "line": 31,
+      "owner": "googleRouter",
+      "method": "POST",
+      "paths": [
+        "/api/auth/google/complete"
+      ],
+      "handlers": [
+        "RequestLimiter.middleware",
+        "wrap"
+      ]
+    },
+    {
+      "file": "apps/api/src/google-routes.ts",
+      "line": 32,
+      "owner": "googleRouter",
+      "method": "GET",
+      "paths": [
+        "/api/account/google"
+      ],
+      "handlers": [
+        "requireAuth",
+        "wrap"
+      ]
+    },
+    {
+      "file": "apps/api/src/google-routes.ts",
+      "line": 33,
+      "owner": "googleRouter",
+      "method": "DELETE",
+      "paths": [
+        "/api/account/google"
+      ],
+      "handlers": [
+        "requireAuth",
+        "wrap"
+      ]
+    },
+    {
+      "file": "apps/api/src/home-statistics-routes.ts",
+      "line": 8,
+      "owner": "homeStatisticsRouter",
+      "method": "GET",
+      "paths": [
+        "/api/home-statistics"
+      ],
+      "handlers": [
+        "inline"
+      ]
+    },
+    {
+      "file": "apps/api/src/home-statistics-routes.ts",
+      "line": 9,
+      "owner": "homeStatisticsRouter",
+      "method": "GET",
+      "paths": [
+        "/api/admin/home-statistics"
+      ],
+      "handlers": [
+        "requireAuth",
+        "requireRole",
+        "inline"
+      ]
+    },
+    {
+      "file": "apps/api/src/home-statistics-routes.ts",
+      "line": 10,
+      "owner": "homeStatisticsRouter",
+      "method": "PUT",
+      "paths": [
+        "/api/admin/home-statistics"
+      ],
+      "handlers": [
+        "requireAuth",
+        "requireRole",
+        "inline"
+      ]
+    },
+    {
+      "file": "apps/api/src/home-statistics-routes.ts",
+      "line": 13,
+      "owner": "homeStatisticsRouter",
+      "method": "GET",
+      "paths": [
+        "/api/lgs-countdown"
+      ],
+      "handlers": [
+        "inline"
+      ]
+    },
+    {
+      "file": "apps/api/src/home-statistics-routes.ts",
+      "line": 14,
+      "owner": "homeStatisticsRouter",
+      "method": "GET",
+      "paths": [
+        "/api/admin/lgs-countdown"
+      ],
+      "handlers": [
+        "requireAuth",
+        "requireRole",
+        "inline"
+      ]
+    },
+    {
+      "file": "apps/api/src/home-statistics-routes.ts",
+      "line": 15,
+      "owner": "homeStatisticsRouter",
+      "method": "PUT",
+      "paths": [
+        "/api/admin/lgs-countdown"
+      ],
+      "handlers": [
+        "requireAuth",
+        "requireRole",
+        "inline"
+      ]
+    },
+    {
+      "file": "apps/api/src/home-statistics-routes.ts",
+      "line": 18,
+      "owner": "homeStatisticsRouter",
+      "method": "GET",
+      "paths": [
+        "/api/yks-countdown"
+      ],
+      "handlers": [
+        "inline"
+      ]
+    },
+    {
+      "file": "apps/api/src/home-statistics-routes.ts",
+      "line": 19,
+      "owner": "homeStatisticsRouter",
+      "method": "GET",
+      "paths": [
+        "/api/admin/yks-countdown"
+      ],
+      "handlers": [
+        "requireAuth",
+        "requireRole",
+        "inline"
+      ]
+    },
+    {
+      "file": "apps/api/src/home-statistics-routes.ts",
+      "line": 20,
+      "owner": "homeStatisticsRouter",
+      "method": "PUT",
+      "paths": [
+        "/api/admin/yks-countdown"
+      ],
+      "handlers": [
+        "requireAuth",
+        "requireRole",
+        "inline"
+      ]
+    },
+    {
+      "file": "apps/api/src/institution-routes.ts",
+      "line": 23,
+      "owner": "institutionRouter",
+      "method": "GET",
+      "paths": [
+        "/api/admin/institution-accounts"
+      ],
+      "handlers": [
+        "requireAuth",
+        "requireRole",
+        "wrap"
+      ]
+    },
+    {
+      "file": "apps/api/src/institution-routes.ts",
+      "line": 35,
+      "owner": "institutionRouter",
+      "method": "GET",
+      "paths": [
+        "/api/admin/institution-accounts/:id/login-suggestion"
+      ],
+      "handlers": [
+        "requireAuth",
+        "requireRole",
+        "wrap"
+      ]
+    },
+    {
+      "file": "apps/api/src/institution-routes.ts",
+      "line": 44,
+      "owner": "institutionRouter",
+      "method": "POST",
+      "paths": [
+        "/api/admin/institution-accounts/prepare"
+      ],
+      "handlers": [
+        "requireAuth",
+        "requireRole",
+        "wrap"
+      ]
+    },
+    {
+      "file": "apps/api/src/institution-routes.ts",
+      "line": 110,
+      "owner": "institutionRouter",
+      "method": "GET",
+      "paths": [
+        "/api/institution"
+      ],
+      "handlers": [
+        "requireAuth",
+        "requireRole",
+        "wrap"
+      ]
+    },
+    {
+      "file": "apps/api/src/institution-routes.ts",
+      "line": 113,
+      "owner": "institutionRouter",
+      "method": "GET",
+      "paths": [
+        "/api/institution/students"
+      ],
+      "handlers": [
+        "requireAuth",
+        "requireRole",
+        "wrap"
+      ]
+    },
+    {
+      "file": "apps/api/src/institution-routes.ts",
+      "line": 119,
+      "owner": "institutionRouter",
+      "method": "GET",
+      "paths": [
+        "/api/institution/exams"
+      ],
+      "handlers": [
+        "requireAuth",
+        "requireRole",
+        "wrap"
+      ]
+    },
+    {
+      "file": "apps/api/src/institution-routes.ts",
+      "line": 120,
+      "owner": "institutionRouter",
+      "method": "POST",
+      "paths": [
+        "/api/institution/exams"
+      ],
+      "handlers": [
+        "requireAuth",
+        "requireRole",
+        "wrap"
+      ]
+    },
+    {
+      "file": "apps/api/src/institution-staff.ts",
+      "line": 32,
+      "owner": "manager",
+      "method": "USE",
+      "paths": [],
+      "handlers": [
+        "requireAuth"
+      ]
+    },
+    {
+      "file": "apps/api/src/institution-staff.ts",
+      "line": 33,
+      "owner": "manager",
+      "method": "GET",
+      "paths": [
+        "/"
+      ],
+      "handlers": [
+        "wrap"
+      ]
+    },
+    {
+      "file": "apps/api/src/institution-staff.ts",
+      "line": 34,
+      "owner": "manager",
+      "method": "POST",
+      "paths": [
+        "/invitations"
+      ],
+      "handlers": [
+        "RequestLimiter.middleware",
+        "wrap"
+      ]
+    },
+    {
+      "file": "apps/api/src/institution-staff.ts",
+      "line": 41,
+      "owner": "manager",
+      "method": "POST",
+      "paths": [
+        "/invitations/:id/revoke"
+      ],
+      "handlers": [
+        "wrap"
+      ]
+    },
+    {
+      "file": "apps/api/src/institution-staff.ts",
+      "line": 42,
+      "owner": "manager",
+      "method": "PATCH",
+      "paths": [
+        "/scopes/:id"
+      ],
+      "handlers": [
+        "wrap"
+      ]
+    },
+    {
+      "file": "apps/api/src/institution-staff.ts",
+      "line": 43,
+      "owner": "manager",
+      "method": "GET",
+      "paths": [
+        "/history"
+      ],
+      "handlers": [
+        "wrap"
+      ]
+    },
+    {
+      "file": "apps/api/src/institution-staff.ts",
+      "line": 47,
+      "owner": "institutionStaffRouter",
+      "method": "POST",
+      "paths": [
+        "/api/institution-staff/accept"
+      ],
+      "handlers": [
+        "requireAuth",
+        "RequestLimiter.middleware",
+        "wrap"
+      ]
+    },
+    {
+      "file": "apps/api/src/institution-staff.ts",
+      "line": 58,
+      "owner": "institutionStaffRouter",
+      "method": "USE",
+      "paths": [
+        "/api/institution-staff"
+      ],
+      "handlers": [
+        "manager"
+      ]
+    },
+    {
+      "file": "apps/api/src/institution-staff.ts",
+      "line": 73,
+      "owner": "teaching",
+      "method": "USE",
+      "paths": [],
+      "handlers": [
+        "requireAuth"
+      ]
+    },
+    {
+      "file": "apps/api/src/institution-staff.ts",
+      "line": 74,
+      "owner": "teaching",
+      "method": "GET",
+      "paths": [
+        "/sources"
+      ],
+      "handlers": [
+        "wrap"
+      ]
+    },
+    {
+      "file": "apps/api/src/institution-staff.ts",
+      "line": 89,
+      "owner": "teaching",
+      "method": "GET",
+      "paths": [
+        "/scopes"
+      ],
+      "handlers": [
+        "wrap"
+      ]
+    },
+    {
+      "file": "apps/api/src/institution-staff.ts",
+      "line": 90,
+      "owner": "teaching",
+      "method": "GET",
+      "paths": [
+        "/students"
+      ],
+      "handlers": [
+        "wrap"
+      ]
+    },
+    {
+      "file": "apps/api/src/institution-staff.ts",
+      "line": 91,
+      "owner": "teaching",
+      "method": "GET",
+      "paths": [
+        "/results"
+      ],
+      "handlers": [
+        "wrap"
+      ]
+    },
+    {
+      "file": "apps/api/src/institution-staff.ts",
+      "line": 92,
+      "owner": "teaching",
+      "method": "GET",
+      "paths": [
+        "/results/pdf"
+      ],
+      "handlers": [
+        "wrap"
+      ]
+    },
+    {
+      "file": "apps/api/src/institution-staff.ts",
+      "line": 93,
+      "owner": "institutionStaffRouter",
+      "method": "USE",
+      "paths": [
+        "/api/teaching"
+      ],
+      "handlers": [
+        "teaching"
+      ]
+    },
+    {
+      "file": "apps/api/src/member-activity.ts",
+      "line": 7,
+      "owner": "memberActivityRouter",
+      "method": "POST",
+      "paths": [
+        "/api/activity/navigation"
+      ],
+      "handlers": [
+        "requireAuth",
+        "RequestLimiter.middleware",
+        "inline"
+      ]
+    },
+    {
+      "file": "apps/api/src/member-registration.ts",
+      "line": 33,
+      "owner": "memberRegistrationRouter",
+      "method": "USE",
+      "paths": [
+        "/api/auth/member-registration"
+      ],
+      "handlers": [
+        "inline"
+      ]
+    },
+    {
+      "file": "apps/api/src/member-registration.ts",
+      "line": 37,
+      "owner": "memberRegistrationRouter",
+      "method": "POST",
+      "paths": [
+        "/api/auth/member-registration/request"
+      ],
+      "handlers": [
+        "inline"
+      ]
+    },
+    {
+      "file": "apps/api/src/member-registration.ts",
+      "line": 69,
+      "owner": "memberRegistrationRouter",
+      "method": "POST",
+      "paths": [
+        "/api/auth/member-registration/verify"
+      ],
+      "handlers": [
+        "inline"
+      ]
+    },
+    {
+      "file": "apps/api/src/member-registration.ts",
+      "line": 98,
+      "owner": "memberRegistrationRouter",
+      "method": "POST",
+      "paths": [
+        "/api/auth/member-registration/cancel"
+      ],
+      "handlers": [
+        "inline"
+      ]
+    },
+    {
+      "file": "apps/api/src/member-registration.ts",
+      "line": 107,
+      "owner": "memberRegistrationRouter",
+      "method": "POST",
+      "paths": [
+        "/api/auth/member-registration/complete"
+      ],
+      "handlers": [
+        "inline"
+      ]
+    },
+    {
+      "file": "apps/api/src/optical-routes.ts",
+      "line": 74,
+      "owner": "opticalRouter",
+      "method": "USE",
+      "paths": [],
+      "handlers": [
+        "inline"
+      ]
+    },
+    {
+      "file": "apps/api/src/optical-routes.ts",
+      "line": 75,
+      "owner": "opticalRouter",
+      "method": "USE",
+      "paths": [],
+      "handlers": [
+        "requireAuth",
+        "inline"
+      ]
+    },
+    {
+      "file": "apps/api/src/optical-routes.ts",
+      "line": 78,
+      "owner": "opticalRouter",
+      "method": "USE",
+      "paths": [
+        "/evaluation-catalog"
+      ],
+      "handlers": [
+        "evaluationCatalogRouter"
+      ]
+    },
+    {
+      "file": "apps/api/src/optical-routes.ts",
+      "line": 79,
+      "owner": "opticalRouter",
+      "method": "USE",
+      "paths": [],
+      "handlers": [
+        "heavyWorkGuard"
+      ]
+    },
+    {
+      "file": "apps/api/src/optical-routes.ts",
+      "line": 80,
+      "owner": "opticalRouter",
+      "method": "USE",
+      "paths": [],
+      "handlers": [
+        "inline"
+      ]
+    },
+    {
+      "file": "apps/api/src/optical-routes.ts",
+      "line": 89,
+      "owner": "opticalRouter",
+      "method": "USE",
+      "paths": [],
+      "handlers": [
+        "inline"
+      ]
+    },
+    {
+      "file": "apps/api/src/optical-routes.ts",
+      "line": 90,
+      "owner": "opticalRouter",
+      "method": "USE",
+      "paths": [],
+      "handlers": [
+        "resultGroupRemovalRouter",
+        "batchReevaluationRouter",
+        "examReportLogoRouter",
+        "resultEditRouter",
+        "resultRouter",
+        "txtArchiveRouter"
+      ]
+    },
+    {
+      "file": "apps/api/src/optical-routes.ts",
+      "line": 108,
+      "owner": "opticalRouter",
+      "method": "GET",
+      "paths": [
+        "/exam-templates"
+      ],
+      "handlers": [
+        "admin",
+        "wrap"
+      ]
+    },
+    {
+      "file": "apps/api/src/optical-routes.ts",
+      "line": 111,
+      "owner": "opticalRouter",
+      "method": "POST",
+      "paths": [
+        "/exam-templates"
+      ],
+      "handlers": [
+        "admin",
+        "wrap"
+      ]
+    },
+    {
+      "file": "apps/api/src/optical-routes.ts",
+      "line": 115,
+      "owner": "opticalRouter",
+      "method": "GET",
+      "paths": [
+        "/templates"
+      ],
+      "handlers": [
+        "wrap"
+      ]
+    },
+    {
+      "file": "apps/api/src/optical-routes.ts",
+      "line": 118,
+      "owner": "opticalRouter",
+      "method": "GET",
+      "paths": [
+        "/fmt-library"
+      ],
+      "handlers": [
+        "wrap"
+      ]
+    },
+    {
+      "file": "apps/api/src/optical-routes.ts",
+      "line": 122,
+      "owner": "opticalRouter",
+      "method": "GET",
+      "paths": [
+        "/fmt-inspect/:id"
+      ],
+      "handlers": [
+        "wrap"
+      ]
+    },
+    {
+      "file": "apps/api/src/optical-routes.ts",
+      "line": 126,
+      "owner": "opticalRouter",
+      "method": "GET",
+      "paths": [
+        "/evaluation-templates"
+      ],
+      "handlers": [
+        "wrap"
+      ]
+    },
+    {
+      "file": "apps/api/src/optical-routes.ts",
+      "line": 131,
+      "owner": "opticalRouter",
+      "method": "GET",
+      "paths": [
+        "/templates/examples/:code/download"
+      ],
+      "handlers": [
+        "wrap"
+      ]
+    },
+    {
+      "file": "apps/api/src/optical-routes.ts",
+      "line": 135,
+      "owner": "opticalRouter",
+      "method": "GET",
+      "paths": [
+        "/templates/:id/download"
+      ],
+      "handlers": [
+        "wrap"
+      ]
+    },
+    {
+      "file": "apps/api/src/optical-routes.ts",
+      "line": 143,
+      "owner": "opticalRouter",
+      "method": "GET",
+      "paths": [
+        "/templates/:id/layout"
+      ],
+      "handlers": [
+        "wrap"
+      ]
+    },
+    {
+      "file": "apps/api/src/optical-routes.ts",
+      "line": 147,
+      "owner": "opticalRouter",
+      "method": "POST",
+      "paths": [
+        "/fmt-authoring/inspect"
+      ],
+      "handlers": [
+        "wrap"
+      ]
+    },
+    {
+      "file": "apps/api/src/optical-routes.ts",
+      "line": 151,
+      "owner": "opticalRouter",
+      "method": "POST",
+      "paths": [
+        "/fmt-authoring"
+      ],
+      "handlers": [
+        "wrap"
+      ]
+    },
+    {
+      "file": "apps/api/src/optical-routes.ts",
+      "line": 166,
+      "owner": "opticalRouter",
+      "method": "POST",
+      "paths": [
+        "/templates/analyze"
+      ],
+      "handlers": [
+        "admin",
+        "wrap"
+      ]
+    },
+    {
+      "file": "apps/api/src/optical-routes.ts",
+      "line": 169,
+      "owner": "opticalRouter",
+      "method": "POST",
+      "paths": [
+        "/templates"
+      ],
+      "handlers": [
+        "admin",
+        "wrap"
+      ]
+    },
+    {
+      "file": "apps/api/src/optical-routes.ts",
+      "line": 186,
+      "owner": "opticalRouter",
+      "method": "POST",
+      "paths": [
+        "/templates/bulk"
+      ],
+      "handlers": [
+        "admin",
+        "wrap"
+      ]
+    },
+    {
+      "file": "apps/api/src/optical-routes.ts",
+      "line": 201,
+      "owner": "opticalRouter",
+      "method": "POST",
+      "paths": [
+        "/templates/bulk-rows"
+      ],
+      "handlers": [
+        "admin",
+        "wrap"
+      ]
+    },
+    {
+      "file": "apps/api/src/optical-routes.ts",
+      "line": 223,
+      "owner": "opticalRouter",
+      "method": "PATCH",
+      "paths": [
+        "/templates/:id"
+      ],
+      "handlers": [
+        "wrap"
+      ]
+    },
+    {
+      "file": "apps/api/src/optical-routes.ts",
+      "line": 230,
+      "owner": "opticalRouter",
+      "method": "GET",
+      "paths": [
+        "/publishers"
+      ],
+      "handlers": [
+        "wrap"
+      ]
+    },
+    {
+      "file": "apps/api/src/optical-routes.ts",
+      "line": 231,
+      "owner": "opticalRouter",
+      "method": "GET",
+      "paths": [
+        "/evaluation-exams"
+      ],
+      "handlers": [
+        "wrap"
+      ]
+    },
+    {
+      "file": "apps/api/src/optical-routes.ts",
+      "line": 236,
+      "owner": "opticalRouter",
+      "method": "GET",
+      "paths": [
+        "/keys"
+      ],
+      "handlers": [
+        "wrap"
+      ]
+    },
+    {
+      "file": "apps/api/src/optical-routes.ts",
+      "line": 242,
+      "owner": "opticalRouter",
+      "method": "GET",
+      "paths": [
+        "/keys/:id"
+      ],
+      "handlers": [
+        "admin",
+        "wrap"
+      ]
+    },
+    {
+      "file": "apps/api/src/optical-routes.ts",
+      "line": 248,
+      "owner": "opticalRouter",
+      "method": "POST",
+      "paths": [
+        "/keys"
+      ],
+      "handlers": [
+        "admin",
+        "wrap"
+      ]
+    },
+    {
+      "file": "apps/api/src/optical-routes.ts",
+      "line": 256,
+      "owner": "opticalRouter",
+      "method": "PATCH",
+      "paths": [
+        "/keys/:id"
+      ],
+      "handlers": [
+        "admin",
+        "wrap"
+      ]
+    },
+    {
+      "file": "apps/api/src/optical-routes.ts",
+      "line": 290,
+      "owner": "opticalRouter",
+      "method": "POST",
+      "paths": [
+        "/templates/preview"
+      ],
+      "handlers": [
+        "uploadLimit",
+        "upload.single",
+        "wrap"
+      ]
+    },
+    {
+      "file": "apps/api/src/optical-routes.ts",
+      "line": 300,
+      "owner": "opticalRouter",
+      "method": "POST",
+      "paths": [
+        "/infer-fmt"
+      ],
+      "handlers": [
+        "inferenceLimit",
+        "upload.single",
+        "wrap"
+      ]
+    },
+    {
+      "file": "apps/api/src/optical-routes.ts",
+      "line": 310,
+      "owner": "opticalRouter",
+      "method": "POST",
+      "paths": [
+        "/suggest-exams"
+      ],
+      "handlers": [
+        "inferenceLimit",
+        "upload.single",
+        "wrap"
+      ]
+    },
+    {
+      "file": "apps/api/src/optical-routes.ts",
+      "line": 488,
+      "owner": "opticalRouter",
+      "method": "GET",
+      "paths": [
+        "/deletion-browser"
+      ],
+      "handlers": [
+        "wrap"
+      ]
+    },
+    {
+      "file": "apps/api/src/optical-routes.ts",
+      "line": 506,
+      "owner": "opticalRouter",
+      "method": "GET",
+      "paths": [
+        "/results"
+      ],
+      "handlers": [
+        "wrap"
+      ]
+    },
+    {
+      "file": "apps/api/src/optical-routes.ts",
+      "line": 512,
+      "owner": "opticalRouter",
+      "method": "GET",
+      "paths": [
+        "/results/:id"
+      ],
+      "handlers": [
+        "wrap"
+      ]
+    },
+    {
+      "file": "apps/api/src/optical-routes.ts",
+      "line": 526,
+      "owner": "opticalRouter",
+      "method": "GET",
+      "paths": [
+        "/results/:id/analysis"
+      ],
+      "handlers": [
+        "wrap"
+      ]
+    },
+    {
+      "file": "apps/api/src/optical-routes.ts",
+      "line": 530,
+      "owner": "opticalRouter",
+      "method": "GET",
+      "paths": [
+        "/results/:id/checks"
+      ],
+      "handlers": [
+        "wrap"
+      ]
+    },
+    {
+      "file": "apps/api/src/optical-routes.ts",
+      "line": 538,
+      "owner": "opticalRouter",
+      "method": "PATCH",
+      "paths": [
+        "/results/:id/publication"
+      ],
+      "handlers": [
+        "wrap"
+      ]
+    },
+    {
+      "file": "apps/api/src/optical-routes.ts",
+      "line": 586,
+      "owner": "opticalRouter",
+      "method": "GET",
+      "paths": [
+        "/results/:id/score-details/:studentId"
+      ],
+      "handlers": [
+        "admin",
+        "wrap"
+      ]
+    },
+    {
+      "file": "apps/api/src/optical-routes.ts",
+      "line": 591,
+      "owner": "opticalRouter",
+      "method": "GET",
+      "paths": [
+        "/keys/:id/revisions"
+      ],
+      "handlers": [
+        "admin",
+        "wrap"
+      ]
+    },
+    {
+      "file": "apps/api/src/optical-routes.ts",
+      "line": 597,
+      "owner": "opticalRouter",
+      "method": "GET",
+      "paths": [
+        "/score-profiles"
+      ],
+      "handlers": [
+        "wrap"
+      ]
+    },
+    {
+      "file": "apps/api/src/optical-routes.ts",
+      "line": 601,
+      "owner": "opticalRouter",
+      "method": "POST",
+      "paths": [
+        "/score-profiles"
+      ],
+      "handlers": [
+        "admin",
+        "wrap"
+      ]
+    },
+    {
+      "file": "apps/api/src/panel-notifications.ts",
+      "line": 6,
+      "owner": "panelNotificationsRouter",
+      "method": "GET",
+      "paths": [
+        "/api/panel-notifications"
+      ],
+      "handlers": [
+        "requireAuth",
+        "inline"
+      ]
+    },
+    {
+      "file": "apps/api/src/password-recovery-routes.ts",
+      "line": 15,
+      "owner": "passwordRecoveryRouter",
+      "method": "USE",
+      "paths": [
+        "/api/auth/recovery",
+        "/api/admin/password-operations"
+      ],
+      "handlers": [
+        "inline"
+      ]
+    },
+    {
+      "file": "apps/api/src/password-recovery-routes.ts",
+      "line": 17,
+      "owner": "passwordRecoveryRouter",
+      "method": "USE",
+      "paths": [
+        "/api/auth/recovery"
+      ],
+      "handlers": [
+        "ip.middleware"
+      ]
+    },
+    {
+      "file": "apps/api/src/password-recovery-routes.ts",
+      "line": 19,
+      "owner": "passwordRecoveryRouter",
+      "method": "POST",
+      "paths": [
+        "/api/auth/recovery/request"
+      ],
+      "handlers": [
+        "wrap"
+      ]
+    },
+    {
+      "file": "apps/api/src/password-recovery-routes.ts",
+      "line": 38,
+      "owner": "passwordRecoveryRouter",
+      "method": "POST",
+      "paths": [
+        "/api/auth/recovery/verify"
+      ],
+      "handlers": [
+        "wrap"
+      ]
+    },
+    {
+      "file": "apps/api/src/password-recovery-routes.ts",
+      "line": 39,
+      "owner": "passwordRecoveryRouter",
+      "method": "POST",
+      "paths": [
+        "/api/auth/recovery/complete"
+      ],
+      "handlers": [
+        "wrap"
+      ]
+    },
+    {
+      "file": "apps/api/src/password-recovery-routes.ts",
+      "line": 41,
+      "owner": "passwordRecoveryRouter",
+      "method": "POST",
+      "paths": [
+        "/api/admin/users/:id/password-email"
+      ],
+      "handlers": [
+        "requireAuth",
+        "requireRole",
+        "adminLimit.middleware",
+        "wrap"
+      ]
+    },
+    {
+      "file": "apps/api/src/password-recovery-routes.ts",
+      "line": 49,
+      "owner": "passwordRecoveryRouter",
+      "method": "GET",
+      "paths": [
+        "/api/admin/password-operations"
+      ],
+      "handlers": [
+        "requireAuth",
+        "requireRole",
+        "wrap"
+      ]
+    },
+    {
+      "file": "apps/api/src/privacy-center.ts",
+      "line": 12,
+      "owner": "privacyRouter",
+      "method": "USE",
+      "paths": [
+        "/api/privacy"
+      ],
+      "handlers": [
+        "requireAuth",
+        "inline"
+      ]
+    },
+    {
+      "file": "apps/api/src/privacy-center.ts",
+      "line": 36,
+      "owner": "privacyRouter",
+      "method": "GET",
+      "paths": [
+        "/api/privacy/students"
+      ],
+      "handlers": [
+        "wrap"
+      ]
+    },
+    {
+      "file": "apps/api/src/privacy-center.ts",
+      "line": 37,
+      "owner": "privacyRouter",
+      "method": "GET",
+      "paths": [
+        "/api/privacy/students/export"
+      ],
+      "handlers": [
+        "RequestLimiter.middleware",
+        "wrap"
+      ]
+    },
+    {
+      "file": "apps/api/src/privacy-center.ts",
+      "line": 44,
+      "owner": "privacyRouter",
+      "method": "GET",
+      "paths": [
+        "/api/privacy/requests"
+      ],
+      "handlers": [
+        "wrap"
+      ]
+    },
+    {
+      "file": "apps/api/src/privacy-center.ts",
+      "line": 51,
+      "owner": "privacyRouter",
+      "method": "POST",
+      "paths": [
+        "/api/privacy/requests"
+      ],
+      "handlers": [
+        "RequestLimiter.middleware",
+        "wrap"
+      ]
+    },
+    {
+      "file": "apps/api/src/privacy-center.ts",
+      "line": 59,
+      "owner": "privacyRouter",
+      "method": "GET",
+      "paths": [
+        "/api/privacy/requests/:id"
+      ],
+      "handlers": [
+        "wrap"
+      ]
+    },
+    {
+      "file": "apps/api/src/privacy-center.ts",
+      "line": 63,
+      "owner": "privacyRouter",
+      "method": "POST",
+      "paths": [
+        "/api/privacy/requests/:id/claim"
+      ],
+      "handlers": [
+        "wrap"
+      ]
+    },
+    {
+      "file": "apps/api/src/privacy-center.ts",
+      "line": 70,
+      "owner": "privacyRouter",
+      "method": "GET",
+      "paths": [
+        "/api/privacy/retention"
+      ],
+      "handlers": [
+        "wrap"
+      ]
+    },
+    {
+      "file": "apps/api/src/privacy-center.ts",
+      "line": 71,
+      "owner": "privacyRouter",
+      "method": "POST",
+      "paths": [
+        "/api/privacy/retention/dry-run"
+      ],
+      "handlers": [
+        "RequestLimiter.middleware",
+        "wrap"
+      ]
+    },
+    {
+      "file": "apps/api/src/privacy-center.ts",
+      "line": 78,
+      "owner": "privacyRouter",
+      "method": "GET",
+      "paths": [
+        "/api/privacy/audit"
+      ],
+      "handlers": [
+        "wrap"
+      ]
+    },
+    {
+      "file": "apps/api/src/privacy-center.ts",
+      "line": 83,
+      "owner": "privacyRouter",
+      "method": "GET",
+      "paths": [
+        "/api/privacy/student-portals"
+      ],
+      "handlers": [
+        "wrap"
+      ]
+    },
+    {
+      "file": "apps/api/src/privacy-center.ts",
+      "line": 84,
+      "owner": "privacyRouter",
+      "method": "POST",
+      "paths": [
+        "/api/privacy/student-portals/:id/revoke"
+      ],
+      "handlers": [
+        "wrap"
+      ]
+    },
+    {
+      "file": "apps/api/src/privacy-center.ts",
+      "line": 85,
+      "owner": "privacyRouter",
+      "method": "POST",
+      "paths": [
+        "/api/privacy/requests/:id/reply"
+      ],
+      "handlers": [
+        "supportReplyLimit",
+        "wrap"
+      ]
+    },
+    {
+      "file": "apps/api/src/public-results.ts",
+      "line": 35,
+      "owner": "publicResultsRouter",
+      "method": "USE",
+      "paths": [],
+      "handlers": [
+        "inline"
+      ]
+    },
+    {
+      "file": "apps/api/src/public-results.ts",
+      "line": 36,
+      "owner": "publicResultsRouter",
+      "method": "USE",
+      "paths": [],
+      "handlers": [
+        "RequestLimiter.middleware"
+      ]
+    },
+    {
+      "file": "apps/api/src/public-results.ts",
+      "line": 89,
+      "owner": "publicResultsRouter",
+      "method": "USE",
+      "paths": [
+        "/lookup",
+        "/pdf",
+        "/resolve"
+      ],
+      "handlers": [
+        "inline"
+      ]
+    },
+    {
+      "file": "apps/api/src/public-results.ts",
+      "line": 94,
+      "owner": "publicResultsRouter",
+      "method": "POST",
+      "paths": [
+        "/resolve"
+      ],
+      "handlers": [
+        "wrap"
+      ]
+    },
+    {
+      "file": "apps/api/src/public-results.ts",
+      "line": 100,
+      "owner": "publicResultsRouter",
+      "method": "POST",
+      "paths": [
+        "/lookup"
+      ],
+      "handlers": [
+        "wrap"
+      ]
+    },
+    {
+      "file": "apps/api/src/public-results.ts",
+      "line": 103,
+      "owner": "publicResultsRouter",
+      "method": "POST",
+      "paths": [
+        "/pdf"
+      ],
+      "handlers": [
+        "wrap"
+      ]
+    },
+    {
+      "file": "apps/api/src/publisher-bulk.ts",
+      "line": 7,
+      "owner": "publisherBulkRouter",
+      "method": "POST",
+      "paths": [
+        "/api/admin/publishers/delete-preview"
+      ],
+      "handlers": [
+        "requireAuth",
+        "requireRole",
+        "inline"
+      ]
+    },
+    {
+      "file": "apps/api/src/publisher-logos.ts",
+      "line": 38,
+      "owner": "admin",
+      "method": "USE",
+      "paths": [],
+      "handlers": [
+        "requireAuth",
+        "requireRole"
+      ]
+    },
+    {
+      "file": "apps/api/src/publisher-logos.ts",
+      "line": 39,
+      "owner": "admin",
+      "method": "GET",
+      "paths": [
+        "/"
+      ],
+      "handlers": [
+        "wrap"
+      ]
+    },
+    {
+      "file": "apps/api/src/publisher-logos.ts",
+      "line": 43,
+      "owner": "admin",
+      "method": "PUT",
+      "paths": [
+        "/:id"
+      ],
+      "handlers": [
+        "upload.single",
+        "wrap"
+      ]
+    },
+    {
+      "file": "apps/api/src/publisher-logos.ts",
+      "line": 62,
+      "owner": "admin",
+      "method": "DELETE",
+      "paths": [
+        "/:id"
+      ],
+      "handlers": [
+        "wrap"
+      ]
+    },
+    {
+      "file": "apps/api/src/publisher-logos.ts",
+      "line": 68,
+      "owner": "publisherLogoRouter",
+      "method": "USE",
+      "paths": [
+        "/api/admin/publisher-logos"
+      ],
+      "handlers": [
+        "admin"
+      ]
+    },
+    {
+      "file": "apps/api/src/publisher-logos.ts",
+      "line": 69,
+      "owner": "publisherLogoRouter",
+      "method": "GET",
+      "paths": [
+        "/api/publishers/:id/logo"
+      ],
+      "handlers": [
+        "RequestLimiter.middleware",
+        "inline"
+      ]
+    },
+    {
+      "file": "apps/api/src/publisher-pages.ts",
+      "line": 16,
+      "owner": "publisherPagesRouter",
+      "method": "GET",
+      "paths": [
+        "/api/publisher-pages"
+      ],
+      "handlers": [
+        "wrap"
+      ]
+    },
+    {
+      "file": "apps/api/src/publisher-pages.ts",
+      "line": 22,
+      "owner": "publisherPagesRouter",
+      "method": "GET",
+      "paths": [
+        "/api/publisher-pages/:slug"
+      ],
+      "handlers": [
+        "wrap"
+      ]
+    },
+    {
+      "file": "apps/api/src/publisher-pages.ts",
+      "line": 27,
+      "owner": "publisherPagesRouter",
+      "method": "GET",
+      "paths": [
+        "/api/publisher-pages/:slug/answer-keys"
+      ],
+      "handlers": [
+        "wrap"
+      ]
+    },
+    {
+      "file": "apps/api/src/publisher-transfer.ts",
+      "line": 8,
+      "owner": "publisherTransferRouter",
+      "method": "USE",
+      "paths": [],
+      "handlers": [
+        "requireAuth",
+        "requireRole"
+      ]
+    },
+    {
+      "file": "apps/api/src/publisher-transfer.ts",
+      "line": 29,
+      "owner": "publisherTransferRouter",
+      "method": "POST",
+      "paths": [
+        "/answer-keys/:id/publisher"
+      ],
+      "handlers": [
+        "inline"
+      ]
+    },
+    {
+      "file": "apps/api/src/reader-routes.ts",
+      "line": 29,
+      "owner": "readerRouter",
+      "method": "USE",
+      "paths": [],
+      "handlers": [
+        "requireAuth",
+        "inline"
+      ]
+    },
+    {
+      "file": "apps/api/src/reader-routes.ts",
+      "line": 47,
+      "owner": "readerRouter",
+      "method": "GET",
+      "paths": [
+        "/reader-accounts"
+      ],
+      "handlers": [
+        "manager",
+        "wrap"
+      ]
+    },
+    {
+      "file": "apps/api/src/reader-routes.ts",
+      "line": 60,
+      "owner": "readerRouter",
+      "method": "POST",
+      "paths": [
+        "/reader-accounts"
+      ],
+      "handlers": [
+        "manager",
+        "inviteLimiter",
+        "wrap"
+      ]
+    },
+    {
+      "file": "apps/api/src/reader-routes.ts",
+      "line": 75,
+      "owner": "readerRouter",
+      "method": "POST",
+      "paths": [
+        "/reader-accounts/:id/access"
+      ],
+      "handlers": [
+        "manager",
+        "wrap"
+      ]
+    },
+    {
+      "file": "apps/api/src/reader-routes.ts",
+      "line": 94,
+      "owner": "readerRouter",
+      "method": "DELETE",
+      "paths": [
+        "/reader-access/:id"
+      ],
+      "handlers": [
+        "manager",
+        "wrap"
+      ]
+    },
+    {
+      "file": "apps/api/src/reader-routes.ts",
+      "line": 102,
+      "owner": "readerRouter",
+      "method": "POST",
+      "paths": [
+        "/reader-accounts/:id/invitation"
+      ],
+      "handlers": [
+        "manager",
+        "inviteLimiter",
+        "wrap"
+      ]
+    },
+    {
+      "file": "apps/api/src/reader-routes.ts",
+      "line": 110,
+      "owner": "readerRouter",
+      "method": "PATCH",
+      "paths": [
+        "/reader-accounts/:id"
+      ],
+      "handlers": [
+        "manager",
+        "wrap"
+      ]
+    },
+    {
+      "file": "apps/api/src/reader-routes.ts",
+      "line": 116,
+      "owner": "readerRouter",
+      "method": "GET",
+      "paths": [
+        "/my-results"
+      ],
+      "handlers": [
+        "reader",
+        "wrap"
+      ]
+    },
+    {
+      "file": "apps/api/src/reader-routes.ts",
+      "line": 130,
+      "owner": "readerRouter",
+      "method": "GET",
+      "paths": [
+        "/my-results/:id"
+      ],
+      "handlers": [
+        "reader",
+        "wrap"
+      ]
+    },
+    {
+      "file": "apps/api/src/reader-routes.ts",
+      "line": 135,
+      "owner": "readerRouter",
+      "method": "GET",
+      "paths": [
+        "/my-results/:id/pdf"
+      ],
+      "handlers": [
+        "reader",
+        "wrap"
+      ]
+    },
+    {
+      "file": "apps/api/src/reader-routes.ts",
+      "line": 146,
+      "owner": "readerRouter",
+      "method": "GET",
+      "paths": [
+        "/student-games"
+      ],
+      "handlers": [
+        "studentOnly",
+        "wrap"
+      ]
+    },
+    {
+      "file": "apps/api/src/reader-routes.ts",
+      "line": 153,
+      "owner": "readerRouter",
+      "method": "GET",
+      "paths": [
+        "/student-insights"
+      ],
+      "handlers": [
+        "studentOnly",
+        "insightsGuard",
+        "wrap"
+      ]
+    },
+    {
+      "file": "apps/api/src/reader-routes.ts",
+      "line": 154,
+      "owner": "readerRouter",
+      "method": "GET",
+      "paths": [
+        "/student-welcome"
+      ],
+      "handlers": [
+        "studentOnly",
+        "wrap"
+      ]
+    },
+    {
+      "file": "apps/api/src/reader-routes.ts",
+      "line": 158,
+      "owner": "readerRouter",
+      "method": "POST",
+      "paths": [
+        "/student-assistant"
+      ],
+      "handlers": [
+        "studentOnly",
+        "RequestLimiter.middleware",
+        "insightsGuard",
+        "wrap"
+      ]
+    },
+    {
+      "file": "apps/api/src/report-workspace.ts",
+      "line": 9,
+      "owner": "reportWorkspaceRouter",
+      "method": "USE",
+      "paths": [],
+      "handlers": [
+        "requireAuth",
+        "inline"
+      ]
+    },
+    {
+      "file": "apps/api/src/report-workspace.ts",
+      "line": 11,
+      "owner": "reportWorkspaceRouter",
+      "method": "GET",
+      "paths": [
+        "/schools"
+      ],
+      "handlers": [
+        "wrap"
+      ]
+    },
+    {
+      "file": "apps/api/src/report-workspace.ts",
+      "line": 12,
+      "owner": "reportWorkspaceRouter",
+      "method": "GET",
+      "paths": [
+        "/sources"
+      ],
+      "handlers": [
+        "wrap"
+      ]
+    },
+    {
+      "file": "apps/api/src/result-edit.ts",
+      "line": 25,
+      "owner": "resultEditRouter",
+      "method": "GET",
+      "paths": [
+        "/result-exams/:id/edit"
+      ],
+      "handlers": [
+        "wrap"
+      ]
+    },
+    {
+      "file": "apps/api/src/result-group-removal.ts",
+      "line": 11,
+      "owner": "resultGroupRemovalRouter",
+      "method": "POST",
+      "paths": [
+        "/result-groups/remove"
+      ],
+      "handlers": [
+        "inline"
+      ]
+    },
+    {
+      "file": "apps/api/src/result-link-routes.ts",
+      "line": 24,
+      "owner": "resultLinksRouter",
+      "method": "USE",
+      "paths": [],
+      "handlers": [
+        "requireAuth",
+        "inline"
+      ]
+    },
+    {
+      "file": "apps/api/src/result-link-routes.ts",
+      "line": 33,
+      "owner": "resultLinksRouter",
+      "method": "GET",
+      "paths": [
+        "/sources"
+      ],
+      "handlers": [
+        "wrap"
+      ]
+    },
+    {
+      "file": "apps/api/src/result-link-routes.ts",
+      "line": 34,
+      "owner": "resultLinksRouter",
+      "method": "GET",
+      "paths": [
+        "/rows"
+      ],
+      "handlers": [
+        "wrap"
+      ]
+    },
+    {
+      "file": "apps/api/src/result-link-routes.ts",
+      "line": 35,
+      "owner": "resultLinksRouter",
+      "method": "GET",
+      "paths": [
+        "/summary"
+      ],
+      "handlers": [
+        "wrap"
+      ]
+    },
+    {
+      "file": "apps/api/src/result-link-routes.ts",
+      "line": 36,
+      "owner": "resultLinksRouter",
+      "method": "GET",
+      "paths": [
+        "/profiles"
+      ],
+      "handlers": [
+        "wrap"
+      ]
+    },
+    {
+      "file": "apps/api/src/result-link-routes.ts",
+      "line": 38,
+      "owner": "resultLinksRouter",
+      "method": "POST",
+      "paths": [
+        "/change"
+      ],
+      "handlers": [
+        "RequestLimiter.middleware",
+        "wrap"
+      ]
+    },
+    {
+      "file": "apps/api/src/result-link-routes.ts",
+      "line": 47,
+      "owner": "resultLinksRouter",
+      "method": "GET",
+      "paths": [
+        "/history"
+      ],
+      "handlers": [
+        "wrap"
+      ]
+    },
+    {
+      "file": "apps/api/src/result-link-routes.ts",
+      "line": 65,
+      "owner": "resultLinksRouter",
+      "method": "POST",
+      "paths": [
+        "/access"
+      ],
+      "handlers": [
+        "wrap"
+      ]
+    },
+    {
+      "file": "apps/api/src/result-link-routes.ts",
+      "line": 66,
+      "owner": "resultLinksRouter",
+      "method": "POST",
+      "paths": [
+        "/access-batch"
+      ],
+      "handlers": [
+        "RequestLimiter.middleware",
+        "wrap"
+      ]
+    },
+    {
+      "file": "apps/api/src/result-link-routes.ts",
+      "line": 85,
+      "owner": "resultLinksRouter",
+      "method": "POST",
+      "paths": [
+        "/bulk/preview"
+      ],
+      "handlers": [
+        "wrap"
+      ]
+    },
+    {
+      "file": "apps/api/src/result-link-routes.ts",
+      "line": 86,
+      "owner": "resultLinksRouter",
+      "method": "POST",
+      "paths": [
+        "/bulk/apply"
+      ],
+      "handlers": [
+        "RequestLimiter.middleware",
+        "wrap"
+      ]
+    },
+    {
+      "file": "apps/api/src/result-routes.ts",
+      "line": 64,
+      "owner": "resultRouter",
+      "method": "GET",
+      "paths": [
+        "/report-templates"
+      ],
+      "handlers": [
+        "inline"
+      ]
+    },
+    {
+      "file": "apps/api/src/result-routes.ts",
+      "line": 67,
+      "owner": "resultRouter",
+      "method": "GET",
+      "paths": [
+        "/result-catalog"
+      ],
+      "handlers": [
+        "wrap"
+      ]
+    },
+    {
+      "file": "apps/api/src/result-routes.ts",
+      "line": 83,
+      "owner": "resultRouter",
+      "method": "GET",
+      "paths": [
+        "/result-exams"
+      ],
+      "handlers": [
+        "wrap"
+      ]
+    },
+    {
+      "file": "apps/api/src/result-routes.ts",
+      "line": 88,
+      "owner": "resultRouter",
+      "method": "GET",
+      "paths": [
+        "/result-exams/:id/workspace"
+      ],
+      "handlers": [
+        "wrap"
+      ]
+    },
+    {
+      "file": "apps/api/src/result-routes.ts",
+      "line": 89,
+      "owner": "resultRouter",
+      "method": "GET",
+      "paths": [
+        "/result-exams/:id"
+      ],
+      "handlers": [
+        "wrap"
+      ]
+    },
+    {
+      "file": "apps/api/src/result-routes.ts",
+      "line": 90,
+      "owner": "resultRouter",
+      "method": "GET",
+      "paths": [
+        "/result-exams/:id/score-details/:studentId"
+      ],
+      "handlers": [
+        "wrap"
+      ]
+    },
+    {
+      "file": "apps/api/src/result-routes.ts",
+      "line": 97,
+      "owner": "resultRouter",
+      "method": "GET",
+      "paths": [
+        "/result-exams/:id/access-codes"
+      ],
+      "handlers": [
+        "wrap"
+      ]
+    },
+    {
+      "file": "apps/api/src/result-routes.ts",
+      "line": 104,
+      "owner": "resultRouter",
+      "method": "GET",
+      "paths": [
+        "/result-exams/:id/export"
+      ],
+      "handlers": [
+        "wrap"
+      ]
+    },
+    {
+      "file": "apps/api/src/result-routes.ts",
+      "line": 134,
+      "owner": "resultRouter",
+      "method": "POST",
+      "paths": [
+        "/deletion-preview"
+      ],
+      "handlers": [
+        "wrap"
+      ]
+    },
+    {
+      "file": "apps/api/src/result-routes.ts",
+      "line": 138,
+      "owner": "resultRouter",
+      "method": "POST",
+      "paths": [
+        "/deletion-apply"
+      ],
+      "handlers": [
+        "wrap"
+      ]
+    },
+    {
+      "file": "apps/api/src/roster-center.ts",
+      "line": 23,
+      "owner": "rosterCenterRouter",
+      "method": "USE",
+      "paths": [],
+      "handlers": [
+        "requireAuth",
+        "inline"
+      ]
+    },
+    {
+      "file": "apps/api/src/roster-center.ts",
+      "line": 42,
+      "owner": "rosterCenterRouter",
+      "method": "GET",
+      "paths": [
+        "/overview"
+      ],
+      "handlers": [
+        "wrap"
+      ]
+    },
+    {
+      "file": "apps/api/src/roster-center.ts",
+      "line": 43,
+      "owner": "rosterCenterRouter",
+      "method": "GET",
+      "paths": [
+        "/years"
+      ],
+      "handlers": [
+        "wrap"
+      ]
+    },
+    {
+      "file": "apps/api/src/roster-center.ts",
+      "line": 44,
+      "owner": "rosterCenterRouter",
+      "method": "GET",
+      "paths": [
+        "/profiles"
+      ],
+      "handlers": [
+        "wrap"
+      ]
+    },
+    {
+      "file": "apps/api/src/roster-center.ts",
+      "line": 45,
+      "owner": "rosterCenterRouter",
+      "method": "GET",
+      "paths": [
+        "/profiles/:id/history"
+      ],
+      "handlers": [
+        "wrap"
+      ]
+    },
+    {
+      "file": "apps/api/src/roster-center.ts",
+      "line": 48,
+      "owner": "rosterCenterRouter",
+      "method": "POST",
+      "paths": [
+        "/import/preview"
+      ],
+      "handlers": [
+        "upload.single",
+        "wrap"
+      ]
+    },
+    {
+      "file": "apps/api/src/roster-center.ts",
+      "line": 49,
+      "owner": "rosterCenterRouter",
+      "method": "POST",
+      "paths": [
+        "/import/apply"
+      ],
+      "handlers": [
+        "wrap"
+      ]
+    },
+    {
+      "file": "apps/api/src/roster-center.ts",
+      "line": 50,
+      "owner": "rosterCenterRouter",
+      "method": "PATCH",
+      "paths": [
+        "/profiles/:id"
+      ],
+      "handlers": [
+        "wrap"
+      ]
+    },
+    {
+      "file": "apps/api/src/roster-center.ts",
+      "line": 53,
+      "owner": "rosterCenterRouter",
+      "method": "POST",
+      "paths": [
+        "/transition/preview"
+      ],
+      "handlers": [
+        "wrap"
+      ]
+    },
+    {
+      "file": "apps/api/src/roster-center.ts",
+      "line": 54,
+      "owner": "rosterCenterRouter",
+      "method": "POST",
+      "paths": [
+        "/transition/apply"
+      ],
+      "handlers": [
+        "wrap"
+      ]
+    },
+    {
+      "file": "apps/api/src/roster-center.ts",
+      "line": 57,
+      "owner": "rosterCenterRouter",
+      "method": "POST",
+      "paths": [
+        "/expected/preview"
+      ],
+      "handlers": [
+        "wrap"
+      ]
+    },
+    {
+      "file": "apps/api/src/roster-center.ts",
+      "line": 58,
+      "owner": "rosterCenterRouter",
+      "method": "POST",
+      "paths": [
+        "/expected/apply"
+      ],
+      "handlers": [
+        "wrap"
+      ]
+    },
+    {
+      "file": "apps/api/src/roster-center.ts",
+      "line": 59,
+      "owner": "rosterCenterRouter",
+      "method": "GET",
+      "paths": [
+        "/attendance"
+      ],
+      "handlers": [
+        "wrap"
+      ]
+    },
+    {
+      "file": "apps/api/src/schedule.ts",
+      "line": 32,
+      "owner": "scheduleRouter",
+      "method": "GET",
+      "paths": [
+        "/api/exam-schedule"
+      ],
+      "handlers": [
+        "inline"
+      ]
+    },
+    {
+      "file": "apps/api/src/schedule.ts",
+      "line": 45,
+      "owner": "scheduleRouter",
+      "method": "GET",
+      "paths": [
+        "/api/exam-schedule/:id"
+      ],
+      "handlers": [
+        "inline"
+      ]
+    },
+    {
+      "file": "apps/api/src/schedule.ts",
+      "line": 52,
+      "owner": "scheduleRouter",
+      "method": "GET",
+      "paths": [
+        "/api/admin/exam-schedule"
+      ],
+      "handlers": [
+        "requireAuth",
+        "requireRole",
+        "inline"
+      ]
+    },
+    {
+      "file": "apps/api/src/schedule.ts",
+      "line": 55,
+      "owner": "scheduleRouter",
+      "method": "POST",
+      "paths": [
+        "/api/admin/exam-schedule"
+      ],
+      "handlers": [
+        "requireAuth",
+        "requireRole",
+        "inline"
+      ]
+    },
+    {
+      "file": "apps/api/src/schedule.ts",
+      "line": 85,
+      "owner": "scheduleRouter",
+      "method": "GET",
+      "paths": [
+        "/api/admin/schedule-imports"
+      ],
+      "handlers": [
+        "requireAuth",
+        "requireRole",
+        "inline"
+      ]
+    },
+    {
+      "file": "apps/api/src/schedule.ts",
+      "line": 92,
+      "owner": "scheduleRouter",
+      "method": "POST",
+      "paths": [
+        "/api/admin/schedule-imports/:id/rollback"
+      ],
+      "handlers": [
+        "requireAuth",
+        "requireRole",
+        "inline"
+      ]
+    },
+    {
+      "file": "apps/api/src/schedule.ts",
+      "line": 105,
+      "owner": "scheduleRouter",
+      "method": "GET",
+      "paths": [
+        "/api/admin/publisher-aliases"
+      ],
+      "handlers": [
+        "requireAuth",
+        "requireRole",
+        "inline"
+      ]
+    },
+    {
+      "file": "apps/api/src/schedule.ts",
+      "line": 108,
+      "owner": "scheduleRouter",
+      "method": "PUT",
+      "paths": [
+        "/api/admin/publisher-aliases"
+      ],
+      "handlers": [
+        "requireAuth",
+        "requireRole",
+        "inline"
+      ]
+    },
+    {
+      "file": "apps/api/src/schedule.ts",
+      "line": 117,
+      "owner": "scheduleRouter",
+      "method": "DELETE",
+      "paths": [
+        "/api/admin/publisher-aliases/:id"
+      ],
+      "handlers": [
+        "requireAuth",
+        "requireRole",
+        "inline"
+      ]
+    },
+    {
+      "file": "apps/api/src/schedule.ts",
+      "line": 120,
+      "owner": "scheduleRouter",
+      "method": "PATCH",
+      "paths": [
+        "/api/admin/exam-schedule-bulk"
+      ],
+      "handlers": [
+        "requireAuth",
+        "requireRole",
+        "inline"
+      ]
+    },
+    {
+      "file": "apps/api/src/schedule.ts",
+      "line": 131,
+      "owner": "scheduleRouter",
+      "method": "PATCH",
+      "paths": [
+        "/api/admin/exam-schedule/:id"
+      ],
+      "handlers": [
+        "requireAuth",
+        "requireRole",
+        "inline"
+      ]
+    },
+    {
+      "file": "apps/api/src/schedule.ts",
+      "line": 139,
+      "owner": "scheduleRouter",
+      "method": "DELETE",
+      "paths": [
+        "/api/admin/exam-schedule"
+      ],
+      "handlers": [
+        "requireAuth",
+        "requireRole",
+        "inline"
+      ]
+    },
+    {
+      "file": "apps/api/src/school-logos.ts",
+      "line": 18,
+      "owner": "admin",
+      "method": "USE",
+      "paths": [
+        "/:id/logo"
+      ],
+      "handlers": [
+        "requireAuth",
+        "requireRole",
+        "inline",
+        "RequestLimiter.middleware"
+      ]
+    },
+    {
+      "file": "apps/api/src/school-logos.ts",
+      "line": 35,
+      "owner": "admin",
+      "method": "PUT",
+      "paths": [
+        "/:id/logo"
+      ],
+      "handlers": [
+        "upload.single",
+        "wrap"
+      ]
+    },
+    {
+      "file": "apps/api/src/school-logos.ts",
+      "line": 43,
+      "owner": "admin",
+      "method": "DELETE",
+      "paths": [
+        "/:id/logo"
+      ],
+      "handlers": [
+        "wrap"
+      ]
+    },
+    {
+      "file": "apps/api/src/school-logos.ts",
+      "line": 44,
+      "owner": "schoolLogoRouter",
+      "method": "USE",
+      "paths": [
+        "/api/admin/institution-accounts"
+      ],
+      "handlers": [
+        "admin"
+      ]
+    },
+    {
+      "file": "apps/api/src/school-logos.ts",
+      "line": 45,
+      "owner": "schoolLogoRouter",
+      "method": "GET",
+      "paths": [
+        "/api/schools/:id/logo"
+      ],
+      "handlers": [
+        "requireAuth",
+        "wrap"
+      ]
+    },
+    {
+      "file": "apps/api/src/search-history.ts",
+      "line": 12,
+      "owner": "searchHistoryRouter",
+      "method": "POST",
+      "paths": [
+        "/api/search-history"
+      ],
+      "handlers": [
+        "publicLimit.middleware",
+        "globalLimit.middleware",
+        "inline"
+      ]
+    },
+    {
+      "file": "apps/api/src/search-history.ts",
+      "line": 16,
+      "owner": "admin",
+      "method": "USE",
+      "paths": [],
+      "handlers": [
+        "requireAuth",
+        "requireRole"
+      ]
+    },
+    {
+      "file": "apps/api/src/search-history.ts",
+      "line": 16,
+      "owner": "searchHistoryRouter",
+      "method": "USE",
+      "paths": [
+        "/api/admin/search-history"
+      ],
+      "handlers": [
+        "admin"
+      ]
+    },
+    {
+      "file": "apps/api/src/search-history.ts",
+      "line": 18,
+      "owner": "admin",
+      "method": "GET",
+      "paths": [
+        "/"
+      ],
+      "handlers": [
+        "inline"
+      ]
+    },
+    {
+      "file": "apps/api/src/search-history.ts",
+      "line": 25,
+      "owner": "admin",
+      "method": "DELETE",
+      "paths": [
+        "/"
+      ],
+      "handlers": [
+        "inline"
+      ]
+    },
+    {
+      "file": "apps/api/src/security-routes.ts",
+      "line": 63,
+      "owner": "securityRouter",
+      "method": "USE",
+      "paths": [
+        "/api/security"
+      ],
+      "handlers": [
+        "inline"
+      ]
+    },
+    {
+      "file": "apps/api/src/security-routes.ts",
+      "line": 64,
+      "owner": "securityRouter",
+      "method": "USE",
+      "paths": [
+        "/api/security/mfa"
+      ],
+      "handlers": [
+        "RequestLimiter.middleware"
+      ]
+    },
+    {
+      "file": "apps/api/src/security-routes.ts",
+      "line": 65,
+      "owner": "securityRouter",
+      "method": "POST",
+      "paths": [
+        "/api/security/mfa/login"
+      ],
+      "handlers": [
+        "wrap"
+      ]
+    },
+    {
+      "file": "apps/api/src/security-routes.ts",
+      "line": 81,
+      "owner": "securityRouter",
+      "method": "POST",
+      "paths": [
+        "/api/security/mfa/setup"
+      ],
+      "handlers": [
+        "wrap"
+      ]
+    },
+    {
+      "file": "apps/api/src/security-routes.ts",
+      "line": 91,
+      "owner": "securityRouter",
+      "method": "POST",
+      "paths": [
+        "/api/security/mfa/confirm"
+      ],
+      "handlers": [
+        "wrap"
+      ]
+    },
+    {
+      "file": "apps/api/src/security-routes.ts",
+      "line": 110,
+      "owner": "securityRouter",
+      "method": "POST",
+      "paths": [
+        "/api/security/mfa/enroll"
+      ],
+      "handlers": [
+        "requireAuth",
+        "wrap"
+      ]
+    },
+    {
+      "file": "apps/api/src/security-routes.ts",
+      "line": 117,
+      "owner": "securityRouter",
+      "method": "POST",
+      "paths": [
+        "/api/security/mfa/step-up"
+      ],
+      "handlers": [
+        "requireAuth",
+        "wrap"
+      ]
+    },
+    {
+      "file": "apps/api/src/security-routes.ts",
+      "line": 125,
+      "owner": "securityRouter",
+      "method": "POST",
+      "paths": [
+        "/api/security/mfa/recovery"
+      ],
+      "handlers": [
+        "requireAuth",
+        "wrap"
+      ]
+    },
+    {
+      "file": "apps/api/src/security-routes.ts",
+      "line": 132,
+      "owner": "securityRouter",
+      "method": "POST",
+      "paths": [
+        "/api/security/mfa/reset"
+      ],
+      "handlers": [
+        "requireAuth",
+        "wrap"
+      ]
+    },
+    {
+      "file": "apps/api/src/security-routes.ts",
+      "line": 144,
+      "owner": "securityRouter",
+      "method": "GET",
+      "paths": [
+        "/api/security/sessions"
+      ],
+      "handlers": [
+        "requireAuth",
+        "wrap"
+      ]
+    },
+    {
+      "file": "apps/api/src/security-routes.ts",
+      "line": 150,
+      "owner": "securityRouter",
+      "method": "DELETE",
+      "paths": [
+        "/api/security/sessions/:id"
+      ],
+      "handlers": [
+        "requireAuth",
+        "wrap"
+      ]
+    },
+    {
+      "file": "apps/api/src/security-routes.ts",
+      "line": 154,
+      "owner": "securityRouter",
+      "method": "DELETE",
+      "paths": [
+        "/api/security/devices/:id"
+      ],
+      "handlers": [
+        "requireAuth",
+        "wrap"
+      ]
+    },
+    {
+      "file": "apps/api/src/security-routes.ts",
+      "line": 159,
+      "owner": "securityRouter",
+      "method": "POST",
+      "paths": [
+        "/api/security/impersonation/end"
+      ],
+      "handlers": [
+        "requireAuth",
+        "wrap"
+      ]
+    },
+    {
+      "file": "apps/api/src/security-routes.ts",
+      "line": 168,
+      "owner": "securityRouter",
+      "method": "POST",
+      "paths": [
+        "/api/security/logout"
+      ],
+      "handlers": [
+        "requireAuth",
+        "wrap"
+      ]
+    },
+    {
+      "file": "apps/api/src/server.ts",
+      "line": 108,
+      "owner": "app",
+      "method": "USE",
+      "paths": [],
+      "handlers": [
+        "requestDiagnostics"
+      ]
+    },
+    {
+      "file": "apps/api/src/server.ts",
+      "line": 111,
+      "owner": "app",
+      "method": "USE",
+      "paths": [],
+      "handlers": [
+        "inline"
+      ]
+    },
+    {
+      "file": "apps/api/src/server.ts",
+      "line": 112,
+      "owner": "app",
+      "method": "USE",
+      "paths": [],
+      "handlers": [
+        "inline"
+      ]
+    },
+    {
+      "file": "apps/api/src/server.ts",
+      "line": 113,
+      "owner": "app",
+      "method": "USE",
+      "paths": [],
+      "handlers": [
+        "systemObserver"
+      ]
+    },
+    {
+      "file": "apps/api/src/server.ts",
+      "line": 114,
+      "owner": "app",
+      "method": "USE",
+      "paths": [],
+      "handlers": [
+        "authTiming"
+      ]
+    },
+    {
+      "file": "apps/api/src/server.ts",
+      "line": 115,
+      "owner": "app",
+      "method": "USE",
+      "paths": [],
+      "handlers": [
+        "cors"
+      ]
+    },
+    {
+      "file": "apps/api/src/server.ts",
+      "line": 116,
+      "owner": "app",
+      "method": "USE",
+      "paths": [
+        "/api/admin/exam-schedule"
+      ],
+      "handlers": [
+        "requireAuth",
+        "requireRole",
+        "express.json"
+      ]
+    },
+    {
+      "file": "apps/api/src/server.ts",
+      "line": 117,
+      "owner": "app",
+      "method": "USE",
+      "paths": [
+        "/api/optical/templates/bulk-rows"
+      ],
+      "handlers": [
+        "requireAuth",
+        "requireRole",
+        "express.json"
+      ]
+    },
+    {
+      "file": "apps/api/src/server.ts",
+      "line": 118,
+      "owner": "app",
+      "method": "USE",
+      "paths": [
+        "/api/optical/templates/bulk"
+      ],
+      "handlers": [
+        "requireAuth",
+        "requireRole",
+        "express.json"
+      ]
+    },
+    {
+      "file": "apps/api/src/server.ts",
+      "line": 119,
+      "owner": "app",
+      "method": "USE",
+      "paths": [
+        "/api/admin/bulk-exams"
+      ],
+      "handlers": [
+        "requireAuth",
+        "requireRole",
+        "express.json"
+      ]
+    },
+    {
+      "file": "apps/api/src/server.ts",
+      "line": 120,
+      "owner": "app",
+      "method": "USE",
+      "paths": [
+        "/api/admin/answer-keys/:id/cover"
+      ],
+      "handlers": [
+        "requireAuth",
+        "requireRole",
+        "express.json"
+      ]
+    },
+    {
+      "file": "apps/api/src/server.ts",
+      "line": 121,
+      "owner": "app",
+      "method": "USE",
+      "paths": [
+        "/api/optical/result-exams/:id"
+      ],
+      "handlers": [
+        "requireAuth",
+        "express.json"
+      ]
+    },
+    {
+      "file": "apps/api/src/server.ts",
+      "line": 122,
+      "owner": "app",
+      "method": "USE",
+      "paths": [
+        "/api/yks"
+      ],
+      "handlers": [
+        "requireAuth",
+        "express.json"
+      ]
+    },
+    {
+      "file": "apps/api/src/server.ts",
+      "line": 123,
+      "owner": "app",
+      "method": "USE",
+      "paths": [],
+      "handlers": [
+        "express.json"
+      ]
+    },
+    {
+      "file": "apps/api/src/server.ts",
+      "line": 124,
+      "owner": "app",
+      "method": "USE",
+      "paths": [],
+      "handlers": [
+        "rejectUnnecessaryIdentifiers",
+        "minimizeJsonResponse"
+      ]
+    },
+    {
+      "file": "apps/api/src/server.ts",
+      "line": 125,
+      "owner": "app",
+      "method": "USE",
+      "paths": [],
+      "handlers": [
+        "publicResponseCache"
+      ]
+    },
+    {
+      "file": "apps/api/src/server.ts",
+      "line": 127,
+      "owner": "app",
+      "method": "USE",
+      "paths": [],
+      "handlers": [
+        "inline"
+      ]
+    },
+    {
+      "file": "apps/api/src/server.ts",
+      "line": 140,
+      "owner": "app",
+      "method": "USE",
+      "paths": [],
+      "handlers": [
+        "schoolLogoRouter"
+      ]
+    },
+    {
+      "file": "apps/api/src/server.ts",
+      "line": 141,
+      "owner": "app",
+      "method": "USE",
+      "paths": [],
+      "handlers": [
+        "institutionRouter"
+      ]
+    },
+    {
+      "file": "apps/api/src/server.ts",
+      "line": 142,
+      "owner": "app",
+      "method": "USE",
+      "paths": [],
+      "handlers": [
+        "institutionStaffRouter"
+      ]
+    },
+    {
+      "file": "apps/api/src/server.ts",
+      "line": 144,
+      "owner": "app",
+      "method": "USE",
+      "paths": [
+        "/api/admin/answer-keys/:id"
+      ],
+      "handlers": [
+        "requireAuth",
+        "requireRole",
+        "inline"
+      ]
+    },
+    {
+      "file": "apps/api/src/server.ts",
+      "line": 148,
+      "owner": "app",
+      "method": "USE",
+      "paths": [],
+      "handlers": [
+        "highSchoolRouter"
+      ]
+    },
+    {
+      "file": "apps/api/src/server.ts",
+      "line": 149,
+      "owner": "app",
+      "method": "USE",
+      "paths": [],
+      "handlers": [
+        "examAuthoringRouter"
+      ]
+    },
+    {
+      "file": "apps/api/src/server.ts",
+      "line": 151,
+      "owner": "app",
+      "method": "USE",
+      "paths": [
+        "/api"
+      ],
+      "handlers": [
+        "inline"
+      ]
+    },
+    {
+      "file": "apps/api/src/server.ts",
+      "line": 153,
+      "owner": "app",
+      "method": "USE",
+      "paths": [],
+      "handlers": [
+        "inline"
+      ]
+    },
+    {
+      "file": "apps/api/src/server.ts",
+      "line": 159,
+      "owner": "app",
+      "method": "USE",
+      "paths": [],
+      "handlers": [
+        "publisherPagesRouter"
+      ]
+    },
+    {
+      "file": "apps/api/src/server.ts",
+      "line": 162,
+      "owner": "app",
+      "method": "USE",
+      "paths": [
+        "/api/auth/setup"
+      ],
+      "handlers": [
+        "RequestLimiter.middleware"
+      ]
+    },
+    {
+      "file": "apps/api/src/server.ts",
+      "line": 163,
+      "owner": "app",
+      "method": "USE",
+      "paths": [
+        "/api/auth/login"
+      ],
+      "handlers": [
+        "RequestLimiter.middleware"
+      ]
+    },
+    {
+      "file": "apps/api/src/server.ts",
+      "line": 166,
+      "owner": "app",
+      "method": "USE",
+      "paths": [
+        "/api/account/password"
+      ],
+      "handlers": [
+        "RequestLimiter.middleware"
+      ]
+    },
+    {
+      "file": "apps/api/src/server.ts",
+      "line": 167,
+      "owner": "app",
+      "method": "USE",
+      "paths": [
+        "/api/auth/register"
+      ],
+      "handlers": [
+        "RequestLimiter.middleware"
+      ]
+    },
+    {
+      "file": "apps/api/src/server.ts",
+      "line": 168,
+      "owner": "app",
+      "method": "USE",
+      "paths": [
+        "/api/auth/member-registration/request"
+      ],
+      "handlers": [
+        "RequestLimiter.middleware"
+      ]
+    },
+    {
+      "file": "apps/api/src/server.ts",
+      "line": 169,
+      "owner": "app",
+      "method": "USE",
+      "paths": [
+        "/api/auth/member-registration/verify"
+      ],
+      "handlers": [
+        "RequestLimiter.middleware"
+      ]
+    },
+    {
+      "file": "apps/api/src/server.ts",
+      "line": 170,
+      "owner": "app",
+      "method": "USE",
+      "paths": [
+        "/api/auth/member-registration/complete"
+      ],
+      "handlers": [
+        "RequestLimiter.middleware"
+      ]
+    },
+    {
+      "file": "apps/api/src/server.ts",
+      "line": 171,
+      "owner": "app",
+      "method": "USE",
+      "paths": [
+        "/api/auth/member-registration/cancel"
+      ],
+      "handlers": [
+        "RequestLimiter.middleware"
+      ]
+    },
+    {
+      "file": "apps/api/src/server.ts",
+      "line": 172,
+      "owner": "app",
+      "method": "USE",
+      "paths": [
+        "/api/applications"
+      ],
+      "handlers": [
+        "RequestLimiter.middleware"
+      ]
+    },
+    {
+      "file": "apps/api/src/server.ts",
+      "line": 173,
+      "owner": "app",
+      "method": "USE",
+      "paths": [
+        "/api/contact"
+      ],
+      "handlers": [
+        "RequestLimiter.middleware"
+      ]
+    },
+    {
+      "file": "apps/api/src/server.ts",
+      "line": 359,
+      "owner": "app",
+      "method": "USE",
+      "paths": [],
+      "handlers": [
+        "scheduleRouter"
+      ]
+    },
+    {
+      "file": "apps/api/src/server.ts",
+      "line": 360,
+      "owner": "app",
+      "method": "USE",
+      "paths": [],
+      "handlers": [
+        "campusRouter"
+      ]
+    },
+    {
+      "file": "apps/api/src/server.ts",
+      "line": 361,
+      "owner": "app",
+      "method": "USE",
+      "paths": [],
+      "handlers": [
+        "storeRouter"
+      ]
+    },
+    {
+      "file": "apps/api/src/server.ts",
+      "line": 362,
+      "owner": "app",
+      "method": "USE",
+      "paths": [],
+      "handlers": [
+        "studentPortalRouter"
+      ]
+    },
+    {
+      "file": "apps/api/src/server.ts",
+      "line": 363,
+      "owner": "app",
+      "method": "USE",
+      "paths": [],
+      "handlers": [
+        "digitalExamRouter"
+      ]
+    },
+    {
+      "file": "apps/api/src/server.ts",
+      "line": 364,
+      "owner": "app",
+      "method": "USE",
+      "paths": [],
+      "handlers": [
+        "documentCatalogRouter"
+      ]
+    },
+    {
+      "file": "apps/api/src/server.ts",
+      "line": 365,
+      "owner": "app",
+      "method": "USE",
+      "paths": [
+        "/api/exam-analytics"
+      ],
+      "handlers": [
+        "examAnalyticsRouter"
+      ]
+    },
+    {
+      "file": "apps/api/src/server.ts",
+      "line": 366,
+      "owner": "app",
+      "method": "USE",
+      "paths": [
+        "/api/admin"
+      ],
+      "handlers": [
+        "publisherTransferRouter"
+      ]
+    },
+    {
+      "file": "apps/api/src/server.ts",
+      "line": 368,
+      "owner": "app",
+      "method": "USE",
+      "paths": [],
+      "handlers": [
+        "homeStatisticsRouter",
+        "actionItemsRouter"
+      ]
+    },
+    {
+      "file": "apps/api/src/server.ts",
+      "line": 369,
+      "owner": "app",
+      "method": "GET",
+      "paths": [
+        "/api/live"
+      ],
+      "handlers": [
+        "inline"
+      ]
+    },
+    {
+      "file": "apps/api/src/server.ts",
+      "line": 370,
+      "owner": "app",
+      "method": "GET",
+      "paths": [
+        "/api/health"
+      ],
+      "handlers": [
+        "inline"
+      ]
+    },
+    {
+      "file": "apps/api/src/server.ts",
+      "line": 380,
+      "owner": "app",
+      "method": "GET",
+      "paths": [
+        "/api/auth/human-verification"
+      ],
+      "handlers": [
+        "inline"
+      ]
+    },
+    {
+      "file": "apps/api/src/server.ts",
+      "line": 381,
+      "owner": "app",
+      "method": "USE",
+      "paths": [],
+      "handlers": [
+        "expression",
+        "inline"
+      ]
+    },
+    {
+      "file": "apps/api/src/server.ts",
+      "line": 387,
+      "owner": "app",
+      "method": "USE",
+      "paths": [],
+      "handlers": [
+        "inline"
+      ]
+    },
+    {
+      "file": "apps/api/src/server.ts",
+      "line": 392,
+      "owner": "app",
+      "method": "POST",
+      "paths": [
+        "/api/auth/login"
+      ],
+      "handlers": [
+        "inline"
+      ]
+    },
+    {
+      "file": "apps/api/src/server.ts",
+      "line": 426,
+      "owner": "app",
+      "method": "GET",
+      "paths": [
+        "/api/account"
+      ],
+      "handlers": [
+        "requireAuth",
+        "inline"
+      ]
+    },
+    {
+      "file": "apps/api/src/server.ts",
+      "line": 443,
+      "owner": "app",
+      "method": "GET",
+      "paths": [
+        "/api/owner/games"
+      ],
+      "handlers": [
+        "requireAuth",
+        "inline"
+      ]
+    },
+    {
+      "file": "apps/api/src/server.ts",
+      "line": 446,
+      "owner": "app",
+      "method": "PATCH",
+      "paths": [
+        "/api/account"
+      ],
+      "handlers": [
+        "requireAuth",
+        "inline"
+      ]
+    },
+    {
+      "file": "apps/api/src/server.ts",
+      "line": 466,
+      "owner": "app",
+      "method": "POST",
+      "paths": [
+        "/api/admin/users"
+      ],
+      "handlers": [
+        "requireAuth",
+        "requireRole",
+        "inline"
+      ]
+    },
+    {
+      "file": "apps/api/src/server.ts",
+      "line": 484,
+      "owner": "app",
+      "method": "POST",
+      "paths": [
+        "/api/auth/setup"
+      ],
+      "handlers": [
+        "inline"
+      ]
+    },
+    {
+      "file": "apps/api/src/server.ts",
+      "line": 508,
+      "owner": "app",
+      "method": "PATCH",
+      "paths": [
+        "/api/account/password"
+      ],
+      "handlers": [
+        "requireAuth",
+        "inline"
+      ]
+    },
+    {
+      "file": "apps/api/src/server.ts",
+      "line": 547,
+      "owner": "app",
+      "method": "POST",
+      "paths": [
+        "/api/auth/register"
+      ],
+      "handlers": [
+        "inline"
+      ]
+    },
+    {
+      "file": "apps/api/src/server.ts",
+      "line": 594,
+      "owner": "app",
+      "method": "POST",
+      "paths": [
+        "/api/applications"
+      ],
+      "handlers": [
+        "inline"
+      ]
+    },
+    {
+      "file": "apps/api/src/server.ts",
+      "line": 634,
+      "owner": "app",
+      "method": "POST",
+      "paths": [
+        "/api/contact"
+      ],
+      "handlers": [
+        "optionalAuth",
+        "inline"
+      ]
+    },
+    {
+      "file": "apps/api/src/server.ts",
+      "line": 700,
+      "owner": "app",
+      "method": "GET",
+      "paths": [
+        "/api/admin/contact-messages"
+      ],
+      "handlers": [
+        "requireAuth",
+        "requireRole",
+        "inline"
+      ]
+    },
+    {
+      "file": "apps/api/src/server.ts",
+      "line": 728,
+      "owner": "app",
+      "method": "PATCH",
+      "paths": [
+        "/api/admin/contact-messages/:id"
+      ],
+      "handlers": [
+        "requireAuth",
+        "requireRole",
+        "inline"
+      ]
+    },
+    {
+      "file": "apps/api/src/server.ts",
+      "line": 756,
+      "owner": "app",
+      "method": "GET",
+      "paths": [
+        "/api/admin/audit-log-users"
+      ],
+      "handlers": [
+        "requireAuth",
+        "requireRole",
+        "inline"
+      ]
+    },
+    {
+      "file": "apps/api/src/server.ts",
+      "line": 773,
+      "owner": "app",
+      "method": "GET",
+      "paths": [
+        "/api/admin/audit-logs"
+      ],
+      "handlers": [
+        "requireAuth",
+        "requireRole",
+        "inline"
+      ]
+    },
+    {
+      "file": "apps/api/src/server.ts",
+      "line": 807,
+      "owner": "app",
+      "method": "GET",
+      "paths": [
+        "/api/admin/applications"
+      ],
+      "handlers": [
+        "requireAuth",
+        "requireRole",
+        "inline"
+      ]
+    },
+    {
+      "file": "apps/api/src/server.ts",
+      "line": 823,
+      "owner": "app",
+      "method": "GET",
+      "paths": [
+        "/api/admin/registration-requests"
+      ],
+      "handlers": [
+        "requireAuth",
+        "requireRole",
+        "inline"
+      ]
+    },
+    {
+      "file": "apps/api/src/server.ts",
+      "line": 849,
+      "owner": "app",
+      "method": "GET",
+      "paths": [
+        "/api/admin/users"
+      ],
+      "handlers": [
+        "requireAuth",
+        "requireRole",
+        "inline"
+      ]
+    },
+    {
+      "file": "apps/api/src/server.ts",
+      "line": 892,
+      "owner": "app",
+      "method": "PATCH",
+      "paths": [
+        "/api/admin/users/:id/membership"
+      ],
+      "handlers": [
+        "requireAuth",
+        "requireRole",
+        "inline"
+      ]
+    },
+    {
+      "file": "apps/api/src/server.ts",
+      "line": 936,
+      "owner": "app",
+      "method": "PATCH",
+      "paths": [
+        "/api/admin/users/:id/status"
+      ],
+      "handlers": [
+        "requireAuth",
+        "requireRole",
+        "inline"
+      ]
+    },
+    {
+      "file": "apps/api/src/server.ts",
+      "line": 964,
+      "owner": "app",
+      "method": "DELETE",
+      "paths": [
+        "/api/admin/users/:id"
+      ],
+      "handlers": [
+        "requireAuth",
+        "requireRole",
+        "inline"
+      ]
+    },
+    {
+      "file": "apps/api/src/server.ts",
+      "line": 1004,
+      "owner": "app",
+      "method": "PATCH",
+      "paths": [
+        "/api/admin/users/:id/password"
+      ],
+      "handlers": [
+        "requireAuth",
+        "requireRole",
+        "inline"
+      ]
+    },
+    {
+      "file": "apps/api/src/server.ts",
+      "line": 1041,
+      "owner": "app",
+      "method": "PATCH",
+      "paths": [
+        "/api/admin/registration-requests/:id"
+      ],
+      "handlers": [
+        "requireAuth",
+        "requireRole",
+        "inline"
+      ]
+    },
+    {
+      "file": "apps/api/src/server.ts",
+      "line": 1107,
+      "owner": "app",
+      "method": "GET",
+      "paths": [
+        "/api/publishers"
+      ],
+      "handlers": [
+        "inline"
+      ]
+    },
+    {
+      "file": "apps/api/src/server.ts",
+      "line": 1121,
+      "owner": "app",
+      "method": "GET",
+      "paths": [
+        "/api/publishers/search"
+      ],
+      "handlers": [
+        "inline"
+      ]
+    },
+    {
+      "file": "apps/api/src/server.ts",
+      "line": 1141,
+      "owner": "app",
+      "method": "POST",
+      "paths": [
+        "/api/publisher-requests"
+      ],
+      "handlers": [
+        "requireAuth",
+        "inline"
+      ]
+    },
+    {
+      "file": "apps/api/src/server.ts",
+      "line": 1193,
+      "owner": "app",
+      "method": "GET",
+      "paths": [
+        "/api/publisher-requests"
+      ],
+      "handlers": [
+        "requireAuth",
+        "inline"
+      ]
+    },
+    {
+      "file": "apps/api/src/server.ts",
+      "line": 1213,
+      "owner": "app",
+      "method": "GET",
+      "paths": [
+        "/api/admin/publisher-requests"
+      ],
+      "handlers": [
+        "requireAuth",
+        "requireRole",
+        "inline"
+      ]
+    },
+    {
+      "file": "apps/api/src/server.ts",
+      "line": 1233,
+      "owner": "app",
+      "method": "PATCH",
+      "paths": [
+        "/api/admin/publisher-requests/:id"
+      ],
+      "handlers": [
+        "requireAuth",
+        "requireRole",
+        "inline"
+      ]
+    },
+    {
+      "file": "apps/api/src/server.ts",
+      "line": 1316,
+      "owner": "app",
+      "method": "POST",
+      "paths": [
+        "/api/admin/publishers"
+      ],
+      "handlers": [
+        "requireAuth",
+        "requireRole",
+        "inline"
+      ]
+    },
+    {
+      "file": "apps/api/src/server.ts",
+      "line": 1352,
+      "owner": "app",
+      "method": "GET",
+      "paths": [
+        "/api/admin/publishers"
+      ],
+      "handlers": [
+        "requireAuth",
+        "requireRole",
+        "inline"
+      ]
+    },
+    {
+      "file": "apps/api/src/server.ts",
+      "line": 1370,
+      "owner": "app",
+      "method": "PATCH",
+      "paths": [
+        "/api/admin/publishers/:id"
+      ],
+      "handlers": [
+        "requireAuth",
+        "requireRole",
+        "inline"
+      ]
+    },
+    {
+      "file": "apps/api/src/server.ts",
+      "line": 1425,
+      "owner": "app",
+      "method": "USE",
+      "paths": [],
+      "handlers": [
+        "publisherBulkRouter"
+      ]
+    },
+    {
+      "file": "apps/api/src/server.ts",
+      "line": 1427,
+      "owner": "app",
+      "method": "DELETE",
+      "paths": [
+        "/api/admin/publishers/:id"
+      ],
+      "handlers": [
+        "requireAuth",
+        "requireRole",
+        "inline"
+      ]
+    },
+    {
+      "file": "apps/api/src/server.ts",
+      "line": 1470,
+      "owner": "app",
+      "method": "GET",
+      "paths": [
+        "/api/admin/dealers"
+      ],
+      "handlers": [
+        "requireAuth",
+        "requireRole",
+        "inline"
+      ]
+    },
+    {
+      "file": "apps/api/src/server.ts",
+      "line": 1488,
+      "owner": "app",
+      "method": "GET",
+      "paths": [
+        "/api/schools"
+      ],
+      "handlers": [
+        "requireAuth",
+        "inline"
+      ]
+    },
+    {
+      "file": "apps/api/src/server.ts",
+      "line": 1528,
+      "owner": "app",
+      "method": "POST",
+      "paths": [
+        "/api/schools"
+      ],
+      "handlers": [
+        "requireAuth",
+        "inline"
+      ]
+    },
+    {
+      "file": "apps/api/src/server.ts",
+      "line": 1613,
+      "owner": "app",
+      "method": "GET",
+      "paths": [
+        "/api/admin/school-duplicate-attempts"
+      ],
+      "handlers": [
+        "requireAuth",
+        "requireRole",
+        "inline"
+      ]
+    },
+    {
+      "file": "apps/api/src/server.ts",
+      "line": 1641,
+      "owner": "app",
+      "method": "PATCH",
+      "paths": [
+        "/api/admin/school-duplicate-attempts/:id"
+      ],
+      "handlers": [
+        "requireAuth",
+        "requireRole",
+        "inline"
+      ]
+    },
+    {
+      "file": "apps/api/src/server.ts",
+      "line": 1673,
+      "owner": "app",
+      "method": "PATCH",
+      "paths": [
+        "/api/admin/schools/:id"
+      ],
+      "handlers": [
+        "requireAuth",
+        "requireRole",
+        "inline"
+      ]
+    },
+    {
+      "file": "apps/api/src/server.ts",
+      "line": 1741,
+      "owner": "app",
+      "method": "GET",
+      "paths": [
+        "/api/exams"
+      ],
+      "handlers": [
+        "requireAuth",
+        "inline"
+      ]
+    },
+    {
+      "file": "apps/api/src/server.ts",
+      "line": 1773,
+      "owner": "app",
+      "method": "POST",
+      "paths": [
+        "/api/exams"
+      ],
+      "handlers": [
+        "requireAuth",
+        "inline"
+      ]
+    },
+    {
+      "file": "apps/api/src/server.ts",
+      "line": 1830,
+      "owner": "app",
+      "method": "GET",
+      "paths": [
+        "/api/answer-key-index"
+      ],
+      "handlers": [
+        "inline"
+      ]
+    },
+    {
+      "file": "apps/api/src/server.ts",
+      "line": 1833,
+      "owner": "app",
+      "method": "GET",
+      "paths": [
+        "/api/answer-keys/:id/thumbnail"
+      ],
+      "handlers": [
+        "inline"
+      ]
+    },
+    {
+      "file": "apps/api/src/server.ts",
+      "line": 1842,
+      "owner": "app",
+      "method": "GET",
+      "paths": [
+        "/api/answer-key-suggestions"
+      ],
+      "handlers": [
+        "inline"
+      ]
+    },
+    {
+      "file": "apps/api/src/server.ts",
+      "line": 1849,
+      "owner": "app",
+      "method": "GET",
+      "paths": [
+        "/api/answer-keys"
+      ],
+      "handlers": [
+        "inline"
+      ]
+    },
+    {
+      "file": "apps/api/src/server.ts",
+      "line": 1914,
+      "owner": "app",
+      "method": "GET",
+      "paths": [
+        "/api/answer-keys/:id"
+      ],
+      "handlers": [
+        "inline"
+      ]
+    },
+    {
+      "file": "apps/api/src/server.ts",
+      "line": 1940,
+      "owner": "app",
+      "method": "GET",
+      "paths": [
+        "/api/admin/answer-keys"
+      ],
+      "handlers": [
+        "requireAuth",
+        "requireRole",
+        "inline"
+      ]
+    },
+    {
+      "file": "apps/api/src/server.ts",
+      "line": 1963,
+      "owner": "app",
+      "method": "GET",
+      "paths": [
+        "/api/admin/answer-key-files/:id"
+      ],
+      "handlers": [
+        "requireAuth",
+        "requireRole",
+        "inline"
+      ]
+    },
+    {
+      "file": "apps/api/src/server.ts",
+      "line": 1988,
+      "owner": "app",
+      "method": "GET",
+      "paths": [
+        "/api/answer-key-files/:id"
+      ],
+      "handlers": [
+        "inline"
+      ]
+    },
+    {
+      "file": "apps/api/src/server.ts",
+      "line": 2011,
+      "owner": "app",
+      "method": "POST",
+      "paths": [
+        "/api/admin/outcome-preview"
+      ],
+      "handlers": [
+        "requireAuth",
+        "requireRole",
+        "upload.single",
+        "inline"
+      ]
+    },
+    {
+      "file": "apps/api/src/server.ts",
+      "line": 2020,
+      "owner": "app",
+      "method": "POST",
+      "paths": [
+        "/api/admin/exam-definitions"
+      ],
+      "handlers": [
+        "requireAuth",
+        "requireRole",
+        "inline"
+      ]
+    },
+    {
+      "file": "apps/api/src/server.ts",
+      "line": 2213,
+      "owner": "app",
+      "method": "GET",
+      "paths": [
+        "/api/admin/answer-key-imports/:id"
+      ],
+      "handlers": [
+        "requireAuth",
+        "requireRole",
+        "inline"
+      ]
+    },
+    {
+      "file": "apps/api/src/server.ts",
+      "line": 2214,
+      "owner": "app",
+      "method": "POST",
+      "paths": [
+        "/api/admin/answer-key-defaults"
+      ],
+      "handlers": [
+        "requireAuth",
+        "requireRole",
+        "inline"
+      ]
+    },
+    {
+      "file": "apps/api/src/server.ts",
+      "line": 2215,
+      "owner": "app",
+      "method": "USE",
+      "paths": [],
+      "handlers": [
+        "examMetadataRouter"
+      ]
+    },
+    {
+      "file": "apps/api/src/server.ts",
+      "line": 2216,
+      "owner": "app",
+      "method": "USE",
+      "paths": [],
+      "handlers": [
+        "examVisibilityRouter"
+      ]
+    },
+    {
+      "file": "apps/api/src/server.ts",
+      "line": 2217,
+      "owner": "app",
+      "method": "POST",
+      "paths": [
+        "/api/admin/answer-keys"
+      ],
+      "handlers": [
+        "expression"
+      ]
+    },
+    {
+      "file": "apps/api/src/server.ts",
+      "line": 2218,
+      "owner": "app",
+      "method": "PATCH",
+      "paths": [
+        "/api/admin/answer-keys/:id"
+      ],
+      "handlers": [
+        "expression"
+      ]
+    },
+    {
+      "file": "apps/api/src/server.ts",
+      "line": 2220,
+      "owner": "app",
+      "method": "DELETE",
+      "paths": [
+        "/api/admin/answer-keys/:id"
+      ],
+      "handlers": [
+        "requireAuth",
+        "requireRole",
+        "inline"
+      ]
+    },
+    {
+      "file": "apps/api/src/server.ts",
+      "line": 2248,
+      "owner": "app",
+      "method": "USE",
+      "paths": [
+        "/api/zero-error-booklets"
+      ],
+      "handlers": [
+        "inline"
+      ]
+    },
+    {
+      "file": "apps/api/src/server.ts",
+      "line": 2249,
+      "owner": "app",
+      "method": "USE",
+      "paths": [],
+      "handlers": [
+        "memberActivityRouter"
+      ]
+    },
+    {
+      "file": "apps/api/src/server.ts",
+      "line": 2250,
+      "owner": "app",
+      "method": "USE",
+      "paths": [],
+      "handlers": [
+        "searchHistoryRouter"
+      ]
+    },
+    {
+      "file": "apps/api/src/server.ts",
+      "line": 2251,
+      "owner": "app",
+      "method": "USE",
+      "paths": [],
+      "handlers": [
+        "passwordRecoveryRouter"
+      ]
+    },
+    {
+      "file": "apps/api/src/server.ts",
+      "line": 2252,
+      "owner": "app",
+      "method": "USE",
+      "paths": [],
+      "handlers": [
+        "memberRegistrationRouter"
+      ]
+    },
+    {
+      "file": "apps/api/src/server.ts",
+      "line": 2253,
+      "owner": "app",
+      "method": "USE",
+      "paths": [],
+      "handlers": [
+        "emailPreferencesRouter"
+      ]
+    },
+    {
+      "file": "apps/api/src/server.ts",
+      "line": 2254,
+      "owner": "app",
+      "method": "USE",
+      "paths": [],
+      "handlers": [
+        "securityRouter"
+      ]
+    },
+    {
+      "file": "apps/api/src/server.ts",
+      "line": 2255,
+      "owner": "app",
+      "method": "USE",
+      "paths": [],
+      "handlers": [
+        "dealerRouter"
+      ]
+    },
+    {
+      "file": "apps/api/src/server.ts",
+      "line": 2256,
+      "owner": "app",
+      "method": "USE",
+      "paths": [],
+      "handlers": [
+        "answerPdfRouter"
+      ]
+    },
+    {
+      "file": "apps/api/src/server.ts",
+      "line": 2257,
+      "owner": "app",
+      "method": "USE",
+      "paths": [],
+      "handlers": [
+        "publisherLogoRouter"
+      ]
+    },
+    {
+      "file": "apps/api/src/server.ts",
+      "line": 2258,
+      "owner": "app",
+      "method": "USE",
+      "paths": [],
+      "handlers": [
+        "systemRouter"
+      ]
+    },
+    {
+      "file": "apps/api/src/server.ts",
+      "line": 2259,
+      "owner": "app",
+      "method": "USE",
+      "paths": [],
+      "handlers": [
+        "testCenterRouter"
+      ]
+    },
+    {
+      "file": "apps/api/src/server.ts",
+      "line": 2260,
+      "owner": "app",
+      "method": "USE",
+      "paths": [],
+      "handlers": [
+        "contentRouter"
+      ]
+    },
+    {
+      "file": "apps/api/src/server.ts",
+      "line": 2261,
+      "owner": "app",
+      "method": "USE",
+      "paths": [],
+      "handlers": [
+        "announcementRouter"
+      ]
+    },
+    {
+      "file": "apps/api/src/server.ts",
+      "line": 2262,
+      "owner": "app",
+      "method": "USE",
+      "paths": [],
+      "handlers": [
+        "supportRouter"
+      ]
+    },
+    {
+      "file": "apps/api/src/server.ts",
+      "line": 2263,
+      "owner": "app",
+      "method": "USE",
+      "paths": [],
+      "handlers": [
+        "googleRouter"
+      ]
+    },
+    {
+      "file": "apps/api/src/server.ts",
+      "line": 2264,
+      "owner": "app",
+      "method": "USE",
+      "paths": [],
+      "handlers": [
+        "clientDiagnosticsRouter"
+      ]
+    },
+    {
+      "file": "apps/api/src/server.ts",
+      "line": 2265,
+      "owner": "app",
+      "method": "USE",
+      "paths": [],
+      "handlers": [
+        "yksStudentRouter"
+      ]
+    },
+    {
+      "file": "apps/api/src/server.ts",
+      "line": 2266,
+      "owner": "app",
+      "method": "USE",
+      "paths": [],
+      "handlers": [
+        "privacyRouter"
+      ]
+    },
+    {
+      "file": "apps/api/src/server.ts",
+      "line": 2267,
+      "owner": "app",
+      "method": "USE",
+      "paths": [
+        "/api/admin/workspace"
+      ],
+      "handlers": [
+        "adminWorkspace"
+      ]
+    },
+    {
+      "file": "apps/api/src/server.ts",
+      "line": 2268,
+      "owner": "app",
+      "method": "USE",
+      "paths": [],
+      "handlers": [
+        "panelNotificationsRouter"
+      ]
+    },
+    {
+      "file": "apps/api/src/server.ts",
+      "line": 2269,
+      "owner": "app",
+      "method": "USE",
+      "paths": [],
+      "handlers": [
+        "temporaryRouter"
+      ]
+    },
+    {
+      "file": "apps/api/src/server.ts",
+      "line": 2270,
+      "owner": "app",
+      "method": "USE",
+      "paths": [],
+      "handlers": [
+        "exportRouter"
+      ]
+    },
+    {
+      "file": "apps/api/src/server.ts",
+      "line": 2271,
+      "owner": "app",
+      "method": "USE",
+      "paths": [],
+      "handlers": [
+        "auditMaintenanceRouter"
+      ]
+    },
+    {
+      "file": "apps/api/src/server.ts",
+      "line": 2272,
+      "owner": "app",
+      "method": "USE",
+      "paths": [],
+      "handlers": [
+        "fmtShareRouter"
+      ]
+    },
+    {
+      "file": "apps/api/src/server.ts",
+      "line": 2273,
+      "owner": "app",
+      "method": "USE",
+      "paths": [
+        "/api/yks"
+      ],
+      "handlers": [
+        "yksRouter"
+      ]
+    },
+    {
+      "file": "apps/api/src/server.ts",
+      "line": 2274,
+      "owner": "app",
+      "method": "USE",
+      "paths": [
+        "/api/result-links"
+      ],
+      "handlers": [
+        "resultLinksRouter"
+      ]
+    },
+    {
+      "file": "apps/api/src/server.ts",
+      "line": 2275,
+      "owner": "app",
+      "method": "USE",
+      "paths": [
+        "/api/roster-center"
+      ],
+      "handlers": [
+        "rosterCenterRouter"
+      ]
+    },
+    {
+      "file": "apps/api/src/server.ts",
+      "line": 2276,
+      "owner": "app",
+      "method": "USE",
+      "paths": [
+        "/api/access-center"
+      ],
+      "handlers": [
+        "accessCenterRouter"
+      ]
+    },
+    {
+      "file": "apps/api/src/server.ts",
+      "line": 2277,
+      "owner": "app",
+      "method": "USE",
+      "paths": [
+        "/api/report-workspace"
+      ],
+      "handlers": [
+        "reportWorkspaceRouter"
+      ]
+    },
+    {
+      "file": "apps/api/src/server.ts",
+      "line": 2278,
+      "owner": "app",
+      "method": "USE",
+      "paths": [
+        "/api/optical"
+      ],
+      "handlers": [
+        "opticalRouter"
+      ]
+    },
+    {
+      "file": "apps/api/src/server.ts",
+      "line": 2279,
+      "owner": "app",
+      "method": "USE",
+      "paths": [
+        "/api/public-results"
+      ],
+      "handlers": [
+        "publicResultsRouter"
+      ]
+    },
+    {
+      "file": "apps/api/src/server.ts",
+      "line": 2280,
+      "owner": "app",
+      "method": "USE",
+      "paths": [
+        "/api"
+      ],
+      "handlers": [
+        "readerRouter"
+      ]
+    },
+    {
+      "file": "apps/api/src/server.ts",
+      "line": 2282,
+      "owner": "app",
+      "method": "USE",
+      "paths": [],
+      "handlers": [
+        "inline"
+      ]
+    },
+    {
+      "file": "apps/api/src/store-routes.ts",
+      "line": 19,
+      "owner": "admin",
+      "method": "USE",
+      "paths": [],
+      "handlers": [
+        "requireAuth",
+        "requireRole",
+        "heavyWorkGuard"
+      ]
+    },
+    {
+      "file": "apps/api/src/store-routes.ts",
+      "line": 24,
+      "owner": "admin",
+      "method": "GET",
+      "paths": [
+        "/"
+      ],
+      "handlers": [
+        "wrap"
+      ]
+    },
+    {
+      "file": "apps/api/src/store-routes.ts",
+      "line": 25,
+      "owner": "admin",
+      "method": "PATCH",
+      "paths": [
+        "/settings"
+      ],
+      "handlers": [
+        "wrap"
+      ]
+    },
+    {
+      "file": "apps/api/src/store-routes.ts",
+      "line": 26,
+      "owner": "admin",
+      "method": "GET",
+      "paths": [
+        "/products"
+      ],
+      "handlers": [
+        "wrap"
+      ]
+    },
+    {
+      "file": "apps/api/src/store-routes.ts",
+      "line": 27,
+      "owner": "admin",
+      "method": "GET",
+      "paths": [
+        "/products/export"
+      ],
+      "handlers": [
+        "wrap"
+      ]
+    },
+    {
+      "file": "apps/api/src/store-routes.ts",
+      "line": 28,
+      "owner": "admin",
+      "method": "POST",
+      "paths": [
+        "/products"
+      ],
+      "handlers": [
+        "wrap"
+      ]
+    },
+    {
+      "file": "apps/api/src/store-routes.ts",
+      "line": 29,
+      "owner": "admin",
+      "method": "PATCH",
+      "paths": [
+        "/products/:id"
+      ],
+      "handlers": [
+        "wrap"
+      ]
+    },
+    {
+      "file": "apps/api/src/store-routes.ts",
+      "line": 38,
+      "owner": "admin",
+      "method": "POST",
+      "paths": [
+        "/products/import"
+      ],
+      "handlers": [
+        "RequestLimiter.middleware",
+        "upload.single",
+        "wrap"
+      ]
+    },
+    {
+      "file": "apps/api/src/store-routes.ts",
+      "line": 39,
+      "owner": "admin",
+      "method": "POST",
+      "paths": [
+        "/products/prices"
+      ],
+      "handlers": [
+        "wrap"
+      ]
+    },
+    {
+      "file": "apps/api/src/store-routes.ts",
+      "line": 45,
+      "owner": "storeRouter",
+      "method": "USE",
+      "paths": [
+        "/api/admin/store"
+      ],
+      "handlers": [
+        "admin"
+      ]
+    },
+    {
+      "file": "apps/api/src/store-routes.ts",
+      "line": 47,
+      "owner": "publicStore",
+      "method": "GET",
+      "paths": [
+        "/status"
+      ],
+      "handlers": [
+        "wrap"
+      ]
+    },
+    {
+      "file": "apps/api/src/store-routes.ts",
+      "line": 48,
+      "owner": "publicStore",
+      "method": "USE",
+      "paths": [],
+      "handlers": [
+        "inline"
+      ]
+    },
+    {
+      "file": "apps/api/src/store-routes.ts",
+      "line": 50,
+      "owner": "publicStore",
+      "method": "GET",
+      "paths": [
+        "/products"
+      ],
+      "handlers": [
+        "wrap"
+      ]
+    },
+    {
+      "file": "apps/api/src/store-routes.ts",
+      "line": 51,
+      "owner": "publicStore",
+      "method": "GET",
+      "paths": [
+        "/products/:id"
+      ],
+      "handlers": [
+        "wrap"
+      ]
+    },
+    {
+      "file": "apps/api/src/store-routes.ts",
+      "line": 52,
+      "owner": "publicStore",
+      "method": "GET",
+      "paths": [
+        "/brands/:slug"
+      ],
+      "handlers": [
+        "wrap"
+      ]
+    },
+    {
+      "file": "apps/api/src/store-routes.ts",
+      "line": 53,
+      "owner": "storeRouter",
+      "method": "USE",
+      "paths": [
+        "/api/store"
+      ],
+      "handlers": [
+        "publicStore"
+      ]
+    },
+    {
+      "file": "apps/api/src/student-portal.ts",
+      "line": 43,
+      "owner": "manager",
+      "method": "USE",
+      "paths": [],
+      "handlers": [
+        "requireAuth",
+        "inline"
+      ]
+    },
+    {
+      "file": "apps/api/src/student-portal.ts",
+      "line": 49,
+      "owner": "manager",
+      "method": "GET",
+      "paths": [
+        "/settings"
+      ],
+      "handlers": [
+        "wrap"
+      ]
+    },
+    {
+      "file": "apps/api/src/student-portal.ts",
+      "line": 56,
+      "owner": "manager",
+      "method": "PATCH",
+      "paths": [
+        "/settings"
+      ],
+      "handlers": [
+        "wrap"
+      ]
+    },
+    {
+      "file": "apps/api/src/student-portal.ts",
+      "line": 66,
+      "owner": "manager",
+      "method": "POST",
+      "paths": [
+        "/years/close"
+      ],
+      "handlers": [
+        "wrap"
+      ]
+    },
+    {
+      "file": "apps/api/src/student-portal.ts",
+      "line": 76,
+      "owner": "manager",
+      "method": "POST",
+      "paths": [
+        "/codes"
+      ],
+      "handlers": [
+        "wrap"
+      ]
+    },
+    {
+      "file": "apps/api/src/student-portal.ts",
+      "line": 95,
+      "owner": "manager",
+      "method": "POST",
+      "paths": [
+        "/students/:id/rotate"
+      ],
+      "handlers": [
+        "wrap"
+      ]
+    },
+    {
+      "file": "apps/api/src/student-portal.ts",
+      "line": 108,
+      "owner": "manager",
+      "method": "POST",
+      "paths": [
+        "/backfill"
+      ],
+      "handlers": [
+        "wrap"
+      ]
+    },
+    {
+      "file": "apps/api/src/student-portal.ts",
+      "line": 125,
+      "owner": "manager",
+      "method": "GET",
+      "paths": [
+        "/schools"
+      ],
+      "handlers": [
+        "wrap"
+      ]
+    },
+    {
+      "file": "apps/api/src/student-portal.ts",
+      "line": 126,
+      "owner": "manager",
+      "method": "PATCH",
+      "paths": [
+        "/schools/:id/sharing"
+      ],
+      "handlers": [
+        "wrap"
+      ]
+    },
+    {
+      "file": "apps/api/src/student-portal.ts",
+      "line": 135,
+      "owner": "manager",
+      "method": "GET",
+      "paths": [
+        "/results"
+      ],
+      "handlers": [
+        "wrap"
+      ]
+    },
+    {
+      "file": "apps/api/src/student-portal.ts",
+      "line": 136,
+      "owner": "manager",
+      "method": "GET",
+      "paths": [
+        "/students"
+      ],
+      "handlers": [
+        "wrap"
+      ]
+    },
+    {
+      "file": "apps/api/src/student-portal.ts",
+      "line": 141,
+      "owner": "manager",
+      "method": "POST",
+      "paths": [
+        "/students"
+      ],
+      "handlers": [
+        "wrap"
+      ]
+    },
+    {
+      "file": "apps/api/src/student-portal.ts",
+      "line": 157,
+      "owner": "manager",
+      "method": "POST",
+      "paths": [
+        "/export"
+      ],
+      "handlers": [
+        "RequestLimiter.middleware",
+        "wrap"
+      ]
+    },
+    {
+      "file": "apps/api/src/student-portal.ts",
+      "line": 163,
+      "owner": "manager",
+      "method": "DELETE",
+      "paths": [
+        "/students/:id"
+      ],
+      "handlers": [
+        "wrap"
+      ]
+    },
+    {
+      "file": "apps/api/src/student-portal.ts",
+      "line": 164,
+      "owner": "studentPortalRouter",
+      "method": "USE",
+      "paths": [
+        "/api/student-portal-admin"
+      ],
+      "handlers": [
+        "manager"
+      ]
+    },
+    {
+      "file": "apps/api/src/student-portal.ts",
+      "line": 165,
+      "owner": "publicPortal",
+      "method": "USE",
+      "paths": [
+        "/login-number",
+        "/lookup-number"
+      ],
+      "handlers": [
+        "inline"
+      ]
+    },
+    {
+      "file": "apps/api/src/student-portal.ts",
+      "line": 165,
+      "owner": "publicPortal",
+      "method": "USE",
+      "paths": [],
+      "handlers": [
+        "RequestLimiter.middleware"
+      ]
+    },
+    {
+      "file": "apps/api/src/student-portal.ts",
+      "line": 166,
+      "owner": "publicPortal",
+      "method": "GET",
+      "paths": [
+        "/locations"
+      ],
+      "handlers": [
+        "wrap"
+      ]
+    },
+    {
+      "file": "apps/api/src/student-portal.ts",
+      "line": 167,
+      "owner": "publicPortal",
+      "method": "GET",
+      "paths": [
+        "/schools"
+      ],
+      "handlers": [
+        "wrap"
+      ]
+    },
+    {
+      "file": "apps/api/src/student-portal.ts",
+      "line": 170,
+      "owner": "publicPortal",
+      "method": "POST",
+      "paths": [
+        "/login"
+      ],
+      "handlers": [
+        "wrap"
+      ]
+    },
+    {
+      "file": "apps/api/src/student-portal.ts",
+      "line": 181,
+      "owner": "publicPortal",
+      "method": "POST",
+      "paths": [
+        "/login-number"
+      ],
+      "handlers": [
+        "wrap"
+      ]
+    },
+    {
+      "file": "apps/api/src/student-portal.ts",
+      "line": 188,
+      "owner": "publicPortal",
+      "method": "POST",
+      "paths": [
+        "/lookup-number"
+      ],
+      "handlers": [
+        "wrap"
+      ]
+    },
+    {
+      "file": "apps/api/src/student-portal.ts",
+      "line": 231,
+      "owner": "publicPortal",
+      "method": "GET",
+      "paths": [
+        "/tools/authorize"
+      ],
+      "handlers": [
+        "wrap"
+      ]
+    },
+    {
+      "file": "apps/api/src/student-portal.ts",
+      "line": 237,
+      "owner": "publicPortal",
+      "method": "GET",
+      "paths": [
+        "/session"
+      ],
+      "handlers": [
+        "wrap"
+      ]
+    },
+    {
+      "file": "apps/api/src/student-portal.ts",
+      "line": 242,
+      "owner": "publicPortal",
+      "method": "GET",
+      "paths": [
+        "/school-logo"
+      ],
+      "handlers": [
+        "wrap"
+      ]
+    },
+    {
+      "file": "apps/api/src/student-portal.ts",
+      "line": 243,
+      "owner": "publicPortal",
+      "method": "GET",
+      "paths": [
+        "/games/availability"
+      ],
+      "handlers": [
+        "wrap"
+      ]
+    },
+    {
+      "file": "apps/api/src/student-portal.ts",
+      "line": 252,
+      "owner": "publicPortal",
+      "method": "GET",
+      "paths": [
+        "/games"
+      ],
+      "handlers": [
+        "wrap"
+      ]
+    },
+    {
+      "file": "apps/api/src/student-portal.ts",
+      "line": 259,
+      "owner": "publicPortal",
+      "method": "GET",
+      "paths": [
+        "/reports"
+      ],
+      "handlers": [
+        "wrap"
+      ]
+    },
+    {
+      "file": "apps/api/src/student-portal.ts",
+      "line": 260,
+      "owner": "publicPortal",
+      "method": "POST",
+      "paths": [
+        "/pdf"
+      ],
+      "handlers": [
+        "RequestLimiter.middleware",
+        "wrap"
+      ]
+    },
+    {
+      "file": "apps/api/src/student-portal.ts",
+      "line": 262,
+      "owner": "publicPortal",
+      "method": "GET",
+      "paths": [
+        "/insights"
+      ],
+      "handlers": [
+        "wrap"
+      ]
+    },
+    {
+      "file": "apps/api/src/student-portal.ts",
+      "line": 263,
+      "owner": "publicPortal",
+      "method": "GET",
+      "paths": [
+        "/welcome"
+      ],
+      "handlers": [
+        "wrap"
+      ]
+    },
+    {
+      "file": "apps/api/src/student-portal.ts",
+      "line": 264,
+      "owner": "publicPortal",
+      "method": "POST",
+      "paths": [
+        "/assistant"
+      ],
+      "handlers": [
+        "RequestLimiter.middleware",
+        "wrap"
+      ]
+    },
+    {
+      "file": "apps/api/src/student-portal.ts",
+      "line": 265,
+      "owner": "studentPortalRouter",
+      "method": "USE",
+      "paths": [
+        "/api/student-portal"
+      ],
+      "handlers": [
+        "publicPortal"
+      ]
+    },
+    {
+      "file": "apps/api/src/support.ts",
+      "line": 17,
+      "owner": "supportRouter",
+      "method": "USE",
+      "paths": [
+        "/api/support"
+      ],
+      "handlers": [
+        "requireAuth"
+      ]
+    },
+    {
+      "file": "apps/api/src/support.ts",
+      "line": 32,
+      "owner": "supportRouter",
+      "method": "GET",
+      "paths": [
+        "/api/support"
+      ],
+      "handlers": [
+        "wrap"
+      ]
+    },
+    {
+      "file": "apps/api/src/support.ts",
+      "line": 39,
+      "owner": "supportRouter",
+      "method": "POST",
+      "paths": [
+        "/api/support"
+      ],
+      "handlers": [
+        "RequestLimiter.middleware",
+        "upload.single",
+        "wrap"
+      ]
+    },
+    {
+      "file": "apps/api/src/support.ts",
+      "line": 59,
+      "owner": "supportRouter",
+      "method": "GET",
+      "paths": [
+        "/api/support/:id"
+      ],
+      "handlers": [
+        "wrap"
+      ]
+    },
+    {
+      "file": "apps/api/src/support.ts",
+      "line": 64,
+      "owner": "supportRouter",
+      "method": "GET",
+      "paths": [
+        "/api/support/:id/image"
+      ],
+      "handlers": [
+        "wrap"
+      ]
+    },
+    {
+      "file": "apps/api/src/support.ts",
+      "line": 71,
+      "owner": "supportRouter",
+      "method": "POST",
+      "paths": [
+        "/api/support/:id/read"
+      ],
+      "handlers": [
+        "wrap"
+      ]
+    },
+    {
+      "file": "apps/api/src/support.ts",
+      "line": 89,
+      "owner": "supportRouter",
+      "method": "POST",
+      "paths": [
+        "/api/support/:id/reply"
+      ],
+      "handlers": [
+        "supportReplyLimit",
+        "wrap"
+      ]
+    },
+    {
+      "file": "apps/api/src/system-center.ts",
+      "line": 63,
+      "owner": "systemRouter",
+      "method": "POST",
+      "paths": [
+        "/api/analytics/page"
+      ],
+      "handlers": [
+        "RequestLimiter.middleware",
+        "inline"
+      ]
+    },
+    {
+      "file": "apps/api/src/system-center.ts",
+      "line": 70,
+      "owner": "admin",
+      "method": "USE",
+      "paths": [],
+      "handlers": [
+        "requireAuth",
+        "requireRole"
+      ]
+    },
+    {
+      "file": "apps/api/src/system-center.ts",
+      "line": 71,
+      "owner": "admin",
+      "method": "USE",
+      "paths": [],
+      "handlers": [
+        "inline"
+      ]
+    },
+    {
+      "file": "apps/api/src/system-center.ts",
+      "line": 97,
+      "owner": "admin",
+      "method": "GET",
+      "paths": [
+        "/"
+      ],
+      "handlers": [
+        "inline"
+      ]
+    },
+    {
+      "file": "apps/api/src/system-center.ts",
+      "line": 102,
+      "owner": "admin",
+      "method": "GET",
+      "paths": [
+        "/health"
+      ],
+      "handlers": [
+        "inline"
+      ]
+    },
+    {
+      "file": "apps/api/src/system-center.ts",
+      "line": 103,
+      "owner": "admin",
+      "method": "GET",
+      "paths": [
+        "/usage"
+      ],
+      "handlers": [
+        "inline"
+      ]
+    },
+    {
+      "file": "apps/api/src/system-center.ts",
+      "line": 104,
+      "owner": "admin",
+      "method": "POST",
+      "paths": [
+        "/restrictions"
+      ],
+      "handlers": [
+        "inline"
+      ]
+    },
+    {
+      "file": "apps/api/src/system-center.ts",
+      "line": 109,
+      "owner": "admin",
+      "method": "DELETE",
+      "paths": [
+        "/restrictions/:id"
+      ],
+      "handlers": [
+        "inline"
+      ]
+    },
+    {
+      "file": "apps/api/src/system-center.ts",
+      "line": 110,
+      "owner": "systemRouter",
+      "method": "USE",
+      "paths": [
+        "/api/admin/system"
+      ],
+      "handlers": [
+        "admin"
+      ]
+    },
+    {
+      "file": "apps/api/src/temporary-access.ts",
+      "line": 15,
+      "owner": "admin",
+      "method": "USE",
+      "paths": [],
+      "handlers": [
+        "requireAuth",
+        "requireRole"
+      ]
+    },
+    {
+      "file": "apps/api/src/temporary-access.ts",
+      "line": 21,
+      "owner": "admin",
+      "method": "GET",
+      "paths": [
+        "/"
+      ],
+      "handlers": [
+        "wrap"
+      ]
+    },
+    {
+      "file": "apps/api/src/temporary-access.ts",
+      "line": 22,
+      "owner": "admin",
+      "method": "GET",
+      "paths": [
+        "/dealers"
+      ],
+      "handlers": [
+        "wrap"
+      ]
+    },
+    {
+      "file": "apps/api/src/temporary-access.ts",
+      "line": 23,
+      "owner": "admin",
+      "method": "POST",
+      "paths": [
+        "/"
+      ],
+      "handlers": [
+        "wrap"
+      ]
+    },
+    {
+      "file": "apps/api/src/temporary-access.ts",
+      "line": 38,
+      "owner": "admin",
+      "method": "PATCH",
+      "paths": [
+        "/:id"
+      ],
+      "handlers": [
+        "wrap"
+      ]
+    },
+    {
+      "file": "apps/api/src/temporary-access.ts",
+      "line": 64,
+      "owner": "temporaryRouter",
+      "method": "USE",
+      "paths": [
+        "/api/admin/temporary-access"
+      ],
+      "handlers": [
+        "admin"
+      ]
+    },
+    {
+      "file": "apps/api/src/temporary-access.ts",
+      "line": 68,
+      "owner": "temporaryRouter",
+      "method": "POST",
+      "paths": [
+        "/api/temporary/login"
+      ],
+      "handlers": [
+        "ipLimit.middleware",
+        "credentialLimit.middleware",
+        "wrap"
+      ]
+    },
+    {
+      "file": "apps/api/src/temporary-access.ts",
+      "line": 83,
+      "owner": "temporaryRouter",
+      "method": "GET",
+      "paths": [
+        "/api/temporary/demo/fmt"
+      ],
+      "handlers": [
+        "requireAuth",
+        "wrap"
+      ]
+    },
+    {
+      "file": "apps/api/src/temporary-access.ts",
+      "line": 87,
+      "owner": "temporaryRouter",
+      "method": "POST",
+      "paths": [
+        "/api/temporary/demo/fmt"
+      ],
+      "handlers": [
+        "requireAuth",
+        "wrap"
+      ]
+    },
+    {
+      "file": "apps/api/src/test-center.ts",
+      "line": 18,
+      "owner": "testCenterRouter",
+      "method": "GET",
+      "paths": [
+        "/api/admin/test-center"
+      ],
+      "handlers": [
+        "requireAuth",
+        "requireRole",
+        "inline"
+      ]
+    },
+    {
+      "file": "apps/api/src/txt-archive-routes.ts",
+      "line": 19,
+      "owner": "txtArchiveRouter",
+      "method": "GET",
+      "paths": [
+        "/txt-files"
+      ],
+      "handlers": [
+        "wrap"
+      ]
+    },
+    {
+      "file": "apps/api/src/txt-archive-routes.ts",
+      "line": 35,
+      "owner": "txtArchiveRouter",
+      "method": "GET",
+      "paths": [
+        "/txt-files/:id/download"
+      ],
+      "handlers": [
+        "wrap"
+      ]
+    },
+    {
+      "file": "apps/api/src/txt-archive-routes.ts",
+      "line": 46,
+      "owner": "txtArchiveRouter",
+      "method": "POST",
+      "paths": [
+        "/txt-files"
+      ],
+      "handlers": [
+        "RequestLimiter.middleware",
+        "upload.array",
+        "wrap"
+      ]
+    },
+    {
+      "file": "apps/api/src/txt-archive-routes.ts",
+      "line": 56,
+      "owner": "txtArchiveRouter",
+      "method": "DELETE",
+      "paths": [
+        "/txt-files/:id"
+      ],
+      "handlers": [
+        "wrap"
+      ]
+    },
+    {
+      "file": "apps/api/src/yks-format-routes.ts",
+      "line": 10,
+      "owner": "yksFormats",
+      "method": "GET",
+      "paths": [
+        "/"
+      ],
+      "handlers": [
+        "wrap"
+      ]
+    },
+    {
+      "file": "apps/api/src/yks-format-routes.ts",
+      "line": 11,
+      "owner": "yksFormats",
+      "method": "POST",
+      "paths": [
+        "/import"
+      ],
+      "handlers": [
+        "upload.single",
+        "wrap"
+      ]
+    },
+    {
+      "file": "apps/api/src/yks-format-routes.ts",
+      "line": 12,
+      "owner": "yksFormats",
+      "method": "POST",
+      "paths": [
+        "/preview"
+      ],
+      "handlers": [
+        "upload.single",
+        "wrap"
+      ]
+    },
+    {
+      "file": "apps/api/src/yks-format-routes.ts",
+      "line": 13,
+      "owner": "yksFormats",
+      "method": "POST",
+      "paths": [
+        "/"
+      ],
+      "handlers": [
+        "wrap"
+      ]
+    },
+    {
+      "file": "apps/api/src/yks-format-routes.ts",
+      "line": 14,
+      "owner": "yksFormats",
+      "method": "GET",
+      "paths": [
+        "/:id"
+      ],
+      "handlers": [
+        "wrap"
+      ]
+    },
+    {
+      "file": "apps/api/src/yks-format-routes.ts",
+      "line": 15,
+      "owner": "yksFormats",
+      "method": "PUT",
+      "paths": [
+        "/:id"
+      ],
+      "handlers": [
+        "wrap"
+      ]
+    },
+    {
+      "file": "apps/api/src/yks-format-routes.ts",
+      "line": 16,
+      "owner": "yksFormats",
+      "method": "GET",
+      "paths": [
+        "/:id/download"
+      ],
+      "handlers": [
+        "wrap"
+      ]
+    },
+    {
+      "file": "apps/api/src/yks-routes.ts",
+      "line": 52,
+      "owner": "yksRouter",
+      "method": "USE",
+      "paths": [],
+      "handlers": [
+        "requireAuth",
+        "inline"
+      ]
+    },
+    {
+      "file": "apps/api/src/yks-routes.ts",
+      "line": 53,
+      "owner": "yksRouter",
+      "method": "USE",
+      "paths": [
+        "/score-profiles"
+      ],
+      "handlers": [
+        "yksScoreProfiles"
+      ]
+    },
+    {
+      "file": "apps/api/src/yks-routes.ts",
+      "line": 54,
+      "owner": "yksRouter",
+      "method": "USE",
+      "paths": [
+        "/formats"
+      ],
+      "handlers": [
+        "yksFormats"
+      ]
+    },
+    {
+      "file": "apps/api/src/yks-routes.ts",
+      "line": 128,
+      "owner": "yksRouter",
+      "method": "GET",
+      "paths": [
+        "/exams"
+      ],
+      "handlers": [
+        "wrap"
+      ]
+    },
+    {
+      "file": "apps/api/src/yks-routes.ts",
+      "line": 129,
+      "owner": "yksRouter",
+      "method": "GET",
+      "paths": [
+        "/students"
+      ],
+      "handlers": [
+        "wrap"
+      ]
+    },
+    {
+      "file": "apps/api/src/yks-routes.ts",
+      "line": 130,
+      "owner": "yksRouter",
+      "method": "POST",
+      "paths": [
+        "/suggestions"
+      ],
+      "handlers": [
+        "limit",
+        "upload.single",
+        "wrap"
+      ]
+    },
+    {
+      "file": "apps/api/src/yks-routes.ts",
+      "line": 144,
+      "owner": "yksRouter",
+      "method": "GET",
+      "paths": [
+        "/results/rows"
+      ],
+      "handlers": [
+        "wrap"
+      ]
+    },
+    {
+      "file": "apps/api/src/yks-routes.ts",
+      "line": 145,
+      "owner": "yksRouter",
+      "method": "GET",
+      "paths": [
+        "/results/rows/export"
+      ],
+      "handlers": [
+        "wrap"
+      ]
+    },
+    {
+      "file": "apps/api/src/yks-routes.ts",
+      "line": 170,
+      "owner": "yksRouter",
+      "method": "GET",
+      "paths": [
+        "/results"
+      ],
+      "handlers": [
+        "wrap"
+      ]
+    },
+    {
+      "file": "apps/api/src/yks-routes.ts",
+      "line": 172,
+      "owner": "yksRouter",
+      "method": "GET",
+      "paths": [
+        "/results/:id"
+      ],
+      "handlers": [
+        "wrap"
+      ]
+    },
+    {
+      "file": "apps/api/src/yks-routes.ts",
+      "line": 190,
+      "owner": "yksRouter",
+      "method": "GET",
+      "paths": [
+        "/results/:id/student-portals"
+      ],
+      "handlers": [
+        "wrap"
+      ]
+    },
+    {
+      "file": "apps/api/src/yks-routes.ts",
+      "line": 191,
+      "owner": "yksRouter",
+      "method": "POST",
+      "paths": [
+        "/results/:id/student-portals"
+      ],
+      "handlers": [
+        "wrap"
+      ]
+    },
+    {
+      "file": "apps/api/src/yks-routes.ts",
+      "line": 196,
+      "owner": "yksRouter",
+      "method": "GET",
+      "paths": [
+        "/results/:id/student-grants"
+      ],
+      "handlers": [
+        "wrap"
+      ]
+    },
+    {
+      "file": "apps/api/src/yks-routes.ts",
+      "line": 197,
+      "owner": "yksRouter",
+      "method": "POST",
+      "paths": [
+        "/results/:id/student-grants"
+      ],
+      "handlers": [
+        "wrap"
+      ]
+    },
+    {
+      "file": "apps/api/src/yks-routes.ts",
+      "line": 208,
+      "owner": "yksRouter",
+      "method": "POST",
+      "paths": [
+        "/results/:id/student-grants/:grantId/revoke"
+      ],
+      "handlers": [
+        "wrap"
+      ]
+    },
+    {
+      "file": "apps/api/src/yks-routes.ts",
+      "line": 210,
+      "owner": "yksRouter",
+      "method": "GET",
+      "paths": [
+        "/results/:id/report"
+      ],
+      "handlers": [
+        "limit",
+        "wrap"
+      ]
+    },
+    {
+      "file": "apps/api/src/yks-routes.ts",
+      "line": 230,
+      "owner": "yksRouter",
+      "method": "GET",
+      "paths": [
+        "/results/:id/source"
+      ],
+      "handlers": [
+        "wrap"
+      ]
+    },
+    {
+      "file": "apps/api/src/yks-routes.ts",
+      "line": 260,
+      "owner": "yksRouter",
+      "method": "POST",
+      "paths": [
+        "/results/:id/deletion"
+      ],
+      "handlers": [
+        "wrap"
+      ]
+    },
+    {
+      "file": "apps/api/src/yks-routes.ts",
+      "line": 264,
+      "owner": "yksRouter",
+      "method": "POST",
+      "paths": [
+        "/institution-report"
+      ],
+      "handlers": [
+        "limit",
+        "wrap"
+      ]
+    },
+    {
+      "file": "apps/api/src/yks-score-profile-routes.ts",
+      "line": 17,
+      "owner": "yksScoreProfiles",
+      "method": "GET",
+      "paths": [
+        "/"
+      ],
+      "handlers": [
+        "wrap"
+      ]
+    },
+    {
+      "file": "apps/api/src/yks-score-profile-routes.ts",
+      "line": 22,
+      "owner": "yksScoreProfiles",
+      "method": "GET",
+      "paths": [
+        "/:id"
+      ],
+      "handlers": [
+        "wrap"
+      ]
+    },
+    {
+      "file": "apps/api/src/yks-score-profile-routes.ts",
+      "line": 24,
+      "owner": "yksScoreProfiles",
+      "method": "POST",
+      "paths": [
+        "/"
+      ],
+      "handlers": [
+        "wrap"
+      ]
+    },
+    {
+      "file": "apps/api/src/yks-score-profile-routes.ts",
+      "line": 25,
+      "owner": "yksScoreProfiles",
+      "method": "PUT",
+      "paths": [
+        "/:id"
+      ],
+      "handlers": [
+        "wrap"
+      ]
+    },
+    {
+      "file": "apps/api/src/yks-score-profile-routes.ts",
+      "line": 28,
+      "owner": "yksScoreProfiles",
+      "method": "POST",
+      "paths": [
+        "/preview"
+      ],
+      "handlers": [
+        "wrap"
+      ]
+    },
+    {
+      "file": "apps/api/src/yks-student-routes.ts",
+      "line": 51,
+      "owner": "yksStudentRouter",
+      "method": "USE",
+      "paths": [
+        "/api/student-yks"
+      ],
+      "handlers": [
+        "RequestLimiter.middleware"
+      ]
+    },
+    {
+      "file": "apps/api/src/yks-student-routes.ts",
+      "line": 52,
+      "owner": "yksStudentRouter",
+      "method": "GET",
+      "paths": [
+        "/api/student-yks/results"
+      ],
+      "handlers": [
+        "wrap"
+      ]
+    },
+    {
+      "file": "apps/api/src/yks-student-routes.ts",
+      "line": 53,
+      "owner": "yksStudentRouter",
+      "method": "GET",
+      "paths": [
+        "/api/student-yks/development"
+      ],
+      "handlers": [
+        "wrap"
+      ]
+    },
+    {
+      "file": "apps/api/src/yks-student-routes.ts",
+      "line": 60,
+      "owner": "yksStudentRouter",
+      "method": "GET",
+      "paths": [
+        "/api/student-yks/results/:id"
+      ],
+      "handlers": [
+        "wrap"
+      ]
+    },
+    {
+      "file": "apps/api/src/yks-student-routes.ts",
+      "line": 61,
+      "owner": "yksStudentRouter",
+      "method": "GET",
+      "paths": [
+        "/api/student-yks/results/:id/pdf"
+      ],
+      "handlers": [
+        "wrap"
+      ]
+    }
+  ],
+  "unresolved": [
+    {
+      "file": "apps/api/src/admin-content.ts",
+      "line": 92,
+      "owner": "contentRouter",
+      "method": "POST",
+      "pathExpression": "`/api/public/file-shares/:id/${action}`"
+    },
+    {
+      "file": "apps/api/src/answer-pdf-routes.ts",
+      "line": 17,
+      "owner": "answerPdfRouter",
+      "method": "GET",
+      "pathExpression": "`${prefix}/:id/${info?\"pdf-info\":\"pdf\"}`"
+    },
+    {
+      "file": "apps/api/src/batch-reevaluation.ts",
+      "line": 41,
+      "owner": "batchReevaluationRouter",
+      "method": "POST",
+      "pathExpression": "`/re-evaluate-batch${preview?'/preview':''}`"
+    },
+    {
+      "file": "apps/api/src/digital-exams.ts",
+      "line": 122,
+      "owner": "student",
+      "method": "POST",
+      "pathExpression": "`/attempts/:id/${action}`"
+    },
+    {
+      "file": "apps/api/src/fmt-share.ts",
+      "line": 74,
+      "owner": "fmtShareRouter",
+      "method": "POST",
+      "pathExpression": "`/api/public/fmt-shares/:id/${action}`"
+    },
+    {
+      "file": "apps/api/src/fmt-share.ts",
+      "line": 153,
+      "owner": "fmtShareRouter",
+      "method": "POST",
+      "pathExpression": "`/api/public/pdf-shares/:id/${action}`"
+    },
+    {
+      "file": "apps/api/src/high-school-routes.ts",
+      "line": 24,
+      "owner": "highSchoolRouter",
+      "method": "GET",
+      "pathExpression": "prefix"
+    },
+    {
+      "file": "apps/api/src/high-school-routes.ts",
+      "line": 29,
+      "owner": "highSchoolRouter",
+      "method": "GET",
+      "pathExpression": "prefix+'/:id'"
+    },
+    {
+      "file": "apps/api/src/high-school-routes.ts",
+      "line": 30,
+      "owner": "highSchoolRouter",
+      "method": "POST",
+      "pathExpression": "prefix+'/preview'"
+    },
+    {
+      "file": "apps/api/src/high-school-routes.ts",
+      "line": 74,
+      "owner": "highSchoolRouter",
+      "method": "PATCH",
+      "pathExpression": "prefix+'/:id/publication'"
+    },
+    {
+      "file": "apps/api/src/high-school-routes.ts",
+      "line": 85,
+      "owner": "highSchoolRouter",
+      "method": "DELETE",
+      "pathExpression": "prefix+'/:id'"
+    },
+    {
+      "file": "apps/api/src/high-school-routes.ts",
+      "line": 91,
+      "owner": "highSchoolRouter",
+      "method": "GET",
+      "pathExpression": "(admin?prefix:'/api/high-school-answer-keys')+'/:id/excel'"
+    },
+    {
+      "file": "apps/api/src/optical-routes.ts",
+      "line": 334,
+      "owner": "opticalRouter",
+      "method": "POST",
+      "pathExpression": "`/convert/${mode}`"
+    },
+    {
+      "file": "apps/api/src/optical-routes.ts",
+      "line": 365,
+      "owner": "opticalRouter",
+      "method": "POST",
+      "pathExpression": "`/${endpoint}`"
+    },
+    {
+      "file": "apps/api/src/optical-routes.ts",
+      "line": 560,
+      "owner": "opticalRouter",
+      "method": "POST",
+      "pathExpression": "`/results/:id/re-evaluate${mode===\"preview\"?\"/preview\":\"\"}`"
+    },
+    {
+      "file": "apps/api/src/public-results.ts",
+      "line": 39,
+      "owner": "publicResultsRouter",
+      "method": "GET",
+      "pathExpression": "path"
+    },
+    {
+      "file": "apps/api/src/result-edit.ts",
+      "line": 27,
+      "owner": "resultEditRouter",
+      "method": "POST",
+      "pathExpression": "`/result-exams/:id/${mode}`"
+    },
+    {
+      "file": "apps/api/src/result-routes.ts",
+      "line": 126,
+      "owner": "resultRouter",
+      "method": "POST",
+      "pathExpression": "`/results/:id/${restore?\"restore\":\"delete\"}`"
+    },
+    {
+      "file": "apps/api/src/temporary-access.ts",
+      "line": 54,
+      "owner": "admin",
+      "method": "POST",
+      "pathExpression": "`/:id/${action}`"
+    },
+    {
+      "file": "apps/api/src/yks-routes.ts",
+      "line": 136,
+      "owner": "yksRouter",
+      "method": "POST",
+      "pathExpression": "save?'/evaluate':'/preview'"
+    },
+    {
+      "file": "apps/api/src/yks-routes.ts",
+      "line": 231,
+      "owner": "yksRouter",
+      "method": "POST",
+      "pathExpression": "'/results/:id/'+(save?'re-score':'re-score-preview')"
+    },
+    {
+      "file": "apps/api/src/yks-routes.ts",
+      "line": 252,
+      "owner": "yksRouter",
+      "method": "POST",
+      "pathExpression": "'/results/:id/'+(save?'re-evaluate':'re-evaluate-preview')"
+    }
+  ]
+}

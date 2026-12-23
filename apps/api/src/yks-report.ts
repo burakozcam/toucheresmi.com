@@ -6,7 +6,7 @@ import type {YksScoredRow,YksRow} from '../lib/yks-core';
 import {academicSignature,metricMean,academicDevelopment,type AcademicObservation} from '../lib/academic-development';
 import {drawBrandLogo} from './brand-logo';
 const PDFDocument=require('pdfkit');
-export type YksReportContext={schoolId:string;schoolName:string;examName:string;examType:string;language?:string|null;recordedAt?:string;examDate:string|null;revision:number;evaluationId:string;snapshot:any;questions:HighSchoolQuestion[];sourceRows:YksRow[];history?:AcademicObservation[];historyDateLabel?:string;linkedTyt?:{snapshot:any;id:string}|null;demo?:boolean};
+export type YksReportContext={academicYear?:string;schoolId:string;schoolName:string;examName:string;examType:string;language?:string|null;recordedAt?:string;examDate:string|null;revision:number;evaluationId:string;snapshot:any;questions:HighSchoolQuestion[];sourceRows:YksRow[];history?:AcademicObservation[];historyDateLabel?:string;linkedTyt?:{snapshot:any;id:string}|null;demo?:boolean};
 export function questionAnalysis(context:YksReportContext,student:YksScoredRow){
  const row=context.sourceRows.find(r=>r.line===student.line);if(!row)return [];
  return context.questions.filter(q=>q.booklet===student.booklet).filter(q=>student.religion==='alternative'?q.lesson!=='Din Kültürü':!q.alternative).map(q=>{

@@ -13,6 +13,7 @@ enum Role {
   DEALER
   MEMBER
   SCHOOL_ADMIN
+  TEACHER
   STUDENT
   PARENT
 }
@@ -54,6 +55,13 @@ enum AnswerKeyFileCategory {
 }
 
 model User {
+  yearIdentities StudentYearIdentity[]
+  resultLinkEvents ResultStudentLinkEvent[]
+  createdSchoolInvitations SchoolInvitation[] @relation("SchoolInvitationCreator")
+  acceptedSchoolInvitations SchoolInvitation[] @relation("SchoolInvitationAcceptor")
+  staffScopes SchoolStaffScope[] @relation("SchoolStaffMember")
+  createdStaffScopes SchoolStaffScope[] @relation("SchoolStaffCreator")
+  confirmedExamRosters ExpectedExamRoster[]
   googleIdentity GoogleIdentity?
   googleFlows GoogleAuthFlow[]
   passwordOperations PasswordOperation[]
@@ -181,6 +189,13 @@ model Dealer {
 }
 
 model School {
+  yearIdentities StudentYearIdentity[]
+  resultStudentLinks ResultStudentLink[]
+  resultLinkEvents ResultStudentLinkEvent[]
+  workspaceIndexes ExamWorkspaceIndex[]
+  invitations SchoolInvitation[]
+  staffScopes SchoolStaffScope[]
+  expectedExamRosters ExpectedExamRoster[]
   yksStudentGrants YksStudentGrant[]
   yksStudents YksStudent[]
   yksBatches YksBatch[]
@@ -267,6 +282,7 @@ model OpticalTemplate {
 }
 
 model OpticalKey {
+  workspaceIndexes ExamWorkspaceIndex[]
   schoolId String?
   institutionGrade Int?
   institutionTitle String?
@@ -1062,6 +1078,8 @@ model StoreProduct {
   @@index([active,categoryId,brandId])
 }
 model StudentPortal {
+  yearProfileId String?
+  yearProfile StudentYearIdentity? @relation(fields:[yearProfileId],references:[id],onDelete:Restrict,onUpdate:NoAction)
   yksStudentGrants YksStudentGrant[]
   enrollmentId String?
   enrollment StudentEnrollment? @relation(fields:[enrollmentId], references:[id], onDelete:SetNull)
@@ -1365,6 +1383,7 @@ model YksKeyRevision {
   @@unique([publicationId,fingerprint])
 }
 model YksStudent {
+  yearIdentities StudentYearIdentity[]
   grants YksStudentGrant[]
   id String @id @default(cuid())
   schoolId String
@@ -1381,6 +1400,7 @@ model YksStudent {
   @@index([schoolId,identityHash])
 }
 model YksBatch {
+  academicYear String?
   studentGrants YksStudentGrant[]
   id String @id @default(cuid())
   schoolId String
@@ -1436,7 +1456,7 @@ model YksScoreProfileRevision {
   spec Json
   createdById String
   createdAt DateTime @default(now())
-  profile YksScoreProfile @relation(fields:[profileId],references:[id],onDelete:Restrict)
+  profile YksScoreProfile @relation(fields:[profileId],references:[id],onDelete:Restrict,onUpdate:NoAction)
   evaluations YksEvaluation[]
   @@unique([profileId,revision])
 }
@@ -1512,4 +1532,160 @@ model GoogleAuthFlow {
  user User? @relation(fields:[userId],references:[id],onDelete:Cascade)
  session AuthSession? @relation(fields:[sessionId],references:[id],onDelete:Cascade)
  @@index([expiresAt,stage])
+}
+
+// Institution/year membership reuses existing immutable student IDs. No historical backfill.
+model StudentYearIdentity {
+ school School @relation(fields:[schoolId],references:[id],onDelete:Restrict,onUpdate:NoAction)
+ student YksStudent @relation(fields:[studentId],references:[id],onDelete:Restrict,onUpdate:NoAction)
+ user User? @relation(fields:[userId],references:[id],onDelete:Restrict,onUpdate:NoAction)
+ userId String?
+ portals StudentPortal[]
+ id String @id @default(cuid())
+ schoolId String
+ academicYear String
+ studentId String
+ studentNo String
+ name String
+ nameKey String
+ grade String
+ branch String
+ archivedAt DateTime?
+ version Int @default(1)
+ createdAt DateTime @default(now())
+ updatedAt DateTime @updatedAt
+ links ResultStudentLink[]
+ @@unique([schoolId,academicYear,studentId])
+ @@unique([schoolId,academicYear,studentNo,nameKey])
+ @@index([schoolId,academicYear,archivedAt])
+ @@index([userId])
+}
+model ResultStudentLink {
+ school School @relation(fields:[schoolId],references:[id],onDelete:Restrict,onUpdate:NoAction)
+ id String @id @default(cuid())
+ schoolId String
+ academicYear String
+ kind String
+ sourceId String
+ rowKey String
+ status String
+ mode String
+ profileId String?
+ sourceFingerprint String
+ version Int @default(1)
+ createdAt DateTime @default(now())
+ updatedAt DateTime @updatedAt
+ profile StudentYearIdentity? @relation(fields:[profileId],references:[id],onDelete:Restrict,onUpdate:NoAction)
+ events ResultStudentLinkEvent[]
+ @@unique([kind,sourceId,rowKey])
+ @@index([schoolId,academicYear,status])
+}
+model ResultStudentLinkEvent {
+ school School @relation(fields:[schoolId],references:[id],onDelete:Restrict,onUpdate:NoAction)
+ actor User? @relation(fields:[actorId],references:[id],onDelete:Restrict,onUpdate:NoAction)
+ id String @id @default(cuid())
+ linkId String
+ schoolId String
+ requestId String
+ actorId String?
+ before Json
+ after Json
+ reason String
+ createdAt DateTime @default(now())
+ link ResultStudentLink @relation(fields:[linkId],references:[id],onDelete:Restrict,onUpdate:NoAction)
+ @@unique([schoolId,requestId])
+ @@index([linkId,createdAt])
+}
+
+// Derived, replaceable operator index. No answers, codes or credentials.
+model ExamWorkspaceIndex {
+ school School @relation(fields:[schoolId],references:[id],onDelete:Cascade,onUpdate:NoAction)
+ key OpticalKey @relation(fields:[keyId],references:[id],onDelete:Cascade,onUpdate:NoAction)
+ id String @id @default(cuid())
+ schoolId String
+ keyId String
+ digest String
+ header Json
+ createdAt DateTime @default(now())
+ updatedAt DateTime @updatedAt
+ rows ExamWorkspaceRow[]
+ @@unique([schoolId,keyId])
+}
+model ExamWorkspaceRow {
+ id String @id @default(cuid())
+ indexId String
+ studentKey String
+ name String
+ studentNo String
+ branch String
+ nameOrder Int
+ scoreOrder Int
+ student Json
+ summary Json
+ ranking Json
+ workspace ExamWorkspaceIndex @relation(fields:[indexId],references:[id],onDelete:Cascade,onUpdate:NoAction)
+ @@unique([indexId,studentKey])
+ @@index([indexId,nameOrder])
+ @@index([indexId,scoreOrder])
+ @@index([indexId,branch])
+}
+
+
+// Staff invitations carry no plaintext invitation capability in storage.
+model SchoolInvitation {
+ school School @relation(fields:[schoolId],references:[id],onDelete:Restrict,onUpdate:NoAction)
+ creator User @relation("SchoolInvitationCreator",fields:[createdById],references:[id],onDelete:Restrict,onUpdate:NoAction)
+ acceptor User? @relation("SchoolInvitationAcceptor",fields:[acceptedById],references:[id],onDelete:Restrict,onUpdate:NoAction)
+ id String @id @default(cuid())
+ schoolId String
+ email String
+ role String
+ academicYear String?
+ grade Int?
+ branch String?
+ permissions Json
+ tokenHash String @unique
+ createdById String
+ acceptedById String?
+ acceptedAt DateTime?
+ revokedAt DateTime?
+ expiresAt DateTime
+ createdAt DateTime @default(now())
+ @@index([schoolId,createdAt])
+}
+model SchoolStaffScope {
+ school School @relation(fields:[schoolId],references:[id],onDelete:Restrict,onUpdate:NoAction)
+ user User @relation("SchoolStaffMember",fields:[userId],references:[id],onDelete:Restrict,onUpdate:NoAction)
+ creator User @relation("SchoolStaffCreator",fields:[createdById],references:[id],onDelete:Restrict,onUpdate:NoAction)
+ id String @id @default(cuid())
+ schoolId String
+ userId String
+ academicYear String
+ grade Int
+ branch String
+ permissions Json
+ version Int @default(1)
+ revokedAt DateTime?
+ createdById String
+ createdAt DateTime @default(now())
+ updatedAt DateTime @updatedAt
+ @@unique([schoolId,userId,academicYear,grade,branch])
+ @@index([userId,revokedAt])
+}
+
+model ExpectedExamRoster {
+ school School @relation(fields:[schoolId],references:[id],onDelete:Restrict,onUpdate:NoAction)
+ confirmer User @relation(fields:[confirmedById],references:[id],onDelete:Restrict,onUpdate:NoAction)
+ id String @id @default(cuid())
+ kind String
+ sourceId String
+ schoolId String
+ academicYear String
+ members Json
+ version Int @default(1)
+ confirmedById String
+ createdAt DateTime @default(now())
+ updatedAt DateTime @updatedAt
+ @@unique([kind,sourceId])
+ @@index([schoolId,academicYear])
 }

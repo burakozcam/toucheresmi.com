@@ -1,3 +1,4 @@
+import {evaluateAcademic} from '../lib/yks-academic';
 import {reEvaluate} from './optical-review';
 import {parentPort} from 'node:worker_threads';
 import type {CpuJob} from './cpu-jobs';
@@ -12,6 +13,7 @@ parentPort!.on('message',(job:CpuJob)=>{
  try{
   let value:unknown;
   switch(job.kind){
+   case 'academic':value=evaluateAcademic(job.source,job.format,job.key,job.rules);break;
    case 'reevaluate':value=reEvaluate(job.snapshot,job.questions,job.penalty);break;
    case 'readParse':{const reader=evaluationReader(job.text,job.selected,job.templates,job.options.missingBooklet),data=job.deferOnUnmatched&&reader.matched<job.text.split(/\r\n|\r|\n/).filter(l=>l.trim()).length?null:parseOptical(job.text,reader.layout,job.questions,job.school,{...job.options,hashIdentity:identityHash,encryptIdentity});value={reader,data};break;}
    case 'infer':value=inferFmt(job.text,job.templates);break;

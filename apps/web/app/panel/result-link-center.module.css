@@ -1,0 +1,16 @@
+.center {
+  contain: inline-size;
+  min-width: 0;
+  max-width: 100%;
+  overflow-wrap: anywhere;
+}
+.center fieldset { min-width: 0; margin-inline: 0; }
+.center :global(.report-settings) {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 240px), 1fr));
+}
+.center :global(.table-scroll) { max-width: 100%; overflow-x: auto; }
+.center input, .center select, .center button, .center label {
+  min-width: 0;
+  max-width: 100%;
+}
+.center button { white-space: normal; }

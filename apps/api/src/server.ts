@@ -1,3 +1,7 @@
+import {reportWorkspaceRouter} from './report-workspace';
+import {accessCenterRouter} from './access-center';
+import {rosterCenterRouter} from './roster-center';
+import {institutionStaffRouter} from './institution-staff';
 import {examDateBounds} from '../lib/exam-date-filter';
 import {rejectUnnecessaryIdentifiers,minimizeJsonResponse} from './data-minimization';
 import {googleRouter} from './google-routes';
@@ -6,6 +10,7 @@ import {yksStudentRouter} from './yks-student-routes';
 import {privacyRouter} from './privacy-center';
 import {highSchoolRouter} from './high-school-routes';
 import {yksRouter} from './yks-routes';
+import {resultLinksRouter} from './result-link-routes';
 import {highSchoolSummary} from '../lib/high-school-key';
 import {suggestCatalog,searchCatalog} from './catalog-search';
 import {publisherBulkRouter} from './publisher-bulk';
@@ -134,6 +139,7 @@ app.use((request:AuthenticatedRequest,response,next)=>{
 
 app.use(schoolLogoRouter);
 app.use(institutionRouter);
+app.use(institutionStaffRouter);
 // Legacy management endpoints cannot mutate or expose high-school keys.
 app.use('/api/admin/answer-keys/:id',requireAuth,requireRole(Role.SUPER_ADMIN),async(q,r,n)=>{try{
  const row=await prisma.publishedAnswerKey.findUnique({where:{id:String(q.params.id)},select:{educationLevel:true}});
@@ -297,7 +303,7 @@ const upload = multer({
 const loginSchema = z.object({
   email: z.string().email().max(254),
   password: z.string().min(1).max(128),
-  role: z.enum(["SUPER_ADMIN","DEALER","MEMBER","SCHOOL_ADMIN","STUDENT","PARENT"]),
+  role: z.enum(["SUPER_ADMIN","DEALER","MEMBER","SCHOOL_ADMIN","TEACHER","STUDENT","PARENT"]),
 });
 
 const publisherRequestSchema = z.object({
@@ -2265,6 +2271,10 @@ app.use(exportRouter);
 app.use(auditMaintenanceRouter);
 app.use(fmtShareRouter);
 app.use('/api/yks',yksRouter);
+app.use('/api/result-links',resultLinksRouter);
+app.use('/api/roster-center',rosterCenterRouter);
+app.use('/api/access-center',accessCenterRouter);
+app.use('/api/report-workspace',reportWorkspaceRouter);
 app.use("/api/optical", opticalRouter);
 app.use("/api/public-results", publicResultsRouter);
 app.use("/api", readerRouter);

@@ -14,6 +14,23 @@ import { matchesReportAccessCode } from "./result-identity";
 import {exactStudentNumber,studentNameKey} from '../lib/student-identity';
 import { isDeleted } from "./result-data";
 import { reportPdf } from "./result-pdf";
+import {withResultSnapshots} from './result-snapshot-storage';
+import {compatibleStudent} from './result-data';
+import {overlayResultRows} from './result-student-links';
+
+// An old exam code is bound to its original identity. A manual link operation
+// requires the manager to issue a current portal grant; the old code cannot
+// follow a reassigned row or silently reactivate after an undo.
+export async function legacyExamCodeAllowed(view:any,student:any){
+ const sources=await withResultSnapshots(prisma,await prisma.opticalResult.findMany({where:{id:{in:view.sourceResultIds},schoolId:view.schoolId,studentPublished:true,nextRevision:null},omit:{snapshot:true}}));
+ let found=false;
+ for(const source of sources){if(isDeleted(source.snapshot))continue;const snapshot=source.snapshot as any,scope={kind:'LGS' as const,sourceId:source.seriesId,schoolId:source.schoolId,academicYear:source.academicYear??'legacy'},links=await prisma.resultStudentLink.findMany({where:scope,include:{profile:true}});
+  for(const original of snapshot.data.students){if(!compatibleStudent({...original,institutionId:source.schoolId},{...student,...student.sourceIdentity,institutionId:source.schoolId}))continue;found=true;const link=links.find(l=>l.rowKey===original.id),resolved=overlayResultRows(scope,[snapshot.linkAuthorityVersion?{...original,linkRequired:true}:original],links)[0];
+   if(link?.mode==='MANUAL'||resolved.linkAuthority&&resolved.linkAuthority.status!=='LINKED'||exactStudentNumber(resolved.studentNo??resolved.id)!==exactStudentNumber(original.studentNo??original.id)||studentNameKey(resolved.name)!==studentNameKey(original.name))return false;
+  }
+ }
+ return found;
+}
 export const publicResultsRouter=express.Router();
 publicResultsRouter.use((_req,res,next)=>{res.setHeader("Cache-Control","private, no-store");next();});
 publicResultsRouter.use(new RequestLimiter(30,10*60_000).middleware());
@@ -51,7 +68,7 @@ export async function lookupStudentResults(input:z.infer<typeof lookup>,accessCo
    const students=view.data.students.filter(s=>(numberOnly||(input.grade?resultGrade(s.branch)===input.grade:s.branch===input.branch))&&(exactStudentNumber(s.studentNo??s.id)===exactStudentNumber(input.identifier))&&(!accessCode||matchesReportAccessCode(accessCode,input.schoolId,key,s)));
    const person=(s:any)=>JSON.stringify([exactStudentNumber(s.studentNo??s.id),studentNameKey(s.name)]);
    if(new Set(students.map(person)).size>1)throw new z.ZodError([{code:"custom",path:["identifier"],message:"Öğrenci numarası birden fazla kayıtla eşleşiyor. Kurumunuzdan eşleştirmeyi kontrol etmesini isteyin."}]);
-   for(const student of students.filter(s=>!input.studentId||s.id===input.studentId))ownResults.push({view,student,academicYear,createdAt:numberOnly?yearRows.filter(row=>row.keyId===key).map(row=>(row as any).createdAt).sort((a,b)=>+new Date(b)-+new Date(a))[0]??null:null});
+   for(const student of students.filter(s=>!input.studentId||s.id===input.studentId)){if(!await legacyExamCodeAllowed(view,student))continue;ownResults.push({view,student,academicYear,createdAt:numberOnly?yearRows.filter(row=>row.keyId===key).map(row=>(row as any).createdAt).sort((a,b)=>+new Date(b)-+new Date(a))[0]??null:null});}
   }
   const matchedPeople=new Set(ownResults.map(({student})=>JSON.stringify([exactStudentNumber(student.studentNo??student.id),studentNameKey(student.name)])));
   if(matchedPeople.size>1)throw new z.ZodError([{code:"custom",path:["identifier"],message:"Öğrenci numarası birden fazla kayıtla eşleşiyor. Kurumunuzdan eşleştirmeyi kontrol etmesini isteyin."}]);
@@ -67,7 +84,7 @@ export async function resolveExamCode(accessCode:string){
  const school=index?await prisma.school.findFirst({where:{id:index.schoolId,active:true},select:{id:true,name:true}}):null;
  const view=index&&school?await examView(index.schoolId,index.keyId,true):null;
  const students=view?.data.students.filter(s=>matchesReportAccessCode(accessCode,index!.schoolId,index!.keyId,s))??[];
- return school&&view&&students.length===1?{school,view,student:students[0]}:null;
+ return school&&view&&students.length===1&&await legacyExamCodeAllowed(view,students[0])?{school,view,student:students[0]}:null;
 }
 publicResultsRouter.use(["/lookup","/pdf","/resolve"],async(req,res,next)=>{
  if(req.method!=="POST"){next();return;}
@@ -83,4 +100,4 @@ publicResultsRouter.post("/resolve",wrap(async(req,res)=>{
 publicResultsRouter.post("/lookup",wrap(async(req,res)=>{const input=lookup.extend({accessCode:z.string().regex(/^[A-Za-z0-9_-]{16}$/,"Kurumunuzdan aldığınız erişim kodunu girin veya öğrenci hesabınızla giriş yapın.")}).parse(req.body),found=await lookupStudentResults(input,input.accessCode);if(!found.length){res.status(404).json({error:"Bu bilgilerle erişilebilir sonuç bulunamadı. Kurum, sınıf, öğrenci bilgisi ve erişim kodunu kontrol edin."});return;}
  res.json(found.map(publicResultSummary));
 }));
-publicResultsRouter.post("/pdf",wrap(async(req,res)=>{const input=lookup.extend({accessCode:z.string().regex(/^[A-Za-z0-9_-]{16}$/),keyId:z.string().min(1),showSiteAddress:z.boolean().default(true),showSchoolParticipation:z.boolean().default(true),showGeneralParticipation:z.boolean().default(true),templateId:z.enum(["classic-card","analysis-card","table-card","summary-card","two-page-card","detailed-card"]).optional()}).parse(req.body),found=await lookupStudentResults(input,input.accessCode);if(!found.length){res.status(404).json({error:"Sonuç bulunamadı veya bilgiler geçersiz."});return;}const {view,student}=found[0];res.attachment("ogrenci-karnesi.pdf").type("application/pdf").send(await reportPdf(await enrichReportView(view),{kind:"cards",order:"name",hideIdentity:true,studentId:student.id,templateId:input.templateId,showGeneralParticipation:input.showGeneralParticipation,showSchoolParticipation:input.showSchoolParticipation,showSiteAddress:input.showSiteAddress}));}));
+publicResultsRouter.post("/pdf",wrap(async(req,res)=>{const input=lookup.extend({accessCode:z.string().regex(/^[A-Za-z0-9_-]{16}$/),keyId:z.string().min(1),showSiteAddress:z.boolean().default(true),showSchoolParticipation:z.boolean().default(true),showGeneralParticipation:z.boolean().default(true),templateId:z.enum(["classic-card","analysis-card","table-card","summary-card","two-page-card","detailed-card"]).optional()}).parse(req.body),found=await lookupStudentResults(input,input.accessCode);if(!found.length){res.status(404).json({error:"Sonuç bulunamadı veya bilgiler geçersiz."});return;}const {view,student}=found[0];const pdf=await reportPdf(await enrichReportView(view),{kind:"cards",order:"name",hideIdentity:true,studentId:student.id,templateId:input.templateId,showGeneralParticipation:input.showGeneralParticipation,showSchoolParticipation:input.showSchoolParticipation,showSiteAddress:input.showSiteAddress});if(!await legacyExamCodeAllowed(view,student)){res.status(404).json({error:"Karne hazırlanırken öğrenci bağlantısı değişti."});return;}res.attachment("ogrenci-karnesi.pdf").type("application/pdf").send(pdf);}));

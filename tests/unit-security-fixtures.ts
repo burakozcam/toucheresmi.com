@@ -7,6 +7,7 @@ beforeEach(async()=>{
  const {prisma}=await import("../apps/api/src/db");let dealerId="dealer-1";
  function stub(object:any,key:string,fn:any){const original=object[key];object[key]=fn;undo.push(()=>object[key]=original);}
  stub(prisma,"$executeRaw",async()=>0);
+ stub(prisma.resultStudentLink,"findMany",async()=>[]);
  stub(prisma.schoolResultYear,"findUnique",async()=>null);
  stub(prisma.schoolResultYear,"upsert",async({create}:any)=>({...create,closedAt:null}));
  stub(prisma.studentPortal,"findMany",async()=>[]);

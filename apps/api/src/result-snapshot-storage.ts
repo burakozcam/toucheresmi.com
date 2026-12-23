@@ -29,8 +29,8 @@ export async function resultListMetadata(db:Pick<Prisma.TransactionClient,'$quer
 export async function latestGrantedResults(db:Pick<Prisma.TransactionClient,'$queryRaw'>,ids:string[]){
  if(!ids.length)return new Map<string,any>();
  const rows=await db.$queryRaw<any[]>(Prisma.sql`WITH RECURSIVE chain AS (
- SELECT id AS root,id,"schoolId","keyId","academicYear","studentPublished","createdAt",0 depth FROM "OpticalResult" WHERE id IN (${Prisma.join([...new Set(ids)])})
- UNION ALL SELECT c.root,r.id,r."schoolId",r."keyId",r."academicYear",r."studentPublished",r."createdAt",c.depth+1 FROM chain c JOIN "OpticalResult" r ON r."supersedesId"=c.id WHERE c.depth<100)
+ SELECT id AS root,id,"seriesId","schoolId","keyId","academicYear","studentPublished","createdAt",0 depth FROM "OpticalResult" WHERE id IN (${Prisma.join([...new Set(ids)])})
+ UNION ALL SELECT c.root,r.id,r."seriesId",r."schoolId",r."keyId",r."academicYear",r."studentPublished",r."createdAt",c.depth+1 FROM chain c JOIN "OpticalResult" r ON r."supersedesId"=c.id WHERE c.depth<100)
  SELECT DISTINCT ON(root) * FROM chain ORDER BY root,depth DESC`);
  if(rows.some(r=>r.depth>=100))throw new Error('Sonuç sürüm zinciri kontrol gerektiriyor.');
  return new Map(rows.map(r=>[r.root,r]));

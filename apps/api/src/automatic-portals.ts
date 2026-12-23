@@ -1,3 +1,4 @@
+import {initializeResultLinks} from './result-student-links';
 import {currentAcademicYear} from "../lib/academic-year";
 import crypto from "node:crypto";
 import type {Prisma} from "@prisma/client";
@@ -13,6 +14,22 @@ const nameKey=(name:string)=>name.trim().toLocaleUpperCase("tr-TR").replace(/\s+
 export const portalStudentKey=(s:any)=>portalHash(JSON.stringify([exactStudentNumber(s.studentNo??s.id),studentNameKey(s.name??"")]));
 export const matchesPortalStudent=(student:any,key:string)=>key===portalStudentKey(student);
 
+/** Optional portal work is isolated from the already valid academic result.
+ * A broken connection cannot recover a savepoint and still fails the save. */
+export async function attachResultPortalsSafely(tx:Prisma.TransactionClient,result:{id:string;schoolId:string;academicYear?:string|null},snapshot:any,selectedYear?:string){
+  await tx.$executeRaw`SAVEPOINT optical_identity_stage`;
+  try{
+    const status=await attachResultPortals(tx,result,snapshot,selectedYear);
+    const source=await tx.opticalResult.findUnique({where:{id:result.id},select:{id:true,seriesId:true,schoolId:true,academicYear:true,createdById:true}});if(source)await initializeResultLinks(tx,{kind:'LGS',sourceId:source.seriesId,schoolId:source.schoolId,academicYear:source.academicYear??'legacy'},snapshot.data.students,source.createdById);
+    await tx.$executeRaw`RELEASE SAVEPOINT optical_identity_stage`;
+    return status;
+  }catch{
+    await tx.$executeRaw`ROLLBACK TO SAVEPOINT optical_identity_stage`;
+    await tx.$executeRaw`RELEASE SAVEPOINT optical_identity_stage`;
+    return {attached:0,warnings:['Öğrenci bağlantısı hazırlanamadı. Değerlendirme kaydedildi; yetkili kullanıcı karne ve kurum raporu alabilir. Eşleştirmeyi daha sonra inceleyin.']};
+  }
+}
+
 /** Runs inside the result transaction. A single identity conflict never blocks other pupils. */
 export async function attachResultPortals(tx:Prisma.TransactionClient,result:{id:string;schoolId:string;academicYear?:string|null},snapshot:any,selectedYear?:string){
   const school=await tx.school.findUniqueOrThrow({where:{id:result.schoolId},select:{activeAcademicYear:true}});
@@ -26,7 +43,7 @@ export async function attachResultPortals(tx:Prisma.TransactionClient,result:{id
   const groups=new Map<string,any[]>();
   for(const student of snapshot.data.students){
     const number=exactStudentNumber(String(student.studentNo??student.id??""));
-    if(!number||number==="—"||number.startsWith("tc-")||!student.name?.trim()){warnings.push(`${student.name?.trim()||"Adsız öğrenci"}: geçerli öğrenci numarası ve ad bilgisi eksik; portal hazırlanamadı.`);continue;}
+    if(!/^\d+$/.test(number)||!student.name?.trim()){warnings.push(`${student.name?.trim()||"Adsız öğrenci"}: geçerli öğrenci numarası ve ad bilgisi eksik; portal hazırlanamadı.`);continue;}
     groups.set(number,[...(groups.get(number)??[]),student]);
   }
   const candidates=await tx.studentPortal.findMany({where:{schoolId:result.schoolId,academicYear}});

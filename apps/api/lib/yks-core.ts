@@ -40,7 +40,7 @@ function metric(answer:string,mark:string,multipleMark:YksRules['multipleMark'])
  else if(mark===' '||mark===''||mark==='*'&&multipleMark==='blank')m.blank=1;else m.wrong=1;
  m.net=m.correct-m.wrong/4;return m;
 }
-export type YksScoredRow={netPenalty?:number;line:number;studentNo:string;name:string;grade:string;branch:string;schoolCode:string;area:string;group:string;session:string;booklet:string;religion:'religion'|'alternative';identityKind:'national'|'phone-or-unknown'|'empty';issues:string[];warnings:string[];held:boolean;holdReason?:string;studentId?:string;total:YksMetric;tests:Record<string,YksMetric>;lessons:Record<string,YksMetric>;subLessons:Record<string,YksMetric>};
+export type YksScoredRow={linkAuthority?:{id?:string;version:number;status:string;profileId:string|null;academicYear:string};sourceIdentity?:{name:string;studentNo:string};matching?:{status:'matched'|'new'|'review'|'unavailable';reason?:string};netPenalty?:number;line:number;studentNo:string;name:string;grade:string;branch:string;schoolCode:string;area:string;group:string;session:string;booklet:string;religion:'religion'|'alternative';identityKind:'national'|'phone-or-unknown'|'empty';issues:string[];warnings:string[];held:boolean;holdReason?:string;studentId?:string;total:YksMetric;tests:Record<string,YksMetric>;lessons:Record<string,YksMetric>;subLessons:Record<string,YksMetric>};
 /** No LGS normalization, scoring profile, booklet fallback or student-name inference. */
 export function evaluateYks(source:ReturnType<typeof decodeYks>,inputKey:HighSchoolKey,inputRules:YksRules){
  const key=highSchoolKeySchema.parse(inputKey),rules=yksRulesSchema.parse(inputRules);
@@ -50,8 +50,8 @@ export function evaluateYks(source:ReturnType<typeof decodeYks>,inputKey:HighSch
  const students:YksScoredRow[]=source.rows.map(row=>{
   const change=rules.overrides.find(o=>o.line===row.line),booklet=change?.booklet??row.booklet,religion=change?.religion??rules.religion;
   const name=change?.name??row.name,studentNo=change?.studentNo??row.studentNo,grade=change?.grade??row.grade,branch=change?.branch??row.branch;
-  const issues=row.issues.filter(i=>!(change?.booklet&&i.startsWith('Kitapçık'))&&!(change?.name&&i==='Ad soyad eksik.')&&!(change?.studentNo!==undefined&&i.startsWith('Öğrenci numarası sayısal'))&&!(change?.grade!==undefined&&i.startsWith('Sınıf alanı')));
-  const warnings:string[]=[];
+  const issues=row.issues.filter(i=>!i.startsWith('Öğrenci numarası sayısal')&&!(change?.booklet&&i.startsWith('Kitapçık'))&&!(change?.name&&i==='Ad soyad eksik.')&&!(change?.studentNo!==undefined&&i.startsWith('Öğrenci numarası sayısal'))&&!(change?.grade!==undefined&&i.startsWith('Sınıf alanı')));
+  const warnings:string[]=[];if(row.issues.some(i=>i.startsWith('Öğrenci numarası sayısal')))warnings.push('Öğrenci numarası geçersiz; değerlendirme korunur, kimlik bağlantısı inceleme gerektirir.');
   if(!studentNo)warnings.push('Öğrenci numarası boş; yalnız adla başka öğrenciye bağlanmaz.');
   const identityKind='empty' as const;
   const identity=studentNo&&name?'no:'+studentNo+':'+studentNameKey(name):'';

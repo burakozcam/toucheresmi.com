@@ -29,6 +29,7 @@ import { API_URL } from "../../lib/api";
 const loginTypes = [
   { id: "dealer", title: "Bayi Girişi", description: "Bayi hesabınızla giriş yapın", available: true, icon: "⌂" },
   { id: "institution", title: "Kurum Girişi", description: "Okul veya kurum hesabınızla giriş yapın", available: true, icon: "▦" },
+  { id: "teacher", title: "Öğretmen Girişi", description: "Atanmış sınıf ve şubelerinize erişin", available: true, icon: "♙" },
   { id: "member", title: "Üye Girişi", description: "PDF ve görsel araçlarına erişin.", available: true, icon: "document" },
   { id: "temporary", title: "Geçici Giriş", description: "Erişim kodunuzla giriş yapın", available: true, icon: "key-clock" },
   { id: "student", title: "Öğrenci Girişi", description: "Sınav sonuçlarınıza ulaşın", available: true, icon: "♙" },
@@ -68,6 +69,7 @@ export default function LoginPage() {
   useEffect(()=>{
     const params=new URLSearchParams(location.search);const type=params.get("type")??params.get("role");
     if(["parent","PARENT"].includes(type??"")){location.replace("/sonuclar#ogrenci-girisi");return;}
+    if(type==="teacher"||type==="TEACHER")setSelectedType("teacher");
     if(type==="student"||type==="STUDENT")setSelectedType("student");
     if(type==="institution")setSelectedType("institution");
     const notice=sessionStorage.getItem("ks-session-notice");if(notice){setMessage(notice);sessionStorage.removeItem("ks-session-notice");}
@@ -79,7 +81,7 @@ export default function LoginPage() {
     void fetch(`${API_URL}/api/account`,{headers:{Authorization:`Bearer ${token}`},cache:"no-store"}).then(async response=>{
       if(!response.ok)return;
       const account=await response.json() as {role:string};
-      const destination=account.role==="MEMBER"?"/araclar":account.role==="STUDENT"||account.role==="PARENT"?"/sonuclarim":"/panel";
+      const destination=account.role==="TEACHER"?"/ogretmen":account.role==="MEMBER"?"/araclar":account.role==="STUDENT"||account.role==="PARENT"?"/sonuclarim":"/panel";
       if(destination==="/panel")markPanelPreparation();
       router.replace(destination);
     }).catch(()=>{});
@@ -118,7 +120,7 @@ export default function LoginPage() {
           humanToken:verifiedHumanToken,
           email,
           password: form.get("password"),
-          role: selectedType === "admin" ? "SUPER_ADMIN" : selectedType === "institution" ? "SCHOOL_ADMIN" : selectedType === "member" ? "MEMBER" : selectedType === "student" ? "STUDENT" : selectedType === "parent" ? "PARENT" : "DEALER",
+          role: selectedType === "admin" ? "SUPER_ADMIN" : selectedType === "institution" ? "SCHOOL_ADMIN" : selectedType === "member" ? "MEMBER" : selectedType === "teacher" ? "TEACHER" : selectedType === "student" ? "STUDENT" : selectedType === "parent" ? "PARENT" : "DEALER",
         }),
       });
       performance.mark("ks-password-response");performance.measure("ks-password-and-session", "ks-captcha-ready", "ks-password-response");
@@ -184,6 +186,7 @@ export default function LoginPage() {
 
   const ownTransition=!registering&&(submitting||success&&!!destination);
   const transitioning=ownTransition||nestedStages.size>0;
+  const visualType=previewType??selectedType;
   const typeIcon=selectedType==='dealer'?'book':selectedType==='institution'?'school':selectedType==='member'?'document':selectedType==='temporary'?'key-clock':selectedType==='admin'?'settings':'student';
   return (
     <LoginStageContext.Provider value={updateStage}>
@@ -207,7 +210,7 @@ export default function LoginPage() {
             </button>)}
           </div>}
           </>}
-          <div className="login-form-area">{!registering&&selectedType!=="temporary"&&<GoogleLoginButton/>}
+          <div className="login-form-area">{!registering&&selectedType!=="temporary"&&selectedType!=="teacher"&&<GoogleLoginButton/>}
           {!transitioning&&selectedType&&!registering&&<div className="login-form-heading"><UiIcon name={typeIcon}/><h3>{loginTypes.find(type=>type.id===selectedType)?.title}</h3></div>}
           {!registering&&!selectedType&&<div className="login-form-prompt"><UiIcon name="key"/><h3>Giriş türünüzü seçin</h3><p>Hesabınıza uygun seçeneğe tıklayarak devam edin.</p></div>}
           {ownTransition?null:registering ? <form className="login-form registration-form" onSubmit={submitRegistration}>
@@ -233,7 +236,7 @@ export default function LoginPage() {
           </>}
           </div>
         </section>
-        {!transitioning&&<LoginVisual type={previewType??selectedType} featured/>}
+        {!transitioning&&<LoginVisual type={visualType==='teacher'?'institution':visualType} featured/>}
       </section>}
       {!transitioning&&<footer className="auth-footer"><span>© 2026 kurumsalsinav.com · <ReleaseMark/></span><ConsentPreferences/></footer>}
     </main>

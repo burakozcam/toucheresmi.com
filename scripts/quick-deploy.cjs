@@ -16,6 +16,7 @@ const SERVER = {
   api: { root: '/home/kurums22/api', node: '/home/kurums22/nodevenv/api/22/bin/node' },
 };
 const hostingSecurity = require('./web-hosting-security.cjs');
+const buildResources=require('./build-resources.cjs');
 const {retainedStaticPlan,transferPriority}=require('./retained-static.cjs');
 const {names: PROTECTED_PDF_FILES, legacyToolPaths, assertNoPublicTools} = require('./protected-tool-files.cjs');
 const INPUTS = {
@@ -32,6 +33,7 @@ function need(ok, message) { if (!ok) throw Error(message); }
 function run(label, node, args, cwd, env) {
   console.log(`\n${label}`);
   const result = spawnSync(node, ['--max-old-space-size=768', ...args], { cwd, env, stdio: 'inherit' });
+  if(result.error||result.status!==0)console.error(buildResources.diagnosis());
   need(!result.error && result.status === 0, `${label} başarısız (${result.error?.message || result.signal || result.status}). Yukarıdaki derleme çıktısını inceleyin.`);
 }
 
@@ -350,6 +352,13 @@ function rollback(c,dir){
   const current=exists(file.to)?sha(file.to):null;
   need(!current||current===file.original||current===file.deployed,`Yayından sonra dosya değişmiş; otomatik üzerine yazılmadı: ${file.to}`);
  }
+ // Older APIs ignore explicit unlink records and can revive legacy code access.
+ // Application rollback cannot undo those identity decisions in the database.
+ const linkAuthority=path.join(c.api.root,'dist/src/result-student-links.js');
+ if(exists(linkAuthority)){
+  const prior=journal.files.find(file=>file.to===linkAuthority);
+  need(prior?.saved,'Geri dönüş yedeği güncel sonuç–öğrenci bağlantı otoritesini içermiyor. Eski API kaldırılmış bağlantıları yeniden açabilir; dosyalar değiştirilmedi. Bağlantı modelini koruyan uyumlu API/Web yedeği veya ileri düzeltme kullanın.');
+ }
  for(const file of [...journal.files].sort((a,b)=>(a.saved?(/[/\\]\.next[/\\]static[/\\]/.test(a.to)?0:1):2)-(b.saved?(/[/\\]\.next[/\\]static[/\\]/.test(b.to)?0:1):2))){
   if(file.saved){fs.mkdirSync(path.dirname(file.to),{recursive:true});const temp=file.to+'.ks-rollback-'+process.pid;fs.copyFileSync(path.join(dir,file.saved),temp,fs.constants.COPYFILE_EXCL);fs.chmodSync(temp,file.mode);fs.renameSync(temp,file.to);}
   else if(exists(file.to))fs.unlinkSync(file.to);
@@ -365,6 +374,7 @@ function cacheLockRecoveryReady(probe = spawnSync) {
 }
 
 function deploymentPreflight(c, settings) {
+  if(c.source===SERVER.source){const resources=buildResources.snapshot(),limits=buildResources.policy();console.log('Derleme kaynak ön kontrolü: '+JSON.stringify({resources,limits,scope:'UID görünürlüğü; LVE ayrıca doğrulanmalı'}));buildResources.admission(resources,limits);}
   for (const name of ['api', 'web']) {
     const app = c[name];
     let nodeAvailable=false;try{nodeAvailable=fs.statSync(app.node).isFile();}catch{}

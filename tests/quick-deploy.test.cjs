@@ -338,6 +338,18 @@ test('corrupt rollback backup is rejected before any live file is restored',t=>{
  put(path.join(result.backup,journal.files.find(v=>v.saved).saved),'damaged');const before=f.before();
  A.throws(()=>d.rollback(f.c,result.backup),/checksum/);A.deepEqual(f.before(),before);
 });
+test('rollback rejects backups that would remove or omit current result link authority before any write',t=>{
+ for(const omit of [false,true]){
+  const f=fixture(t),result=d.deploy(f.c,(label,node,args,cwd,env)=>{f.execute(label,node,args,cwd,env);if(label==='API TypeScript derlemesi')put(path.join(cwd,'dist/src/result-student-links.js'),'current link authority');});
+  if(omit){const file=path.join(result.backup,'release.json'),journal=JSON.parse(read(file));journal.files=journal.files.filter(file=>file.to!==path.join(f.c.api.root,'dist/src/result-student-links.js'));put(file,JSON.stringify(journal));}
+  const before=f.before();A.throws(()=>d.rollback(f.c,result.backup),/bağlantı otoritesini içermiyor/);A.deepEqual(f.before(),before);
+ }
+});
+test('rollback accepts a verified earlier API/Web pair that preserves result link authority',t=>{
+ const f=fixture(t),file=path.join(f.c.api.root,'dist/src/result-student-links.js');put(file,'previous compatible link authority');
+ const result=d.deploy(f.c,(label,node,args,cwd,env)=>{f.execute(label,node,args,cwd,env);if(label==='API TypeScript derlemesi')put(path.join(cwd,'dist/src/result-student-links.js'),'current link authority');});
+ d.rollback(f.c,result.backup);A.equal(read(file),'previous compatible link authority');A.equal(read(path.join(f.c.api.root,'dist/src/server.js')),'old-api');A.equal(read(path.join(f.c.web.root,'.next/BUILD_ID')),'old-web');
+});
 test('release lock covers post-restart verification, and failed verification retains a recovery backup',t=>{
  const f=fixture(t);let saved;
  A.throws(()=>d.deploy(f.c,f.execute,info=>{saved=info.backup;A(fs.existsSync(path.join(f.c.source,'.quick-deploy.lock')));throw Error('health check failed');}),/health check failed.*\nYAYIN KISMEN/);

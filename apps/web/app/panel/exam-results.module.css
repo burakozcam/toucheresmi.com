@@ -1,0 +1,13 @@
+.desk { min-width: 0; }
+.desk > header > div:not(:last-child) { display: grid; gap: 4px; min-width: 0; }
+.desk :global(.score-detail-trigger) > button { background: transparent; border: 0; padding: 4px; min-height: 40px; font: inherit; color: var(--blue); cursor: pointer; }
+@media (min-width: 1001px) {
+  .desk.desk.desk > header { position: sticky; top: 80px; z-index: 8; padding: 12px 16px; box-shadow: 0 4px 16px #0001; }
+  .desk.desk.desk > :global(.report-workspace) { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); align-items: stretch; gap: 12px; }
+  .desk.desk.desk :global(.report-workspace) > :global(.report-options) { grid-column: auto; }
+  .desk.desk.desk :global(.results-choice-card) { max-height: min(680px, 72vh); overflow-y: auto; overscroll-behavior: contain; scrollbar-gutter: stable; padding: 12px; }
+  .desk :global(.results-choice-card) h2 { font-size: 17px; margin-bottom: 12px; }
+  .desk :global(.results-choice-card) label { margin-block: 8px; }
+  .desk :global(.report-type-buttons) button { min-height: 44px; padding: 8px 12px; }
+}
+.desk :global(button:focus-visible), .desk :global(input:focus-visible) { outline: 3px solid var(--blue); outline-offset: 3px; }

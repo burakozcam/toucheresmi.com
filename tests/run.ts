@@ -183,3 +183,13 @@ import './privacy-v210.test';
 import "./release-v210.test";
 
 import './continuation-v210.test';
+
+import './v211-independence.test';
+
+import './result-student-links.test';
+
+import './report-packages.test';
+
+import './operation-summary.test';
+
+import './report-temp.test';

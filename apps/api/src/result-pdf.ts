@@ -1,3 +1,4 @@
+import {acquireCpuLease} from './resource-admission';
 import {monochromeReportPdf} from "./result-monochrome-pdf";
 import {drawBrandLogo} from "./brand-logo";
 const scoreText=(v:unknown)=>typeof v==="number"&&Number.isFinite(v)?v.toLocaleString("tr-TR",{minimumFractionDigits:3,maximumFractionDigits:3}):"Hesaplanmadı";
@@ -10,15 +11,17 @@ import path from "node:path";
 import type { OpticalStudent } from "./optical-core";
 const PDFDocument=require("pdfkit");
 export type ReportView=any;
-export type ReportOptions={kind:"cards"|"school"|"classes";order:"score"|"name";hideIdentity:boolean;branch?:string;grade?:string;templateId?:string;studentId?:string;showGeneralParticipation?:boolean;showSchoolParticipation?:boolean;showSchoolComparison?:boolean;showSiteAddress?:boolean};
+export type ReportOptions={kind:"cards"|"school"|"classes";order:"score"|"name";hideIdentity:boolean;branch?:string;grade?:string;templateId?:string;studentId?:string;studentIds?:string[];showGeneralParticipation?:boolean;showSchoolParticipation?:boolean;showSchoolComparison?:boolean;showSiteAddress?:boolean};
 export function selectedStudents(view:ReportView,options:ReportOptions):OpticalStudent[]{
  if(options.studentId&&view.reportResources?.students){const s=view.reportResources.students.get(options.studentId);return s&&(!options.grade||resultGrade(s.branch)===options.grade)&&(!options.branch||s.branch===options.branch)?[s]:[];}
+ const selected=options.studentIds?new Set(options.studentIds):null;
  const scores=new Map<string,number|null>(view.summary.map((row:any)=>[row.id,row.score]));
- return view.data.students.filter((s:OpticalStudent)=>(!options.grade||resultGrade(s.branch)===options.grade)&&(!options.branch||s.branch===options.branch)&&(!options.studentId||s.id===options.studentId)).sort((a:OpticalStudent,b:OpticalStudent)=>options.order==="name"?a.name.localeCompare(b.name,"tr"):((scores.get(b.id)??0)-(scores.get(a.id)??0)||a.name.localeCompare(b.name,"tr")));
+ return view.data.students.filter((s:OpticalStudent)=>(!options.grade||resultGrade(s.branch)===options.grade)&&(!options.branch||s.branch===options.branch)&&(!options.studentId||s.id===options.studentId)&&(!selected||selected.has(s.id))).sort((a:OpticalStudent,b:OpticalStudent)=>options.order==="name"?a.name.localeCompare(b.name,"tr"):((scores.get(b.id)??0)-(scores.get(a.id)??0)||a.name.localeCompare(b.name,"tr")));
 }
 const displayNo=(s:OpticalStudent,hide:boolean)=>hide&&/^\d{11}$/.test(s.studentNo??s.id)?"***********":(s.studentNo??s.id).startsWith("tc-")?"—":s.studentNo??s.id;
 const n=(value:number|null)=>value===null?"Hesaplanmadı":new Intl.NumberFormat("tr-TR",{maximumFractionDigits:2}).format(value);
-export function reportPdf(view:ReportView,options:ReportOptions):Promise<Buffer>{
+export async function reportPdf(view:ReportView,options:ReportOptions,admission?:{leaseHeld:boolean}):Promise<Buffer>{const release=admission?.leaseHeld?null:acquireCpuLease(view.schoolId??view.data.students[0]?.institutionId);try{return await renderReportPdf(view,options)}finally{release?.();}}
+function renderReportPdf(view:ReportView,options:ReportOptions):Promise<Buffer>{
  const template=reportTemplate(options.kind,options.templateId);
  if(options.kind==="cards"&&template.id==="monochrome-table")return monochromeReportPdf(view,options);
  if(options.kind==="cards")return referenceReportPdf(view,{...options,templateId:template.id});

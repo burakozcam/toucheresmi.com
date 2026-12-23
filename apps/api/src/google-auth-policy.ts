@@ -4,7 +4,7 @@ import {googleConfiguration} from './google-oidc';
 const policy=(enabled:boolean)=>Object.freeze({registration:false,link:enabled,signIn:enabled});
 export const googleAuthPolicy=Object.freeze({
  get enabled(){return !!googleConfiguration();},
- roles:Object.freeze({SUPER_ADMIN:policy(true),DEALER:policy(true),SCHOOL_ADMIN:policy(true),MEMBER:policy(true),STUDENT:policy(true),PARENT:policy(true),TEMPORARY:policy(false)} satisfies Record<Role,ReturnType<typeof policy>>),
+ roles:Object.freeze({SUPER_ADMIN:policy(true),DEALER:policy(true),SCHOOL_ADMIN:policy(true),TEACHER:policy(false),MEMBER:policy(true),STUDENT:policy(true),PARENT:policy(true),TEMPORARY:policy(false)} satisfies Record<Role,ReturnType<typeof policy>>),
 });
 export type GoogleAuthIntent='registration'|'link'|'signIn';
 export function googleAuthAllowed(intent:GoogleAuthIntent,account?:{role:Role;active:boolean}){

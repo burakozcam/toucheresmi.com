@@ -8,7 +8,7 @@ import {resultListMetadata} from './result-snapshot-storage';
 import {resultGroupRemovalRouter} from "./result-group-removal";
 import {evaluationKeyWhere} from "./optical-catalog";
 import {evaluationCatalogRouter} from './catalog-routes';
-import {attachResultPortals} from "./automatic-portals";
+import {attachResultPortalsSafely as attachResultPortals} from "./automatic-portals";
 import {fmtScope,fmtAvailable,presentFmt,sourceInput,inspectAuthoringSource,authoredInput,authoredMetadata} from "./fmt-authoring";
 import {evaluationChanges} from './evaluation-changes';
 import {batchReevaluationRouter} from './batch-reevaluation';
@@ -390,8 +390,10 @@ for(const endpoint of ["preview","evaluate"]){
       const suggested=inference?.confidence==="strong"&&best&&!best.aliases.includes(template.id)&&canonicalJson(opticalLayoutSchema.parse(template.layout))!==canonicalJson(systemEvaluationTemplate(best.id)?.layout)?best:undefined;
       res.status(400).json({status:"failed",error:(error instanceof Error?error.message:"TXT okunamadı.")+(suggested?` İçerik ${suggested.name} ile uyumlu görünüyor. Seçili kayıtlı FMT'nin alan konumlarını kontrol edin veya önerilen sistem FMT'sini açıkça seçip yeniden önizleyin.`:""),...(suggested?{fmtSuggestion:{id:suggested.id,name:suggested.name}}:{})});return;
     }
+    try{
     const portals=await prisma.studentPortal.findMany({where:{schoolId:school.id,academicYear,disabledAt:null},select:{id:true,studentNo:true,studentName:true,identityHash:true}});
     data=resolveInstitutionStudents(data,portals,school.id,academicYear);
+    }catch{for(const student of data.students)student.matchingIssue=true;data.warnings.push('Öğrenci eşleştirmesi kullanılamıyor; hesaplama ve yetkili karne işlemleri devam eder.');}
     const inputStudentCount=data.students.length;
     const uploadChecksum=checksum(redactOpticalText(uploadPlan!.text,readerFamily(template.layout as any)?.records.map(r=>r.layout)??[template.layout as any])+"\nmerge:"+input.mergeSessions+"\nbook:"+(input.missingBooklet??""));
     const duplicateItem=await prisma.opticalResult.findFirst({where:{schoolId:school.id,academicYear,keyId:key.id,templateId:template.id,uploadChecksum},select:{id:true}});
@@ -409,7 +411,7 @@ for(const endpoint of ["preview","evaluate"]){
     for(const row of activeRows)for(const student of (row.snapshot as any).data.students)student.institutionId=school.id;
     const parent=input.mergeSessions==="true"?activeRows[0]:separateParent;
     const calculated=await cpuJob<{data:typeof data;summary:ReturnType<typeof opticalSummary>}>({kind:'summary',data,previous:parent&&input.mergeSessions==="true"?(parent.snapshot as any).data:undefined,replaceKeys:[...replaceKeys],preferIncoming:input.replaceConflicts==="true",penalty:key.penalty});data=calculated.data;
-    const snapshot={uploadReview:uploadPlan!.review,mergeSessions:input.mergeSessions==="true",expectedGrade:key.publication?.grade??key.institutionGrade??undefined,keyFingerprint:keyFingerprint(key.questions,key.penalty),data,summary:calculated.summary,penalty:key.penalty,schoolName:school.name,templateName:template.name,keyName:key.publication?.examName??key.institutionTitle??key.name};
+    const snapshot={linkAuthorityVersion:1,uploadReview:uploadPlan!.review,mergeSessions:input.mergeSessions==="true",expectedGrade:key.publication?.grade??key.institutionGrade??undefined,keyFingerprint:keyFingerprint(key.questions,key.penalty),data,summary:calculated.summary,penalty:key.penalty,schoolName:school.name,templateName:template.name,keyName:key.publication?.examName??key.institutionTitle??key.name};
     const changes=evaluationChanges(parent?(parent.snapshot as any).data:undefined,data);
     const checks=reviewSnapshot(snapshot);
     if(input.mergeSessions==="false"&&duplicate&&!isDeleted((duplicate as any).snapshot)&&!reprocessing)checks.blockers.push("Bu TXT aynı kurum ve sınav için zaten yüklendi. Sonuç Al ekranından mevcut kaydı açın.");

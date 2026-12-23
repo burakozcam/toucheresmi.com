@@ -14,7 +14,7 @@ export function previewFmt(txt:string,input:OpticalLayout){
     if(line.length!==rowLayout.lineLength){fail(`${label}: ${line.length} karakter var, FMT ${rowLayout.lineLength} bekliyor.`);continue;}
     for(const literal of rowLayout.literals??[])if(line.slice(literal.start-1,literal.start-1+literal.text.length)!==literal.text)fail(`${label}: ${literal.start}. konumdaki sabit metin eşleşmiyor.`);
     if(!read(line,rowLayout.fields.name))fail(`${label}: ad alanı boş.`);
-    if(!read(line,rowLayout.fields.id)&&!read(line,rowLayout.fields.identity))fail(`${label}: öğrenci no ve eşleştirme kimliği boş.`);
+    if(!read(line,rowLayout.fields.id))warnings.push(`${label}: öğrenci numarası boş; akademik değerlendirme yapılabilir, kimlik eşleştirmesi ayrı inceleme gerektirir.`);
     const no=read(line,rowLayout.fields.id),session=read(line,rowLayout.fields.session),identity=no||read(line,rowLayout.fields.identity),key=identity+'\0'+session;
     if(seen.has(key))warnings.push(`${label}: aynı numara ve oturum yeniden görülüyor; kayıtları inceleyin.`);seen.add(key);
     for(const [field,labelText] of [['surname','soyad'],['schoolCode','kurum kodu'],['session','oturum']] as const)if(rowLayout.fields[field]&&!read(line,rowLayout.fields[field]))warnings.push(`${label}: ${labelText} alanı boş; eşleştirme bilgilerini kontrol edin.`);

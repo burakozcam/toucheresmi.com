@@ -1,0 +1,3 @@
+/** Fixed source order and version are owned by the caller. Packages never merge exams. */
+export function reportPackages(total:number){if(!Number.isInteger(total)||total<0||total>5000)throw Error('Rapor kapsamı 0–5.000 öğrenci olmalı.');return Array.from({length:Math.ceil(total/250)},(_,index)=>({number:index+1,from:index*250+1,to:Math.min(total,(index+1)*250),count:Math.min(250,total-index*250)}));}
+export function reportPackage<T>(rows:T[],number:number){const descriptor=reportPackages(rows.length).find(p=>p.number===number);return descriptor?{...descriptor,rows:rows.slice(descriptor.from-1,descriptor.to)}:null;}

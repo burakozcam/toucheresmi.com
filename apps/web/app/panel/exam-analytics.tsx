@@ -1,6 +1,8 @@
 "use client";
 import {useEffect,useRef,useState} from 'react';
 import {API_URL} from '../../lib/api';
+import WorkspaceDetails from './workspace-details';
+import OpticalDevelopmentCenter from './optical-development-center';
 import type {ExamQuality} from '../../../api/src/exam-quality';
 const n=(v:number|null)=>v===null?'Yetersiz veri':v.toLocaleString('tr-TR',{maximumFractionDigits:2});
 const statuses:Record<string,string>={REVIEWED:'İncelendi',NO_ISSUE:'Sorun bulunamadı',CORRECTION_NEEDED:'Düzeltme gerekli'};
@@ -26,5 +28,6 @@ export default function ExamAnalytics({token,schoolId:fixedSchool,keyId:fixedKey
  {review&&<form className="studio-card" onSubmit={e=>{e.preventDefault();void saveReview();}}><h3>{review.lesson} / {review.number} incelemesi</h3><label>Karar<select data-help-id="panel-exam-analytics-9" value={status} disabled={busy} onChange={e=>setStatus(e.target.value)}>{Object.entries(statuses).map(([v,l])=><option value={v} key={v}>{l}</option>)}</select></label><label>Gerekçe<textarea data-help-id="panel-exam-analytics-10" value={reason} minLength={5} maxLength={1000} required disabled={busy} onChange={e=>setReason(e.target.value)}/></label><label className="checkbox-row"><input data-help-id="panel-exam-analytics-11" type="checkbox" checked={confirm} onChange={e=>setConfirm(e.target.checked)}/>Kararı onaylıyorum; cevap anahtarı ve öğrenci puanı bu işlemle değişmez.</label><button data-help-id="panel-exam-analytics-12" className="button button-navy" disabled={busy||!confirm}>Kararı kaydet</button><button data-help-id="panel-exam-analytics-13" type="button" className="button button-quiet" onClick={()=>setReview(null)}>Vazgeç</button></form>}
  <h3>İnceleme geçmişi</h3>{!reviews.length&&<p>Bu anahtar sürümünde inceleme kararı yok.</p>}{reviews.map(r=><p key={r.id}>{r.decision.lesson} / {r.decision.number} · {statuses[r.decision.status]} · {r.decision.reason}<small>Yetkili: {r.actorUserId} · {new Date(r.createdAt).toLocaleString('tr-TR')}</small></p>)}
  <h3>Kazanım başarıları</h3>{data.outcomes.map((o,i)=><p key={i}>{o.lesson} · {o.code} {o.name} · {o.questionCount} soru · %{n(o.success)}</p>)}</>}</>}
+ {schoolId&&<WorkspaceDetails title="Kurum, sınıf ve öğrenci gelişimi"><OpticalDevelopmentCenter key={token+schoolId} token={token} schoolId={schoolId}/></WorkspaceDetails>}
  </section>;
 }

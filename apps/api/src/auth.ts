@@ -1,3 +1,4 @@
+import {teacherRequestAllowed} from '../lib/teacher-access';
 import {SecurityError} from './security-errors';
 import type { NextFunction, Request, Response } from "express";
 import {requestSpan} from './request-timing';
@@ -26,7 +27,7 @@ export async function recheckAuthorization(request:AuthenticatedRequest){
 }
 const principal=(u:AuthenticatedRequest['user'])=>JSON.stringify(u&&[u.id,u.role,u.dealerId,u.schoolId,u.sessionId,u.actorAdminId,u.parentSessionId,u.mustChangePassword]);
 function memberPathAllowed(method:string,pathname:string){
-  return (['GET','DELETE'].includes(method)&&pathname==='/api/account/google'||method==='POST'&&pathname==='/api/auth/google/start') || (method==='GET'&&/^\/api\/privacy\/requests(?:\/[^/]+)?$/.test(pathname)||method==='POST'&&(pathname==='/api/privacy/requests'||/^\/api\/privacy\/requests\/[^/]+\/reply$/.test(pathname)))
+  return method==='POST'&&pathname==='/api/institution-staff/accept' || (['GET','DELETE'].includes(method)&&pathname==='/api/account/google'||method==='POST'&&pathname==='/api/auth/google/start') || (method==='GET'&&/^\/api\/privacy\/requests(?:\/[^/]+)?$/.test(pathname)||method==='POST'&&(pathname==='/api/privacy/requests'||/^\/api\/privacy\/requests\/[^/]+\/reply$/.test(pathname)))
     || ['GET','PATCH'].includes(method)&&pathname==='/api/account/email-preferences'
     || method==="GET"&&pathname==="/api/account"
     || method==="PATCH"&&pathname==="/api/account"
@@ -59,7 +60,7 @@ export async function requireAuth(request: AuthenticatedRequest, response: Respo
     if (!valid || user.role === "DEALER" && (!user.dealerId || !user.dealer?.active) || user.role === "SUPER_ADMIN" && !user.twoFactorEnabled || user.twoFactorEnabled && !session.actorAdminId && !session.mfaVerifiedAt && !session.trustedDeviceId) {
       response.status(401).json({ error: "Kullanıcı oturumu artık geçerli değil." }); return;
     }
-    if (user.role === "SCHOOL_ADMIN" && (!user.schoolId || !user.school?.active)) { response.status(401).json({ error: "Kurum hesabı artık etkin değil." }); return; }
+    if (["SCHOOL_ADMIN","TEACHER"].includes(user.role) && (!user.schoolId || !user.school?.active)) { response.status(401).json({ error: "Kurum hesabı artık etkin değil." }); return; }
     if (user.role === Role.MEMBER && !memberPathAllowed(request.method,request.originalUrl?.split("?")[0]??"")) { response.status(403).json({error:"Üye hesabı yalnızca kendi hesabını ve yetkili PDF/görsel araçlarını kullanabilir."}); return; }
     if (session.trustedDeviceId) {
       const device = await prisma.trustedDevice.findUnique({ where: { id: session.trustedDeviceId },select:{id:true,userId:true,revokedAt:true,expiresAt:true,credentialVersion:true} });
@@ -99,6 +100,7 @@ export async function requireAuth(request: AuthenticatedRequest, response: Respo
     }
     if (session.actorAdminId && pathname?.startsWith("/api/account") && request.method !== "GET") { response.status(403).json({ error: "Temsil oturumunda bayi hesap bilgileri ve şifresi değiştirilemez." }); return; }
     if ((user.mustChangePassword || session.passwordOperationId) && !(pathname === "/api/account/password" || pathname === "/api/account" && request.method === "GET" || pathname === "/api/security/logout")) { response.status(403).json({ code: "PASSWORD_CHANGE_REQUIRED", error: "Devam etmek için kendi şifrenizi belirlemelisiniz." }); return; }
+    if(user.role==='TEACHER'&&!teacherRequestAllowed(request.method,pathname??'')){response.status(403).json({error:'Bu işlem atanmış öğretmen kapsamında değil.'});return;}
     if(user.role==='SCHOOL_ADMIN' && !institutionAllowed(user.school?.capabilityOverrides,institutionRequest(request.method,pathname??'',request.query))){response.status(403).json({code:'INSTITUTION_CAPABILITY_DISABLED',error:'Bu kurum işlemi için yetkiniz bulunmuyor.'});return;}
     if(request.user.role==="DEALER"&&requestCapabilities(request.method,pathname??"").some(key=>!capabilityAllowed(user.dealer?.capabilityOverrides,key))){response.status(403).json({error:"Bu menü veya işlem yetkiniz kapatılmış.",code:"DEALER_CAPABILITY_DISABLED"});return;}
     if(user.role==='SCHOOL_ADMIN'){

@@ -1,3 +1,4 @@
+import {opticalAccountSnapshot} from './result-student-links';
 import {readResultSnapshot} from "./result-snapshot-validation";
 import {studentNotices} from '../lib/student-notices';
 import {studentExam} from './student-insights';
@@ -113,15 +114,17 @@ readerRouter.patch("/reader-accounts/:id",manager,wrap(async(req,res)=>{
   if(!changed.count){res.status(404).json({error:"Hesap bulunamadı veya yetkiniz yok."});return;}res.json({message:"Hesap erişimi kapatıldı. Önceki oturum ve davetler geçersizdir."});
 }));
 readerRouter.get("/my-results",reader,wrap(async(req,res)=>{
-  const access=await prisma.studentResultAccess.findMany({where:{userId:req.user!.id,result:{studentPublished:true,nextRevision:null,school:{active:true}}},select:{id:true,studentNo:true,studentName:true,result:{select:{id:true,createdAt:true,snapshot:true,academicYear:true,key:{select:{publication:{select:{examName:true,examDate:true,publisher:{select:{id:true,name:true,logo:{select:{updatedAt:true}}}}}}}}}}},orderBy:{result:{createdAt:"desc"}},take:100});
-  res.json(access.map(a=>({...a,result:{...a.result,snapshot:readResultSnapshot(a.result.snapshot)}})).filter(a=>!a.result.snapshot.deletedAt).map(a=>({id:a.id,studentNo:a.studentNo,studentName:a.studentName,resultId:a.result.id,createdAt:a.result.createdAt,examName:a.result.key.publication?.examName??(a.result.snapshot as unknown as StoredResult).keyName,schoolName:(a.result.snapshot as unknown as StoredResult).schoolName,academicYear:a.result.academicYear,keyFingerprint:(a.result.snapshot as any).keyFingerprint??null,expectedGrade:(a.result.snapshot as unknown as StoredResult).expectedGrade??null,examDate:a.result.key.publication?.examDate??null,publisher:a.result.key.publication?.publisher?{id:a.result.key.publication.publisher.id,name:a.result.key.publication.publisher.name}:null,logoUpdatedAt:a.result.key.publication?.publisher.logo?.updatedAt??null,summary:(a.result.snapshot as unknown as StoredResult).summary.find(s=>s.id===a.studentNo)})));
+  const access=await prisma.studentResultAccess.findMany({where:{userId:req.user!.id,result:{studentPublished:true,nextRevision:null,school:{active:true}}},select:{id:true,studentNo:true,studentName:true,result:{select:{id:true,schoolId:true,seriesId:true,createdAt:true,snapshot:true,academicYear:true,key:{select:{publication:{select:{examName:true,examDate:true,publisher:{select:{id:true,name:true,logo:{select:{updatedAt:true}}}}}}}}}}},orderBy:{result:{createdAt:"desc"}},take:100});
+  const visible=[];for(const grant of access){const snapshot=await opticalAccountSnapshot(prisma,grant.result,readResultSnapshot(grant.result.snapshot),grant.studentNo,req.user!.id);if(snapshot)visible.push({...grant,result:{...grant.result,snapshot}});}
+  res.json(visible.map(a=>({...a,result:{...a.result,snapshot:readResultSnapshot(a.result.snapshot)}})).filter(a=>!a.result.snapshot.deletedAt).map(a=>({id:a.id,studentNo:a.studentNo,studentName:a.studentName,resultId:a.result.id,createdAt:a.result.createdAt,examName:a.result.key.publication?.examName??(a.result.snapshot as unknown as StoredResult).keyName,schoolName:(a.result.snapshot as unknown as StoredResult).schoolName,academicYear:a.result.academicYear,keyFingerprint:(a.result.snapshot as any).keyFingerprint??null,expectedGrade:(a.result.snapshot as unknown as StoredResult).expectedGrade??null,examDate:a.result.key.publication?.examDate??null,publisher:a.result.key.publication?.publisher?{id:a.result.key.publication.publisher.id,name:a.result.key.publication.publisher.name}:null,logoUpdatedAt:a.result.key.publication?.publisher.logo?.updatedAt??null,summary:(a.result.snapshot as unknown as StoredResult).summary.find(s=>s.id===a.studentNo)})));
 }));
 async function ownExam(req:AuthenticatedRequest){
- const access=await prisma.studentResultAccess.findFirst({where:{id:id(req),userId:req.user!.id,result:{studentPublished:true,nextRevision:null,school:{active:true}}},select:{studentNo:true,result:{select:{schoolId:true,keyId:true,academicYear:true,createdAt:true,snapshot:true}}}});
+ const access=await prisma.studentResultAccess.findFirst({where:{id:id(req),userId:req.user!.id,result:{studentPublished:true,nextRevision:null,school:{active:true}}},select:{studentNo:true,result:{select:{id:true,seriesId:true,schoolId:true,keyId:true,academicYear:true,createdAt:true,snapshot:true}}}});
  if(!access)return null;
- let own;try{own=resultStudent(readResultSnapshot(access.result.snapshot),access.studentNo);}catch{return null;}
+ const authorizedSnapshot=await opticalAccountSnapshot(prisma,access.result,readResultSnapshot(access.result.snapshot),access.studentNo,req.user!.id);if(!authorizedSnapshot)return null;
+ let own;try{own=resultStudent(authorizedSnapshot,access.studentNo);}catch{return null;}
  const cohort=await prisma.opticalResult.findMany({where:{schoolId:access.result.schoolId,keyId:access.result.keyId,academicYear:access.result.academicYear,studentPublished:true,nextRevision:null},select:{id:true}});const view=await examView(access.result.schoolId,access.result.keyId,true,undefined,new Set(cohort.map(r=>r.id)));if(!view)return null;
- const matches=view.data.students.filter(s=>compatibleStudent(s,own as typeof s));
+ const originalPerson=resultStudent(readResultSnapshot(access.result.snapshot),access.studentNo);const matches=view.data.students.filter(s=>compatibleStudent((s as any).sourceIdentity?{...s,...(s as any).sourceIdentity}:s,originalPerson as typeof s));if(matches.length===1){matches[0].name=own.name;(matches[0] as any).studentNo=(own as any).studentNo;}
  return matches.length===1?{view,person:matches[0],createdAt:access.result.createdAt}:null;
 }
 readerRouter.get("/my-results/:id",reader,wrap(async(req,res)=>{
@@ -135,7 +138,7 @@ readerRouter.get("/my-results/:id/pdf",reader,wrap(async(req,res)=>{
  const showGeneralParticipation=z.enum(["true","false"]).default("true").parse(req.query.showGeneralParticipation)==="true";
  const templateId=z.enum(["summary-card","two-page-card","detailed-card","classic-card","analysis-card","table-card"]).default("detailed-card").parse(req.query.templateId);
  const found=await ownExam(req);if(!found){res.status(404).json({error:"Yayımlanmış sonuç bulunamadı veya hesabınıza bağlı değil."});return;}
- res.attachment("ogrenci-karnesi.pdf").type("application/pdf").send(await reportPdf(await enrichReportView(found.view),{kind:"cards",order:"name",hideIdentity:true,studentId:found.person.id,templateId,showGeneralParticipation,showSchoolParticipation,showSiteAddress}));
+ const bytes=await reportPdf(await enrichReportView(found.view),{kind:"cards",order:"name",hideIdentity:true,studentId:found.person.id,templateId,showGeneralParticipation,showSchoolParticipation,showSiteAddress});if(!await ownExam(req))throw new SecurityError(404,"Karne hazırlanırken erişim değişti.");res.attachment("ogrenci-karnesi.pdf").type("application/pdf").send(bytes);
 }));
 
 const insightsGuard=heavyWorkGuard(2,1,true);
