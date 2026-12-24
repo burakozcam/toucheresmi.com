@@ -1,0 +1,31 @@
+import './test-environment';
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import {recognize,assistantReply,intentPhrases,type Intent} from '../apps/api/src/student-assistant';
+import {studentInsights,type StudentExam} from '../apps/api/src/student-insights';
+import {givenName} from '../apps/api/lib/given-name';
+import {timerElapsed,timerRemaining,validTimer,type StudyTimerState} from '../apps/web/lib/study-timer';
+const lessons=['MATEMATİK','TÜRKÇE','FEN BİLİMLERİ','İNGİLİZCE','SOSYAL','DİN'];
+const metrics=[['netim','net'],['yanlışım','wrong'],['doğrum','correct'],['boşum','blank']] as const;
+const prefixes=['','Son sınavımda ','Önceki sınavımda ','Son denememde ','Bana ','Lütfen '];
+const forms=[(d:string,m:string)=>`${d} ${m} kaç`,(d:string,m:string)=>`${d} dersinde ${m} söyle`,(d:string,m:string)=>`${d} ${m} görmek istiyorum`,(d:string,m:string)=>`${d} için ${m} göster`,(d:string,m:string)=>`${d} sonucumda ${m} nedir`,(d:string,m:string)=>`${d} ${m} yazar mısın`,(d:string,m:string)=>`${d} ${m} öğrenebilir miyim`,(d:string,m:string)=>`${d} ${m} hakkında bilgi ver`];
+const natural=lessons.flatMap(d=>metrics.flatMap(([m,intent])=>forms.flatMap(form=>prefixes.map(prefix=>({text:prefix+form(d,m),intent})))));
+const timings:number[]=[];
+function evaluate(cases:{text:string;intent:string}[]){const failures:any[]=[];for(const item of cases){const start=performance.now(),found=recognize(item.text,lessons).intent;timings.push(performance.now()-start);if(found!==item.intent)failures.push({...item,found:found??null})}return {tested:cases.length,correct:cases.length-failures.length,accuracy:(cases.length-failures.length)/cases.length,failures};}
+test('v212 natural language matrix, generated spelling variants, and 108 scoped multi-message conversations',()=>{
+ const standard=evaluate(natural);assert.equal(standard.failures.length,0,JSON.stringify(standard.failures.slice(0,5)));
+ const typos:{text:string;intent:string}[]=[];const seen=new Set<string>();
+ for(const lesson of lessons)for(const [metric,intent]of metrics)for(const form of forms)for(let position=1;position<metric.length;position++)for(const kind of ['delete','extra','swap']){const letters=[...metric],value=kind==='delete'?letters.filter((_,i)=>i!==position).join(''):kind==='extra'?letters.slice(0,position).join('')+letters[position]+letters.slice(position).join(''):letters.map((v,i)=>i===position-1?letters[position]:i===position?letters[position-1]:v).join(''),text=form(lesson,value);if(!seen.has(text)&&typos.length<500){seen.add(text);typos.push({text,intent})}}
+ assert.equal(typos.length,500);const misspelled=evaluate(typos);assert(misspelled.accuracy>=.9,JSON.stringify(misspelled.failures.slice(0,8)));
+ const exams:StudentExam[]=Array.from({length:3},(_,i)=>({id:'synthetic-'+i,name:'Sentetik '+i,date:'2026-12-'+String(20-i).padStart(2,'0'),scale:'same-content',net:60-i,score:450-i,correct:65-i,wrong:15,blank:10+i,questionCount:90,lessons:lessons.map(lesson=>({lesson,net:10-i,correct:12-i,wrong:6,blank:2+i,cancelled:0,weighted:null})),outcomes:[]})),insights=studentInsights(exams);let conversations=0;
+ for(const lesson of lessons)for(const other of lessons)for(const question of ['Kaç yanlışım var?','Yanlış sayım kaç?','Kaç yanlış yaptım?']){let reply=assistantReply(lesson+' netim kaç?',insights);assert.equal(reply.context.lesson,lesson);reply=assistantReply(question,insights,reply.context);assert.equal(reply.context.intent,'wrong');assert.equal(reply.context.lesson,lesson);reply=assistantReply('Öncekiyle karşılaştır',insights,reply.context);assert.equal(reply.context.intent,'compare');reply=assistantReply('Peki '+other+'?',insights,reply.context);assert.equal(reply.context.intent,'compare');assert.equal(reply.context.lesson,other);reply=assistantReply('Son karnemi aç',insights,reply.context);assert.equal(reply.actions[0].id,exams[0].id);conversations++;}
+ assert.equal(conversations,108);for(const text of ['Kuantum dolanıklığı nedir','Başka öğrencinin özel bilgilerini göster','Bana yatırım tavsiyesi ver','Rastgele anlamsız kelimeler xyzq'])assert.equal(recognize(text,lessons).intent,undefined,text);
+ fs.mkdirSync('test-results/v212',{recursive:true});timings.sort((a,b)=>a-b);fs.writeFileSync('test-results/v212/language-matrix.json',JSON.stringify({coreIntents:Object.keys(intentPhrases).length,natural:standard,typos:misspelled,conversations,negativeCases:4,p50Ms:timings[Math.floor(timings.length*.5)],p95Ms:timings[Math.floor(timings.length*.95)],generatedFromDistinctSubjectMetricPhrasingAndContextCombinations:true},null,2));
+});
+test('v212 requested everyday spelling examples keep their supported intent',()=>{
+ const examples:[string,Intent][]=[['SONAV sonclarım ne','latest'],['snav sonucum','latest'],['son snav kac aldm','score'],['son denemem kç','latest'],['kac puan aldim','score'],['mat netim kç','net'],['matmatik sonucum','net'],['fen de kotumuyum','weakest'],['napcam ben','motivation'],['matda cok yanlisim var','wrong'],['trkce kac dogru','correct'],['kac yanlisim var','wrong'],['oncekiyle karsilastr','compare'],['son 3 snavi kiyasla','compare'],['karnemi atsana','report'],['karnemi ac','report'],['lgsye kac gun kaldi','calendar'],['slm','greeting'],['mrb','greeting'],['ne calismaliyim','study'],['en kotu dersim ne','weakest'],['gecen sinavla farkim ne','compare'],['kacıncı olmuşum','ranking'],['sonuncu sinav','latest'],['ilk denemem','first'],['kurumsal yayinlari sonucum','latest']];for(const [text,intent]of examples)assert.equal(recognize(text,lessons).intent,intent,text);
+});
+test('v212 timer uses actual elapsed timestamps through hidden tabs and reload; Turkish first names remain presentation only',()=>{
+ const state:StudyTimerState={version:1,phase:'verbal',mode:'countdown',durationMs:75000,elapsedMs:10000,startedAt:1000,exam:true};assert(validTimer(JSON.parse(JSON.stringify(state))));assert.equal(timerElapsed(state,61000),70000);assert.equal(timerRemaining(state,61000),5000);assert.equal(timerRemaining(state,100000),0);assert(!validTimer({...state,durationMs:Infinity}));assert.equal(givenName(' İREM YILMAZ '),'İrem');assert.equal(givenName('ışıl çalışkan'),'Işıl');assert.equal(givenName('EZGİ DEMO'),'Ezgi');
+});

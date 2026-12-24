@@ -23,9 +23,9 @@ export default function StudentPortal(){
  }
  useEffect(()=>{
   if(location.hash==='#ogrenci-girisi')setMethod('account');
-  const saved=sessionStorage.getItem(PORTAL_SESSION);if(!saved){setLoading(false);return;}
+  let saved:string|null=null;try{saved=sessionStorage.getItem(PORTAL_SESSION)}catch{};if(!saved){setLoading(false);return;}
   setTransition(true);
-  void Promise.all([request('/session',undefined,saved),request('/reports',undefined,saved)]).then(([,reports])=>{setTransitionName(permittedFirstName(reports.map((row:any)=>row.report?.data?.students?.[0]?.name))??'');setToken(saved);}).catch(e=>{sessionStorage.removeItem(PORTAL_SESSION);setError(e.message);}).finally(()=>{setLoading(false);setTransition(false);});
+  void Promise.all([request('/session',undefined,saved),request('/reports',undefined,saved)]).then(([,reports])=>{setTransitionName(permittedFirstName(reports.map((row:any)=>row.report?.data?.students?.[0]?.name))??'');setToken(saved);}).catch(e=>{try{sessionStorage.removeItem(PORTAL_SESSION)}catch{};setError(e.message);}).finally(()=>{setLoading(false);setTransition(false);});
  },[]);
  async function submit(){
   if(lock.current)return;lock.current=true;setBusy(true);setError('');
@@ -38,15 +38,15 @@ export default function StudentPortal(){
     }else{
      const data=await request('/login',{code:trimmed});setTransition(true);
      const [,reports]=await Promise.all([request('/session',undefined,data.token),request('/reports',undefined,data.token)]);setTransitionName(permittedFirstName(reports.map((row:any)=>row.report?.data?.students?.[0]?.name))??'');
-     sessionStorage.setItem(PORTAL_SESSION,data.token);setToken(data.token);
+     try{sessionStorage.setItem(PORTAL_SESSION,data.token)}catch{};setToken(data.token);
     }
    setCode('');
   }catch(e){setTransition(false);setError((e as Error).message);}
   finally{lock.current=false;setBusy(false);setHumanToken('');setAttempt(n=>n+1);}
  }
- function logout(){sessionStorage.removeItem(PORTAL_SESSION);setToken('');setEntry(null);setTransition(false);}
+ function logout(){try{sessionStorage.removeItem(PORTAL_SESSION)}catch{};setToken('');setEntry(null);setTransition(false);}
  // The panel owns readiness: its menu stays hidden until its initial data are ready.
- if(token||entry)return <StudentResultPanel token={token} publicEntry={entry??undefined} transitionName={transitionName} entering={transition} onReady={()=>setTransition(false)} onLogout={logout}/>;
+ if(token||entry)return <StudentResultPanel key={token||'legacy-summary'} token={token} publicEntry={entry??undefined} transitionName={transitionName} entering={transition} onReady={()=>setTransition(false)} onLogout={logout}/>;
  if(transition||loading||busy)return <LoginSessionScreen student><SessionGate verified={!!transitionName} displayName={transitionName} message="Öğrenci paneline geçiliyor…"/></LoginSessionScreen>;
  return <section className="student-entry-v158"><div className="student-entry-card">{!accountTransition&&<div className="student-entry-methods" role="group" aria-label="Öğrenci giriş yöntemi">{([['code','Erişim Kodumla','key']] as const).map(([id,label,icon])=><button data-help-id="student-portal-1" key={id} type="button" aria-pressed={method===id} disabled={busy} onClick={()=>{setMethod(id);setError('');setCode('');}}><UiIcon name={icon}/>{label}</button>)}</div>}
  {!accountTransition&&error&&<p className="notice error" role="alert">{error}</p>}

@@ -1078,6 +1078,7 @@ model StoreProduct {
   @@index([active,categoryId,brandId])
 }
 model StudentPortal {
+  studyNotes AdminNote[]
   yearProfileId String?
   yearProfile StudentYearIdentity? @relation(fields:[yearProfileId],references:[id],onDelete:Restrict,onUpdate:NoAction)
   yksStudentGrants YksStudentGrant[]
@@ -1088,6 +1089,7 @@ model StudentPortal {
   academicYear String
   studentNo String
   codeHash String? @unique
+  codeCiphertext String? @db.Text
   identityKey String?
   identityHash String?
   studentName String?
@@ -1335,12 +1337,26 @@ model AnswerKeyImportReceipt {
 
 model AdminNote {
   id String @id @default(cuid())
-  ownerId String
-  owner User @relation(fields: [ownerId], references: [id], onDelete: Cascade)
+  ownerId String?
+  owner User? @relation(fields: [ownerId], references: [id], onDelete: Cascade)
+  portalOwnerId String?
+  portalOwner StudentPortal? @relation(fields:[portalOwnerId],references:[id],onDelete:Cascade)
+  color String @default("#e8efff")
+  subject String @default("")
+  tags String[] @default([])
+  tasks Json @default("[]")
+  pinned Boolean @default(false)
+  archivedAt DateTime?
+  deletedAt DateTime?
+  version Int @default(1)
+  sourceKey String?
   title String
   body String @db.Text
   updatedAt DateTime @updatedAt
   @@index([ownerId, updatedAt])
+  @@index([portalOwnerId,updatedAt])
+  @@unique([ownerId,sourceKey])
+  @@unique([portalOwnerId,sourceKey])
 }
 
 model SchoolResultYear {

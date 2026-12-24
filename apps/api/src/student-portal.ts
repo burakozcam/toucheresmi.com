@@ -11,6 +11,13 @@ import {currentAcademicYear} from "../lib/academic-year";
 import {readResultSnapshot} from "./result-snapshot-validation";
 import {portalCode,portalHash,portalStudentKey,matchesPortalStudent,attachResultPortals} from "./automatic-portals";
 import {sameStudentIdentity} from '../lib/student-identity';
+import {givenName} from '../lib/given-name';
+import {acquireCpuLease} from './resource-admission';
+import {issueMissingPortalCodes} from './portal-code-batch';
+import {openPortalCode,sealPortalCode} from './portal-code-vault';
+import {recheckAuthorization} from './auth';
+import {institutionAllowed} from '../lib/institution-capabilities';
+import {dealerPermission} from './dealer-policy';
 import {digitalStudentInfo} from './digital-exams';
 import {lookupStudentResults,publicResultSummary} from "./public-results";
 import {studentNumberKey} from "./result-identity";
@@ -73,37 +80,66 @@ manager.post("/years/close",wrap(async(q,r)=>{
  });
  r.json({closed:true});
 }));
-manager.post("/codes",wrap(async(q,r)=>{
- const data=z.object({schoolId:z.string(),academicYear:year}).parse(q.body);
+manager.post("/codes",new RequestLimiter(30,600_000).middleware(),wrap(async(q,r)=>{
+ const data=z.object({schoolId:z.string(),academicYear:year,portalIds:z.array(z.string().min(1).max(100)).min(1).max(1000).optional(),limit:z.number().int().min(1).max(250).default(250)}).strict().parse(q.body);
  const school=await managedSchool(q,data.schoolId);
+ if(!['SUPER_ADMIN','SCHOOL_ADMIN'].includes(q.user!.role))throw new SecurityError(403,'Kişisel kodları yalnız yetkili yönetici ve ilgili kurum görüntüleyebilir.');
  if(school.publicNumberLookup)throw new SecurityError(409,"Önce erişim kodu yöntemini seçin.");
- const codes=await prisma.$transaction(async tx=>{
-  await tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtext(${"portal-year:"+data.schoolId+":"+data.academicYear}))`;
-  const config=await tx.schoolResultYear.findUnique({where:{schoolId_academicYear:{schoolId:data.schoolId,academicYear:data.academicYear}}});
-  if(config?.closedAt)throw new SecurityError(409,"Bu yılın erişimi kapalı.");
-  const rows=await tx.studentPortal.findMany({where:{schoolId:data.schoolId,academicYear:data.academicYear,codeHash:null,disabledAt:null}});
-  const result=[];
-  for(const portal of rows){
-   const code=portalCode();
-   await tx.studentPortal.update({where:{id:portal.id},data:{codeHash:portalHash(code)}});
-   result.push({studentNo:portal.studentNo,code});
-  }
-  return result;
- });
- r.json({codes,created:codes.length});
+ const result=await issueMissingPortalCodes(q,data);await recheckAuthorization(q);await managedSchool(q,data.schoolId);r.json(result);
+}));
+manager.get('/students/:id/code',wrap(async(q,r)=>{
+ if(!['SUPER_ADMIN','SCHOOL_ADMIN'].includes(q.user!.role))throw new SecurityError(403,'Kod görüntüleme yetkiniz yok.');
+ const portal=await prisma.studentPortal.findUnique({where:{id:String(q.params.id)}});if(!portal)throw new SecurityError(404,'Öğrenci erişimi bulunamadı.');
+ await managedSchool(q,portal.schoolId);const code=openPortalCode(portal);
+ await prisma.auditLog.create({data:{actorUserId:q.user!.id,actorName:q.user!.id,action:'STUDENT_PORTAL_CODE_VIEW',targetType:'StudentPortal',targetId:portal.id,summary:'Yetkili kod görüntüleme; kod kaydedilmedi.'}});
+ await recheckAuthorization(q);await managedSchool(q,portal.schoolId);r.json({code,recoverable:!!code,legacy:!!portal.codeHash&&!portal.codeCiphertext});
+}));
+manager.post('/code-documents',new RequestLimiter(20,600_000).middleware(),wrap(async(q,r)=>{
+ const input=z.object({schoolId:z.string().min(1),academicYear:year,portalIds:z.array(z.string().min(1).max(100)).min(1).max(1000).optional(),search:z.string().max(100).default(''),grade:z.string().max(2).default(''),branch:z.string().max(30).default(''),format:z.enum(['xlsx','pdf'])}).strict().parse(q.body);
+ if(!['SUPER_ADMIN','SCHOOL_ADMIN'].includes(q.user!.role))throw new SecurityError(403,'Kod indirme yetkiniz yok.');
+ const school=await managedSchool(q,input.schoolId);await dealerPermission(q.user!,'canExport');
+ if(q.user!.role==='SCHOOL_ADMIN'&&!institutionAllowed(school.capabilityOverrides,[input.format==='pdf'?'pdf':'excel']))throw new SecurityError(403,'Belge indirme yetkiniz kapalı.');
+ const release=acquireCpuLease(input.schoolId);try{
+ const rows=await prisma.studentPortal.findMany({where:{schoolId:input.schoolId,academicYear:input.academicYear,disabledAt:null,codeHash:{not:null},OR:[{yearProfileId:null},{yearProfile:{archivedAt:null}}],...(input.portalIds?{id:{in:input.portalIds}}:{}),...(input.search?{AND:[{OR:[{studentNo:{contains:input.search,mode:'insensitive'}},{studentName:{contains:input.search,mode:'insensitive'}}]}]}:{}),...(input.grade||input.branch?{yearProfile:{archivedAt:null,...(input.grade?{grade:input.grade}:{}),...(input.branch?{branch:input.branch}:{})}}:{})},orderBy:{studentNo:'asc'},include:{yearProfile:{select:{grade:true,branch:true}}},take:1001});
+ if(rows.length>1000)throw new SecurityError(422,'Belge başına en çok 1.000 öğrenci seçin.');
+ const output=rows.map(p=>({portal:p,code:openPortalCode(p)})),available=output.filter((row):row is typeof row&{code:string}=>!!row.code);
+ if(!available.length)throw new SecurityError(409,'İndirilebilir kod yok. Eski hash kayıtları korunur; kod yenileme ayrı açık işlemdir.');
+ const cells=available.map(({portal:p,code})=>[p.studentNo,p.studentName??'',p.yearProfile?.grade??'',p.yearProfile?.branch??'',p.academicYear,code]);
+ const bytes=input.format==='pdf'?await studentCodesPdf(cells.map(c=>[c[0],c[4],c[5]]),school.name):(()=>{const x=require('xlsx'),book=x.utils.book_new();x.utils.book_append_sheet(book,x.utils.aoa_to_sheet([['Öğrenci No','Ad soyad','Sınıf','Şube','Akademik yıl','Kişisel Erişim Kodu'],...cells]),'Öğrenci Kodları');return x.write(book,{type:'buffer',bookType:'xlsx'});})();
+ await recheckAuthorization(q);await managedSchool(q,input.schoolId);
+ const current=await prisma.studentPortal.findMany({where:{id:{in:available.map(row=>row.portal.id)},schoolId:input.schoolId,academicYear:input.academicYear,disabledAt:null,OR:[{yearProfileId:null},{yearProfile:{archivedAt:null}}]},select:{id:true,version:true,codeHash:true}});
+ if(available.some(row=>!current.some(p=>p.id===row.portal.id&&p.version===row.portal.version&&p.codeHash===row.portal.codeHash)))throw new SecurityError(409,'Belge hazırlanırken erişim değişti. Yeniden indirin.');
+ await prisma.auditLog.create({data:{actorUserId:q.user!.id,actorName:q.user!.id,action:'STUDENT_PORTAL_CODE_EXPORT',targetType:'School',targetId:input.schoolId,summary:JSON.stringify({academicYear:input.academicYear,count:available.length,hashOnly:rows.length-available.length,format:input.format})}});
+ r.setHeader('X-Code-Legacy-Omitted',String(rows.length-available.length));r.attachment('ogrenci-erisim-kodlari.'+input.format).type(input.format==='pdf'?'application/pdf':'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet').send(bytes);
+ }finally{release()}
 }));
 manager.post("/students/:id/rotate",wrap(async(q,r)=>{
+ if(!['SUPER_ADMIN','SCHOOL_ADMIN'].includes(q.user!.role))throw new SecurityError(403,'Kod yenileme yetkiniz yok.');
  const data=z.object({confirm:z.literal(true)}).parse(q.body);
  const portal=await prisma.studentPortal.findFirst({where:{id:String(q.params.id),school:{active:true,...scope(q)}}});
  if(!portal)throw new SecurityError(404,"Öğrenci bulunamadı.");
+ if(portal.disabledAt)throw new SecurityError(409,'Erişim kapalı. Önce ayrı yeniden açma işlemini kullanın.');
  const code=portalCode();
  await prisma.$transaction(async tx=>{
   await tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtext(${"portal-year:"+portal.schoolId+":"+portal.academicYear}))`;
   const config=await tx.schoolResultYear.findUnique({where:{schoolId_academicYear:{schoolId:portal.schoolId,academicYear:portal.academicYear}}});
   if(config?.closedAt)throw new SecurityError(409,"Bu yılın erişimi kapalı.");
-  await tx.studentPortal.update({where:{id:portal.id},data:{codeHash:portalHash(code),disabledAt:null,version:{increment:1}}});
+  const current=await tx.studentPortal.findUniqueOrThrow({where:{id:portal.id}});if(current.disabledAt)throw new SecurityError(409,'Öğrenci erişimi kapalı.');
+  const updated=await tx.studentPortal.update({where:{id:portal.id},data:{codeHash:portalHash(code),codeCiphertext:sealPortalCode(code,portal),version:{increment:1}}});
+  await tx.yksStudentGrant.updateMany({where:{portalId:portal.id,portalVersion:current.version,revokedAt:null},data:{portalVersion:updated.version}});
  });
- r.json({code,renewed:data.confirm});
+ await recheckAuthorization(q);await managedSchool(q,portal.schoolId);r.json({code,renewed:data.confirm});
+}));
+manager.post('/students/:id/enable',wrap(async(q,r)=>{
+ z.object({confirm:z.literal(true)}).strict().parse(q.body);
+ await prisma.$transaction(async tx=>{
+  const portal=await tx.studentPortal.findUnique({where:{id:String(q.params.id)}});if(!portal)throw new SecurityError(404,'Öğrenci bulunamadı.');await managedSchool(q,portal.schoolId);
+  await tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtext(${'portal-year:'+portal.schoolId+':'+portal.academicYear}))`;
+  const current=await tx.studentPortal.findUniqueOrThrow({where:{id:portal.id}});if(!current.disabledAt)return;
+  const updated=await tx.studentPortal.update({where:{id:portal.id},data:{disabledAt:null,version:{increment:1}}});
+  await tx.yksStudentGrant.updateMany({where:{portalId:portal.id,portalVersion:current.version,revokedAt:null},data:{portalVersion:updated.version}});
+  await tx.auditLog.create({data:{actorUserId:q.user!.id,actorName:q.user!.id,action:'STUDENT_PORTAL_ENABLE',targetId:portal.id,summary:'Açık onayla yeniden açıldı; eski oturumlar canlandırılmadı.'}});
+ });r.json({enabled:true});
 }));
 manager.post("/backfill",wrap(async(q,r)=>{
  const data=z.object({schoolId:z.string(),academicYear:year,resultIds:z.array(z.string()).min(1).max(1000).optional(),confirm:z.boolean().default(false)}).refine(d=>!d.confirm||!!d.resultIds,"Önce toplu önizlemeyi açıp dönen sonuç listesini onaylayın.").parse(q.body);
@@ -155,8 +191,9 @@ manager.post("/students",wrap(async(q,r)=>{
  r.json({attached:outcomes.reduce((n,v)=>n+v.attached,0),warnings:outcomes.flatMap(v=>v.warnings)});
 }));
 manager.post("/export",new RequestLimiter(10,10*60_000).middleware(),wrap(async(q,r)=>{
+ if(!['SUPER_ADMIN','SCHOOL_ADMIN'].includes(q.user!.role))throw new SecurityError(403,'Kod indirme yetkiniz yok.');
  const data=z.object({schoolId:z.string().min(1).max(100),academicYear:year,confirmRotate:z.literal(true),format:z.enum(["xlsx","pdf"]).default("xlsx")}).parse(q.body);
- const rows=await prisma.$transaction(async tx=>{if(!await tx.school.findFirst({where:{AND:[{id:data.schoolId,active:true},scope(q)]}}))throw new SecurityError(404,"Kurum erişimi yok.");const portals=await tx.studentPortal.findMany({where:{schoolId:data.schoolId,academicYear:data.academicYear},orderBy:{studentNo:"asc"},take:5001});if(!portals.length||portals.length>5000)throw new SecurityError(400,"1–5.000 öğrenci kodu dışa aktarılabilir.");const output=[];for(const p of portals){const code=portalCode();await tx.studentPortal.update({where:{id:p.id},data:{codeHash:portalHash(code),version:{increment:1}}});output.push([p.studentNo,p.academicYear,code]);}await tx.auditLog.create({data:{actorUserId:q.user!.id,actorName:"Kurum yöneticisi",action:"STUDENT_PORTAL_ROTATE_EXPORT",targetId:data.schoolId,summary:`${data.academicYear}: ${output.length} kod yenilendi.`}});return output;},{isolationLevel:Prisma.TransactionIsolationLevel.Serializable,timeout:60000});
+ const rows=await prisma.$transaction(async tx=>{if(!await tx.school.findFirst({where:{AND:[{id:data.schoolId,active:true},scope(q)]}}))throw new SecurityError(404,"Kurum erişimi yok.");const portals=await tx.studentPortal.findMany({where:{schoolId:data.schoolId,academicYear:data.academicYear},orderBy:{studentNo:"asc"},take:5001});if(!portals.length||portals.length>5000)throw new SecurityError(400,"1–5.000 öğrenci kodu dışa aktarılabilir.");const output=[];for(const p of portals){const code=portalCode();await tx.studentPortal.update({where:{id:p.id},data:{codeHash:portalHash(code),codeCiphertext:sealPortalCode(code,p),version:{increment:1}}});output.push([p.studentNo,p.academicYear,code]);}await tx.auditLog.create({data:{actorUserId:q.user!.id,actorName:"Kurum yöneticisi",action:"STUDENT_PORTAL_ROTATE_EXPORT",targetId:data.schoolId,summary:`${data.academicYear}: ${output.length} kod yenilendi.`}});return output;},{isolationLevel:Prisma.TransactionIsolationLevel.Serializable,timeout:60000});
  if(data.format==="pdf"){const school=await prisma.school.findUnique({where:{id:data.schoolId},select:{name:true}});r.attachment("ogrenci-erisim-kodlari.pdf").type("application/pdf").send(await studentCodesPdf(rows,school?.name??"Kurum"));return;}
  const x=require("xlsx"),book=x.utils.book_new();x.utils.book_append_sheet(book,x.utils.aoa_to_sheet([["Öğrenci No","Akademik Yıl","Kişisel Erişim Kodu"],...rows]),"Ogrenci Kodlari");r.attachment("ogrenci-erisim-kodlari.xlsx").send(x.write(book,{type:"buffer",bookType:"xlsx"}));
 }));
@@ -237,7 +274,7 @@ publicPortal.get('/tools/authorize',wrap(async(q,r)=>{
 publicPortal.get("/session",wrap(async(q,r)=>{
  const portal=await authorizedPortal(q,false);
  const [school,settings]=await Promise.all([prisma.school.findUniqueOrThrow({where:{id:portal.schoolId},select:{name:true,logo:{select:schoolLogoSelect}}}),prisma.schoolResultYear.findUnique({where:{schoolId_academicYear:{schoolId:portal.schoolId,academicYear:portal.academicYear}}})]);
- r.json({schoolId:portal.schoolId,schoolName:school.name,schoolBranding:{id:portal.schoolId,name:school.name,logo:school.logo},academicYear:portal.academicYear,games:settings?.games??["bird","snake","blocks"]});
+ r.json({workspaceId:portal.id,accessType:'numberAccess' in portal?'number':'personal',studentFirstName:givenName('studentName' in portal?portal.studentName:undefined),schoolId:portal.schoolId,schoolName:school.name,schoolBranding:{id:portal.schoolId,name:school.name,logo:school.logo},academicYear:portal.academicYear,games:settings?.games??["bird","snake","blocks"]});
 }));
 publicPortal.get('/school-logo',wrap(async(q,r)=>{const portal=await authorizedPortal(q,false);const logo=await prisma.schoolLogo.findUnique({where:{schoolId:portal.schoolId}});await sendSchoolLogo(r,logo,q.query.v);}));
 publicPortal.get('/games/availability',wrap(async(q,r)=>{
@@ -259,6 +296,7 @@ publicPortal.get("/games",wrap(async(q,r)=>{
 publicPortal.get("/reports",wrap(async(q,r)=>{const rows=await portalResults(await authorizedPortal(q));r.json(rows.map(({snapshot,student,reportSchoolId,reportKeyId,...row})=>({...row,publisher:row.publisher?{id:row.publisher.id,name:row.publisher.name}:null,logoUpdatedAt:row.publisher?.logo?.updatedAt??null,expectedGrade:snapshot.expectedGrade??null})));}));
 publicPortal.post("/pdf",new RequestLimiter(10,10*60_000).middleware(),wrap(async(q,r)=>{const {grantId,templateId,showSiteAddress}=z.object({grantId:z.string().min(1).max(100),templateId:z.enum(["classic-card","analysis-card","table-card","summary-card","two-page-card","detailed-card"]).optional(),showSiteAddress:z.boolean().default(true)}).parse(q.body),rows=await portalResults(await authorizedPortal(q)),own=rows.find(v=>v.grantId===grantId);if(!own)throw new SecurityError(404,"Karne erişimi yok.");const currentKey=await prisma.opticalKey.findUnique({where:{id:own.reportKeyId},select:{questions:true,penalty:true}});assertCurrentResult(own.snapshot,currentKey);const schoolBenchmarks=own.snapshot.reportResources?.schoolBenchmarks??reportBenchmarks([{data:own.snapshot.data,summary:own.snapshot.summary}]);const snapshot={...structuredClone(own.snapshot),reportResources:{schoolBenchmarks},schoolId:own.reportSchoolId,keyId:own.reportKeyId};snapshot.data.students=[{...own.student,name:maskStudent(own.student.name),identityEncrypted:undefined,identityHash:undefined}];snapshot.summary=snapshot.summary.filter((s:any)=>s.id===own.student.id);snapshot.rankings={[own.student.id]:{}};const pdf=await reportPdf(await enrichReportView(snapshot),{kind:"cards",studentId:own.student.id,order:"name",hideIdentity:true,templateId,showSiteAddress,showGeneralParticipation:false,showSchoolParticipation:false,showSchoolComparison:true});const fresh=(await portalResults(await authorizedPortal(q),false)).find(v=>v.grantId===grantId);if(!fresh||fresh.student.linkAuthority?.version!==own.student.linkAuthority?.version)throw new SecurityError(404,"Karne hazırlanırken öğrenci bağlantısı değişti.");r.attachment("ogrenci-karnesi.pdf").type("application/pdf").send(pdf);}));
 async function portalInsights(portal:any,limit:3|5|10=5,onlyComparable=false){const rows=(await portalResults(portal,false)).sort((a,b)=>+b.createdAt-+a.createdAt),seen=new Set<string>();return studentInsights(rows.filter(row=>{if(seen.has(row.reportKeyId))return false;seen.add(row.reportKeyId);return true;}).slice(0,100).map(row=>studentExam(row.snapshot,row.student.id,row.grantId,row.createdAt)),limit,onlyComparable);}
+publicPortal.get('/mistakes',new RequestLimiter(20,60000).middleware(),wrap(async(q,r)=>{const {page}=z.object({page:z.coerce.number().int().min(1).max(1000).default(1)}).strict().parse(q.query),portal=await authorizedPortal(q),release=acquireCpuLease('wrong:'+portal.id);try{const seen=new Set<string>(),rows=(await portalResults(portal,false)).sort((a,b)=>+b.createdAt-+a.createdAt).filter(row=>{const key=row.reportKeyId+':'+row.academicYear;if(seen.has(key))return false;seen.add(key);return true}),exams=rows.slice((page-1)*10,page*10).map(row=>({...studentExam(row.snapshot,row.student.id,row.grantId,row.createdAt),publisher:row.publisher?.name??'',examDate:row.examDate?new Date(row.examDate).toISOString():null}));await authorizedPortal(q,false);r.json({...studentInsights(exams,10),page,totalExams:rows.length,hasMore:rows.length>page*10});}finally{release()}}));
 publicPortal.get('/insights',wrap(async(q,r)=>{const limit=z.coerce.number().pipe(z.union([z.literal(3),z.literal(5),z.literal(10)])).default(5).parse(q.query.limit);r.json(await portalInsights(await authorizedPortal(q),limit,q.query.comparable==='true'));}));
 publicPortal.get('/welcome',wrap(async(q,r)=>{const portal=await authorizedPortal(q),rows=await portalResults(portal,false),insights=studentInsights(rows.slice().sort((a,b)=>+new Date(b.createdAt)-+new Date(a.createdAt)).filter((row,i,all)=>all.findIndex(other=>other.reportKeyId===row.reportKeyId)===i).slice(0,5).map(row=>studentExam(row.snapshot,row.student.id,row.grantId,row.createdAt))),announcements=await studentAnnouncements(portal.schoolId);r.json({examCount:insights.exams.length,message:insights.exams.length?'Son yayımlanmış sonuçların hazır.':'Henüz yayımlanmış sonuç yok.',latest:insights.exams[0]?{id:insights.exams[0].id,date:insights.exams[0].date}:null,highlights:insights.highlights,announcements:studentNotices(announcements,rows)});}));
 publicPortal.post('/assistant',new RequestLimiter(30,60_000).middleware(),wrap(async(q,r)=>{const portal=await authorizedPortal(q),location=await studentWeatherLocation(portal.schoolId);r.json(await respondToStudent(q.body,await portalInsights(portal),await studentAnnouncements(portal.schoolId),{...(portal.enrollmentId?await digitalStudentInfo((await prisma.studentEnrollment.findUniqueOrThrow({where:{id:portal.enrollmentId}})).userId):{}),location}));}));

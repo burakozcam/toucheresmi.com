@@ -1,0 +1,7 @@
+'use strict';
+const fs=require('node:fs'),path=require('node:path'),{spawn}=require('node:child_process');
+const base=path.resolve('test-results/v211-continuation'),archive=path.resolve('test-results/v212/prior-v211-continuation'),out=path.resolve('test-results/v212/'+(process.env.KS_V212_COMPAT_LABEL||(process.argv.length>2?'compatibility-followup':'compatibility')));
+fs.mkdirSync(out,{recursive:true});if(fs.existsSync(archive))throw Error('Prior evidence archive already exists');if(fs.existsSync(base))fs.renameSync(base,archive);fs.mkdirSync(base,{recursive:true});
+const results=[];
+async function run(name){const started=Date.now(),log=fs.openSync(path.join(out,name+'.log'),'w');const code=await new Promise(resolve=>{const p=spawn(process.execPath,['--import','tsx','tests/e2e/v211-'+name+'-postgres.cjs'],{stdio:['ignore',log,log],env:process.env});p.once('error',()=>resolve(-1));p.once('exit',code=>resolve(code??-1))});fs.closeSync(log);results.push({name,code,durationMs:Date.now()-started});console.log(name+': '+(code===0?'passed':'FAILED'));fs.writeFileSync(path.join(out,'results.json'),JSON.stringify(results,null,2));if(code!==0)throw Error(name+' failed')}
+(async()=>{try{for(const name of (process.argv.length>2?process.argv.slice(2):['links','lgs','quota','staff','roster','access','report-workspace','existing']))await run(name)}finally{if(fs.existsSync(base))fs.renameSync(base,path.join(out,'evidence'));if(fs.existsSync(archive))fs.renameSync(archive,base)}})().catch(e=>{console.error(e.message);process.exitCode=1});

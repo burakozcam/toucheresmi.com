@@ -11,3 +11,17 @@
   .desk :global(.report-type-buttons) button { min-height: 44px; padding: 8px 12px; }
 }
 .desk :global(button:focus-visible), .desk :global(input:focus-visible) { outline: 3px solid var(--blue); outline-offset: 3px; }
+.desk.desk.desk > :global(.report-workspace){display:block}
+.desk.desk.desk > header{position:static;padding:12px 0;box-shadow:none;border-bottom:1px solid var(--line)}
+.desk.desk.desk :global(.results-choice-card){max-height:none;overflow:visible;border:0;border-radius:0;background:transparent;padding:16px 0;box-shadow:none}
+.desk :global(.report-source-chooser){border-block:1px solid var(--line);padding:14px 0;margin-bottom:20px}
+.desk :global(.report-source-chooser)>summary{cursor:pointer;font-size:13px;font-weight:600;color:var(--ink);overflow-wrap:anywhere}
+.desk :global(.report-source-grid){display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:24px;padding-top:12px}
+.desk :global(.report-source-grid)>section{min-width:0}
+.desk :global(.report-options){width:100%;max-width:none}
+.desk :global(.result-table){font-size:14px}
+.desk :global(.result-table) td{padding:12px 10px;line-height:1.5}
+.desk :global(.result-table) td:last-child button{font-size:11px}
+@media(max-width:800px){.desk :global(.report-source-grid){grid-template-columns:1fr;gap:8px}}
+
+.desk.desk.desk :global(.results-choice-card)>h2{margin:0 0 16px;padding:0;background:transparent;width:auto;max-width:100%;font-size:17px;box-sizing:border-box}.desk.desk.desk :global(.report-selection-summary){background:transparent;border:0;border-bottom:1px solid var(--line);border-radius:0;box-shadow:none;gap:12px;min-width:0;max-width:100%}.desk :global(.report-selection-summary)>div{min-width:0;overflow-wrap:anywhere}.desk :global(.table-scroll){max-width:100%;min-width:0;overflow-x:auto}

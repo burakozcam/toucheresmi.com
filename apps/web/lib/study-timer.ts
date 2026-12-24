@@ -1,0 +1,4 @@
+export type StudyTimerState={version:1;phase:string;mode:'countdown'|'stopwatch';durationMs:number;elapsedMs:number;startedAt:number|null;exam:boolean};
+export function timerElapsed(state:StudyTimerState,now:number){return Math.max(0,state.elapsedMs+(state.startedAt===null?0:Math.max(0,now-state.startedAt)))}
+export function timerRemaining(state:StudyTimerState,now:number){return Math.max(0,state.durationMs-timerElapsed(state,now))}
+export function validTimer(value:unknown):value is StudyTimerState{const v=value as StudyTimerState;return !!v&&v.version===1&&['countdown','stopwatch'].includes(v.mode)&&typeof v.phase==='string'&&Number.isFinite(v.durationMs)&&v.durationMs>=0&&v.durationMs<=300*60000&&Number.isFinite(v.elapsedMs)&&v.elapsedMs>=0&&(v.startedAt===null||Number.isFinite(v.startedAt))&&typeof v.exam==='boolean'}

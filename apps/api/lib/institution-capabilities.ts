@@ -13,6 +13,7 @@ export function institutionRequest(method:string,path:string,query:Record<string
  if(['/api/account','/api/account/password','/api/security/logout'].includes(path))return [];
  if(path==='/api/account/google'||path==='/api/auth/google/start'&&method==='POST')return [];
  if(path==='/api/institution')return [];
+ if(path==='/api/workspace-search'&&method==='POST')return ['students','viewResults'];
  if(path.startsWith('/api/exam-analytics'))return method==='GET'?(path.endsWith('/pdf')?['viewResults','pdf']:['viewResults']):path.endsWith('/comparison')&&method==='POST'?['viewResults']:path.endsWith('/reviews')&&method==='POST'?['viewResults','saveResults']:null;
  if(path==='/api/institution-staff'||path.startsWith('/api/institution-staff/'))return ['manageStaff'];
  if(path==='/api/institution/students'&&method==='GET')return ['students','viewResults'];
@@ -23,6 +24,12 @@ export function institutionRequest(method:string,path:string,query:Record<string
  if(path.startsWith('/api/privacy/')){if(path==='/api/privacy/audit'&&method==='GET')return ['viewResults'];if(path==='/api/privacy/student-portals'&&method==='GET')return ['students','viewResults'];if(/^\/api\/privacy\/student-portals\/[^/]+\/revoke$/.test(path)&&method==='POST')return ['students','saveResults'];if(path==='/api/privacy/students/export'&&method==='GET')return ['students','viewResults','excel'];if(path==='/api/privacy/students'&&method==='GET')return ['students','viewResults'];if(path.startsWith('/api/privacy/requests')||path.startsWith('/api/privacy/retention'))return [];return null;}
  if(path.startsWith('/api/report-workspace/')&&method==='GET')return ['viewResults'];
  if(path.startsWith('/api/access-center/'))return method==='GET'?['students','viewResults']:['students','viewResults','saveResults'];
+ if(path.startsWith('/api/student-portal-admin/')){
+  if(method==='GET'&&(/^\/api\/student-portal-admin\/students\/[^/]+\/code$/.test(path)||['/api/student-portal-admin/schools','/api/student-portal-admin/settings','/api/student-portal-admin/students'].includes(path)))return ['students','viewResults'];
+  if(path==='/api/student-portal-admin/code-documents'&&method==='POST')return ['students','viewResults'];
+  if(method==='POST'&&(path==='/api/student-portal-admin/codes'||/^\/api\/student-portal-admin\/students\/[^/]+\/(?:rotate|enable)$/.test(path)))return ['students','viewResults','saveResults'];
+  return null;
+ }
  if(path.startsWith('/api/roster-center/'))return method==='GET'?['students','viewResults']:['students','viewResults','saveResults'];
  if(path.startsWith('/api/result-links/'))return method==='GET'?['students','viewResults']:method==='POST'?['students','viewResults','saveResults']:null;
  if(path.startsWith('/api/yks/')){

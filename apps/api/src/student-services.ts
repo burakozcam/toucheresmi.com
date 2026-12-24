@@ -1,3 +1,4 @@
+import {summarizeStudentNote} from '../lib/note-summary';
 import {opticalAccountSnapshot} from './result-student-links';
 import {readResultSnapshot} from "./result-snapshot-validation";
 import {prisma} from './db';
@@ -11,20 +12,22 @@ import {studentWeather} from './student-weather';
 import {z} from 'zod';
 import type {Snapshot} from './optical-review';
 
-export const assistantInput=z.object({message:z.string().trim().min(1,"Sorunuzu yazın.").max(500,"Sorunuz en fazla 500 karakter olabilir."),context:z.object({intent:z.enum(['improved','latest','score','highest','lowest','net','wrong','blank','correct','compare','bestLesson','decline','outcomes','analysis','results','report','announcements','help','greeting','assignment','status','files','study','thanks','farewell','wellbeing','totals','videos','weather','ranking','mostWrong','repeatOutcomes','follow']).optional(),examId:z.string().max(100).optional(),lesson:z.string().max(80).optional(),outcome:z.string().max(200).optional()}).strict().optional()}).strict();
-export async function accountInsights(userId:string,limit:3|5|10=5,onlyComparable=false){
+export const assistantInput=z.object({message:z.string().trim().min(1,"Sorunuzu yazın.").max(500,"Sorunuz en fazla 500 karakter olabilir."),context:z.object({intent:z.enum(['first','average','examCount','weakest','motivation','lgsInfo','calendar','notes','mistakes','timer','simulator','plan','siteHelp','improved','latest','score','highest','lowest','net','wrong','blank','correct','compare','bestLesson','decline','outcomes','analysis','results','report','announcements','help','greeting','assignment','status','files','study','thanks','farewell','wellbeing','totals','videos','weather','ranking','mostWrong','repeatOutcomes','follow']).optional(),examId:z.string().max(100).optional(),lesson:z.string().max(80).optional(),outcome:z.string().max(200).optional()}).strict().optional()}).strict();
+export async function accountInsights(userId:string,limit:3|5|10=5,onlyComparable=false,mistakePage?:number){
  // Select lightweight grants first. Snapshot JSON is loaded only for candidate exam groups.
- const access=await prisma.studentResultAccess.findMany({where:{userId,result:{studentPublished:true,nextRevision:null,school:{active:true}}},select:{id:true,studentNo:true,result:{select:{id:true,keyId:true,academicYear:true,createdAt:true}}},orderBy:[{result:{createdAt:'desc'}},{id:'asc'}],take:100});
+ const access=await prisma.studentResultAccess.findMany({where:{userId,result:{studentPublished:true,nextRevision:null,school:{active:true}}},select:{id:true,studentNo:true,result:{select:{id:true,keyId:true,academicYear:true,createdAt:true,key:{select:{publication:{select:{examDate:true,publisher:{select:{name:true}}}}}}}}},orderBy:[{result:{createdAt:'desc'}},{id:'asc'}],take:mistakePage===undefined?100:10001});
+ if(mistakePage!==undefined&&access.length>10000)throw new SecurityError(422,'Yanlış defteri 10.000 kaynak kaydı sınırını aşıyor; kurumunuzdan destek isteyin.');
+ const cohorts=[...new Set(access.map(a=>a.result.keyId+'\0'+a.result.academicYear))],pageCohorts=mistakePage===undefined?null:new Set(cohorts.slice((mistakePage-1)*10,mistakePage*10));
  const seen=new Set<string>(),exams:StudentExam[]=[];
- for(const candidate of access){const cohort=candidate.result.keyId+'\0'+candidate.result.academicYear;if(seen.has(cohort))continue;seen.add(cohort);
+ for(const candidate of access){const cohort=candidate.result.keyId+'\0'+candidate.result.academicYear;if(seen.has(cohort)||pageCohorts&&!pageCohorts.has(cohort))continue;seen.add(cohort);
  const grants=access.filter(a=>a.result.keyId===candidate.result.keyId&&a.result.academicYear===candidate.result.academicYear),rows=await prisma.opticalResult.findMany({where:{id:{in:grants.map(a=>a.result.id)},studentPublished:true,nextRevision:null,school:{active:true}},select:{id:true,seriesId:true,schoolId:true,academicYear:true,snapshot:true,createdAt:true},orderBy:{createdAt:'asc'}});
  let combined:Snapshot|undefined;
  for(const row of rows){if(isDeleted(row.snapshot))continue;const grant=grants.find(g=>g.result.id===row.id)!,visible=await opticalAccountSnapshot(prisma,row,readResultSnapshot(row.snapshot),grant.studentNo,userId);if(!visible)continue;const snapshot=visible as Snapshot,own=resultStudent(snapshot,grant.studentNo) as Snapshot['data']['students'][number],data={...snapshot.data,students:[own]};
  if(combined){if(snapshotFingerprint(combined)!==snapshotFingerprint(snapshot))throw new SecurityError(409,'Sınav yüklemeleri farklı anahtar sürümlerinde; kurumunuzdan kontrol isteyin.');const merged=mergeStudentData(combined.data,data);combined={...snapshot,data:merged,summary:opticalSummary(merged,snapshot.penalty)};}else combined={...snapshot,data,summary:opticalSummary(data,snapshot.penalty)};}
  if(!combined)continue;if(combined.data.students.length!==1)throw new SecurityError(409,'Öğrenci bağlantıları tutarlı değil; kurumunuzdan kontrol isteyin.');
- exams.push(studentExam(combined,combined.data.students[0].id,candidate.id,candidate.result.createdAt));if(exams.filter(e=>!onlyComparable||e.scale===exams[0].scale).length===limit)break;
+ exams.push({...studentExam(combined,combined.data.students[0].id,candidate.id,candidate.result.createdAt),...(mistakePage!==undefined?{publisher:candidate.result.key?.publication?.publisher?.name??'',examDate:candidate.result.key?.publication?.examDate?.toISOString()??null}:{})});if(exams.filter(e=>!onlyComparable||e.scale===exams[0].scale).length===limit)break;
  }
- return studentInsights(exams,limit,onlyComparable);
+ return {...studentInsights(exams,limit,onlyComparable),...(mistakePage===undefined?{}:{page:mistakePage,hasMore:cohorts.length>mistakePage*10})};
 }
 /** Mirrors Announcement Center's date/source rules; role targets never become public to students. */
 export async function studentAnnouncements(schoolId:string|null|undefined,userId?:string){
@@ -36,7 +39,8 @@ export async function studentWeatherLocation(schoolId:string|null|undefined){
  return school?{city:school.city,district:school.district}:undefined;
 }
 export async function respondToStudent(input:unknown,insights:ReturnType<typeof studentInsights>,announcements:Awaited<ReturnType<typeof studentAnnouncements>>,activity:Parameters<typeof assistantReply>[4]&{location?:{city:string|null;district:string|null}}={}){
- const parsedInput=assistantInput.parse(input),message=parsedInput.message;let context=parsedInput.context?{...parsedInput.context}:undefined;
+ const parsedInput=assistantInput.parse(input),message=parsedInput.message;
+ if(/^notumu özetle:/i.test(message)){const content=message.slice(message.indexOf(':')+1).trim();return {text:summarizeStudentNote(content),context:{intent:'notes' as const},scope:'Yalnız bu mesajda paylaştığın not. Yeni bilgi veya açıklama eklenmedi.'}}let context=parsedInput.context?{...parsedInput.context}:undefined;
  if(context?.examId&&!insights.exams.some(e=>e.id===context.examId))throw new SecurityError(404,'Bu sınav bağlamına erişim yok.');
  if(message==='Sonucumu göster')return assistantReply('Son sonucumu göster',insights,context,announcements,activity);
  if(/yanlışlarımı izleyerek öğren/i.test(message)){const exam=insights.exams[0];return {text:!exam?'Henüz erişebildiğin yayımlanmış sınav yok.':exam.wrongQuestions?.length?'Son sınavındaki yanlış soruları derslerine göre inceleyebilirsin.':'Son sınavında yanlış yapılan soru yok.',wrongQuestions:exam?.wrongQuestions??[],context:{intent:'latest' as const,examId:exam?.id},actions:exam?[{kind:'report' as const,id:exam.id,label:'Karnemi aç'}]:[]};}

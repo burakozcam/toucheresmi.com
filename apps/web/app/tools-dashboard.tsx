@@ -1,5 +1,6 @@
 "use client";
 import {modalKeyboard} from "../lib/modal-keyboard";
+import OperationCenter from './operation-center';
 import BrandMark from "./brand-mark";
 import Link from "next/link";
 import {useEffect,useRef,useState,type FormEvent} from "react";
@@ -76,7 +77,7 @@ export default function ToolsDashboard({showHeader=true,initialTool}:{showHeader
     }catch(e){setError(e instanceof Error?e.message:"Oturum sonlandırılamadı.");setBusy(false);}
   }
 
-  const header=showHeader?<header className="tools-dashboard-header"><Link href="/" className="brand" aria-label="KurumsalSınav ana sayfa"><BrandMark/><span>kurumsal<span className="brand-light">sinav.com</span></span></Link><div><ThemeToggle/>{account?.role==="MEMBER"&&<button type="button" className="button button-quiet" aria-expanded={accountOpen} onClick={()=>setAccountOpen(value=>!value)}>Hesabım</button>}{token&&<button type="button" className="button button-quiet" disabled={busy} onClick={()=>void logout()}>{busy?"İşleniyor…":"Çıkış"}</button>}</div></header>:null;
+  const header=showHeader?<header className="tools-dashboard-header"><Link href="/" className="brand" aria-label="KurumsalSınav ana sayfa"><BrandMark/><span>kurumsal<span className="brand-light">sinav.com</span></span></Link><div><>{token&&<OperationCenter token={token}/>}<ThemeToggle/></>{account?.role==="MEMBER"&&<button type="button" className="button button-quiet" aria-expanded={accountOpen} onClick={()=>setAccountOpen(value=>!value)}>Hesabım</button>}{token&&<button type="button" className="button button-quiet" disabled={busy} onClick={()=>void logout()}>{busy?"İşleniyor…":"Çıkış"}</button>}</div></header>:null;
 
   return <main className="tools-dashboard">
     {header}

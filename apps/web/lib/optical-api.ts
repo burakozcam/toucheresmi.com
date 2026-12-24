@@ -1,3 +1,4 @@
+import {startOperation,updateOperation} from './operation-center';
 import {plainText} from "./plain-text";
 import {clearSessionViews} from './session-view-cache';
 import { API_URL } from "./api";
@@ -5,7 +6,7 @@ import {minimizeOpticalForm} from './private-optical-file';
 export class OpticalRequestError extends Error {
   constructor(message:string,public readonly status:number){super(message);this.name="OpticalRequestError";}
 }
-export async function opticalRequest(token:string,path:string,init:RequestInit={}) {
+async function performOpticalRequest(token:string,path:string,init:RequestInit={}) {
   if(init.body instanceof FormData)init={...init,body:await minimizeOpticalForm(init.body,token)};
   const deadline=(!init.method||init.method==="GET")?AbortSignal.timeout(12000):undefined;
   const signal=deadline?(init.signal?AbortSignal.any([init.signal,deadline]):deadline):init.signal;
@@ -30,3 +31,5 @@ export async function opticalRequest(token:string,path:string,init:RequestInit={
   return data;
 }
 export const jsonBody=(data:unknown):RequestInit=>({method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(data)});
+
+export async function opticalRequest(token:string,path:string,init:RequestInit={}){const operation=init.method&&init.method!=='GET'?startOperation(path==='/evaluate'?'Optik değerlendirme':path==='/preview'?'Değerlendirme önizlemesi':'Sınav işlemi'):null;try{const result=await performOpticalRequest(token,path,init);updateOperation(operation,{phase:'completed'});return result}catch(error){updateOperation(operation,{phase:(error as Error).name==='AbortError'?'cancelled':'failed',detail:'Yeniden göndermeden önce ilgili kayıt durumunu kontrol edin.'});throw error}}

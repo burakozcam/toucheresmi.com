@@ -150,6 +150,7 @@ readerRouter.get('/student-games',studentOnly,wrap(async(q,r)=>{
  if(settings?.closedAt)throw new SecurityError(403,'Bu akademik yılın erişimi kapalı.');
  r.json({games:settings?.games??['bird','snake','blocks']});
 }));
+readerRouter.get('/student-mistakes',studentOnly,insightsGuard,wrap(async(q,r)=>{const {page}=z.object({page:z.coerce.number().int().min(1).max(1000).default(1)}).strict().parse(q.query);r.json(await accountInsights(q.user!.id,10,false,page));}));
 readerRouter.get('/student-insights',studentOnly,insightsGuard,wrap(async(q,r)=>{const limit=z.coerce.number().pipe(z.union([z.literal(3),z.literal(5),z.literal(10)])).default(5).parse(q.query.limit);r.json(await accountInsights(q.user!.id,limit,q.query.comparable==='true'));}));
 readerRouter.get('/student-welcome',studentOnly,wrap(async(q,r)=>{
  const [welcome,announcements]=await Promise.all([studentWelcome('account',q.user!.id),studentAnnouncements(q.user!.schoolId,q.user!.id)]);

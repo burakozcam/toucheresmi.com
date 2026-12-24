@@ -1,3 +1,4 @@
+import {noteFields,noteContent,noteData} from './study-notes';
 import {istanbulPeriod} from "../lib/academic-year";
 import express from "express";
 import { z } from "zod";
@@ -6,26 +7,26 @@ import { requireAuth, requireRole, type AuthenticatedRequest } from "./auth";
 
 export const adminWorkspace = express.Router();
 adminWorkspace.use(requireAuth, requireRole("SUPER_ADMIN"));
-const noteFields = {id:true, title:true, body:true, updatedAt:true} as const;
-const noteInput = z.object({title:z.string().trim().min(1).max(160),body:z.string().trim().min(1).max(20000)}).strict();
+
+const noteInput = z.object({...noteContent,expectedVersion:z.number().int().positive().optional()}).strict();
 
 adminWorkspace.get("/notes", async (req:AuthenticatedRequest,res)=>{
-  res.json(await prisma.adminNote.findMany({where:{ownerId:req.user!.id},select:noteFields,orderBy:[{updatedAt:"desc"},{id:"asc"}]}));
+  res.json(await prisma.adminNote.findMany({where:{ownerId:req.user!.id,sourceKey:null,...(req.query.state==='deleted'?{deletedAt:{not:null}}:{deletedAt:null,archivedAt:req.query.state==='archived'?{not:null}:null})},select:noteFields,orderBy:[{pinned:'desc'},{updatedAt:"desc"},{id:"asc"}]}));
 });
 adminWorkspace.post("/notes", async (req:AuthenticatedRequest,res)=>{
   const data=noteInput.safeParse(req.body);
   if(!data.success){res.status(400).json({error:"Başlık (1–160 karakter) ve not metni (1–20.000 karakter) girin."});return;}
-  res.status(201).json(await prisma.adminNote.create({data:{...data.data,ownerId:req.user!.id},select:noteFields}));
+  res.status(201).json(await prisma.adminNote.create({data:{...noteData(data.data),ownerId:req.user!.id},select:noteFields}));
 });
 adminWorkspace.patch("/notes/:id", async (req:AuthenticatedRequest,res)=>{
   const data=noteInput.safeParse(req.body);
   if(!data.success){res.status(400).json({error:"Başlık (1–160 karakter) ve not metni (1–20.000 karakter) girin."});return;}
-  const result=await prisma.adminNote.updateMany({where:{id:String(req.params.id),ownerId:req.user!.id},data:data.data});
+  const result=await prisma.adminNote.updateMany({where:{id:String(req.params.id),ownerId:req.user!.id,...(data.data.expectedVersion?{version:data.data.expectedVersion}:{})},data:{...noteData(data.data),version:{increment:1}}});
   if(!result.count){res.status(404).json({error:"Not bulunamadı."});return;}
-  res.json({saved:true});
+  res.json(await prisma.adminNote.findFirst({where:{id:String(req.params.id),ownerId:req.user!.id},select:noteFields}));
 });
 adminWorkspace.delete("/notes/:id", async (req:AuthenticatedRequest,res)=>{
-  const result=await prisma.adminNote.deleteMany({where:{id:String(req.params.id),ownerId:req.user!.id}});
+  const result=await prisma.adminNote.updateMany({where:{id:String(req.params.id),ownerId:req.user!.id},data:{deletedAt:new Date(),version:{increment:1}}});
   if(!result.count){res.status(404).json({error:"Not bulunamadı."});return;}
   res.json({deleted:true});
 });

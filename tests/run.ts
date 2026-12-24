@@ -193,3 +193,7 @@ import './report-packages.test';
 import './operation-summary.test';
 
 import './report-temp.test';
+import './portal-code-vault.test';
+import './v212-language.test';
+import './workspace-query.test';
+import './workspace-runtime.test';

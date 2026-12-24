@@ -69,8 +69,8 @@
       .pdf-panel { margin-top: 12px; padding: 18px 14px; border-radius: 15px; }
       .pdf-dropzone { min-height: 180px; padding: 18px; }
     }
-  .split-primary{background:#f27a18!important;color:#241000!important;border:2px solid #ffad60!important;border-radius:9px;padding:12px 22px;font-weight:800;white-space:nowrap}.pdf-file-list:has(.split-primary){position:sticky;top:8px;z-index:30}#file-list:has(.split-primary){position:sticky;top:8px;z-index:30;background:var(--tool-bg,#111c30);border-radius:12px}.split-primary:focus-visible{outline:3px solid #ffb86b;outline-offset:3px}</style>
-<link rel="stylesheet" href="tool-theme.css"><script src="tool-theme.js"></script><script src="tool-authorization.js"></script></head>
+  .split-primary{background:#f27a18!important;color:#241000!important;border:2px solid #ffad60!important;border-radius:9px;padding:12px 22px;font-weight:800;white-space:nowrap}.pdf-file-list:has(.split-primary){position:sticky;top:8px;z-index:30}#file-list:has(.split-primary){position:sticky;top:8px;z-index:30;background:var(--tool-bg,#111c30);border-radius:12px}.split-primary:focus-visible{outline:3px solid #ffb86b;outline-offset:3px}.pdf-dropzone.has-files{min-height:60px;padding:10px;flex-direction:row;gap:10px}.pdf-dropzone.has-files .drop-icon,.pdf-dropzone.has-files #drop-description{display:none}.pdf-text-preview{max-height:none;overflow:visible}.pdf-top-action{display:none}.pdf-file-list:has(.split-primary){position:static}</style>
+<link rel="stylesheet" href="tool-theme.css"><script src="tool-theme.js"></script><script src="tool-authorization.js"></script><link rel="stylesheet" href="tool-floating.css"><script src="tool-toolbar-bridge.js"></script></head>
 <body class="pdf-tools">
   <main id="pdf-main">
     <section class="pdf-hero">
@@ -162,10 +162,10 @@
       var status = document.getElementById("pdf-status");
       var selectedFiles = [];
       var activeTool = "merge";
-      var busy = false;
+      var busy = false,operationStage='idle';
       var cancelRequested=false,lastOutput=null,resultUrls=new Set();
       function assertCurrent(){if(cancelRequested)throw new DOMException('İşlem iptal edildi.','AbortError');}
-      function resetTool(){if(busy){cancelRequested=true;cutter.clear();setStatus('İşlem güvenle iptal ediliyor…');return;}for(const u of resultUrls)URL.revokeObjectURL(u);resultUrls.clear();lastOutput=null;document.getElementById('tool-result').hidden=true;selectedFiles=[];fileInput.value='';if(splitTextDocument)void splitTextDocument.destroy();splitTextDocument=null;splitTextAnchor=null;splitTextPageNumber=1;splitTextRenderId++;cutter.clear();renderOptions(activeTool);renderFiles();setStatus('Yeni işlem için dosya seç.');}
+      function resetTool(){if(busy){cancelRequested=true;PdfRegionOcr.cancel();cutter.clear();setStatus('İşlem güvenle iptal ediliyor…');return;}for(const u of resultUrls)URL.revokeObjectURL(u);resultUrls.clear();lastOutput=null;document.getElementById('tool-result').hidden=true;selectedFiles=[];fileInput.value='';if(splitTextDocument)void splitTextDocument.destroy();splitTextDocument=null;splitTextAnchor=null;splitTextPageNumber=1;splitTextRenderId++;cutter.clear();renderOptions(activeTool);renderFiles();setStatus('Yeni işlem için dosya seç.');}
       document.getElementById('reset-tool').onclick=()=>{if(parent!==window){parent.postMessage({type:'kurumsal-tool-reset-request'},location.origin);return;}if((busy||lastOutput)&&!confirm('Devam eden işlem ve indirilmeyen sonuçlar temizlenecek. Yeniden başlansın mı?'))return;resetTool()};
       document.getElementById('new-tool-file').onclick=()=>{resetTool();if(!busy)fileInput.click()};
       window.addEventListener('pagehide',()=>{cancelRequested=true;cutter.clear();for(const u of resultUrls)URL.revokeObjectURL(u);if(splitTextDocument)void splitTextDocument.destroy();});
@@ -174,11 +174,12 @@
       var splitTextDocument = null;
       var splitTextPageNumber = 1;
       var splitTextAnchor = null;
-      var splitTextRenderId = 0;
+      var splitTextRenderId = 0,splitTextRenderTask=null,resizeTimer;
+      addEventListener('resize',()=>{clearTimeout(resizeTimer);resizeTimer=setTimeout(()=>{if(activeTool==='split-text'&&splitTextDocument)void renderSplitTextPage(splitTextPageNumber,true)},150)});
 
 
       function setStatus(message, kind) {
-        status.textContent = message;
+        status.textContent = message;document.documentElement.dataset.operationStage=operationStage;
         status.dataset.kind = kind || "";
       }
 
@@ -194,7 +195,7 @@
         void previewMerge(activeTool==="merge");
         document.getElementById('file-summary').textContent=selectedFiles.length+' dosya · '+formatBytes(selectedFiles.reduce((n,f)=>n+f.size,0));
         document.querySelectorAll('.ks-tool-steps li').forEach((el,i)=>el.setAttribute('aria-current',i===(lastOutput?3:busy?2:selectedFiles.length?1:0)?'step':'false'));
-        fileList.replaceChildren();
+        dropzone.classList.toggle('has-files',selectedFiles.length>0);fileList.replaceChildren();
         selectedFiles.forEach(function (file, index) {
           var row = document.createElement("div");
           row.className = "pdf-file-row";
@@ -231,13 +232,12 @@
             const remove=document.createElement("button");remove.className="merge-remove";remove.textContent="Kaldır";remove.setAttribute("aria-label",file.name+" dosyasını kaldır");
             remove.onclick=()=>{selectedFiles.splice(index,1);renderFiles();};row.append(remove);
           }
-          if(activeTool==='split-text'&&splitTextDocument){const primary=document.createElement('button');primary.type='button';primary.className='split-primary';primary.textContent=busy?'Hazırlanıyor…':splitTextAnchor?'PDF’yi Böl':'Metin Seç';primary.disabled=busy;primary.onclick=()=>{if(splitTextAnchor)actionButton.click();else{const target=document.getElementById('text-page-canvas-wrap');target.tabIndex=-1;target.focus({preventScroll:true});target.scrollIntoView({block:'start',behavior:'instant'});if(parent!==window)parent.postMessage({type:'kurumsal-tool-scroll',top:target.getBoundingClientRect().top+scrollY},location.origin);}};row.append(primary);}
           fileList.appendChild(row);
         });
-        actionLabel.textContent=busy?"İşleniyor…":definitions[activeTool].action;
+        actionLabel.textContent=busy?(operationStage==='review'?'Kontrol bekleniyor':operationStage==='zip'?'ZIP hazırlanıyor…':'İşleniyor…'):definitions[activeTool].action;
         actionButton.setAttribute("aria-busy",String(busy));
         actionButton.disabled = busy || selectedFiles.length < definitions[activeTool].minFiles || selectedFiles.length === 0 || (activeTool === "split-text" && !splitTextAnchor);
-        topAction.disabled=actionButton.disabled;topAction.textContent=actionLabel.textContent+" →";topAction.setAttribute("aria-busy",String(busy));topAction.hidden=activeTool==='cutter';
+        topAction.disabled=actionButton.disabled;topAction.textContent=actionLabel.textContent+" →";topAction.setAttribute("aria-busy",String(busy));topAction.hidden=true;
       }
 
       function addFiles(files) {
@@ -346,7 +346,7 @@
         try {
           if (!window.pdfjsLib) throw new Error("PDF önizleme kütüphanesi yüklenemedi.");
           var loadedDocument = await pdfjsLib.getDocument({ isEvalSupported: false, data: await file.arrayBuffer() }).promise;
-          if (activeTool !== "split-text" || selectedFiles[0] !== file || renderId !== splitTextRenderId) return;
+          if (activeTool !== "split-text" || selectedFiles[0] !== file || renderId !== splitTextRenderId){await loadedDocument.destroy();return;}
           splitTextDocument = loadedDocument;
           splitTextPageNumber = 1;
           await renderSplitTextPage(1);renderFiles();
@@ -355,11 +355,12 @@
         }
       }
 
-      async function renderSplitTextPage(pageNumber) {
+      async function renderSplitTextPage(pageNumber,keepAnchor=false) {
         if (!splitTextDocument || pageNumber < 1 || pageNumber > splitTextDocument.numPages) return;
         var renderId = ++splitTextRenderId;
         splitTextPageNumber = pageNumber;
-        splitTextAnchor = null;
+        if(!keepAnchor)splitTextAnchor = null;
+        splitTextRenderTask?.cancel();
         renderFiles();
         var pageCount = document.getElementById("text-page-count");
         var previousButton = document.getElementById("text-page-prev");
@@ -395,7 +396,7 @@
           layer.style.height = viewport.height + "px";
           layer.style.setProperty("--scale-factor", String(scale));
           var context = canvas.getContext("2d");
-          await page.render({ canvasContext: context, viewport: viewport, transform: outputScale === 1 ? null : [outputScale, 0, 0, outputScale, 0, 0] }).promise;
+          splitTextRenderTask=page.render({ canvasContext: context, viewport: viewport, transform: outputScale === 1 ? null : [outputScale, 0, 0, outputScale, 0, 0] });await splitTextRenderTask.promise;
           if (renderId !== splitTextRenderId) return;
           var textContent = await page.getTextContent();
           var textDivs = [];
@@ -461,7 +462,7 @@
         var pageValues = [];
         var unmatchedPages = [];
         for (var pageNumber = 1; pageNumber <= splitTextDocument.numPages; pageNumber += 1) {
-          setStatus(pageNumber + " / " + splitTextDocument.numPages + " sayfa taranıyor…");
+          assertCurrent();setStatus(pageNumber + ' / ' + splitTextDocument.numPages + ' sayfa taranıyor…');
           var page = await splitTextDocument.getPage(pageNumber);
           var viewport = page.getViewport({ scale: 1 });
           var textContent = await page.getTextContent();
@@ -469,7 +470,7 @@
           var numeric=document.getElementById("numeric-region").checked;
           var result=PdfTextRecovery.inspect(value,numeric);
           if(result.needsOcr||document.getElementById("force-region-ocr").checked){result=await PdfRegionOcr.read(page,splitTextAnchor,numeric);}
-          value=result.text;
+          value=result.text;page.cleanup();assertCurrent();
           if (!value) {
             unmatchedPages.push(pageNumber - 1);
             continue;
@@ -480,10 +481,10 @@
         // Every page remains reviewable, including failed reads. Never invent identifiers.
         unmatchedPages.forEach(function(page){pageValues.push({page:page,value:"",confidence:0});});
         pageValues.sort(function(a,b){return a.page-b.page;});
-        pageValues=await PdfRegionOcr.review(pageValues);
+        if(parent!==window)parent.postMessage({type:'kurumsal-operation-state',phase:'review'},location.origin);operationStage='review';renderFiles();setStatus('Sayfa eşleşmeleri kontrolünüzü bekliyor.');pageValues=await PdfRegionOcr.review(pageValues);assertCurrent();operationStage='zip';renderFiles();setStatus('Onaylanan bütün sayfalar ZIP paketine ekleniyor…');
         unmatchedPages=pageValues.filter(function(r){return !r.value.trim();}).map(function(r){return r.page;});
         pageValues=pageValues.filter(function(r){return r.value.trim();});
-        if(!pageValues.length)throw new Error("Dışarı aktarılacak öğrenci numarası bulunamadı.");
+
         var groups = new Map();
         pageValues.forEach(function (record) {
           var value = record.value.replace(/^[^:\n]{1,80}:\s*/, "").trim();
@@ -491,9 +492,10 @@
           groups.get(value).push(record.page);
         });
 
+        var partition=[...pageValues.map(r=>r.page),...unmatchedPages];if(partition.length!==source.getPageCount()||new Set(partition).size!==source.getPageCount())throw new Error('Sayfa bütünlüğü doğrulanamadı. Hiçbir sayfa dışa aktarılmadı.');
         var zip = new JSZip();
-        var usedNames = new Set();
-        for (var entry of groups) {
+        var usedNames = new Set(['eslesmeyen-sayfalar']);
+        for (var entry of groups) {assertCurrent();
           var baseName = filenameFromValue(entry[0]);
           var uniqueName = baseName;
           var suffix = 2;
@@ -509,7 +511,7 @@
           (await unmatched.copyPages(source, unmatchedPages)).forEach(function (pdfPage) { unmatched.addPage(pdfPage); });
           zip.file("eslesmeyen-sayfalar.pdf", await unmatched.save());
         }
-        downloadBlob(await zip.generateAsync({ type: "blob" }), safeBaseName(selectedFiles[0].name) + "-ogrencilere-gore.zip");
+        zip.file('eslesme-ozeti.json',JSON.stringify({totalPages:source.getPageCount(),matchedPages:pageValues.length,unmatchedPages:unmatchedPages.length,pdfGroups:groups.size+(unmatchedPages.length?1:0)},null,2));assertCurrent();downloadBlob(await zip.generateAsync({ type: 'blob' }), safeBaseName(selectedFiles[0].name) + '-ogrencilere-gore.zip');
         return groups.size + " farklı değer için PDF hazırlandı; " + (splitTextDocument.numPages - unmatchedPages.length) + " sayfa eşleşti" + (unmatchedPages.length ? ", " + unmatchedPages.length + " sayfa eşleşmedi (ZIP'e eklendi)." : ".");
       }
 
@@ -778,7 +780,7 @@
           setStatus("Gerekli araç kütüphaneleri yüklenemedi. İnternet bağlantını kontrol edip sayfayı yenile.", "error");
           return;
         }
-        busy = true;cancelRequested=false;renderFiles();
+        if(parent!==window)parent.postMessage({type:'kurumsal-operation-state',phase:'processing'},location.origin);busy = true;operationStage='processing';cancelRequested=false;renderFiles();
         fileList.inert=true;document.getElementById("merge-controls").inert=true;
         actionButton.disabled = true;
         actionButton.classList.add("opacity-70");
@@ -786,11 +788,11 @@
         try {
           await window.ksAuthorizeTool(activeTool);
           assertCurrent();var resultMessage = await actions[activeTool]();assertCurrent();
-          setStatus(resultMessage || "İşlem tamamlandı. Dosyan indirilmeye hazır.", "success");
+          setStatus(resultMessage || "İşlem tamamlandı. Dosyan indirilmeye hazır.", "success");if(parent!==window)parent.postMessage({type:'kurumsal-operation-state',phase:'ready'},location.origin);
         } catch (error) {
-          setStatus(error && error.message ? error.message : "Dosya işlenirken bir hata oluştu.", "error");
+          setStatus(error && error.message ? error.message : "Dosya işlenirken bir hata oluştu.", "error");if(parent!==window)parent.postMessage({type:'kurumsal-operation-state',phase:error?.name==='AbortError'?'cancelled':'failed'},location.origin);
         } finally {
-          busy = false;
+          busy = false;operationStage='idle';
           if(cancelRequested){cancelRequested=false;resetTool();}
           fileList.inert=false;document.getElementById("merge-controls").inert=false;
           actionButton.classList.remove("opacity-70");

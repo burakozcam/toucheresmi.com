@@ -1,3 +1,29 @@
+## 25 Aralık 2026 — v2.1.2 GitHub yayın hazırlığı onayı
+
+Kullanıcı mevcut kabul edilmiş v2.1.2 kaynaklarının commit edilip GitHub main’e force kullanmadan push edilmesini açıkça onayladı; yeni özellik geliştirme durduruldu. cPanel üzerinde deploy, üretim DB backup/migration/generate henüz başlatılmayacak; yalnız komutlar hazırlanır. İşletim planı `docs/v212-cpanel-release.md`, SQL manifesti `docs/v212-migration-checksums.sha256`, hazırlık raporu `docs/v212-release-preparation.md`.
+
+Başlangıçtaki 2.282 kaynak, uzlaştırılmış v211 `8aea7be` commitine hash eşit bulundu. GitHub main ve canlı public Web release bilgisi `3039778` heap düzeltmesini gösteriyor; API public DB-sorgusuz liveness2.1.1, Webv2.1.1. Bu ata korunarak yalnız116 kabul edilmiş v212 farkı özel yayın kopyasına taşındı; eski kirli çalışma ağacı/index/ref’ler değiştirilmez. PROJECT_MEMORY’de hem yeni v212 hem uzaktaki heap kaydı korundu. Ürün/API/Web kod kapsamı SHA256 `ab3a4921a1b7b864e8a6556e7345d5682a8b1602274dad2d3a172f41f8dbeead` ile aynı. Paketler2.1.2;64migration, önceki62SQL değişmedi. Kalıcı MFA anahtarı yeniden üretilmez veya çıktıya yazılmaz.
+
+Güncel main’in ayrı heap özelliği zaten mevcut: `KS_BUILD_API_HEAP_MB=1536`, `KS_BUILD_WEB_HEAP_MB=1024`. Yalnız geçici derleme alt süreçlerini etkiler; varsayılan768/768 ve runtime ayarları değişmedi. Korunmuş yayın/rollback/heap paketi73/73 geçti. Önceki753 paket/624HTTP/170görünüm kabulü aynı ürün kaynağına aittir; yeni tekrar sayıları gibi toplanmaz. Son push SHA’sı kendi commitine gömülmez; GitHub geçmişi ve teslim sonucu esas alınır. Canlı migration/yayın veya hosting kapasitesi kabulü iddia edilmez.
+
+## 25 Aralık 2026 — v2.1.2 yerel geliştirme ve kabul
+
+Güncel teslim: `docs/v212-delivery.md`, `docs/v212-progress.md`, `docs/v212-changed-files.md`, `docs/v212-acceptance.json`; ham kanıt `test-results/v212/`. Başlangıç HEAD27f9588/paket2.1.1/134 kirli dosya korunarak çalışıldı. **Commit/push/deploy/canlı DB/BurakWeb yok.** Önceki v211 işleri kendi eski raporlarında tarihsel kalır; tamamını v212 değişikliği saymayın.
+
+P0 kod üretimi sınırlı 250 istek/100 SQL paket, kısmi hata ve idempotent profil işlemleriyle düzeltildi. Yeni kodlarda mevcut MFA anahtarından ayrı amaçlı AES-GCM vault, kurum/yıl/tam numara AAD, hash kontrolü, yetkili tekrar gösterme/PDF/Excel indirme var. Eski hash-only kayıtlar döndürülmeden korunur. Özgün varsayılan transaction kontrollü gecikmede P2028 üretti; canlı olay logu yok. Gerçek kişisel giriş/asistan kabulü var; eski sınırlı sınav kodunun yetkisi genişletilmedi.
+
+Asistan: 46 kök niyet, 1.152 doğal ifade, 500 yazım varyantı, 108 sohbet; kabul matrisinde tümü doğru. Yaklaşık100 bağımsız kök niyet hedefi tamamlanmış sayılmaz. Hesaplama mevcut domain servislerinden, demo aynı pure motordan gelir. `/demo/ogrenci` kurgusal Ezgi/6 sınavdır; gerçek hesap, JWT, kod, DB demo kaydı veya öğrenci API’si kullanmaz. Ana sayfa demo lazy yüklenir; korunan marka/giriş/gökyüzü/kampüs animasyonları sürer.
+
+Ortak not defteri mevcut AdminNote üzerinde sahiplik XOR/optimistic version/soft-delete/restore/renk/görev/etiket ile geliştirildi. Yanlış defteri 10 sınavlık sayfalara ve25 DOM kartına sahip; yayın/kimlik kapılarını kullanır, kişisel notlar korunur. 75/45/80 dakika ve gerçek zaman temelli sayaç var. Fotoğraf eki ve timer sesi tamamlanmadı; Sound çıktısını özel yerel dosyaya aktaracak araç bulunmadığından imzalı kaynak shell’e taşınmadı. Yanlış/Not fotoğrafları için genel yönetici dosya deposunu öğrencilere açmayın.
+
+PDF/belge araçlarında ortak body portalı, klavye ve dinamik alt boşluk; iframe origin/source eylem whitelist’i; kontrol diyaloğu açıkken bar gizlenir. 247/225/22 genel onay çelişkisi düzeltildi. Eşleşmeyen sayfalar ayrı PDF/manifestle korunur. Son gerçek PDF/ZIP ve tarayıcı kabulünün ayrıntısı güncel rapor/JSON’dadır; eski başarısız fixture/locator koşuları yeni kabul diye kullanılmaz.
+
+Arama yetkili navigasyon + API kurum/öğrenci/sonuç kapsamıdır; yazım toleransı yalnız navigasyondadır, kimlik eşleştirmesine taşınmaz. İşlem merkezi token kapsamlı geçici gerçek iş geçmişidir; kalıcı daemon/kuyruk değildir. Sağlık ölçülmeyen servisleri “kontrol edilmedi” gösterir. Ana sayfa istatistikleri artık gerçek, tanımı açık DB toplamlardır: süreç başına beş dakikalık single-flight cache, üç sorgu/yenileme; eski el ile girilmiş değerler sayaç kaynağı değildir.
+
+Son tam paket753/753; yayın/rollback66; önceki gerçekHTTP537; v212erişim36HTTP+4ölçeközeti, not/sayfalama/arama44HTTP, derlenmişAPI7HTTP. Dil alt varyantları, ekranlar ve bu HTTP sayıları tek şişirilmiş test toplamına eklenmez. Sonraki UI ince düzeltmeleri hedefli gerçek tarayıcı ve üretim build ile doğrulanır. 768MiB yerel Web type-check heap OOM’u kaydedildi; tip kapısı açık bırakılarak kabul build bütçesi1GiB’ye alındı, üretim ayarı değişmedi. Saha CWV/hosting kapasitesi iddiası yok.
+
+İki eklemeli migration ile toplam64; başlangıçtaki62SQL ve32YKS kaynak dosyası hash eşit. Client kaynak şemayla eşleşir. Test DB yalnız `ks-v212-qa`, task etiketi `v212`, tmpfs PG18, 127.0.0.1:55438 ve sabit sentetik DSN kapısıdır. Son temizlik: ID/etiket doğrulandıktan sonra konteyner durduruldu/auto-removed;3213/4214/55438 portları kapalı. Kalan170 tarayıcı görünümü, gerçek490sayfaZIP ve225+22 gerçekOCR247sayfaZIP geçti. Ayrıntı kabul JSON’undadır. Yalnız bu konteyner/kendi test servisleri durdurulur; ortak eski test storage veya başka süreçler topluca silinmez.
+
 ## 24 Aralık 2026 — v2.1.1 Quick Publish heap düzeltmesi
 
 Kullanıcı `8aea7be` tabanında dar deployment düzeltmesini, başarılı testlerden sonra commit ve normal main push işlemini açıkça yetkilendirdi. Asıl kirli çalışma ağacı korunarak `/tmp/ks-v211-build-heap-h6jB0K/repo` kopyasında çalışıldı; GitHub main başlangıcı `8aea7be` doğrulandı. Uygulama özellikleri/bağımlılıklar/schema/migration değişmedi.

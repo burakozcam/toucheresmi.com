@@ -1,4 +1,6 @@
 import {reportWorkspaceRouter} from './report-workspace';
+import {studyNotesRouter} from './study-notes';
+import {workspaceSearchRouter} from './workspace-search';
 import {accessCenterRouter} from './access-center';
 import {rosterCenterRouter} from './roster-center';
 import {institutionStaffRouter} from './institution-staff';
@@ -2274,6 +2276,8 @@ app.use('/api/yks',yksRouter);
 app.use('/api/result-links',resultLinksRouter);
 app.use('/api/roster-center',rosterCenterRouter);
 app.use('/api/access-center',accessCenterRouter);
+app.use('/api/student-study',studyNotesRouter);
+app.use('/api/workspace-search',workspaceSearchRouter);
 app.use('/api/report-workspace',reportWorkspaceRouter);
 app.use("/api/optical", opticalRouter);
 app.use("/api/public-results", publicResultsRouter);

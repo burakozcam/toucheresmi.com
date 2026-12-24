@@ -1,0 +1,261 @@
+{
+  "release": "2.1.2",
+  "status": "local-review-candidate-with-explicit-partial-stages",
+  "completedAt": "2026-12-24T22:24:22.254Z",
+  "initialHead": "27f95885e72afef14895cbb2d712a6e0d902abfb",
+  "codeScopeSha256": "ab3a4921a1b7b864e8a6556e7345d5682a8b1602274dad2d3a172f41f8dbeead",
+  "codeScope": "All apps source files and root package files from the source manifest; docs/evidence are referenced without circular hashes",
+  "sourceManifest": "test-results/v212/source-final.json",
+  "initialDirtyFiles": 134,
+  "priorDirtyMissing": [],
+  "previousSqlFilesUnchanged": 62,
+  "newMigrationCount": 2,
+  "unchangedYksSourceFiles": 32,
+  "regression": {
+    "tests": 753,
+    "passed": 753,
+    "failed": 0,
+    "skipped": 0,
+    "durationMs": 38241.501006
+  },
+  "publishAndRollback": {
+    "tests": 66,
+    "passed": 66,
+    "failed": 0,
+    "skipped": 0,
+    "durationMs": 5792.173356
+  },
+  "http": {
+    "compatibility": {
+      "links": 59,
+      "lgs": 85,
+      "quota": 11,
+      "staff": 41,
+      "roster": 45,
+      "access": 85,
+      "report-workspace": 93,
+      "existing": 118
+    },
+    "compatibilityTotal": 537,
+    "newAccessHttp": 36,
+    "newAccessScaleSummaries": 4,
+    "notesMistakesSearchHttp": 44,
+    "compiledApiHttp": 7,
+    "totalDirectHttpExcludingBrowserRequests": 624
+  },
+  "language": {
+    "coreIntents": 46,
+    "natural": {
+      "tested": 1152,
+      "correct": 1152,
+      "accuracy": 1,
+      "failures": []
+    },
+    "typos": {
+      "tested": 500,
+      "correct": 500,
+      "accuracy": 1,
+      "failures": []
+    },
+    "conversations": 108,
+    "negativeCases": 4,
+    "p50Ms": 0.7283710000046995,
+    "p95Ms": 0.9325949999984005,
+    "generatedFromDistinctSubjectMetricPhrasingAndContextCombinations": true
+  },
+  "browser": {
+    "acceptedViews": {
+      "workspaces": 72,
+      "access": 14,
+      "pdf": 36,
+      "additional": 48
+    },
+    "totalAcceptedViews": 170,
+    "viewports": [
+      [
+        1920,
+        1080
+      ],
+      [
+        1440,
+        900
+      ],
+      [
+        1366,
+        768
+      ],
+      [
+        1024,
+        768
+      ],
+      [
+        768,
+        1024
+      ],
+      [
+        390,
+        844
+      ]
+    ],
+    "themes": [
+      "light",
+      "dark"
+    ],
+    "engine": "headless Google Chrome",
+    "errors": 0,
+    "physicalCameraTested": false,
+    "allImagesHumanReviewed": false
+  },
+  "pdf": {
+    "largeFile": {
+      "scenario": "real-490-pages-pdf-to-zip",
+      "sourceBytes": 20519786,
+      "outputPages": 490,
+      "durationMs": 4694.922665
+    },
+    "unmatched": {
+      "sourcePages": 247,
+      "matchedPages": 225,
+      "unmatchedPages": 22,
+      "outputPages": 247,
+      "errors": [],
+      "realOcr": true,
+      "realZip": true,
+      "ocrStub": false,
+      "durationMs": 4486.39013
+    }
+  },
+  "database": {
+    "migrations": 64,
+    "schemaHash": "32fd8109bce7bbe024410ae73b7ab4509d3283d496c21b9f937220a40f91975e",
+    "profileTypeColumn": true,
+    "syntheticOnly": true,
+    "host": "127.0.0.1",
+    "port": 55438,
+    "productionAccessed": false
+  },
+  "build": {
+    "results": [
+      {
+        "name": "api-build",
+        "code": 0,
+        "durationMs": 12253
+      },
+      {
+        "name": "api-assets",
+        "code": 0,
+        "durationMs": 42
+      },
+      {
+        "name": "web-assets",
+        "code": 0,
+        "durationMs": 58,
+        "resourceSamples": 0,
+        "peakSummedChildTreeRssBytes": null,
+        "peakChildTreeThreads": null
+      },
+      {
+        "name": "web-build",
+        "code": 0,
+        "durationMs": 33403,
+        "resourceSamples": 66,
+        "peakSummedChildTreeRssBytes": 1845637120,
+        "peakChildTreeThreads": 35
+      }
+    ],
+    "webHeapCeilingMiB": 1024,
+    "resourceScope": "500 ms samples of owned build child process tree; summed RSS may double-count shared pages",
+    "productionDeployed": false
+  },
+  "packageSizes": {
+    "scope": "All static JS route/shared chunks on disk, not a single page first load; gzip computed locally",
+    "beforeBytes": 4308458,
+    "afterBytes": 4555629,
+    "afterGzipBytes": 1318926,
+    "afterChunkFiles": 200,
+    "newNpmDependencies": 0
+  },
+  "performance": {
+    "environment": "Local loopback production build, headless Chrome; no CPU/network throttle; warm local filesystem; reduced motion",
+    "measurements": [
+      {
+        "width": 1440,
+        "initialLcpMs": 308,
+        "initialCls": 0,
+        "initialJsEncodedBytes": 152810,
+        "initialJsRequests": 12,
+        "initialLongTasks": 1,
+        "maxInitialLongTaskMs": 93,
+        "domContentLoadedMs": 288.30000000074506,
+        "demoReplyIncludingLazyLoadMs": 150,
+        "jsHeapUsedBytes": 8845748
+      },
+      {
+        "width": 390,
+        "initialLcpMs": 164,
+        "initialCls": 0,
+        "initialJsEncodedBytes": 152810,
+        "initialJsRequests": 12,
+        "initialLongTasks": 1,
+        "maxInitialLongTaskMs": 67,
+        "domContentLoadedMs": 198.10000000149012,
+        "demoReplyIncludingLazyLoadMs": 133,
+        "jsHeapUsedBytes": 8812132
+      }
+    ],
+    "beforeRuntimeMeasurements": null,
+    "fieldCoreWebVitals": false,
+    "hostingCapacityClaim": false
+  },
+  "compiledApi": {
+    "version": "2.1.2",
+    "database": "ok",
+    "compiledJavaScript": true,
+    "rssBytes": 189943808,
+    "heapUsedBytes": 55946280,
+    "cpuMicroseconds": {
+      "user": 200962,
+      "system": 35466
+    },
+    "resourceScope": "Compiled API and this small in-process HTTP driver; one end-of-run snapshot, not a peak or hosting limit"
+  },
+  "cleanup": {
+    "completedAt": "2026-12-24T22:23:07.428Z",
+    "testContainer": "ks-v212-qa",
+    "containerIdVerified": true,
+    "taskLabelVerified": "v212",
+    "containerStopped": true,
+    "autoRemoved": true,
+    "loopbackPorts": [
+      {
+        "host": "127.0.0.1",
+        "port": 4214,
+        "closed": true
+      },
+      {
+        "host": "127.0.0.1",
+        "port": 3213,
+        "closed": true
+      },
+      {
+        "host": "127.0.0.1",
+        "port": 55438,
+        "closed": true
+      }
+    ],
+    "otherContainersOrProcessesStopped": false,
+    "productionDatabaseAccessed": false
+  },
+  "partialOrBlocked": [
+    "46 root intents; approximate 100-root-intent goal not claimed",
+    "Private note/question photo attachment lifecycle not implemented",
+    "Timer sound not integrated: Sound local materialization tool unavailable",
+    "Operation center is scoped in-memory tracking; not every legacy raw-fetch action is instrumented, no durable server job queue",
+    "No baseline runtime LCP/CLS/RSS/CPU, production hosting/LVE or field CWV acceptance"
+  ],
+  "commitCreated": false,
+  "pushed": false,
+  "productionDeployed": false,
+  "productionDatabaseAccessed": false,
+  "burakWebTouched": false
+}

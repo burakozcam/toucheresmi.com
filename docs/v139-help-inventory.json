@@ -14,11 +14,11 @@
     },
     {
       "file": "panel/admin-dashboard.tsx",
-      "controls": 7
+      "controls": 8
     },
     {
       "file": "panel/admin-notes.tsx",
-      "controls": 6
+      "controls": 0
     },
     {
       "file": "panel/announcements.tsx",
@@ -162,7 +162,7 @@
     },
     {
       "file": "panel/exam-results.tsx",
-      "controls": 47
+      "controls": 46
     },
     {
       "file": "panel/exam-steps.tsx",
@@ -498,11 +498,11 @@
     },
     {
       "file": "panel/student-access-center.tsx",
-      "controls": 13
+      "controls": 24
     },
     {
       "file": "panel/student-code-management.tsx",
-      "controls": 17
+      "controls": 28
     },
     {
       "file": "panel/student-profile-history.tsx",
@@ -594,11 +594,11 @@
     },
     {
       "file": "image-tools.tsx",
-      "controls": 15
+      "controls": 13
     },
     {
       "file": "pdf-duzenleyici/editor.tsx",
-      "controls": 4
+      "controls": 3
     },
     {
       "file": "pdf-optik-donusturucu/converter.tsx",
@@ -606,7 +606,7 @@
     },
     {
       "file": "pdf-duzenleyici/scanner.tsx",
-      "controls": 14
+      "controls": 13
     },
     {
       "file": "location-fields.tsx",
@@ -641,7 +641,7 @@
       "controls": 1
     }
   ],
-  "total": 1603,
+  "total": 1615,
   "needsLabelReview": [
     "panel-exam-drafts-3",
     "panel-institution-home-1",

@@ -1,5 +1,7 @@
 # Kurumsal Sınav çalışma kuralları
 
+- Arayüz veya performans değişikliklerinde [tasarım ve performans kurallarını](docs/design-and-performance.md) uygulayın.
+
 ## Kapsam ve veri güvenliği
 
 - Önce `git status`, `PROJECT_MEMORY.md` ve ilgili güncel teslim/ilerleme raporlarını okuyun. Commit edilmemiş kullanıcı ve SEO çalışmalarını koruyun.
