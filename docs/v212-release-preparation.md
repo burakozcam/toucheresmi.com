@@ -46,3 +46,5 @@ Tam komut belgesindeki sıra: temiz main/tam SHA ve bağımlılık ön kontrolü
 Heap değerleri mevcut `KS_BUILD_API_HEAP_MB=1536` ve `KS_BUILD_WEB_HEAP_MB=1024` ile yalnız derleme çocuklarını etkiler. Varsayılan768/768, Passenger runtime, Nodevenv, rollback/static/DB/Client/CSRF/origin kapıları değiştirilmedi. Heap toplam RSS değildir; cPanel kaynak rezervi yetmezse kapı atlanmaz. Önceki yerel build ağacının yaklaşık1,72GiB toplam RSS ölçümü hosting kapasitesi değildir.
 
 Dosya rollback'i DB restore değildir; yeni eklemeli SQL otomatik düşürülmez. DB restore, v212'de yazılmış veriler ve mevcut MFA anahtarı korunarak ayrı operatör kararı gerektirir. Bu hazırlıkta üretim verisi geliştirme/test için alınmadı, cPanel'e bağlanılmadı, canlı yedek/migration/deploy çalıştırılmadı.
+
+Komutların son incelemesinde libpq bağlantısı ayrı PGHOST/PGPORT/PGUSER/PGPASSWORD/PGDATABASE alanlarına ayrıldı; PGDATABASE içine URI verme varsayımı kaldırıldı. Bu yalnız işletim belgesi düzeltmesidir; kabul edilmiş ürün kodu hash kapsamı değişmedi. Önceki push ve bu belge düzeltmesinin commitleri GitHub geçmişinde korunur; force/amend kullanılmaz.

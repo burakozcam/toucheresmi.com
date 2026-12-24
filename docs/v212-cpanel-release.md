@@ -127,7 +127,7 @@ export KS212_PG_DSN KS212_CA
 const fs=require('fs'),path=require('path'),{spawnSync}=require('child_process');
 try{
  const a=new URL(process.env.DATABASE_URL),b=new URL(process.env.KS212_PG_DSN);
- for(const u of [a,b])if(!u.hostname||!u.username||!u.pathname.slice(1)||!['postgres:','postgresql:'].includes(u.protocol))throw Error();
+ for(const u of [a,b])if(!u.hostname||!u.username||!/^[A-Za-z0-9_][A-Za-z0-9_.-]*$/.test(decodeURIComponent(u.pathname.slice(1)))||!['postgres:','postgresql:'].includes(u.protocol))throw Error();
  for(const key of ['hostname','pathname','username'])if(decodeURIComponent(a[key])!==decodeURIComponent(b[key]))throw Error();
  if((a.port||'5432')!==(b.port||'5432'))throw Error();
  if(!path.isAbsolute(process.env.KS212_CA)||!fs.statSync(process.env.KS212_CA).isFile())throw Error();
@@ -135,7 +135,7 @@ try{
  const allowed=new Set(['sslmode','sslrootcert','connect_timeout','application_name','channel_binding']);
  for(const key of b.searchParams.keys())if(!allowed.has(key))throw Error();
  b.searchParams.set('sslmode','verify-full');b.searchParams.set('sslrootcert',process.env.KS212_CA);
- const env={...process.env,PGDATABASE:b.toString(),PGCONNECT_TIMEOUT:'15'};
+ const env={PATH:process.env.PATH,HOME:process.env.HOME,LANG:process.env.LANG||'C.UTF-8',PGHOST:b.hostname,PGPORT:b.port||'5432',PGUSER:decodeURIComponent(b.username),PGPASSWORD:decodeURIComponent(b.password),PGDATABASE:decodeURIComponent(b.pathname.slice(1)),PGSSLMODE:'verify-full',PGSSLROOTCERT:process.env.KS212_CA,PGCONNECT_TIMEOUT:'15',PGCHANNELBINDING:b.searchParams.get('channel_binding')||'prefer',PGAPPNAME:'ks-v212-backup'};
  const version=spawnSync('psql',['-X','-A','-t','--no-password','-c','SHOW server_version_num'],{env,encoding:'utf8'});
  if(version.status!==0||!/^\d+\s*$/.test(version.stdout))throw Error();
  const tool=spawnSync('pg_dump',['--version'],{encoding:'utf8'}),client=Number(tool.stdout?.match(/(\d+)\.\d+/)?.[1]);
@@ -158,6 +158,8 @@ tar --compare --acls --xattrs -f "$KS212_BACKUP/storage.tar" -C "$KS212_STORAGE"
 (cd "$KS212_BACKUP" && sha256sum database.dump storage.tar > backup.sha256 && sha256sum --check backup.sha256)
 ```
 
+Bağlantı URI'si `PGDATABASE` içine tek parça konmaz: host/port/user/password/dbname ayrı libpq ortam alanlarına ayrılır. Çocuk sürece yalnız gerekli ortam aktarılır; bağlantı/parola argv veya stdout'a yazılmaz. Standart olmayan DB adında komut durur. Alanların davranışı [PostgreSQL18 ortam belgesinde](https://www.postgresql.org/docs/18/libpq-envars.html) açıklanır.
+
 Araç yoksa, TLS/izin/disk hatası varsa veya yedek eksikse durun. `tar` symlink’i korur; özel storage dışına işaret eden bir linkin hedef verisi bu arşive dahil olmuş sayılmaz. Böyle bir kurulum varsa mevcut özel dosya yedek prosedürünü tamamlamadan devam etmeyin. Mantıksal DB dump servis ayarları, Aiven rol/PITR politikası veya fiziksel cluster yedeği değildir.
 
 ### Ayrı, boş geri yükleme hedefinde doğrulama
@@ -177,10 +179,10 @@ try{
  if(!path.isAbsolute(process.env.KS212_RESTORE_CA)||!fs.statSync(process.env.KS212_RESTORE_CA).isFile())throw Error();
  const allowed=new Set(['sslmode','sslrootcert','connect_timeout','application_name','channel_binding']);for(const key of target.searchParams.keys())if(!allowed.has(key))throw Error();
  target.searchParams.set('sslmode','verify-full');target.searchParams.set('sslrootcert',process.env.KS212_RESTORE_CA);
- const env={...process.env,PGDATABASE:target.toString(),PGCONNECT_TIMEOUT:'15'};
+ const env={PATH:process.env.PATH,HOME:process.env.HOME,LANG:process.env.LANG||'C.UTF-8',PGHOST:target.hostname,PGPORT:target.port||'5432',PGUSER:decodeURIComponent(target.username),PGPASSWORD:decodeURIComponent(target.password),PGDATABASE:decodeURIComponent(target.pathname.slice(1)),PGSSLMODE:'verify-full',PGSSLROOTCERT:process.env.KS212_RESTORE_CA,PGCONNECT_TIMEOUT:'15',PGCHANNELBINDING:target.searchParams.get('channel_binding')||'prefer',PGAPPNAME:'ks-v212-restore'};
  const empty=spawnSync('psql',['-X','-A','-t','--no-password','-c',"SELECT count(*) FROM pg_class c JOIN pg_namespace n ON n.oid=c.relnamespace WHERE n.nspname NOT IN ('pg_catalog','information_schema') AND n.nspname NOT LIKE 'pg_toast%' AND c.relkind IN ('r','p','v','m','S','f')"],{env,encoding:'utf8'});
  if(empty.status!==0||empty.stdout.trim()!=='0')throw Error();
- const restoreEnv={...env,PGHOST:target.hostname,PGPORT:target.port||'5432',PGUSER:decodeURIComponent(target.username),PGPASSWORD:decodeURIComponent(target.password),PGDATABASE:decodeURIComponent(target.pathname.slice(1)),PGSSLMODE:'verify-full',PGSSLROOTCERT:process.env.KS212_RESTORE_CA};
+ const restoreEnv=env;
  const log=fs.openSync(path.join(process.env.KS212_BACKUP,'restore-test.log'),'wx',0o600),result=spawnSync('pg_restore',['--no-password','--exit-on-error','--single-transaction','--no-owner','--no-acl','--dbname',restoreEnv.PGDATABASE,path.join(process.env.KS212_BACKUP,'database.dump')],{env:restoreEnv,stdio:['ignore',log,log]});
  fs.closeSync(log);if(result.error||result.status!==0)throw Error();
  fs.writeFileSync(path.join(process.env.KS212_BACKUP,'restore-accepted.json'),JSON.stringify({restoredAt:new Date().toISOString(),separateEmptyTargetChecked:true,restoreExitCode:0}),{mode:0o600});console.log('Ayrı boş DB’de restore tamamlandı.');
