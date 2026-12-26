@@ -7,12 +7,13 @@ import {resultStudent} from './reader-core';
 import {isDeleted,mergeStudentData,snapshotFingerprint} from './result-data';
 import {opticalSummary} from './optical-core';
 import {SecurityError} from './security-errors';
-import {assistantReply,recognize} from './student-assistant';
+import {assistantReply,recognize,intentPhrases,type Intent} from './student-assistant';
 import {studentWeather} from './student-weather';
 import {z} from 'zod';
 import type {Snapshot} from './optical-review';
 
-export const assistantInput=z.object({message:z.string().trim().min(1,"Sorunuzu yazın.").max(500,"Sorunuz en fazla 500 karakter olabilir."),context:z.object({intent:z.enum(['first','average','examCount','weakest','motivation','lgsInfo','calendar','notes','mistakes','timer','simulator','plan','siteHelp','improved','latest','score','highest','lowest','net','wrong','blank','correct','compare','bestLesson','decline','outcomes','analysis','results','report','announcements','help','greeting','assignment','status','files','study','thanks','farewell','wellbeing','totals','videos','weather','ranking','mostWrong','repeatOutcomes','follow']).optional(),examId:z.string().max(100).optional(),lesson:z.string().max(80).optional(),outcome:z.string().max(200).optional()}).strict().optional()}).strict();
+const assistantIntentSchema=z.enum(Object.keys(intentPhrases) as [Intent,...Intent[]]);
+export const assistantInput=z.object({message:z.string().trim().min(1,"Sorunuzu yazın.").max(500,"Sorunuz en fazla 500 karakter olabilir."),context:z.object({intent:assistantIntentSchema.optional(),lastIntent:assistantIntentSchema.optional(),examId:z.string().max(100).optional(),lesson:z.string().max(80).optional(),outcome:z.string().max(200).optional()}).strict().optional()}).strict();
 export async function accountInsights(userId:string,limit:3|5|10=5,onlyComparable=false,mistakePage?:number){
  // Select lightweight grants first. Snapshot JSON is loaded only for candidate exam groups.
  const access=await prisma.studentResultAccess.findMany({where:{userId,result:{studentPublished:true,nextRevision:null,school:{active:true}}},select:{id:true,studentNo:true,result:{select:{id:true,keyId:true,academicYear:true,createdAt:true,key:{select:{publication:{select:{examDate:true,publisher:{select:{name:true}}}}}}}}},orderBy:[{result:{createdAt:'desc'}},{id:'asc'}],take:mistakePage===undefined?100:10001});
@@ -40,13 +41,14 @@ export async function studentWeatherLocation(schoolId:string|null|undefined){
 }
 export async function respondToStudent(input:unknown,insights:ReturnType<typeof studentInsights>,announcements:Awaited<ReturnType<typeof studentAnnouncements>>,activity:Parameters<typeof assistantReply>[4]&{location?:{city:string|null;district:string|null}}={}){
  const parsedInput=assistantInput.parse(input),message=parsedInput.message;
- if(/^notumu özetle:/i.test(message)){const content=message.slice(message.indexOf(':')+1).trim();return {text:summarizeStudentNote(content),context:{intent:'notes' as const},scope:'Yalnız bu mesajda paylaştığın not. Yeni bilgi veya açıklama eklenmedi.'}}let context=parsedInput.context?{...parsedInput.context}:undefined;
+ let context=parsedInput.context?{...parsedInput.context}:undefined;
  if(context?.examId&&!insights.exams.some(e=>e.id===context.examId))throw new SecurityError(404,'Bu sınav bağlamına erişim yok.');
+ if(/^notumu özetle:/i.test(message)){const content=message.slice(message.indexOf(':')+1).trim();return {text:summarizeStudentNote(content),context:{...context,lastIntent:'notes' as const},scope:'Yalnız bu mesajda paylaştığın not. Yeni bilgi veya açıklama eklenmedi.'}}
  if(message==='Sonucumu göster')return assistantReply('Son sonucumu göster',insights,context,announcements,activity);
  if(/yanlışlarımı izleyerek öğren/i.test(message)){const exam=insights.exams[0];return {text:!exam?'Henüz erişebildiğin yayımlanmış sınav yok.':exam.wrongQuestions?.length?'Son sınavındaki yanlış soruları derslerine göre inceleyebilirsin.':'Son sınavında yanlış yapılan soru yok.',wrongQuestions:exam?.wrongQuestions??[],context:{intent:'latest' as const,examId:exam?.id},actions:exam?[{kind:'report' as const,id:exam.id,label:'Karnemi aç'}]:[]};}
  if(/(?:en\s+son|son\s+sınav|son\s+deneme)/i.test(message)&&!/önceki|geçen/i.test(message))if(context){context.examId=insights.exams[0]?.id;context.outcome=undefined;context.lesson=undefined;}
  const parsed=recognize(message,insights.exams.flatMap(exam=>exam.lessons.map(row=>row.lesson)),context);
- if(parsed.intent==='weather')return{text:await studentWeather(activity.location,/yarin|yarın/i.test(message)),context:{intent:'weather' as const}};
+ if(parsed.intent==='weather')return{text:await studentWeather(activity.location,/yarin|yarın/i.test(message)),context:{...context,lastIntent:'weather' as const}};
  if((parsed.intent==='wrong'||parsed.intent==='outcomes')&&/soru|numara|goster|göster/i.test(message)){
   const exam=parsed.previous?insights.exams[1]:insights.exams.find(value=>value.id===context?.examId)??insights.exams[0];
   if(!exam)return{text:'Bu soru için erişime açık yayımlanmış sınav verisi yok.',context};

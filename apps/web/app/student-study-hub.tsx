@@ -6,12 +6,13 @@ import {useOperationGuard} from '../lib/use-operation-guard';
 import {API_URL} from '../lib/api';
 import {lessonIdentity} from '../../api/lib/lesson-identity';
 import styles from './study-workspace.module.css';
+import type {StudyToolCommand} from '../../api/lib/kai-tools';
 const Notes=dynamic(()=>import('./note-workspace'));
 const Timer=dynamic(()=>import('./study-timer'));
 type Annotation={id:string;sourceKey:string;title:string;body:string;subject:string;tags:string[];version:number};
-export default function StudentStudyHub({token,portal=false,scopeId,demoInsights,onAsk,initialTab='wrong'}:{token?:string;portal?:boolean;scopeId:string;initialTab?:string;demoInsights?:Insights;onAsk?:(message:string)=>void}){
+export default function StudentStudyHub({token,portal=false,scopeId,demoInsights,onAsk,initialTab='wrong',toolRequest,onToolHandled}:{token?:string;portal?:boolean;scopeId:string;initialTab?:string;demoInsights?:Insights;onAsk?:(message:string)=>void;toolRequest?:StudyToolCommand;onToolHandled?:(id:string)=>void}){
  const [tab,setTab]=useState(initialTab);
- return <section className={styles.hub} aria-label="Çalışma Alanım"><nav className={styles.tabs} aria-label="Çalışma araçları">{[['wrong','Yanlış Defterim'],['notes','Not Defterim'],['timer','Sınav Simülatörü ve Kronometre']].map(([id,label])=><button key={id} aria-pressed={tab===id} onClick={()=>{if(window.dispatchEvent(new Event('ks-panel-before-navigate',{cancelable:true})))setTab(id)}}>{label}</button>)}<a href="/calisma-plani" target="_blank" rel="noopener noreferrer">Çalışma planım ↗</a></nav>{tab==='notes'?<Notes key={token??'demo'} token={token} demo={!!demoInsights} onAsk={onAsk}/>:tab==='timer'?<Timer key={scopeId} scopeId={scopeId}/>:<WrongNotebook token={token} portal={portal} demoInsights={demoInsights}/>}</section>;
+ return <section className={styles.hub} aria-label="Çalışma Alanım"><nav className={styles.tabs} aria-label="Çalışma araçları">{[['wrong','Yanlış Defterim'],['notes','Not Defterim'],['timer','Sınav Simülatörü ve Kronometre']].map(([id,label])=><button key={id} aria-pressed={tab===id} onClick={()=>{if(window.dispatchEvent(new Event('ks-panel-before-navigate',{cancelable:true})))setTab(id)}}>{label}</button>)}<a href="/calisma-plani" target="_blank" rel="noopener noreferrer">Çalışma planım ↗</a></nav>{tab==='notes'?<Notes key={token??'demo'} token={token} demo={!!demoInsights} onAsk={onAsk} toolRequest={toolRequest} onToolHandled={onToolHandled}/>:tab==='timer'?<Timer key={scopeId} scopeId={scopeId} toolRequest={toolRequest} onToolHandled={onToolHandled}/>:<WrongNotebook token={token} portal={portal} demoInsights={demoInsights}/>}</section>;
 }
 type MistakeInsights=Omit<Insights,'exams'>&{exams:Array<Insights['exams'][number]&{publisher?:string;examDate?:string|null}>;page?:number;hasMore?:boolean;totalExams?:number};
 function WrongNotebook({token,portal,demoInsights}:{token?:string;portal:boolean;demoInsights?:Insights}){

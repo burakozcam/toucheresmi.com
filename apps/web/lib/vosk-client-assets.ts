@@ -1,0 +1,2 @@
+// Versioned local trial assets; no model data is bundled into route JavaScript.
+export const voskClientAssets={"version":"vosk-browser-0.0.8-ks2","scriptPath":"/voice-assets/vosk-0.0.8-ks2-3654b4394438.js","modelPath":"/voice-assets/vosk-tr-0.3-d166cca42b55.tar.gz","scriptIntegrity":"sha384-dJF5XAa3BGjG7CoUlyCCtM4hVhziu1N5z/LOCz5ea3JLQxhgwOxUrkM8VAKA04cW","modelBytes":36847598,"scriptBytes":5802250,"modelSha256":"d166cca42b55eaa088b3745804bf11b6a5ae6cd6a7c50cc56c0d08079b392d54","scriptSha256":"3654b4394438ef8cfce8ff93236aa61042ba4997dbfd985b5886d56f8711299a"} as const;

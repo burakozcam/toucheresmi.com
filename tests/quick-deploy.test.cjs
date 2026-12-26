@@ -106,6 +106,26 @@ function fixture(t, heaps = { api: 768, web: 768 }) {
   return { home, c, calls, execute, before: () => ({ web: snapshot(c.web.root), api: snapshot(c.api.root) }) };
 }
 
+test('animation staging resolves the real modules and types while excluding review content and models', async t => {
+  const f = fixture(t), root = path.resolve(__dirname, '..');
+  const files = ['light-form.js', 'render-budget.js', 'light-form.d.ts'];
+  put(path.join(f.c.source, 'apps/web/app/voice-visual-preview.tsx'), read(path.join(root, 'apps/web/app/voice-visual-preview.tsx')));
+  for (const name of files) put(path.join(f.c.source, 'design-reviews/v213-ai', name), read(path.join(root, 'design-reviews/v213-ai', name)));
+  for (const file of ['v213-ai/index.html', 'v213-ai/private.onnx', 'v213-device-voice/worker.js']) put(path.join(f.c.source, 'design-reviews', file), 'must not stage');
+  const stage = fs.mkdtempSync(path.join(f.home, 'stage-'));
+  d.stageSource(f.c, stage, { web: d.liveSettings(f.c.web), api: d.liveSettings(f.c.api) });
+  A.deepEqual(fs.readdirSync(path.join(stage, 'design-reviews')), ['v213-ai']);
+  A.deepEqual(fs.readdirSync(path.join(stage, 'design-reviews/v213-ai')).sort(), [...files].sort());
+  for (const name of files) A.equal(read(path.join(stage, 'design-reviews/v213-ai', name)), read(path.join(root, 'design-reviews/v213-ai', name)));
+  const { pathToFileURL } = require('node:url');
+  const entry = path.resolve(stage, 'apps/web/app', '../../../design-reviews/v213-ai/light-form.js');
+  const module = await import(pathToFileURL(entry).href);
+  A.equal(typeof module.LightForm, 'function');
+  fs.unlinkSync(path.join(f.c.source, 'design-reviews/v213-ai/render-budget.js'));
+  const incomplete = fs.mkdtempSync(path.join(f.home, 'incomplete-'));
+  A.throws(() => d.stageSource(f.c, incomplete, { web: { env: {} }, api: { env: {} } }), /ENOENT/);
+});
+
 test('server constants keep the supplied source, live roots and absolute node paths', () => {
   A.equal(d.SERVER.source, '/home/kurums22/github-deploy');
   for (const name of ['api', 'web']) {

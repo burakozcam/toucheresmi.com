@@ -100,7 +100,7 @@
           <div><p class="mb-1 text-xs font-bold uppercase tracking-[.16em] text-blue-300" id="tool-kicker">PDF ARAÇLARI</p><h2 class="text-2xl font-bold text-white" id="tool-title">PDF dosyalarını birleştir</h2><p class="mt-2 max-w-2xl text-sm leading-6 text-slate-400" id="tool-description">Birleştirmek istediğin PDF dosyalarını seç. Dosya sıralaması, seçtiğin sırayla korunur.</p></div>
           <span class="rounded-full border border-emerald-400/20 bg-emerald-400/5 px-3 py-1.5 text-[11px] font-medium text-emerald-200">🔒 %100 cihazında</span>
         </div>
-        <div class="pdf-note mb-5 px-4 py-3" id="tool-note" hidden></div>
+        <details class="pdf-tips" hidden><summary>İpuçları</summary><div class="pdf-note mb-5 px-4 py-3" id="tool-note" hidden></div></details>
         <ol class="ks-tool-steps" aria-label="İşlem aşamaları"><li>1 · Dosya seç</li><li>2 · Ayarla</li><li>3 · Hazırla</li><li>4 · İndir</li></ol><div id="file-summary" class="ks-file-summary" role="status"></div><div class="pdf-top-action"><button type="button" class="pdf-action" id="run-tool-top" disabled>PDF’leri birleştir →</button><button type="button" class="ks-tool-reset" id="reset-tool">Yeniden başla</button></div>
         <label class="pdf-dropzone" id="pdf-dropzone" for="tool-files">
           <span class="drop-icon" id="drop-icon">↑</span><strong id="drop-title">PDF dosyalarını buraya bırak</strong><span id="drop-description">veya cihazından seç · PDF · en fazla 100 MB / dosya</span>
@@ -174,8 +174,11 @@
       var splitTextDocument = null;
       var splitTextPageNumber = 1;
       var splitTextAnchor = null;
-      var splitTextRenderId = 0,splitTextRenderTask=null,resizeTimer;
-      addEventListener('resize',()=>{clearTimeout(resizeTimer);resizeTimer=setTimeout(()=>{if(activeTool==='split-text'&&splitTextDocument)void renderSplitTextPage(splitTextPageNumber,true)},150)});
+      var splitTextRenderId = 0,splitTextRenderTask=null,resizeTimer,previewWidth=0,splitTextZoom=1;
+      function resizePreview(){var preview=document.querySelector('.pdf-text-preview');if(!preview||preview.clientWidth===previewWidth)return;previewWidth=preview.clientWidth;clearTimeout(resizeTimer);resizeTimer=setTimeout(()=>{if(activeTool==='split-text'&&splitTextDocument)void renderSplitTextPage(splitTextPageNumber,true)},150)}
+      var previewObserver=new ResizeObserver(resizePreview);previewObserver.observe(textSplitPreview);
+      addEventListener('pagehide',()=>{clearTimeout(resizeTimer);previewObserver.disconnect();splitTextRenderTask?.cancel()},{once:true});
+      
 
 
       function setStatus(message, kind) {
@@ -191,6 +194,8 @@
       const cutter=questionCutter(document.getElementById("cutter-review"),setStatus,downloadBlob);
       const previewMerge=mergeControls(document.getElementById("merge-controls"),()=>selectedFiles,renderFiles);
       function renderFiles() {
+        document.body.dataset.documentLoaded=String(selectedFiles.length>0);
+        document.getElementById('drop-title').textContent=selectedFiles.length?(definitions[activeTool].multiple?'Dosya ekle':'Dosyayı değiştir'):definitions[activeTool].drop;
         if(parent!==window)parent.postMessage({type:'kurumsal-split-state',ready:activeTool==='split-text'&&!!splitTextDocument,selected:!!splitTextAnchor,busy:busy},location.origin);
         void previewMerge(activeTool==="merge");
         document.getElementById('file-summary').textContent=selectedFiles.length+' dosya · '+formatBytes(selectedFiles.reduce((n,f)=>n+f.size,0));
@@ -288,9 +293,10 @@
         }
         textSplitPreview.hidden = tool !== "split-text";
         if (tool === "split-text") {
-          textSplitPreview.innerHTML = '<div class="selection-controls"><label><input type="checkbox" id="numeric-region" checked> Öğrenci numarası (yalnız rakam)</label> <label><input type="checkbox" id="force-region-ocr"> Her sayfada OCR</label> <label><input type="checkbox" id="draw-region"> Metin yerine kutu çizerek alan seç</label></div><div class="pdf-note mb-3 px-4 py-3">Önizlemede ayırmak istediğin alanı fareyle sürükleyerek seç. En iyi sonuç için her sayfada aynı yerde bulunan yalnızca öğrenci numarası veya isim gibi değişken değeri seç.</div><div class="selection-controls mb-3 flex items-center justify-between gap-3"><button type="button" class="rounded-lg border border-slate-700 px-3 py-2 text-xs text-slate-200 hover:bg-slate-800" id="text-page-prev" disabled>← Önceki sayfa</button><span class="text-xs text-slate-400" id="text-page-count">PDF yüklenince önizleme açılır</span><button type="button" class="rounded-lg border border-slate-700 px-3 py-2 text-xs text-slate-200 hover:bg-slate-800" id="text-page-next" disabled>Sonraki sayfa →</button></div><div class="pdf-text-preview"><div class="pdf-text-page mx-auto" id="text-page-canvas-wrap" hidden><canvas id="text-page-canvas"></canvas><div class="pdf-text-layer" id="text-page-layer"></div></div><div class="grid min-h-48 place-content-center text-center text-sm text-slate-500" id="text-page-empty">PDF yükledikten sonra ilk sayfa burada görüntülenir.</div></div><p id="text-selection-status" class="mt-3 text-xs text-slate-400" aria-live="polite">PDF içinden bir metin seç.</p>';
+          textSplitPreview.innerHTML = '<div class="selection-controls"><label><input type="checkbox" id="numeric-region" checked> Öğrenci numarası (yalnız rakam)</label> <label><input type="checkbox" id="force-region-ocr"> Her sayfada OCR</label> <label><input type="checkbox" id="draw-region"> Metin yerine kutu çizerek alan seç</label></div><details class="pdf-preview-tip"><summary>Alanı nasıl seçerim?</summary><p>Önizlemede ayırmak istediğin alanı fareyle sürükleyerek seç. En iyi sonuç için her sayfada aynı yerde bulunan yalnızca öğrenci numarası veya isim gibi değişken değeri seç.</p></details><div class="selection-controls mb-3 flex items-center justify-between gap-3"><button type="button" class="rounded-lg border border-slate-700 px-3 py-2 text-xs text-slate-200 hover:bg-slate-800" id="text-page-prev" disabled>← Önceki sayfa</button><span class="text-xs text-slate-400" id="text-page-count">PDF yüklenince önizleme açılır</span><button type="button" class="rounded-lg border border-slate-700 px-3 py-2 text-xs text-slate-200 hover:bg-slate-800" id="text-page-next" disabled>Sonraki sayfa →</button></div><div class="pdf-text-preview"><div class="pdf-text-page mx-auto" id="text-page-canvas-wrap" hidden><canvas id="text-page-canvas"></canvas><div class="pdf-text-layer" id="text-page-layer"></div></div><div class="grid min-h-48 place-content-center text-center text-sm text-slate-500" id="text-page-empty">PDF yükledikten sonra ilk sayfa burada görüntülenir.</div></div><p id="text-selection-status" class="mt-3 text-xs text-slate-400" aria-live="polite">PDF içinden bir metin seç.</p>';
           document.getElementById("text-page-prev").addEventListener("click", function () { renderSplitTextPage(splitTextPageNumber - 1); });
           document.getElementById("text-page-next").addEventListener("click", function () { renderSplitTextPage(splitTextPageNumber + 1); });
+          [['zoom-out','Uzaklaştır',-.25],['zoom-in','Yakınlaştır',.25],['fit-page','Ekrana sığdır',0]].forEach(([id,label,delta])=>{var b=document.createElement('button');b.id=id;b.type='button';b.textContent=label;b.disabled=!splitTextDocument;b.onclick=()=>{if(!splitTextDocument)return;splitTextZoom=delta?Math.max(.5,Math.min(2,splitTextZoom+delta)):1;void renderSplitTextPage(splitTextPageNumber,true)};document.getElementById('text-page-count').parentElement.append(b)});
           document.getElementById("text-page-layer").addEventListener("mouseup", function () { setTimeout(captureSplitTextSelection, 0); });
           document.getElementById("text-page-layer").addEventListener("keyup", captureSplitTextSelection);
           PdfRegionOcr.bindRegion(document.getElementById("text-page-layer"),()=>document.getElementById("draw-region").checked,anchor=>{splitTextAnchor=anchor;document.getElementById("text-selection-status").textContent="Bölge seçildi; aynı koordinatlar tüm sayfalarda kullanılacak.";renderFiles();});
@@ -328,7 +334,7 @@
         document.getElementById("drop-icon").innerHTML = '<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M12 16V3m-5 5 5-5 5 5M4 15v5h16v-5"/></svg>';
         var note = document.getElementById("tool-note");
         note.textContent = definition.note || "";
-        note.hidden = !definition.note;
+        note.hidden = !definition.note;note.parentElement.hidden=!definition.note;
         fileInput.accept = definition.accept;
         fileInput.multiple = definition.multiple;
         renderOptions(tool);
@@ -338,7 +344,7 @@
       }
 
       async function loadSplitTextDocument(file) {
-        splitTextDocument=null;
+        splitTextRenderTask?.cancel();if(splitTextDocument)await splitTextDocument.destroy();splitTextDocument=null;splitTextZoom=1;
         var renderId = ++splitTextRenderId;
         splitTextAnchor = null;
         renderFiles();
@@ -357,10 +363,12 @@
 
       async function renderSplitTextPage(pageNumber,keepAnchor=false) {
         if (!splitTextDocument || pageNumber < 1 || pageNumber > splitTextDocument.numPages) return;
+        clearTimeout(resizeTimer);previewWidth=document.querySelector('.pdf-text-preview')?.clientWidth??previewWidth;
         var renderId = ++splitTextRenderId;
         splitTextPageNumber = pageNumber;
         if(!keepAnchor)splitTextAnchor = null;
-        splitTextRenderTask?.cancel();
+        if(splitTextRenderTask){splitTextRenderTask.cancel();try{await splitTextRenderTask.promise}catch{}}
+        if(renderId!==splitTextRenderId)return;
         renderFiles();
         var pageCount = document.getElementById("text-page-count");
         var previousButton = document.getElementById("text-page-prev");
@@ -370,10 +378,11 @@
         var canvas = document.getElementById("text-page-canvas");
         var layer = document.getElementById("text-page-layer");
         var frame = layer.parentElement.parentElement;
+        ['zoom-out','zoom-in','fit-page'].forEach(id=>{document.getElementById(id).disabled=false});
         previousButton.disabled = pageNumber <= 1;
         nextButton.disabled = pageNumber >= splitTextDocument.numPages;
         pageCount.textContent = "Sayfa " + pageNumber + " / " + splitTextDocument.numPages;
-        document.getElementById("text-selection-status").textContent = "Ayırmak istediğin metni fareyle seç.";
+        if(!keepAnchor)document.getElementById("text-selection-status").textContent = "Ayırmak istediğin metni fareyle seç.";
         empty.hidden = false;
         empty.textContent = "Sayfa " + pageNumber + " yükleniyor…";
         wrap.hidden = true;
@@ -383,7 +392,7 @@
           var page = await splitTextDocument.getPage(pageNumber);
           var naturalViewport = page.getViewport({ scale: 1 });
           var maxWidth = Math.max(240, frame.clientWidth - 36);
-          var scale = Math.min(1.5, maxWidth / naturalViewport.width);
+          var scale = Math.min(2.5, Math.min(1.5, maxWidth / naturalViewport.width)*splitTextZoom);
           var viewport = page.getViewport({ scale: scale });
           var outputScale = Math.min(window.devicePixelRatio || 1, 2);
           canvas.width = Math.ceil(viewport.width * outputScale);
@@ -546,12 +555,6 @@
 
         for(const previous of resultUrls)URL.revokeObjectURL(previous);resultUrls.clear();var url = URL.createObjectURL(blob);resultUrls.add(url);lastOutput={blob,filename,metadata};document.getElementById('tool-result').hidden=false;document.getElementById('result-name').textContent=filename;document.getElementById('result-meta').textContent=formatBytes(blob.size)+(metadata?.pages?' · '+metadata.pages+' sayfa':'');const output=document.getElementById('result-download');output.href=url;output.download=filename;output.textContent=blob.type==='application/pdf'?'PDF indir':'Dosyayı indir';
 
-        var link = document.createElement("a");
-        link.href = url;
-        link.download = filename;
-        document.body.appendChild(link);
-        link.click();
-        link.remove();
         // Result URL remains available until the next reset or page close.
       }
 
@@ -614,6 +617,7 @@
       async function pdfToPng() {
         var file = selectedFiles[0];
         var documentPdf = await pdfjsLib.getDocument({ isEvalSupported: false, data: await file.arrayBuffer() }).promise;
+        try {
         var scale = Number(document.getElementById("render-scale").value);
         var zip = new JSZip();
         var format = document.getElementById("output-image-format").value;
@@ -636,6 +640,7 @@
           canvas.height = 0;
         }
         downloadBlob(await zip.generateAsync({ type: "blob" }), safeBaseName(file.name) + "-" + format + ".zip");
+        } finally { await documentPdf.destroy(); }
       }
 
       function imageAsPng(file, mime = "image/png") {
@@ -721,7 +726,7 @@
           }
         });
         if (!hasSheet) throw new Error("Excel dosyasında aktarılabilir veri bulunamadı.");
-        pdf.save(safeBaseName(file.name) + ".pdf");
+        downloadBlob(pdf.output("blob"),safeBaseName(file.name) + ".pdf");
       }
 
       function pdfTextRows(items) {
@@ -754,6 +759,7 @@
       async function pdfToExcel() {
         var file = selectedFiles[0];
         var documentPdf = await pdfjsLib.getDocument({ isEvalSupported: false, data: await file.arrayBuffer() }).promise;
+        try {
         var workbook = XLSX.utils.book_new();
         for (var pageNumber = 1; pageNumber <= documentPdf.numPages; pageNumber += 1) {
           setStatus("PDF sayfa " + pageNumber + " / " + documentPdf.numPages + " okunuyor…");
@@ -767,7 +773,8 @@
           });
           XLSX.utils.book_append_sheet(workbook, sheet, "Sayfa " + pageNumber);
         }
-        XLSX.writeFile(workbook, safeBaseName(file.name) + ".xlsx");
+        downloadBlob(new Blob([XLSX.write(workbook,{type:"array",bookType:"xlsx"})],{type:"application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"}),safeBaseName(file.name) + ".xlsx");
+        } finally { await documentPdf.destroy(); }
       }
 
       window.addEventListener('message',event=>{if(event.origin!==location.origin||event.source!==parent||event.data?.type!=='kurumsal-split-action'||activeTool!=='split-text'||busy)return;const primary=fileList.querySelector('.split-primary');primary?.click();});
@@ -804,22 +811,6 @@
       selectTool(new URLSearchParams(location.search).get("tool")||"merge");
     }());
   </script>
-  <script>
-    (() => {
-      const reportHeight = () => {
-        const height = Math.ceil(Math.max(document.documentElement.scrollHeight, document.body.scrollHeight));
-        window.parent.postMessage({ type: "kurumsal-tool-height", height }, "*");
-      };
-      const observer = new ResizeObserver(reportHeight);
-      observer.observe(document.documentElement);
-      observer.observe(document.body);
-      new MutationObserver(reportHeight).observe(document.body, { childList: true, subtree: true, attributes: true });
-      window.addEventListener("load", reportHeight);
-      window.addEventListener("resize", reportHeight);
-      requestAnimationFrame(reportHeight);
-      window.setTimeout(reportHeight, 300);
-      window.setTimeout(reportHeight, 1000);
-    })();
-  </script>
+
 </body>
 </html>

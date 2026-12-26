@@ -1,0 +1,547 @@
+{
+  "version": "2.1.3",
+  "date": "2026-12-25",
+  "status": "visual-acceptance-rejected",
+  "referenceCommit": "72b3787f8a71689996b3f60c1fcbe320e8edc577",
+  "localHeadUnchanged": true,
+  "productSha256": "0d300f402ae9113fecaf1ee139051e1af01e4566908c280ee9af6f71b3e60101",
+  "sourceManifest": "test-results/v213/source-final.json",
+  "sourceManifestSha256": "56e3e9ab2019dba92caf2d440b000d97142612a4bf8158dea00acf985449f42b",
+  "preservation": {
+    "baselineFiles": 2342,
+    "unchangedBaselineFiles": 2312,
+    "changedExisting": [
+      "PROJECT_MEMORY.md",
+      "apps/api/lib/optical-import/parsers/ozdebir.js",
+      "apps/api/package.json",
+      "apps/web/app/assistant-avatar.tsx",
+      "apps/web/app/assistant-surface.tsx",
+      "apps/web/app/floating-toolbar.tsx",
+      "apps/web/app/panel/bulk-answer-keys.tsx",
+      "apps/web/app/panel/help-controls.json",
+      "apps/web/app/panel/optical-key-editor.tsx",
+      "apps/web/app/pdf-duzenleyici/editor.tsx",
+      "apps/web/app/student-workspace.tsx",
+      "apps/web/app/ui-icon.tsx",
+      "apps/web/next.config.ts",
+      "apps/web/package.json",
+      "apps/web/public/araclar/tool-floating.css",
+      "apps/web/public/araclar/tool-theme.css",
+      "apps/web/public/araclar/tool-theme.js",
+      "apps/web/public/araclar/tool-toolbar-bridge.js",
+      "apps/web/server-assets/pdf-tools/pdf-page-editor.js",
+      "apps/web/server-assets/pdf-tools/pdf-text-editor.js",
+      "apps/web/server-assets/pdf-tools/pdf-tools.html",
+      "docs/v139-help-inventory.json",
+      "docs/v211-operations.md",
+      "index.html",
+      "package-lock.json",
+      "package.json",
+      "scripts/help-inventory.cjs",
+      "scripts/quick-deploy.cjs",
+      "tests/quick-deploy.test.cjs",
+      "tests/run.ts"
+    ],
+    "newSourceFiles": [
+      "apps/web/app/ai-orb.css",
+      "apps/web/app/ai-orb.tsx",
+      "apps/web/app/assistant-workspace.css",
+      "apps/web/app/panel/bulk-answer-workspace.css",
+      "apps/web/app/voice-conversation.css",
+      "apps/web/app/voice-conversation.tsx",
+      "apps/web/lib/bulk-preview-metadata.ts",
+      "apps/web/lib/voice-conversation.ts",
+      "docs/v212-cpanel-release.md",
+      "docs/v212-migration-checksums.sha256",
+      "docs/v212-release-preparation.md",
+      "docs/v213-changed-files.md",
+      "docs/v213-delivery.md",
+      "docs/v213-progress.md",
+      "tests/e2e/v213-assistant-browser.cjs",
+      "tests/e2e/v213-build.cjs",
+      "tests/e2e/v213-bulk-browser.cjs",
+      "tests/e2e/v213-ocr-browser.cjs",
+      "tests/e2e/v213-other-tools-browser.cjs",
+      "tests/e2e/v213-pdf-browser.cjs",
+      "tests/e2e/v213-pdf-probe.cjs",
+      "tests/e2e/v213-performance.cjs",
+      "tests/e2e/v213-video.cjs",
+      "tests/v213-import.test.ts",
+      "tests/v213-permissions.test.ts",
+      "tests/v213-voice.test.ts"
+    ],
+    "deletedBaselineFiles": [],
+    "yksAndHighSchoolFilesChecked": 44,
+    "changedYksOrHighSchool": [],
+    "migrationSqlFilesChecked": 64,
+    "changedMigrationSql": [],
+    "schemaChanged": false,
+    "agentsChanged": false
+  },
+  "buildSourceProof": {
+    "stage": "/tmp/ks-v213-build-2g1g6n",
+    "comparedProductFiles": 1070,
+    "different": [],
+    "compiledMigrationManifestEntries": 64,
+    "clientSchemaEqualsSource": true,
+    "clientSchemaComparison": "existing canonicalSchema gate; formatting and model-level index ordering normalized",
+    "clientCanonicalSchemaHash": "32fd8109bce7bbe024410ae73b7ab4509d3283d496c21b9f937220a40f91975e",
+    "compiledLgsFourOptions": true,
+    "productSha256": "0d300f402ae9113fecaf1ee139051e1af01e4566908c280ee9af6f71b3e60101"
+  },
+  "unit": {
+    "tests": 766,
+    "pass": 766,
+    "fail": 0,
+    "skipped": 0
+  },
+  "releaseGates": {
+    "tests": 112,
+    "pass": 112,
+    "fail": 0,
+    "skipped": 0
+  },
+  "browser": {
+    "assistant-browser": {
+      "checks": 28,
+      "errors": []
+    },
+    "bulk-browser": {
+      "checks": 54,
+      "errors": []
+    },
+    "pdf-browser": {
+      "checks": 47,
+      "errors": []
+    },
+    "other-tools-browser": {
+      "checks": 28,
+      "errors": []
+    }
+  },
+  "matrixScreenshots": {
+    "count": 156,
+    "widths": [
+      360,
+      390,
+      768,
+      1024,
+      1440,
+      1920
+    ],
+    "themes": [
+      "light",
+      "dark"
+    ],
+    "files": [
+      "assistant-analysis-360-light.png",
+      "assistant-analysis-360-dark.png",
+      "assistant-analysis-390-light.png",
+      "assistant-analysis-390-dark.png",
+      "assistant-analysis-768-light.png",
+      "assistant-analysis-768-dark.png",
+      "assistant-analysis-1024-light.png",
+      "assistant-analysis-1024-dark.png",
+      "assistant-analysis-1440-light.png",
+      "assistant-analysis-1440-dark.png",
+      "assistant-analysis-1920-light.png",
+      "assistant-analysis-1920-dark.png",
+      "assistant-voice-360-light.png",
+      "assistant-voice-360-dark.png",
+      "assistant-voice-390-light.png",
+      "assistant-voice-390-dark.png",
+      "assistant-voice-768-light.png",
+      "assistant-voice-768-dark.png",
+      "assistant-voice-1024-light.png",
+      "assistant-voice-1024-dark.png",
+      "assistant-voice-1440-light.png",
+      "assistant-voice-1440-dark.png",
+      "assistant-voice-1920-light.png",
+      "assistant-voice-1920-dark.png",
+      "home-analysis-360-light.png",
+      "home-analysis-360-dark.png",
+      "home-analysis-390-light.png",
+      "home-analysis-390-dark.png",
+      "home-analysis-768-light.png",
+      "home-analysis-768-dark.png",
+      "home-analysis-1024-light.png",
+      "home-analysis-1024-dark.png",
+      "home-analysis-1440-light.png",
+      "home-analysis-1440-dark.png",
+      "home-analysis-1920-light.png",
+      "home-analysis-1920-dark.png",
+      "home-voice-360-light.png",
+      "home-voice-360-dark.png",
+      "home-voice-390-light.png",
+      "home-voice-390-dark.png",
+      "home-voice-768-light.png",
+      "home-voice-768-dark.png",
+      "home-voice-1024-light.png",
+      "home-voice-1024-dark.png",
+      "home-voice-1440-light.png",
+      "home-voice-1440-dark.png",
+      "home-voice-1920-light.png",
+      "home-voice-1920-dark.png",
+      "pdf-toolbar-360-light.png",
+      "pdf-toolbar-360-dark.png",
+      "pdf-toolbar-390-light.png",
+      "pdf-toolbar-390-dark.png",
+      "pdf-toolbar-768-light.png",
+      "pdf-toolbar-768-dark.png",
+      "pdf-toolbar-1024-light.png",
+      "pdf-toolbar-1024-dark.png",
+      "pdf-toolbar-1440-light.png",
+      "pdf-toolbar-1440-dark.png",
+      "pdf-toolbar-1920-light.png",
+      "pdf-toolbar-1920-dark.png",
+      "pdf-page-editor-360-light.png",
+      "pdf-page-editor-360-dark.png",
+      "pdf-page-editor-390-light.png",
+      "pdf-page-editor-390-dark.png",
+      "pdf-page-editor-768-light.png",
+      "pdf-page-editor-768-dark.png",
+      "pdf-page-editor-1024-light.png",
+      "pdf-page-editor-1024-dark.png",
+      "pdf-page-editor-1440-light.png",
+      "pdf-page-editor-1440-dark.png",
+      "pdf-page-editor-1920-light.png",
+      "pdf-page-editor-1920-dark.png",
+      "pdf-text-editor-360-light.png",
+      "pdf-text-editor-360-dark.png",
+      "pdf-text-editor-390-light.png",
+      "pdf-text-editor-390-dark.png",
+      "pdf-text-editor-768-light.png",
+      "pdf-text-editor-768-dark.png",
+      "pdf-text-editor-1024-light.png",
+      "pdf-text-editor-1024-dark.png",
+      "pdf-text-editor-1440-light.png",
+      "pdf-text-editor-1440-dark.png",
+      "pdf-text-editor-1920-light.png",
+      "pdf-text-editor-1920-dark.png",
+      "image-toolbar-360-light.png",
+      "image-toolbar-360-dark.png",
+      "image-toolbar-390-light.png",
+      "image-toolbar-390-dark.png",
+      "image-toolbar-768-light.png",
+      "image-toolbar-768-dark.png",
+      "image-toolbar-1024-light.png",
+      "image-toolbar-1024-dark.png",
+      "image-toolbar-1440-light.png",
+      "image-toolbar-1440-dark.png",
+      "image-toolbar-1920-light.png",
+      "image-toolbar-1920-dark.png",
+      "scanner-toolbar-360-light.png",
+      "scanner-toolbar-360-dark.png",
+      "scanner-toolbar-390-light.png",
+      "scanner-toolbar-390-dark.png",
+      "scanner-toolbar-768-light.png",
+      "scanner-toolbar-768-dark.png",
+      "scanner-toolbar-1024-light.png",
+      "scanner-toolbar-1024-dark.png",
+      "scanner-toolbar-1440-light.png",
+      "scanner-toolbar-1440-dark.png",
+      "scanner-toolbar-1920-light.png",
+      "scanner-toolbar-1920-dark.png",
+      "lgs-1-360-light.png",
+      "lgs-1-360-dark.png",
+      "lgs-1-390-light.png",
+      "lgs-1-390-dark.png",
+      "lgs-1-768-light.png",
+      "lgs-1-768-dark.png",
+      "lgs-1-1024-light.png",
+      "lgs-1-1024-dark.png",
+      "lgs-1-1440-light.png",
+      "lgs-1-1440-dark.png",
+      "lgs-1-1920-light.png",
+      "lgs-1-1920-dark.png",
+      "lgs-10-360-light.png",
+      "lgs-10-360-dark.png",
+      "lgs-10-390-light.png",
+      "lgs-10-390-dark.png",
+      "lgs-10-768-light.png",
+      "lgs-10-768-dark.png",
+      "lgs-10-1024-light.png",
+      "lgs-10-1024-dark.png",
+      "lgs-10-1440-light.png",
+      "lgs-10-1440-dark.png",
+      "lgs-10-1920-light.png",
+      "lgs-10-1920-dark.png",
+      "lgs-50-360-light.png",
+      "lgs-50-360-dark.png",
+      "lgs-50-390-light.png",
+      "lgs-50-390-dark.png",
+      "lgs-50-768-light.png",
+      "lgs-50-768-dark.png",
+      "lgs-50-1024-light.png",
+      "lgs-50-1024-dark.png",
+      "lgs-50-1440-light.png",
+      "lgs-50-1440-dark.png",
+      "lgs-50-1920-light.png",
+      "lgs-50-1920-dark.png",
+      "lgs-100-360-light.png",
+      "lgs-100-360-dark.png",
+      "lgs-100-390-light.png",
+      "lgs-100-390-dark.png",
+      "lgs-100-768-light.png",
+      "lgs-100-768-dark.png",
+      "lgs-100-1024-light.png",
+      "lgs-100-1024-dark.png",
+      "lgs-100-1440-light.png",
+      "lgs-100-1440-dark.png",
+      "lgs-100-1920-light.png",
+      "lgs-100-1920-dark.png"
+    ]
+  },
+  "pdfBefore": {
+    "host": {
+      "heightMessages": 390,
+      "ready": 2,
+      "resize": 0
+    },
+    "pdf": {
+      "loads": 1,
+      "renders": 33,
+      "resizes": 73,
+      "workers": 1
+    },
+    "height": "2116px",
+    "auth": "synthetic UI stub; PDF.js real",
+    "heap": 56780522
+  },
+  "pdfAfter": {
+    "host": {
+      "heightMessages": 15,
+      "ready": 2,
+      "resize": 0
+    },
+    "pdf": {
+      "loads": 1,
+      "renders": 1,
+      "resizes": 8,
+      "workers": 1
+    },
+    "height": "1227px",
+    "auth": "synthetic UI stub; PDF.js real",
+    "heap": 57297582
+  },
+  "realOcr": {
+    "realOcr": true,
+    "ocrStub": false,
+    "rawStudentData": false,
+    "source": "two raster-only synthetic pages",
+    "manifest": {
+      "totalPages": 2,
+      "matchedPages": 2,
+      "unmatchedPages": 0,
+      "pdfGroups": 2
+    },
+    "durationMs": 21123.93808,
+    "errors": []
+  },
+  "build": {
+    "stage": "/tmp/ks-v213-build-2g1g6n",
+    "results": [
+      {
+        "name": "api-build",
+        "code": 0,
+        "durationMs": 21642.903137999998,
+        "heapMiB": 1536,
+        "peakSummedProcessTreeRssBytes": 1155117056,
+        "peakTreeThreads": 7,
+        "samples": 86
+      },
+      {
+        "name": "api-assets",
+        "code": 0,
+        "durationMs": 66.772782,
+        "heapMiB": 1536,
+        "peakSummedProcessTreeRssBytes": 0,
+        "peakTreeThreads": 0,
+        "samples": 0
+      },
+      {
+        "name": "web-assets",
+        "code": 0,
+        "durationMs": 77.11033899999995,
+        "heapMiB": 1024,
+        "peakSummedProcessTreeRssBytes": 0,
+        "peakTreeThreads": 0,
+        "samples": 0
+      },
+      {
+        "name": "web-build",
+        "code": 0,
+        "durationMs": 46877.280443,
+        "heapMiB": 1024,
+        "peakSummedProcessTreeRssBytes": 1856446464,
+        "peakTreeThreads": 36,
+        "samples": 187
+      }
+    ],
+    "secretsPassedToChildren": false,
+    "prismaGenerate": false,
+    "migration": false,
+    "dependenciesInstalled": false,
+    "resourceScope": "250ms samples, summed RSS may double count shared pages"
+  },
+  "bundle": {
+    "allRouteChunkBytes": 4588492,
+    "gzipBytes": 1329450,
+    "jsFiles": 203,
+    "scope": "all routes, not first load"
+  },
+  "voiceBundle": [
+    {
+      "import": "app/student-workspace.tsx -> ./voice-conversation",
+      "file": "static/css/db7f8aae731072aa.css",
+      "bytes": 1962,
+      "gzipBytes": 758
+    },
+    {
+      "import": "app/student-workspace.tsx -> ./voice-conversation",
+      "file": "static/chunks/8132.9c49d7b5138a7706.js",
+      "bytes": 12461,
+      "gzipBytes": 4081
+    }
+  ],
+  "performance": {
+    "results": [
+      {
+        "width": 390,
+        "active": {
+          "largeDraws": 90,
+          "smallDraws": 90,
+          "windowMs": 3000,
+          "mainThreadTaskSeconds": 0.32146199999999997,
+          "jsHeapBytes": 8608296
+        },
+        "outOfLayoutDraws": 0,
+        "reducedMotionDraws": 0,
+        "cssVisibilityHiddenDraws": 0,
+        "vitals": {
+          "lcp": 216,
+          "cls": 0.002354300213675214,
+          "longTasks": [
+            75
+          ],
+          "jsEncodedBytes": 212676
+        }
+      },
+      {
+        "width": 1440,
+        "active": {
+          "largeDraws": 62,
+          "smallDraws": 66,
+          "windowMs": 3000,
+          "mainThreadTaskSeconds": 0.23146699999999998,
+          "jsHeapBytes": 8587028
+        },
+        "outOfLayoutDraws": 0,
+        "reducedMotionDraws": 0,
+        "cssVisibilityHiddenDraws": 0,
+        "vitals": {
+          "lcp": 244,
+          "cls": 0.0001652331944846322,
+          "longTasks": [
+            57
+          ],
+          "jsEncodedBytes": 212676
+        }
+      }
+    ],
+    "scope": "loopback production Web, headless Chrome; no CPU/network throttling; not field CWV or cPanel capacity"
+  },
+  "support": {
+    "ua": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/159.0.0.0 Safari/537.36",
+    "recognition": true,
+    "processLocally": true,
+    "available": true,
+    "turkishOnDevice": "downloadable",
+    "localTurkishVoices": [],
+    "synthesis": true,
+    "microphoneApi": true,
+    "permissionPolicy": true,
+    "browser": "159.0.8154.112",
+    "installed": {
+      "firefox": false,
+      "webkit": false,
+      "edge": false
+    }
+  },
+  "video": {
+    "file": "voice-flow-mock-silent.mp4",
+    "frames": 60,
+    "fps": 10,
+    "audio": false,
+    "voiceApis": "MOCK, not physical audio acceptance",
+    "actualBrowserFrames": true
+  },
+  "preview": {
+    "checkedAt": "2026-12-25T19:03:06.857997+00:00",
+    "results": [
+      {
+        "url": "http://127.0.0.1:3215/demo/ogrenci",
+        "status": 200,
+        "cacheControl": "no-store, must-revalidate"
+      },
+      {
+        "url": "http://127.0.0.1:3217/demo/ogrenci",
+        "status": 200,
+        "cacheControl": "s-maxage=31536000"
+      }
+    ]
+  },
+  "newDependencies": 0,
+  "newMigrations": 0,
+  "migrationExecuted": false,
+  "prismaGenerated": false,
+  "productionDatabaseAccess": false,
+  "commit": false,
+  "push": false,
+  "deploy": false,
+  "explicitLimits": [
+    "voice and permission APIs mocked in browser flows",
+    "physical microphone and speaker not tested",
+    "no real Edge/Firefox/Safari execution",
+    "bulk UI transport/persistence and tool authorization mocked",
+    "no new DB or real-student HTTP acceptance",
+    "external recognition disabled in production; legal/provider/child-data approval open",
+    "local lab measurements are not field CWV or cPanel/Aiven capacity"
+  ],
+  "visualAcceptance": {
+    "status": "rejected-by-user",
+    "date": "2026-12-25",
+    "selectedConcept": null,
+    "technicalChecksAreVisualApproval": false,
+    "reviewDocument": "docs/v213-ai-design-review.md",
+    "historicalTechnicalEvidencePreserved": true,
+    "reviewUrl": "http://127.0.0.1:3219/",
+    "candidatesReady": [
+      "Gelgit",
+      "İpek",
+      "Nefes"
+    ],
+    "currentEvidence": "test-results/v213-visual-review/acceptance.json"
+  },
+  "currentTurkishVoiceReview": {
+    "status": "real-speech-acceptance-open",
+    "report": "docs/v213-vosk-comparison.md",
+    "evidence": "test-results/v213-vosk/acceptance.json",
+    "reviewUrl": "http://127.0.0.1:3223/",
+    "chromePackageAvailable": true,
+    "realAsrAccepted": false,
+    "selectedVoice": null,
+    "priorStageEvidence": "test-results/v213-voice-real/acceptance.json",
+    "physicalMicrophoneAccepted": false
+  },
+  "currentKaiReview": {
+    "report": "docs/v213-kai-voice-review.md",
+    "evidence": "test-results/v213-voice-ui/acceptance.json",
+    "manifest": "docs/v213-kai-voice-acceptance.json",
+    "brand": "KAI",
+    "spokenBrand": "Kayı",
+    "selectedFinalAnimation": null,
+    "selectedFinalVoice": null,
+    "physicalAudioAccepted": false
+  }
+}

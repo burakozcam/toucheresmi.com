@@ -86,6 +86,13 @@ function copySource(from, to) {
 
 function stageSource(c, stage, settings) {
   copySource(path.join(c.source, 'package.json'), path.join(stage, 'package.json'));
+  // Production imports this small animation module; never stage the review tree.
+  if (exists(path.join(c.source, 'apps/web/app/voice-visual-preview.tsx'))) {
+    for (const name of ['light-form.js', 'render-budget.js', 'light-form.d.ts']) {
+      const file = path.join('design-reviews/v213-ai', name);
+      copySource(path.join(c.source, file), path.join(stage, file));
+    }
+  }
   for (const name of ['web', 'api']) {
     const app = path.join(stage, 'apps', name);
     fs.mkdirSync(app, { recursive: true });

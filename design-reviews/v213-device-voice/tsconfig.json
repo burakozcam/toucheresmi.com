@@ -1,0 +1,1 @@
+{"extends":"../../apps/web/tsconfig.json","compilerOptions":{"noEmit":true,"incremental":false},"include":["./lab.ts"],"exclude":["../../node_modules"]}

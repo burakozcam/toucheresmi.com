@@ -15,7 +15,6 @@ $('new').oninput=()=>{$('fit').textContent=$('new').value.length>($('old').value
 $('apply').onclick=async()=>{if(busy||!selection)return;lock(true);try{await window.ksAuthorizeTool?.('text-edit');const result=await PdfTextEdit.replace(bytes,pageNo-1,selection,$('new').value);const previous=bytes;await open(result.bytes);history.push(previous);if(history.length>20)history.shift();status('Seçilen konum güncellendi. Önceki metin içerik akışından çıkarıldı.');$('fit').textContent=result.overflow?'Yeni metin eski seçimden geniş. Önizlemede taşmayı kontrol edin; gerekirse geri alın.':'';if(result.overflow)status('Değişiklik uygulandı; yeni metin eski seçimden geniş. Önizlemeyi kontrol edin, gerekirse geri alın.');}catch(e){status(e.message);}finally{lock(false);}};
 $('prev').onclick=async()=>{pageNo--;await render();};$('next').onclick=async()=>{pageNo++;await render();};$('undo').onclick=async()=>{lock(true);try{await open(history.pop());status('Son düzenleme geri alındı.');}finally{lock(false);}};
 $('download').onclick=async()=>{if(busy||!history.length)return;try{await window.ksAuthorizeTool?.('text-edit');const url=holdOutput(new Blob([bytes],{type:'application/pdf'})),a=document.createElement('a');a.href=url;a.download='metni-duzenlenen.pdf';a.click();setTimeout(()=>URL.revokeObjectURL(url),10000);}catch(e){status(e.message);}};
-new ResizeObserver(()=>{if(parent!==window)parent.postMessage({type:'kurumsal-tool-height',height:document.documentElement.scrollHeight},location.origin);}).observe(document.body);
 
 lock(false);
 

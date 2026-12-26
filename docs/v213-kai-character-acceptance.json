@@ -1,0 +1,622 @@
+{
+  "version": "2.1.3",
+  "date": "2026-12-26",
+  "task": "KAI character, natural dialogue, actual audio response and existing tools",
+  "status": "local implementation verified; user visual/voice and physical acceptance open",
+  "head": "27f95885e72afef14895cbb2d712a6e0d902abfb",
+  "finalAnimation": null,
+  "finalVoice": null,
+  "physicalMicrophoneAccepted": false,
+  "physicalSpeakerAccepted": false,
+  "commercialVoiceRightsCleared": false,
+  "commit": false,
+  "push": false,
+  "deploy": false,
+  "liveDatabase": false,
+  "migration": false,
+  "prismaGenerate": false,
+  "dependenciesInstalled": false,
+  "externalLLM": false,
+  "newPaidApi": false,
+  "tests": {
+    "summary": {
+      "total": 801,
+      "passed": 798,
+      "failed": 0,
+      "skipped": 0,
+      "notRun": 3
+    },
+    "exitCode": 0,
+    "durationMs": 58526,
+    "sourceDigest": "492bf700292829d7c6daf0e8ee2d3199914a220d38a40cc064bc900413ac936b",
+    "previous788ScopePreserved": true,
+    "newUnitTests": 10,
+    "scope": "Yerel Node testleri; veritabanı sahte bağlantı + izole taklitler. Üretim kabul kanıtı değildir. Tarayıcı/DB betikleri ayrıca raporlanır.",
+    "currentDigestProof": "test-results/v213-kai-character/test-report-proof.json"
+  },
+  "build": {
+    "stage": "/tmp/ks-v213-build-DLMlFU",
+    "results": [
+      {
+        "name": "api-build",
+        "code": 0,
+        "durationMs": 16382.777165999998,
+        "heapMiB": 1536,
+        "peakSummedProcessTreeRssBytes": 1157033984,
+        "peakTreeThreads": 7,
+        "samples": 65
+      },
+      {
+        "name": "api-assets",
+        "code": 0,
+        "durationMs": 60.59151600000041,
+        "heapMiB": 1536,
+        "peakSummedProcessTreeRssBytes": 0,
+        "peakTreeThreads": 0,
+        "samples": 0
+      },
+      {
+        "name": "web-assets",
+        "code": 0,
+        "durationMs": 83.55666800000006,
+        "heapMiB": 1024,
+        "peakSummedProcessTreeRssBytes": 0,
+        "peakTreeThreads": 0,
+        "samples": 0
+      },
+      {
+        "name": "web-build",
+        "code": 0,
+        "durationMs": 50410.283194,
+        "heapMiB": 1024,
+        "peakSummedProcessTreeRssBytes": 1850535936,
+        "peakTreeThreads": 35,
+        "samples": 201
+      }
+    ],
+    "secretsPassedToChildren": false,
+    "prismaGenerate": false,
+    "migration": false,
+    "dependenciesInstalled": false,
+    "resourceScope": "250ms samples, summed RSS may double count shared pages",
+    "productSourceProof": "test-results/v213-kai-character/build-source-proof.json",
+    "testReportMetadataRefreshedAfterTests": true
+  },
+  "proofs": {
+    "writtenAskUnchanged": true,
+    "ui": {
+      "recognition": "mock",
+      "nativeSpeech": "mock",
+      "physicalAcceptance": false,
+      "actualDemoEngine": true,
+      "helpAsrVariantAnswered": true,
+      "nativeAudioUnavailableHonest": true,
+      "rawTranscriptHidden": true,
+      "captionDefaultOff": true,
+      "contextShared": true,
+      "writtenHistoryPreserved": true,
+      "voiceHandoffAfterSpeechOnly": true,
+      "realExistingTimerStarted": true,
+      "timerPaused": true,
+      "wrongNotebookOpened": true,
+      "analysisOpened": true,
+      "existingPlanRouteOpened": true,
+      "noteNotPersistedBeforeConfirmation": true,
+      "demoExternalWrites": [],
+      "microphoneTracksEnded": true,
+      "errors": []
+    },
+    "homeToolTransfer": {
+      "realDemo": true,
+      "physicalAudio": false,
+      "checks": [
+        {
+          "kind": "timer",
+          "transfer": "client navigation, one-shot in-memory command",
+          "writes": [],
+          "errors": [],
+          "studentContentInUrl": false,
+          "noteAutoSaved": false
+        },
+        {
+          "kind": "notes",
+          "transfer": "client navigation, one-shot in-memory command",
+          "writes": [],
+          "errors": [],
+          "studentContentInUrl": false,
+          "noteAutoSaved": false
+        }
+      ]
+    },
+    "previousUI": {
+      "recognition": "mock",
+      "synthesis": "mock",
+      "physicalAudio": false,
+      "actualWebGL": true,
+      "previews": [
+        {
+          "candidate": "0",
+          "state": "listening",
+          "canvasCount": 1,
+          "microphoneOpened": false
+        },
+        {
+          "candidate": "0",
+          "state": "processing",
+          "canvasCount": 1,
+          "microphoneOpened": false
+        },
+        {
+          "candidate": "0",
+          "state": "speaking",
+          "canvasCount": 1,
+          "microphoneOpened": false
+        },
+        {
+          "candidate": "1",
+          "state": "listening",
+          "canvasCount": 1,
+          "microphoneOpened": false
+        },
+        {
+          "candidate": "1",
+          "state": "processing",
+          "canvasCount": 1,
+          "microphoneOpened": false
+        },
+        {
+          "candidate": "1",
+          "state": "speaking",
+          "canvasCount": 1,
+          "microphoneOpened": false
+        },
+        {
+          "candidate": "2",
+          "state": "listening",
+          "canvasCount": 1,
+          "microphoneOpened": false
+        },
+        {
+          "candidate": "2",
+          "state": "processing",
+          "canvasCount": 1,
+          "microphoneOpened": false
+        },
+        {
+          "candidate": "2",
+          "state": "speaking",
+          "canvasCount": 1,
+          "microphoneOpened": false
+        }
+      ],
+      "layouts": [
+        {
+          "width": 390,
+          "theme": "light",
+          "pageOverflow": false,
+          "panelOverflow": false
+        },
+        {
+          "width": 1440,
+          "theme": "light",
+          "pageOverflow": false,
+          "panelOverflow": false
+        },
+        {
+          "width": 390,
+          "theme": "dark",
+          "pageOverflow": false,
+          "panelOverflow": false
+        },
+        {
+          "width": 1440,
+          "theme": "dark",
+          "pageOverflow": false,
+          "panelOverflow": false
+        }
+      ],
+      "studentTranscriptDefaultHidden": true,
+      "assistantCaptionsDefaultOff": true,
+      "lowConfidenceClarification": true,
+      "contextSurvivedClarification": true,
+      "backendClarificationPreservedContext": true,
+      "contextSharedBackToWritten": true,
+      "reducedMotionStatic": true,
+      "labPreviewStates": 9,
+      "labDefaultTranscriptsHidden": true,
+      "writtenHistoryPreserved": true,
+      "allMicrophoneTracksEnded": true,
+      "finalAnimationSelected": false,
+      "errors": []
+    },
+    "actualProductPipeline": {
+      "recognizer": "actual Vosk WASM through actual AudioWorklet",
+      "input": "synthetic AudioContext MediaStream, no physical microphone",
+      "tts": "actual local Piper and muted real HTMLAudio playback",
+      "physicalMicrophone": false,
+      "physicalSpeaker": false,
+      "results": [
+        {
+          "voice": "fahrettin",
+          "actual": {
+            "captures": 2,
+            "plays": 1,
+            "workers": 0,
+            "withMic": false,
+            "allTracksEnded": true
+          },
+          "reply": "Kurumsal Yayınları 8. Sınıf 3. Deneme: 475 puan",
+          "errors": [],
+          "realMicrophoneAnalyserAttached": true,
+          "piperAnalyserAttached": true
+        },
+        {
+          "voice": "ilkiz",
+          "actual": {
+            "captures": 2,
+            "plays": 1,
+            "workers": 0,
+            "withMic": false,
+            "allTracksEnded": true
+          },
+          "reply": "Kurumsal Yayınları 8. Sınıf 3. Deneme: 475 puan",
+          "errors": [],
+          "realMicrophoneAnalyserAttached": true,
+          "piperAnalyserAttached": true
+        }
+      ]
+    },
+    "realAudio": {
+      "input": "actual oscillator → gain → synthetic MediaStream → real analyser",
+      "output": "real local Piper inference → HTMLAudioElement → MediaElementAudioSource → actual analyser; destination gain=0 in test only",
+      "timeFrozenForShapeComparison": true,
+      "physicalMicrophone": false,
+      "physicalSpeaker": false,
+      "shapeAreaRatios": [
+        {
+          "concept": 0,
+          "ratio": 1.290727504477323,
+          "silentPixels": 123958,
+          "voicedPixels": 159996
+        },
+        {
+          "concept": 1,
+          "ratio": 1.1659915038976965,
+          "silentPixels": 91336,
+          "voicedPixels": 106497
+        },
+        {
+          "concept": 2,
+          "ratio": 1.27974230807092,
+          "silentPixels": 91427,
+          "voicedPixels": 117003
+        }
+      ],
+      "silence": {
+        "decay": {
+          "source": "microphone",
+          "available": true,
+          "rms": 0,
+          "envelope": 0.29796109418240774,
+          "low": 0.07516339869281045,
+          "mid": 0.08888888888888889,
+          "high": 0,
+          "onset": 0
+        },
+        "rest": {
+          "source": "microphone",
+          "available": true,
+          "rms": 0,
+          "envelope": 0.0021846659238114997,
+          "low": 0,
+          "mid": 0.00010055304172951231,
+          "high": 0,
+          "onset": 0
+        }
+      },
+      "voices": [
+        {
+          "voice": "fahrettin",
+          "frames": 25,
+          "maxRms": 0.3644156433616939,
+          "elapsedMs": 7041.70000000298,
+          "resourceCountsAfter": {
+            "tracks": 0,
+            "contexts": 0,
+            "audioElements": 0,
+            "objectUrls": 0
+          }
+        },
+        {
+          "voice": "ilkiz",
+          "frames": 28,
+          "maxRms": 0.26620551948674137,
+          "elapsedMs": 7433.0999999940395,
+          "resourceCountsAfter": {
+            "tracks": 0,
+            "contexts": 0,
+            "audioElements": 0,
+            "objectUrls": 0
+          }
+        }
+      ],
+      "resources": {
+        "scope": "Isolated headless Chrome processes observed by CDP and /proc; includes real GLSL and analyser; synthetic input. Piper Python, Vosk and physical hardware excluded. Summed RSS may double count shared pages. Startup before first observation excluded.",
+        "durationMs": 23825.406375,
+        "observedCpuSeconds": 182.25999999999996,
+        "peakSummedRssBytes": 972693504,
+        "samples": [
+          {
+            "atMs": 7.02810199999999,
+            "summedRssBytes": 367411200
+          },
+          {
+            "atMs": 509.5462390000001,
+            "summedRssBytes": 823193600
+          },
+          {
+            "atMs": 1009.9376450000001,
+            "summedRssBytes": 934559744
+          },
+          {
+            "atMs": 1512.489415,
+            "summedRssBytes": 937119744
+          },
+          {
+            "atMs": 2025.580274,
+            "summedRssBytes": 947929088
+          },
+          {
+            "atMs": 2514.3976850000004,
+            "summedRssBytes": 948453376
+          },
+          {
+            "atMs": 3017.3623620000003,
+            "summedRssBytes": 951316480
+          },
+          {
+            "atMs": 3512.6904730000006,
+            "summedRssBytes": 952733696
+          },
+          {
+            "atMs": 4016.3281370000004,
+            "summedRssBytes": 952762368
+          },
+          {
+            "atMs": 4514.12932,
+            "summedRssBytes": 954417152
+          },
+          {
+            "atMs": 5017.403701,
+            "summedRssBytes": 956149760
+          },
+          {
+            "atMs": 5530.454605,
+            "summedRssBytes": 966733824
+          },
+          {
+            "atMs": 6024.273306,
+            "summedRssBytes": 955195392
+          },
+          {
+            "atMs": 6520.445676,
+            "summedRssBytes": 954847232
+          },
+          {
+            "atMs": 7022.39821,
+            "summedRssBytes": 956506112
+          },
+          {
+            "atMs": 7521.415202,
+            "summedRssBytes": 958205952
+          },
+          {
+            "atMs": 8023.367456,
+            "summedRssBytes": 958226432
+          },
+          {
+            "atMs": 8522.828052,
+            "summedRssBytes": 958255104
+          },
+          {
+            "atMs": 9023.227465,
+            "summedRssBytes": 958267392
+          },
+          {
+            "atMs": 9523.401424,
+            "summedRssBytes": 961052672
+          },
+          {
+            "atMs": 10023.681963,
+            "summedRssBytes": 961220608
+          },
+          {
+            "atMs": 10523.911597,
+            "summedRssBytes": 961761280
+          },
+          {
+            "atMs": 11024.97013,
+            "summedRssBytes": 966807552
+          },
+          {
+            "atMs": 11526.811005,
+            "summedRssBytes": 970702848
+          },
+          {
+            "atMs": 12026.326776,
+            "summedRssBytes": 970383360
+          },
+          {
+            "atMs": 12527.429283,
+            "summedRssBytes": 970518528
+          },
+          {
+            "atMs": 13028.318598,
+            "summedRssBytes": 970485760
+          },
+          {
+            "atMs": 13529.569995,
+            "summedRssBytes": 970502144
+          },
+          {
+            "atMs": 14030.350806,
+            "summedRssBytes": 970493952
+          },
+          {
+            "atMs": 14531.110027,
+            "summedRssBytes": 969711616
+          },
+          {
+            "atMs": 15032.043366,
+            "summedRssBytes": 969785344
+          },
+          {
+            "atMs": 15532.259155,
+            "summedRssBytes": 969805824
+          },
+          {
+            "atMs": 16032.102673000001,
+            "summedRssBytes": 970682368
+          },
+          {
+            "atMs": 16535.894821,
+            "summedRssBytes": 970727424
+          },
+          {
+            "atMs": 17034.076233,
+            "summedRssBytes": 970743808
+          },
+          {
+            "atMs": 17536.754014000002,
+            "summedRssBytes": 970747904
+          },
+          {
+            "atMs": 18034.153505,
+            "summedRssBytes": 971239424
+          },
+          {
+            "atMs": 18535.082005,
+            "summedRssBytes": 972693504
+          },
+          {
+            "atMs": 19035.292976,
+            "summedRssBytes": 972374016
+          },
+          {
+            "atMs": 19536.777773,
+            "summedRssBytes": 972439552
+          },
+          {
+            "atMs": 20037.313886,
+            "summedRssBytes": 972316672
+          },
+          {
+            "atMs": 20538.931744,
+            "summedRssBytes": 972308480
+          },
+          {
+            "atMs": 21040.491412,
+            "summedRssBytes": 972255232
+          },
+          {
+            "atMs": 21540.187695,
+            "summedRssBytes": 972283904
+          },
+          {
+            "atMs": 22050.386337,
+            "summedRssBytes": 972283904
+          },
+          {
+            "atMs": 22542.984335,
+            "summedRssBytes": 972292096
+          },
+          {
+            "atMs": 23042.866237,
+            "summedRssBytes": 972288000
+          },
+          {
+            "atMs": 23544.281465,
+            "summedRssBytes": 972214272
+          },
+          {
+            "atMs": 23825.391106,
+            "summedRssBytes": 972341248
+          }
+        ]
+      },
+      "gpu": {
+        "scope": "Separate session with the same headless launch arguments; GPU identity only, not a physical device performance test",
+        "devices": [
+          {
+            "vendorString": "Google Inc. (Google)",
+            "deviceString": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver-5.0.0)",
+            "driverVendor": "SwANGLE",
+            "driverVersion": "5.0.0"
+          }
+        ],
+        "glRenderer": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver-5.0.0)"
+      },
+      "evidence": "test-results/v213-kai-character/real-audio-coupling.json"
+    }
+  },
+  "dialogueBenchmark": {
+    "source": "pure existing deterministic assistantReply with fictional fixture; no HTTP, DB, ASR or TTS",
+    "calls": 2000,
+    "questions": [
+      "Sen kimsin?",
+      "Sana ne sorabilim",
+      "Benim hakkımda ne biliyorsun?",
+      "Performansımı özetle",
+      "Bugün ne çalışayım?",
+      "Hangi derste geriledim?",
+      "25 dakikalık çalışma sayacı başlat",
+      "Yarın matematik çalışacağımı not et",
+      "Peki Türkçe?",
+      "Tekrar et"
+    ],
+    "elapsedMs": 3042.644071,
+    "p50Ms": 1.0075859999997192,
+    "p95Ms": 2.910967000000028,
+    "cpuMs": 3291.268,
+    "rssBeforeBytes": 80433152,
+    "rssAfterBytes": 87416832,
+    "heapBeforeBytes": 11305920,
+    "heapAfterBytes": 11224240,
+    "scope": "One local Node process including runtime/GC; not per-student server RAM or production capacity"
+  },
+  "lazyBundles": [
+    {
+      "file": "static/chunks/8184.231a1f6d34ced598.js",
+      "bytes": 13268,
+      "gzip": 5467,
+      "kind": "shader",
+      "initialRouteManifestReference": false
+    },
+    {
+      "file": "static/chunks/9405.a8f94b50669e57d9.js",
+      "bytes": 35720,
+      "gzip": 11641,
+      "kind": "voice",
+      "initialRouteManifestReference": false
+    }
+  ],
+  "privacy": {
+    "rawStudentTranscriptDefaultHidden": true,
+    "assistantCaptionsDefaultOff": true,
+    "rawHumanAudioRecorded": false,
+    "toolNoteRequiresExplicitApproval": true,
+    "demoWritesRealStudentData": false,
+    "homeTransfer": "one-shot memory only; 15s expiry; no payload in URL/storage"
+  },
+  "open": [
+    "User final animation selection",
+    "User final voice selection and commercial voice rights chain",
+    "Human microphone WER and physical speaker/echo/naturalness",
+    "Physical low-end/mobile/other OS acceptance",
+    "SODA tr-TR real final-result comparison remains unresolved",
+    "Full-duplex acoustic barge-in; existing interrupt button retained",
+    "Local Piper availability on all live-site student devices"
+  ],
+  "report": "docs/v213-kai-character-review.md",
+  "sourcePreservationEvidence": "test-results/v213-kai-character/source-final.json"
+}

@@ -1,0 +1,282 @@
+{
+  "version": "2.1.3",
+  "phase": "final-technical-and-release-preparation",
+  "tests": {
+    "total": 814,
+    "passed": 811,
+    "failed": 0,
+    "skipped": 0,
+    "notRun": 3
+  },
+  "baselinePassed": 805,
+  "newUnitTests": 6,
+  "sourceDigest": "acfb264cb1540a3ece7881c0c2c0b5d91d43d0fae7dca4713b213c6c76ff988e",
+  "builds": {
+    "stage": "/tmp/ks-v213-final-build-LgXrPT",
+    "results": [
+      {
+        "name": "api-build",
+        "code": 0,
+        "durationMs": 23642.824666,
+        "heapMiB": 1536,
+        "peakSummedProcessTreeRssBytes": 1137864704,
+        "peakTreeThreads": 7,
+        "samples": 94
+      },
+      {
+        "name": "api-assets",
+        "code": 0,
+        "durationMs": 164.16915900000095,
+        "heapMiB": 1536,
+        "peakSummedProcessTreeRssBytes": 0,
+        "peakTreeThreads": 0,
+        "samples": 0
+      },
+      {
+        "name": "web-assets",
+        "code": 0,
+        "durationMs": 109.06162200000108,
+        "heapMiB": 1024,
+        "peakSummedProcessTreeRssBytes": 0,
+        "peakTreeThreads": 0,
+        "samples": 0
+      },
+      {
+        "name": "web-build",
+        "code": 0,
+        "durationMs": 74442.539502,
+        "heapMiB": 1024,
+        "peakSummedProcessTreeRssBytes": 2076520448,
+        "peakTreeThreads": 35,
+        "samples": 297
+      }
+    ],
+    "secretsPassedToChildren": false,
+    "prismaGenerate": false,
+    "migration": false,
+    "dependenciesInstalled": false,
+    "resourceScope": "250ms samples, summed RSS may double count shared pages"
+  },
+  "prototypeTypecheck": {
+    "exitCode": 0,
+    "log": "test-results/v213-final/prototype-types.log"
+  },
+  "voiceRights": {
+    "fahrettin": {
+      "productionAllowed": false,
+      "datasetCard": "CC0",
+      "base": "lessac medium",
+      "unresolved": "Lessac research-only recording terms in inherited chain; original voice removed at contributor request",
+      "removalCommit": "b145f2ac26522d6a2ccde0164b7b0e48b1e3199c"
+    },
+    "ilkiz": {
+      "productionAllowed": false,
+      "publishedLicense": "MIT",
+      "unresolved": [
+        "Training corpus/license not identified",
+        "Base checkpoint chain not identified",
+        "Speaker permission provenance not identified"
+      ]
+    },
+    "seda-v03": {
+      "prototypeDownloaded": true,
+      "productionSelected": false,
+      "repo": "atasoglu/seda-tts-v0.1",
+      "revision": "2c83ccb242af28cf35c4c908e6d92faedcbdb908",
+      "modelLicense": "Apache-2.0",
+      "bertLicense": "MIT",
+      "corpusLicense": "Apache-2.0",
+      "syntheticTeacher": "VoxCPM2 Apache-2.0 and Ahenk TTS CC BY 4.0",
+      "speaker": "Text-designed synthetic v03, per publisher",
+      "attributionFile": "design-reviews/v213-device-voice/NOTICE.md",
+      "legalScope": "Published documentary license/provenance review; independent audit of training corpus not performed"
+    },
+    "downloads": {
+      "newVoices": 1,
+      "supertonicDownloaded": false,
+      "productionModelsCopied": false,
+      "npmProjectDependenciesChanged": false
+    }
+  },
+  "download": {
+    "ttsModelBytes": 195130040,
+    "ortRuntimeBytes": 11975718,
+    "asrModelAndRuntimeBytes": 42649848,
+    "firstPreparationTotalBytes": 249755606,
+    "scope": "Pinned speech assets; small page/worker/worklet bootstrap JS is separate. Local developer model download is authorized once; each new browser cache still needs explicit prepare consent."
+  },
+  "devicePerformance": {
+    "durationSeconds": 602.2085170869999,
+    "turns": 59,
+    "fps": 30.079277218384238,
+    "chromeTotalCpuSeconds": 325.29,
+    "startSummedChromeRssBytes": 2042884096,
+    "endSummedChromeRssBytes": 1679884288,
+    "peakSummedChromeRssBytes": 2079088640,
+    "afterCleanupSummedChromeRssBytes": 1126801408,
+    "responseLatencyMs": {
+      "p50": 2538.2999999970198,
+      "p95": 2935.8999999910593
+    },
+    "ttsToFirstAudioP50ms": 2151.6000000089407,
+    "renderer": "ANGLE (AMD, AMD Radeon Graphics (radeonsi renoir ACO), OpenGL 4.6)",
+    "cleanup": {
+      "state": "ended",
+      "liveTracks": 0,
+      "openContexts": 0,
+      "playback": 0,
+      "tts": {
+        "ready": false,
+        "workers": 0,
+        "pending": 0,
+        "downloadBytes": 195130040
+      },
+      "asr": {
+        "ready": false,
+        "loading": false,
+        "workers": 0,
+        "recognizers": 0,
+        "modelLoadMs": 2641.7999999970198,
+        "assetBytes": 42649848,
+        "engine": "vosk-browser-0.0.8",
+        "processing": "device-web-worker",
+        "rawAudioStored": false
+      },
+      "voice": {
+        "tracks": 0,
+        "contexts": 0,
+        "audioElements": 0,
+        "objectUrls": 0
+      }
+    },
+    "realDeviceTtsAudioMeasured": true,
+    "requestsToExternalInference": [
+      {
+        "url": "blob:http://127.0.0.1:3241/7c1ecba5-1158-400a-8e5d-f80cb48b6fde",
+        "method": "GET"
+      }
+    ],
+    "nonGetRequests": [],
+    "physicalMicrophone": false,
+    "physicalSpeaker": false,
+    "scope": "CDP Chrome processes including ASR and TTS workers; summed RSS may double count shared pages; main JS heap excludes worker WASM heaps. Static local HTTP server is not an inference service."
+  },
+  "lifecycle": {
+    "checks": [
+      "Cached TTS/ASR models reused without model HTTP requests",
+      "Already prepared device synthesizes with network disconnected",
+      "Simulated 2 GB preflight rejects worker creation and offers system/text fallback",
+      "Corrupt cached model rejected and evicted; worker released",
+      "Explicit retry recovers from corrupt cache",
+      "In-flight synthesis cancellation terminates WASM worker",
+      "Three repeated real engine start/end cycles release both workers and input contexts",
+      "Cancelling model fetch never creates a late ready worker",
+      "Interrupted network preparation fails closed without orphan worker",
+      "Injected storage quota failure leaves no worker; no silent partial model acceptance"
+    ],
+    "realCacheStorage": true,
+    "realWasm": true,
+    "physicalLowMemory": false,
+    "lowMemory": "navigator preflight simulation; not a real phone",
+    "quota": "injected browser storage exception",
+    "requestsToExternalInference": [],
+    "physicalAudio": false
+  },
+  "regressions": {
+    "pdf": {
+      "checks": 47,
+      "realPdfZipExcel": true,
+      "authorization": "UI synthetic stubs"
+    },
+    "lgs": {
+      "checks": 54,
+      "files": [
+        1,
+        10,
+        50,
+        100
+      ],
+      "realParserExcel": true,
+      "apiPersistence": "stub"
+    },
+    "otherTools": {
+      "checks": 28,
+      "realPdfOcrZip": true
+    },
+    "analysisWrittenVoiceUi": {
+      "widthThemeCombinations": 12,
+      "physicalAudio": false
+    },
+    "kaiCharacterAndExistingTools": {
+      "passed": true,
+      "recognition": "mock",
+      "nativeTts": "mock"
+    },
+    "productionUiCsp": {
+      "passed": true,
+      "developerControlsAbsent": true,
+      "noAutomaticModels": true
+    }
+  },
+  "sourceProtection": {
+    "baselineFiles": 2430,
+    "changed": [
+      "apps/web/lib/voice-audio.ts",
+      "design-reviews/v213-ai/light-form.js",
+      "docs/v213-changed-files.md",
+      "docs/v213-delivery.md",
+      "docs/v213-device-turkish-tts.md",
+      "docs/v213-progress.md",
+      "PROJECT_MEMORY.md",
+      "apps/api/assets/test-center-report.json",
+      "tests/run.ts"
+    ],
+    "missing": [],
+    "originalNodeTestFiles": 124,
+    "original805TestFilesUnchanged": true,
+    "criticalApiPdfSchemaMigrationsSeoBrandUnchanged": true,
+    "premiumUiFilesUnchanged": true,
+    "buildComparedFiles": 1054,
+    "buildSourceDifferences": [],
+    "newTtsReachableProductionChunks": [],
+    "glslShaderSourceUnchanged": true,
+    "packageFilesUnchanged": true,
+    "apiAndWebBuildAssetReportRefreshedAfterTests": true
+  },
+  "asrGrammar": {
+    "artifact": "test-results/v213-final/asr-grammar-experiment.json",
+    "productionGrammarChanged": false,
+    "shortSyntheticTrialErrorsBefore": 11,
+    "shortSyntheticTrialErrorsAfter": 10,
+    "shortTrialWords": 27,
+    "outOfGrammarReadbackErrorsBefore": 7,
+    "outOfGrammarReadbackErrorsAfter": 40,
+    "outOfGrammarWords": 46
+  },
+  "completed": [
+    "Documented Seda model/base/training license chain reviewed and one local candidate downloaded",
+    "Vosk/KAI/device WASM TTS automatic loop proved for at least ten minutes",
+    "Explicit consent, pinned-size cache verification, cancellation and bounded worker ownership tested",
+    "API/Web production builds and existing v2.1.3 regressions passed"
+  ],
+  "incomplete": [
+    "New candidate not connected to the normal student production voice flow or production static asset package",
+    "Physical Android/iOS/low-memory/thermal acceptance",
+    "Human microphone, speaker/echo and voice listening acceptance",
+    "True background-tab power/CPU acceptance remains unavailable in this runner",
+    "Final voice and animation selection"
+  ],
+  "releaseBlockers": [
+    "Approximately 250 MB first preparation; approximately 1983 MiB peak summed Chrome RSS in desktop lab; broad mobile suitability not accepted",
+    "Normal student production integration and deployment packaging not complete",
+    "Physical voice/device and user voice choice acceptance outstanding"
+  ],
+  "readyForLive": false,
+  "newFeatureAddedToStudentUi": false,
+  "rawAudioUploaded": false,
+  "paidApiAdded": false,
+  "cpanelInferenceServiceAdded": false,
+  "studentProgramInstallRequired": false,
+  "supertonicDownloaded": false,
+  "commitPushDeployMigrationPrismaGenerateLiveDb": false
+}

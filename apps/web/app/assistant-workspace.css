@@ -1,0 +1,21 @@
+/* All three views share one bounded workspace; hiding chat preserves its DOM/scroll. */
+.assistant-workspace-v213 [hidden]{display:none!important}
+:root[data-theme] .student-workspace.assistant-workspace-v213 .student-assistant>.assistant-surface.assistant-v172,
+:root[data-theme] .ks-app .student-workspace.assistant-workspace-v213 .student-assistant>.assistant-surface.assistant-v172{display:flex;flex-direction:column;height:650px;max-height:none;min-height:0;overflow:hidden;padding:16px 0;box-sizing:border-box}
+.assistant-workspace-v213 .assistant-surface-heading{flex:0 0 auto;flex-wrap:wrap;text-align:left;gap:8px}
+:root[data-theme] .ks-app .student-workspace.assistant-workspace-v213 .assistant-v169>.assistant-v172>.assistant-surface-heading{position:static;inset:auto;flex:0 0 auto;flex-wrap:wrap;width:100%;height:auto;min-height:42px;max-height:none;box-sizing:border-box}
+.assistant-workspace-v213 .assistant-surface-heading .assistant-logo{width:36px;height:36px}
+.assistant-workspace-v213 .assistant-surface-heading .assistant-toolbar{gap:4px;flex-wrap:wrap}
+.assistant-workspace-v213 .assistant-toolbar>.text-link{padding:7px 8px;border-radius:8px;white-space:nowrap;text-decoration:none}
+.assistant-workspace-v213 .assistant-toolbar>[aria-pressed=true]{background:color-mix(in srgb,#7593cb 14%,var(--surface));color:var(--ink)}
+.assistant-workspace-v213 .assistant-conversation{flex:1;min-height:0;max-height:none!important}
+.assistant-workspace-v213 .assistant-footer{flex:0 0 auto;position:static}
+.assistant-workspace-v213 .student-insights{flex:1;overflow:auto;overscroll-behavior:contain;min-height:0;margin:0;padding:0 8px 18px 0;scrollbar-gutter:stable}
+.assistant-workspace-v213 .student-insights>.studio-actions{position:sticky;top:0;z-index:2;padding:8px 0;background:var(--bg,var(--surface));border-bottom:1px solid var(--line);gap:10px;align-items:center}
+.assistant-workspace-v213 .student-insights h2{font-size:20px;margin:0}.assistant-workspace-v213 .student-insights p{font-size:12px;line-height:1.7}
+.assistant-workspace-v213 .student-trends{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,210px),1fr));gap:12px}.assistant-workspace-v213 .student-trends article{min-width:0;padding:12px;border:1px solid var(--line);border-radius:12px}
+.assistant-workspace-v213 .student-insights .table-scroll{max-width:100%;overflow:auto}.assistant-workspace-v213 .assistant-avatar .ai-orb{width:38px;height:38px}.assistant-workspace-v213 .assistant-avatar{background:transparent;box-shadow:none;border:0;overflow:visible}
+@media(max-width:600px){:root[data-theme] .student-workspace.assistant-workspace-v213 .student-assistant>.assistant-surface.assistant-v172,:root[data-theme] .ks-app .student-workspace.assistant-workspace-v213 .student-assistant>.assistant-surface.assistant-v172{height:610px;min-height:0}.assistant-workspace-v213 .assistant-surface-heading .assistant-toolbar{width:100%;margin:4px 0 0;justify-content:flex-start}.assistant-workspace-v213 .assistant-surface-heading{margin-bottom:10px}.assistant-workspace-v213 .assistant-clear{margin-left:auto}.assistant-workspace-v213 .assistant-clear span{display:none}.assistant-workspace-v213 .assistant-empty{padding:14px 0}}
+
+/* Rejected visual identity is retired; proposals stay in the local design room. */
+:root[data-theme] .ks-app .student-workspace.assistant-workspace-v213 .assistant-v169 .assistant-v172 .assistant-answer-block{display:block}.assistant-workspace-v213 .voice-center{background:transparent}

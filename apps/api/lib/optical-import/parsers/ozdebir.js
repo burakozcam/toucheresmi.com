@@ -21,7 +21,7 @@ function parse(sheets){
   const bAnswers=new Map(keys.rows.slice(2).filter(r=>r[b.index]).map(r=>[Number(r[b.index]),answer(r[b.index+1])]));
   for(const [i,row]of keys.rows.entries()){
    if(i<2||!row[c.index])continue;const number=Number(row[c.index]),id=`${c.lesson}:${number}`,m=mapping.get(id);
-   const q={lesson:c.lesson,number,answer:answer(row[c.index+1]),positions:{A:number,...(m?{B:m.b}:{})},weight:null,...(outcomeMap.get(id)??{outcomeCode:'',outcomeName:''}),source:sourceRow('general',keys,i)};
+   const q={lesson:c.lesson,number,answer:answer(row[c.index+1]),optionCount:4,positions:{A:number,...(m?{B:m.b}:{})},weight:null,...(outcomeMap.get(id)??{outcomeCode:'',outcomeName:''}),source:sourceRow('general',keys,i)};
    if(!m)issues.push(`${id}: A/B çaprazı eksik.`);
    else if(q.answer!==m.answer||(!/[HX]/.test(q.answer)&&bAnswers.get(m.b)!==q.answer))issues.push(`${id}: cevap ile A/B çaprazı çelişiyor.`);
    try{basic(q,id);}catch(e){issues.push(e.message);}questions.push(q);

@@ -1,0 +1,163 @@
+{
+  "date": "2026-12-26",
+  "timezone": "Europe/Istanbul",
+  "status": "local-review-ready-final-animation-and-physical-audio-open",
+  "report": "docs/v213-kai-voice-review.md",
+  "reviewUrl": "http://127.0.0.1:3223/",
+  "productDemoUrl": "http://127.0.0.1:3221/demo/ogrenci",
+  "brand": {
+    "name": "KAI",
+    "spokenTurkish": "Kayı",
+    "userSelected": true,
+    "byline": "by Kurumsal Sınav",
+    "companyLogoChanged": false
+  },
+  "selectedFinalAnimation": null,
+  "selectedFinalVoice": null,
+  "physicalMicrophoneAcceptance": false,
+  "physicalSpeakerAcceptance": false,
+  "humanQualityAcceptance": false,
+  "defaults": {
+    "studentTranscriptVisible": false,
+    "interimTranscriptInAssistantCaptions": false,
+    "assistantCaptionsEnabled": false,
+    "detailsOpen": false,
+    "animationSelected": false,
+    "modelDownloadOnHomepage": false
+  },
+  "understanding": {
+    "engineConfidenceUsed": true,
+    "voskActualWordConfidence": true,
+    "inventedMissingConfidence": false,
+    "confidenceThreshold": 0.72,
+    "calibratedAccuracyClaim": false,
+    "lowConfidenceCallsAssistant": false,
+    "ambiguousDomainReplyChangesContext": false,
+    "automaticListeningAfterClarification": true,
+    "spokenInterruptionButton": true,
+    "fullDuplexAutomaticVoiceInterruptionAccepted": false
+  },
+  "context": {
+    "sameAuthorizedAssistantEndpoint": true,
+    "newIntentOrScoreEngine": false,
+    "writtenHistoryModifiedByVoice": false,
+    "sharedContextBothDirectionsVerified": true,
+    "examContextResetOnlyWhenIdChanges": true,
+    "writtenAskFunctionUnchanged": true,
+    "writtenMessageMarkupUnchanged": true
+  },
+  "visuals": {
+    "concepts": [
+      "Gelgit",
+      "İpek",
+      "Nefes"
+    ],
+    "states": [
+      "listening",
+      "processing",
+      "speaking"
+    ],
+    "singleCanvas": true,
+    "productPreviewConfigurations": 9,
+    "labPreviewConfigurations": 9,
+    "shaderFragmentUnchanged": true,
+    "rendererDefaultMotion": 1,
+    "previewOnlyOnDevelopmentLoopback": true,
+    "previewChangesActualMicrophoneState": false,
+    "selectionPersisted": false,
+    "reducedMotionStatic": true
+  },
+  "tests": {
+    "nodeCatalog": {
+      "total": 791,
+      "passed": 788,
+      "failed": 0,
+      "skipped": 0,
+      "notRun": 3
+    },
+    "officialSourceDigest": "8a0787fc190257fdf1e6f9345cab6ec3ed88f8161f34e8b0e503febd0759d9a2",
+    "officialSourceDigestCurrent": true,
+    "webTypecheckPassed": true,
+    "labTypecheckPassed": true,
+    "webBuildPassed": true,
+    "kaiBrowser": {
+      "file": "test-results/v213-voice-ui/kai-browser.json",
+      "recognition": "mock",
+      "synthesis": "mock",
+      "actualWebGL": true,
+      "layouts": 4
+    },
+    "existingAssistantRegression": {
+      "checks": 28,
+      "recognition": "mock",
+      "synthesis": "mock"
+    },
+    "realProductVoskPiper": {
+      "voices": [
+        "fahrettin",
+        "ilkiz"
+      ],
+      "recognition": "real Vosk WASM through real AudioWorklet",
+      "synthesis": "real local Piper",
+      "input": "synthetic MediaStream, no physical microphone",
+      "output": "real muted HTMLAudio, no physical speaker",
+      "writtenHistoryPreserved": true,
+      "allWorkersAndTracksReleased": true
+    },
+    "realWavMutedPlayback": 10,
+    "labLayouts": 12
+  },
+  "performance": {
+    "chunks": [
+      {
+        "file": "static/chunks/8184.a8d6c7fcf2f220a3.js",
+        "kind": "shader",
+        "bytes": 10790,
+        "gzipBytes": 4595,
+        "initialReference": false,
+        "sha256": "ab87d089db5c04a09a661b0813777303d2549caf6fc28c06e2079f59a8970f75"
+      },
+      {
+        "file": "static/chunks/9405.5743081beff1e71e.js",
+        "kind": "voice",
+        "bytes": 32505,
+        "gzipBytes": 10685,
+        "initialReference": false,
+        "sha256": "ddb55e27c99ee67927b3c368fd0df3eabfcc76fc070947f6dc81d1ec586f11b7"
+      }
+    ],
+    "modelsInRouteBundles": false,
+    "scope": "versioned model pack excluded from isolated production stage",
+    "serverAsrInferenceAdded": false,
+    "newApiOrSqlPath": false,
+    "databaseQueryCountRemeasured": false,
+    "physicalCpuRamRemeasured": false,
+    "priorVoskPerformance": "docs/v213-vosk-comparison.md"
+  },
+  "privacy": {
+    "studentRawAudioRecorded": false,
+    "persistentStudentTranscriptStoreAdded": false,
+    "interimSentToAssistant": false,
+    "finalTextUsesExistingOwnAuthorizedAssistantRoute": true,
+    "paidApiAdded": false,
+    "externalProcessingAdded": false,
+    "newMainPageModelDownload": false
+  },
+  "preservation": "test-results/v213-voice-ui/preservation.json",
+  "sourceManifest": "test-results/v213-voice-ui/source-final.json",
+  "actions": {
+    "commit": false,
+    "push": false,
+    "deploy": false,
+    "liveDb": false,
+    "migration": false,
+    "prismaGenerate": false,
+    "packageInstall": false
+  },
+  "openItems": [
+    "Final animation selection by user",
+    "Final voice and commercial TTS rights chain",
+    "Physical Turkish recognition, speaker echo and human naturalness",
+    "Other physical devices/platform acceptance"
+  ]
+}

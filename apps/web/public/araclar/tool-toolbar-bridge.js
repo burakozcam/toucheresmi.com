@@ -1,5 +1,5 @@
 (function(){'use strict';
- var ids=(document.body?.dataset.ksToolbar||'text-page-prev,text-page-next,run-tool,result-download,reset-tool').split(','),last='',scheduled=false;
+ var ids=(document.body?.dataset.ksToolbar||'text-page-prev,text-page-next,zoom-out,zoom-in,fit-page,run-tool,result-download,reset-tool').split(','),last='',scheduled=false;
  function actions(){return ids.flatMap(function(id){var button=document.getElementById(id);if(id==='run-tool'&&!document.getElementById('tool-result')?.hidden)return [];if(!button||button.hidden||button.closest('[hidden]'))return [];button.setAttribute('data-ks-toolbar-control','');return [{id:id,label:(button.textContent||'').trim().replace(/\s+/g,' '),disabled:button.disabled,primary:['run-tool','result-download','export','download','apply'].includes(id)&&!(id==='download'&&!document.getElementById('edit-fields')?.hidden)}]});}
  function publish(){scheduled=false;var next=actions(),signature=JSON.stringify(next);if(signature===last)return;last=signature;if(parent!==window)parent.postMessage({type:'kurumsal-floating-toolbar',actions:next},location.origin);}
  function schedule(){if(!scheduled){scheduled=true;requestAnimationFrame(publish)}}

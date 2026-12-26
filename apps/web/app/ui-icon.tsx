@@ -1,6 +1,9 @@
 import toolPaths from '../lib/tool-icons.json';
 /** Small local SVG icons: consistent geometry, no icon font or external dependency. */
 const paths:Record<string,string>={
+ 'zoom-in':'M21 21l-5-5M10 6v8M6 10h8M17 10a7 7 0 1 1-14 0 7 7 0 0 1 14 0',
+ 'zoom-out':'M21 21l-5-5M6 10h8M17 10a7 7 0 1 1-14 0 7 7 0 0 1 14 0',
+ expand:'M9 3H3v6m12-6h6v6M3 15v6h6m12-6v6h-6',
  'chevron-left':'m15 5-7 7 7 7',undo:'M9 5 4 10l5 5M4 10h9a6 6 0 0 1 0 12',refresh:'M20 7V2l-3 3a8 8 0 1 0 3 12M20 2h-5',
  location:'M12 22s8-7 8-13A8 8 0 0 0 4 9c0 6 8 13 8 13Zm3-13a3 3 0 1 1-6 0 3 3 0 0 1 6 0Z',
  shield:'M12 2 3 6v6c0 5 4 8 9 10 5-2 9-5 9-10V6l-9-4Zm-4 10 3 3 5-6',
@@ -51,6 +54,11 @@ const paths:Record<string,string>={
  folder:"M3 6h7l2 3h9v12H3V6Z",
  crop:"M6 3v12a3 3 0 0 0 3 3h12M3 6h12a3 3 0 0 1 3 3v12",
  mail:"M3 5h18v14H3V5Zm0 0 9 8 9-8",
+ mic:"M12 3a3 3 0 0 0-3 3v6a3 3 0 0 0 6 0V6a3 3 0 0 0-3-3ZM5 10v2a7 7 0 0 0 14 0v-2M12 19v3M8 22h8",
+ micOff:"m3 3 18 18M9 9v3a3 3 0 0 0 5.1 2.1M15 9V6a3 3 0 0 0-5.5-1.7M5 10v2a7 7 0 0 0 11.9 5M19 10v2M12 19v3M8 22h8",
+ captions:"M3 5h18v14H3V5Zm7 5a2 2 0 1 0 0 4m9-4a2 2 0 1 0 0 4",
+ callEnd:"M4 16c-2-1-2-4 0-6 4-4 12-4 16 0 2 2 2 5 0 6l-4-2v-3a12 12 0 0 0-8 0v3l-4 2Z",
+ hand:"M8 12V6a2 2 0 0 1 4 0v5-7a2 2 0 0 1 4 0v7-4a2 2 0 0 1 4 0v8c0 5-3 7-7 7-3 0-5-1-7-4l-3-5a2 2 0 0 1 3-2l2 2",
  settings:"M9 3h6l1 3 3 1 2 5-2 5-3 1-1 3H9l-1-3-3-1-2-5 2-5 3-1 1-3Zm6 9a3 3 0 1 1-6 0 3 3 0 0 1 6 0Z",
  sun:"M12 3V1m0 22v-2M3 12H1m22 0h-2M5 5 3 3m18 18-2-2M5 19l-2 2M21 3l-2 2M17 12a5 5 0 1 1-10 0 5 5 0 0 1 10 0Z",
  moon:"M20 15A9 9 0 0 1 9 4a9 9 0 1 0 11 11Z",

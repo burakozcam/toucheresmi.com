@@ -1,4 +1,6 @@
 import "./test-environment";
+import "./v213-device-tts.test";
+import "./v213-premium.test";
 import "./unit-security-fixtures";
 import "./auth.test";
 import "./evaluation.test";
@@ -197,3 +199,13 @@ import './portal-code-vault.test';
 import './v212-language.test';
 import './workspace-query.test';
 import './workspace-runtime.test';
+import './v213-voice.test';
+import './v213-import.test';
+import './v213-permissions.test';
+
+import './v213-turkish-speech.test';
+import './v213-voice-lifecycle.test';
+import './v213-vosk-client.test';
+import './v213-kai-voice.test';
+
+import './v213-kai-character.test';
