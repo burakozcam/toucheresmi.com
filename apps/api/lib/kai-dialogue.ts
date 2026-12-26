@@ -2,11 +2,13 @@ export const kaiText=(s:string)=>s.toLocaleLowerCase('tr-TR').normalize('NFD').r
 export const kaiDialoguePhrases={
  identity:['sen kimsin','kimsin','kendini tanitir misin'],name:['adin ne','senin adin ne','ismin ne'],creator:['seni kim gelistirdi','seni kim yapti','hangi platforma aitsin'],
  knownData:['benim hakkimda ne biliyorsun','beni taniyor musun'],dataAccess:['sinav sonuclarimi gorebiliyor musun','sonuclarima erisebiliyor musun'],aiNature:['yapay zeka misin','sen bir yapay zeka misin'],
- repeat:['tekrar et','tekrar eder misin','bir daha soyle','bir daha soyler misin','son yanitini tekrarla'],summary:['performansimi ozetle','sinav performansimin ozeti','son sinavimi ozetle'],nextStep:['siradaki adim ne','bir sonraki adimim ne','simdi ne yapmaliyim'],correction:['yanlis anladin','beni yanlis anladin'],tool:['arac istegi']
+ repeat:['tekrar et','tekrar eder misin','bir daha soyle','bir daha soyler misin','son yanitini tekrarla'],summary:['performansimi ozetle','sinav performansimin ozeti','son sinavimi ozetle'],nextStep:['siradaki adim ne','bir sonraki adimim ne','simdi ne yapmaliyim'],correction:['yanlis anladin','beni yanlis anladin'],tool:['arac istegi'],
+ peace:['selamun aleykum','selamunaleykum','selamun aleykum kayi','selam aleykum','selamun aleykum kai','selamunaleykum'],peaceReply:['aleykum selam','aleykumselam','aleykum esselam'],bored:['canim sikiliyor','sikildim','canim sikildi'],reluctant:['bugun ders calisasim yok','ders calismak istemiyorum','bugun ders calismak istemiyorum','bugun ders calistim yok'],chat:['biraz sohbet edelim','sohbet edelim','konusalim'],internet:['internet istegi'],activity:['etkinlik istegi']
 } as const;
 export type KaiSocialIntent=keyof typeof kaiDialoguePhrases|'help'|'greeting'|'thanks'|'farewell'|'wellbeing';
 export function kaiSocialIntent(message:string):KaiSocialIntent|undefined{
- const text=kaiText(message).replace(/^(?:kai|kayi) (?:ya )?/,'').replace(/ lutfen$/,'');
+ const raw=kaiText(message).replace(/^(?:kai|kayi) (?:ya )?/,'').replace(/ lutfen$/,'');
+ const text=({slm:'selam',mrb:'merhaba',meraba:'merhaba',nasilsn:'nasilsin','nasil sin':'nasilsin',nbr:'naber','nab er':'naber',tesekurler:'tesekkurler',tesekur:'tesekkurler','selamin aleykum':'selamun aleykum'} as Record<string,string>)[raw]??raw;
  for(const [key,phrases]of Object.entries(kaiDialoguePhrases))if((phrases as readonly string[]).includes(text))return key as keyof typeof kaiDialoguePhrases;
  if(/^(?:(?:sana|size) )?ne sora? ?bilir(?:im|in|im ki)?$/.test(text)||/^(?:sana )?ne sorabil(?:irim|im|ir)$/.test(text)||['sana ne sorabilirim','sana ne sora bilirim','sana ne sorabilim','sana ne sorabilin','sana ne sora bilirim','sana ne sorabilir im','sana ne sorabilirim ben','sana ne sorabilirim ki','neler yapabiliyorsun','neler yapabilirsin','ne yapabiliyorsun','bana nasil yardimci olabilirsin','nasil yardim edebilirsin','bana yardim et','yardim eder misin','yardim'].includes(text))return 'help';
  if(/^(merhaba|merhabalar|selam|selamlar|gunaydin|iyi aksamlar|iyi gunler)( kai| kayi)?$/.test(text))return 'greeting';
@@ -30,9 +32,14 @@ export function kaiSocialReply(intent:string|undefined,examCount:number){switch(
  case 'dataAccess':return examCount?`Evet, yalnız hesabına açılmış ${examCount} yayımlanmış sonuç bu yanıta alınmış. Diğer öğrencilerin ve yayımlanmamış sonuçların bilgilerini göremem.`:'Şu anda bu oturumda sana açılmış sonuç bulunmuyor. Bağlanmamış veya yayımlanmamış sonuçları göremem.';
  case 'help':return kaiCapabilities.map(c=>c.text+'.').join(' ')+' Yalnız sana açılmış verileri kullanırım; not kaydı onayını bekler.';
  case 'greeting':return 'Merhaba, ben KAI. Birlikte sonuçlarına ve çalışma adımlarına bakabiliriz.';
- case 'thanks':return 'Rica ederim. Küçük ve düzenli çalışma adımlarıyla devam edebiliriz.';
- case 'farewell':return 'Görüşürüz, iyi çalışmalar.';
- case 'wellbeing':return 'Teşekkür ederim, yardımcı olmaya hazırım.';
+ case 'thanks':return 'Rica ederim, ne zaman istersen buradayım.';
+ case 'farewell':return 'Görüşürüz, kendine iyi bak.';
+ case 'wellbeing':return 'Teşekkür ederim, buradayım ve sohbet etmeye hazırım.';
+ case 'peace':return 'Aleyküm selam, hoş geldin.';
+ case 'peaceReply':return 'Hoş geldin, sohbet etmek güzel.';
+ case 'bored':return 'Bazen insanın canı sıkılabiliyor. İstersen bir bilmece, kelime oyunu ya da kısa bir hikâyeyle vakit geçirebiliriz.';
+ case 'reluctant':return 'Her gün aynı enerjide olmak zorunda değilsin. Biraz mola verebiliriz; istersen sadece sohbet edelim.';
+ case 'chat':return 'Olur. Kısa bir hikâye, bilmece, İngilizce pratik ya da günlük hedef seçebiliriz. Şimdilik bu küçük, hazırlanmış etkinliklerle sohbet edebiliyorum.';
  case 'correction':return 'Düzeltelim. Hangi dersi veya sınavı kastettiğini bir daha söyler misin?';
  default:return null;
 }}

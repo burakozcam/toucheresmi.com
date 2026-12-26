@@ -209,3 +209,5 @@ import './v213-vosk-client.test';
 import './v213-kai-voice.test';
 
 import './v213-kai-character.test';
+
+import "./v214-kai.test";

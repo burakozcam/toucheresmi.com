@@ -6,13 +6,13 @@ export class DeviceTts {
  private pending=new Map<number,{resolve:(value:any)=>void;reject:(error:Error)=>void;timer:ReturnType<typeof setTimeout>}>();
  constructor(private url:string,readonly downloadBytes:number,private makeWorker:(url:string)=>Worker=url=>new Worker(url,{type:'module'})){}
  status(){return {ready:this.ready,workers:this.worker?1:0,pending:this.pending.size,downloadBytes:this.downloadBytes}}
- async prepare(approved:boolean){
+ async prepare(approved:boolean,onProgress?:(event:{phase:'download'|'verify'|'prepare';loaded:number;total:number;cached?:boolean})=>void){
   if(!approved)throw new Error('Cihaz içi ses hazırlığı için açık onay gerekiyor.');
   if(typeof navigator!=='undefined'&&((navigator as Navigator&{deviceMemory?:number}).deviceMemory??8)<=2)throw new Error('Bu cihazın belleği için yerel Türkçe sistem sesi veya yazılı sohbet kullanılabilir.');
   if(this.ready)return;
   if(this.worker)throw new Error('Ses hazırlığı zaten sürüyor.');
   this.worker=this.makeWorker(this.url);
-  this.worker.onmessage=({data})=>{const job=this.pending.get(data.id);if(!job)return;this.pending.delete(data.id);clearTimeout(job.timer);if(data.error){job.reject(new Error('Cihaz içi ses işlemi tamamlanamadı.'));this.dispose();return}if(data.kind==='ready')this.ready=true;job.resolve(data)};
+  this.worker.onmessage=({data})=>{const job=this.pending.get(data.id);if(!job)return;if(data.kind==='progress'){if(['download','verify','prepare'].includes(data.phase)&&Number.isFinite(data.loaded)&&data.loaded>=0&&data.loaded<=data.total&&data.total===this.downloadBytes)onProgress?.(data);return}this.pending.delete(data.id);clearTimeout(job.timer);if(data.error){job.reject(new Error('Cihaz içi ses işlemi tamamlanamadı. Bağlantını ve boş depolama alanını kontrol edip yeniden deneyebilirsin.'));this.dispose();return}if(data.kind==='ready')this.ready=true;job.resolve(data)};
   this.worker.onerror=()=>this.dispose(new Error('Bu cihazda ses motoru başlatılamadı. Yerel sistem sesi veya yazılı sohbet kullanılabilir.'));
   try{await this.request({kind:'prepare'},120000)}catch(error){this.dispose();throw error}
  }

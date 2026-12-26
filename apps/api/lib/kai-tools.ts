@@ -3,7 +3,7 @@ export type KaiToolCommand={kind:'timer-start';minutes:number}|{kind:'timer-paus
 export type StudyToolCommand={id:string;command:KaiToolCommand};
 export function validKaiToolCommand(value:unknown):value is KaiToolCommand{const v=value as KaiToolCommand;if(!v||typeof v!=='object')return false;if(v.kind==='timer-pause')return true;if(v.kind==='timer-start')return Number.isInteger(v.minutes)&&v.minutes>=1&&v.minutes<=300;if(v.kind==='open')return ['wrong','analysis','plan','notes','timer'].includes(v.target);return v.kind==='note-draft'&&typeof v.title==='string'&&v.title.length>0&&v.title.length<=160&&typeof v.body==='string'&&v.body.length<=20000&&typeof v.subject==='string'&&v.subject.length<=80;}
 export function parseKaiTool(message:string,now=new Date()):{command?:KaiToolCommand;clarification?:string}|null{
- const text=kaiText(message),requestsTimer=/(?:sayac|kronometre|dakika|dakikalik).*\b(?:baslat|kur|ac)(?:ir|abilir)?\b/.test(text);
+ const text=kaiText(message),requestsTimer=/(?:sayac|kronometre|sure|dakika|dakikalik).*\b(?:baslat|kur|ac)(?:ir|abilir)?\b/.test(text);
  if(/\b(?:baslatma|acma|durdurma|etme|alma|olusturma|silme)\b/.test(text))return {clarification:'İşlem yapmadım. Hangi işlemi istediğini açıkça söyleyebilir misin?'};
  if(requestsTimer&&/(?:[-−]\s*\d+|\d+[.,]\d+)\s*(?:dakika|dk)/i.test(message))return {clarification:'Sayacı tam dakika olarak, bir ile üç yüz dakika arasında başlatabilirim. Süreyi netleştirir misin?'};
  if(/(?:sayac|kronometre)/.test(text)&&/\b(?:sonra|yarin|saatinde)\b/.test(text))return {clarification:'Zamanlanmış sayaç başlatamıyorum. Şimdi başlayacak bir süre söyleyebilirsin.'};
@@ -22,8 +22,12 @@ export function parseKaiTool(message:string,now=new Date()):{command?:KaiToolCom
   return {command:{kind:'note-draft',title:body.slice(0,160),body:content.slice(0,20000),subject}};
  }
  if(/yanlis defterimi ac/.test(text))return {command:{kind:'open',target:'wrong'}};
+ if(/^(?:bir |yeni )?not olustur$/.test(text))return {clarification:'Notuna ne yazayım? İçeriği yazıp “not et” diyebilirsin; kaydetmeden önce onayını beklerim.'};
+ if(/^yarim kalan calismama don$/.test(text))return {command:{kind:'open',target:'timer'}};
  if(/(?:son sinavimin analizini|analizimi) (?:ac|goster)/.test(text))return {command:{kind:'open',target:'analysis'}};
  if(/calisma planimi ac/.test(text))return {command:{kind:'open',target:'plan'}};
+ if(/^calisma plani(?:mi)? (?:hazirla|olustur)$/.test(text))return {command:{kind:'open',target:'plan'}};
+ if(/^birlikte ders calisalim$/.test(text))return {command:{kind:'open',target:'timer'}};
  if(/not defterimi ac/.test(text))return {command:{kind:'open',target:'notes'}};
  return null;
 }

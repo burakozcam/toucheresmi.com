@@ -1,7 +1,12 @@
-# Local Vosk client asset pack
+# KAI static model assets
 
-Vosk API, vosk-browser 0.0.8 and vosk-model-small-tr-0.3: Apache-2.0. Preserve the corresponding LICENSE/NOTICE files when distributing. Model license source: https://alphacephei.com/vosk/models .
+Vosk API, vosk-browser 0.0.8 and vosk-model-small-tr-0.3: Apache-2.0.
+Full upstream license texts, bundled third-party notices and local fork changes:
+[/voice-engine/NOTICE.md](/voice-engine/NOTICE.md) and its licenses/ directory.
+Seda optional model and runtime rights are documented there too.
 
-The local vosk-browser bundle creates/revokes a Blob URL per worker. Its three generated Emscripten binding wrappers (function name, C++ invoker, JS method caller) use static closures/argument conversion loops instead of runtime Function construction, keeping CSP free of unsafe-eval. WASM acoustic/decoder code and model weights are unchanged. Reproducible transformations and upstream SHA256 are in design-reviews/v213-voice/prepare-vosk-assets.py. This is a modified local trial build, not an upstream release.
-
-Binary assets are ignored by Git and are not included in the isolated product build. No publish/deploy is authorized. The review server serves these same-origin files only for this local trial; a live rollout requires an approved versioned asset pack and device acceptance.
+Large models are kept outside Git in the checksum-pinned kai-v214 static pack.
+Quick Publish validates and stages only its nine allowlisted files. Individual
+standard speech clips are source assets and fetched only when needed.
+Explicit download consent precedes model preparation; physical device acceptance
+is still open. No independent legal certification is claimed.

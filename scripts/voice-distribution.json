@@ -1,0 +1,278 @@
+{
+  "version": "kai-v214",
+  "modelRevision": "2c83ccb242af28cf35c4c908e6d92faedcbdb908",
+  "packFiles": [
+    {
+      "path": "voice-assets/vosk-tr-0.3-d166cca42b55.tar.gz",
+      "bytes": 36847598,
+      "sha256": "d166cca42b55eaa088b3745804bf11b6a5ae6cd6a7c50cc56c0d08079b392d54"
+    },
+    {
+      "path": "voice-assets/seda/model/bert.onnx",
+      "bytes": 117105079,
+      "sha256": "a6dff024c835bde0b16ed0a76bcecbc3c7ca04da6d4319de43341fd723837c96"
+    },
+    {
+      "path": "voice-assets/seda/model/config.json",
+      "bytes": 2013,
+      "sha256": "281a6ddffdf07a814466bb0f95f1ef5ea2eff37b13ce91b6e314d6145f8aa007"
+    },
+    {
+      "path": "voice-assets/seda/model/decoder.onnx",
+      "bytes": 48259244,
+      "sha256": "87bd45a7110302791c45681aa41c752cd53ed6fd91e3dac2edfd94ba076164d2"
+    },
+    {
+      "path": "voice-assets/seda/model/encoder.onnx",
+      "bytes": 28997561,
+      "sha256": "ee5f017d36108bf6fb5617adaf8718d73a5b5354f7a692e96feab97079ad406d"
+    },
+    {
+      "path": "voice-assets/seda/model/tokenizer.json",
+      "bytes": 766143,
+      "sha256": "2a4e70d00b9f66e9e1960780df53625a8ae07c4e96e43319667f54376004b492"
+    },
+    {
+      "path": "voice-assets/seda/ort/ort.wasm.min.mjs",
+      "bytes": 49856,
+      "sha256": "69751720f611e37d1ce2fa3c6ebaa80f949014752636c5f8887a63d40feadcc7"
+    },
+    {
+      "path": "voice-assets/seda/ort/ort-wasm-simd-threaded.mjs",
+      "bytes": 20321,
+      "sha256": "90a557d15c02bac4504d95b67f431d8594635ed2a0a62a7f2cd83d090ff91d3e"
+    },
+    {
+      "path": "voice-assets/seda/ort/ort-wasm-simd-threaded.wasm",
+      "bytes": 11905541,
+      "sha256": "45eaee27761ad883742a8d4b8fce1538d60ce43b51adf1726fafccc59b8c1a15"
+    }
+  ],
+  "sourceFiles": [
+    {
+      "path": "voice-engine/NOTICE.md",
+      "bytes": 2671,
+      "sha256": "435dd472c8115be155e25a30dd21843e79f34200e0c63f143fcba6587385938d"
+    },
+    {
+      "path": "voice-engine/ORT-LICENSE.txt",
+      "bytes": 1073,
+      "sha256": "2f07c72751aed99790b8a4869cf2311df85a860b22ded05fa22803587a48922c"
+    },
+    {
+      "path": "voice-engine/Seda-LICENSE.txt",
+      "bytes": 11357,
+      "sha256": "c71d239df91726fc519c6eb72d318ec65820627232b2f796219e87dcf35d0ab4"
+    },
+    {
+      "path": "voice-engine/licenses/BERT-MIT.txt",
+      "bytes": 1322,
+      "sha256": "ab8e1577bc9882ef4547bdc874097dad46291cdd7afa9de6bfda77a4943562ec"
+    },
+    {
+      "path": "voice-engine/licenses/BERT-MODEL-CARD.md",
+      "bytes": 2704,
+      "sha256": "523281f7d93827f325d3c4f2806e67e508c68eb6b9871ada89701980020eaaab"
+    },
+    {
+      "path": "voice-engine/licenses/CC-BY-4.0.txt",
+      "bytes": 18657,
+      "sha256": "9ba9550ad48438d0836ddab3da480b3b69ffa0aac7b7878b5a0039e7ab429411"
+    },
+    {
+      "path": "voice-engine/licenses/LICENSE.vosk-api",
+      "bytes": 10173,
+      "sha256": "bb618af833c817ab01c1564bd3ec75ba4b4f9cf30910a4a2168e30a674ee8cc6"
+    },
+    {
+      "path": "voice-engine/licenses/LICENSE.vosk-browser",
+      "bytes": 10173,
+      "sha256": "bb618af833c817ab01c1564bd3ec75ba4b4f9cf30910a4a2168e30a674ee8cc6"
+    },
+    {
+      "path": "voice-engine/licenses/NOTICE.vosk-browser",
+      "bytes": 10019,
+      "sha256": "31dac6be41950e1c649686f51a1fe1b47c9cdcd993def80bd104f85df2badd5c"
+    },
+    {
+      "path": "voice-engine/licenses/Seda-MODEL-CARD.md",
+      "bytes": 17558,
+      "sha256": "0cef5b72aebb4d523745ceddd437c5eaa5d5ef726551b89392b0cabfd8c71fc3"
+    },
+    {
+      "path": "voice-engine/seda-assets.js",
+      "bytes": 1593,
+      "sha256": "0fd8622d64346d32bb73774475eea40a6898e5337339bfa545ff48be4799a45c"
+    },
+    {
+      "path": "voice-engine/seda-text.js",
+      "bytes": 1681,
+      "sha256": "dad202b6410d065f65dd5a9e2220d7792fe43f1461c44149a73981e57a7b8a85"
+    },
+    {
+      "path": "voice-engine/seda-worker.js",
+      "bytes": 5918,
+      "sha256": "71d3bd3008d441eda554a6f381f1966a08a7725015d393c75b365579a0604ee7"
+    },
+    {
+      "path": "voice-engine/verified-assets.js",
+      "bytes": 1405,
+      "sha256": "ca77b4c34a55dd510b04667e9be0abb9b0f82c3f941ac239a8f99e1512993664"
+    },
+    {
+      "path": "voice-engine/vosk-client.js",
+      "bytes": 30708,
+      "sha256": "4c10cd842d147e870a43ea5fd05cbb3de417ab879afa93fc5c2f078b70d9c037"
+    },
+    {
+      "path": "voice-engine/vosk-core-884573bfc52b.js",
+      "bytes": 4330226,
+      "sha256": "884573bfc52bbbd5e45ad4ea626d521c520d581f4e8017fac078f35085ea9883"
+    },
+    {
+      "path": "voice-engine/vosk-worker.js",
+      "bytes": 1469,
+      "sha256": "cbab94a9388055a12264a6f06f7e16c5a024bc2fc974f2f120f46ab4c23d4109"
+    },
+    {
+      "path": "voice-assets/kai-standard/NOTICE.md",
+      "bytes": 718,
+      "sha256": "f08eb4b1b165587166acb0b4ad7eba99c9ed9ab40dabb3a7d9d57a145b8b2055"
+    },
+    {
+      "path": "voice-assets/kai-standard/aiNature-022ee3d25678.mp3",
+      "bytes": 100355,
+      "sha256": "022ee3d2567893c56f6de57c38f72a40f309bc693b929636d469f28e5944bbf4"
+    },
+    {
+      "path": "voice-assets/kai-standard/analysis-78b76ca0739b.mp3",
+      "bytes": 23241,
+      "sha256": "78b76ca0739b2393d7ed6c81254b70cc761624dd9b6bb7a27c20ce2cc77e6bdd"
+    },
+    {
+      "path": "voice-assets/kai-standard/bored-a0b97683b2fb.mp3",
+      "bytes": 87503,
+      "sha256": "a0b97683b2fba072c8ec6171e4aa5e155aba0e40803fa888c1737604e5f7dd71"
+    },
+    {
+      "path": "voice-assets/kai-standard/chat-d41a35745836.mp3",
+      "bytes": 110072,
+      "sha256": "d41a35745836ffe1ba1c9963b392d215f20cec305538de7f429d85ebc2c4c4a2"
+    },
+    {
+      "path": "voice-assets/kai-standard/clarify-26b17a6a32f9.mp3",
+      "bytes": 48319,
+      "sha256": "26b17a6a32f9643baa6cdaecf089dc42d044d534f0cd93331cb635cee37189c8"
+    },
+    {
+      "path": "voice-assets/kai-standard/correction-49df57637969.mp3",
+      "bytes": 46125,
+      "sha256": "49df57637969987dd4ad3965e34a01e82df57a1e8dc654c4f1d5f0e635fcf834"
+    },
+    {
+      "path": "voice-assets/kai-standard/creator-eebf709a1856.mp3",
+      "bytes": 64306,
+      "sha256": "eebf709a1856066127b389530d891f0353e88f271ea84382ff34d2d33f0cc9b6"
+    },
+    {
+      "path": "voice-assets/kai-standard/dynamic-d6bf3fe59e57.mp3",
+      "bytes": 89070,
+      "sha256": "d6bf3fe59e57a1ac4fb8e4d15cbfa1f34fb2e032ed1970d4724eb569b7e0113f"
+    },
+    {
+      "path": "voice-assets/kai-standard/farewell-293b65ac793f.mp3",
+      "bytes": 29824,
+      "sha256": "293b65ac793f35443a93c65a32b0b2dbb7431fd3d2b7636fec6d0e4940b05a1e"
+    },
+    {
+      "path": "voice-assets/kai-standard/greeting-4facdb9dd6cd.mp3",
+      "bytes": 48632,
+      "sha256": "4facdb9dd6cdfe371efd6fc46ec488cfc5a42142c9a7fb830d058419b86643bd"
+    },
+    {
+      "path": "voice-assets/kai-standard/identity-31fb3fd0a48f.mp3",
+      "bytes": 85308,
+      "sha256": "31fb3fd0a48f2bfc2f0ba09155816b1620762fbbdad6f87a74e0190fe131e4bb"
+    },
+    {
+      "path": "voice-assets/kai-standard/internet-d840bf6e0e8a.mp3",
+      "bytes": 89697,
+      "sha256": "d840bf6e0e8a02d870c5853ca1081273c32cba783c8527fd76213170ab66af39"
+    },
+    {
+      "path": "voice-assets/kai-standard/internetClarify-74f42daf2d79.mp3",
+      "bytes": 68381,
+      "sha256": "74f42daf2d79506f9b39eb72f5a3814232d5a27f6fe2c5b4a9a10179c1edc00c"
+    },
+    {
+      "path": "voice-assets/kai-standard/name-af492915c204.mp3",
+      "bytes": 27630,
+      "sha256": "af492915c204b11ffe19986036cc5ff9d7436bd5970f8d02529563880d76f348"
+    },
+    {
+      "path": "voice-assets/kai-standard/noteDraft-30d2037b7bc9.mp3",
+      "bytes": 67754,
+      "sha256": "30d2037b7bc9a4c0477216224164d5ca414b71ab97c91e6c19a3d815d9a86613"
+    },
+    {
+      "path": "voice-assets/kai-standard/notes-7c3ece424f13.mp3",
+      "bytes": 20107,
+      "sha256": "7c3ece424f137bb183a22f55e4391b1ce19cc591d48f294a9b77f6ec58d93b88"
+    },
+    {
+      "path": "voice-assets/kai-standard/pause-fb0ba9079106.mp3",
+      "bytes": 58036,
+      "sha256": "fb0ba9079106a89b4494428ed63495095198f5c31e25257e74745c03969c4035"
+    },
+    {
+      "path": "voice-assets/kai-standard/peace-a79f7db87a80.mp3",
+      "bytes": 22301,
+      "sha256": "a79f7db87a80de770162299c131b5f81026d9bb90ba3cdec2ce41c6962fec477"
+    },
+    {
+      "path": "voice-assets/kai-standard/peaceReply-23ccdbd9ed4f.mp3",
+      "bytes": 29824,
+      "sha256": "23ccdbd9ed4f7f33494fc9db1296f525175695122864a3f6c868cfbbbd6b784a"
+    },
+    {
+      "path": "voice-assets/kai-standard/reluctant-8fee605b61e9.mp3",
+      "bytes": 81860,
+      "sha256": "8fee605b61e9082761fce1ee4e13f32877439363effd5597d43dfea160cff013"
+    },
+    {
+      "path": "voice-assets/kai-standard/thanks-835962912fad.mp3",
+      "bytes": 31391,
+      "sha256": "835962912fad3da612831ae4317df83541b1050ea4cb4a45dcf44451e596a542"
+    },
+    {
+      "path": "voice-assets/kai-standard/timer-5a16b213e545.mp3",
+      "bytes": 21674,
+      "sha256": "5a16b213e545631840fb1073b8318179764e0e3cd8c08e825572bd24c8d24262"
+    },
+    {
+      "path": "voice-assets/kai-standard/timer25-8308db1a03d5.mp3",
+      "bytes": 71202,
+      "sha256": "8308db1a03d5c01c359a047a22c724298b8d7e64528560f82a47e5f9e967a7b1"
+    },
+    {
+      "path": "voice-assets/kai-standard/welcome-f26ece222bd6.mp3",
+      "bytes": 39542,
+      "sha256": "f26ece222bd622a6376997f2622c62da02603882ecacb7a7430afa0355e507b9"
+    },
+    {
+      "path": "voice-assets/kai-standard/wellbeing-95a7e9443fd5.mp3",
+      "bytes": 42049,
+      "sha256": "95a7e9443fd5ea9bb3b34f882bed4d1504d79984328e6e27df95e2281f71c797"
+    },
+    {
+      "path": "voice-assets/kai-standard/wrong-0c2115c33d44.mp3",
+      "bytes": 19793,
+      "sha256": "0c2115c33d44845fb03769dbe2cd6fbda76aa75dc60ad3b768f7605853eb7750"
+    },
+    {
+      "path": "voice-assets/NOTICE.md",
+      "bytes": 695,
+      "sha256": "477e15fd8d1cc83e8192f215b4d85864627642601370eca8dadab6f3a494f487"
+    }
+  ]
+}

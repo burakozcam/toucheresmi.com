@@ -1,0 +1,221 @@
+{
+  "version": "2.1.4",
+  "status": "local-review-candidate",
+  "productionReady": false,
+  "userPreviewApproved": false,
+  "preview": "http://127.0.0.1:3255/demo/ogrenci",
+  "previewData": "Existing explicitly fictional Ezgi fixture; not real student data",
+  "liveDb": false,
+  "commit": false,
+  "push": false,
+  "deploy": false,
+  "migration": false,
+  "prismaGenerate": false,
+  "dependencyInstallation": false,
+  "tests": {
+    "node": {
+      "total": 834,
+      "passed": 831,
+      "failed": 0,
+      "skipped": 0,
+      "notRun": 3,
+      "sourceDigest": "bb3211c7712b6da7785d53e4be35a6bc1b9a46bc3bdf192b55d78fefa4406615",
+      "currentSourceDigestMatches": true,
+      "scope": "Yerel Node testleri; veritabanı sahte bağlantı + izole taklitler. Üretim kabul kanıtı değildir. Tarayıcı/DB betikleri ayrıca raporlanır."
+    },
+    "oldNodeCases": 811,
+    "newNodeCases": 20,
+    "oldTestFilesUnchanged": 132,
+    "oldImportsUnchanged": true,
+    "schemaUnchanged": true,
+    "migrationSqlUnchanged": 64,
+    "apiAndWebProductionBuildsPassed": true,
+    "buildStage": "/tmp/ks-v214-RSJldE",
+    "apiHeapMiB": 1536,
+    "webHeapMiB": 1024,
+    "apiBuildMs": 14773,
+    "lastWebBuildMs": 32656,
+    "browserEvidence": [
+      {
+        "file": "test-results/v214/browser-ui.json",
+        "passed": true
+      },
+      {
+        "file": "test-results/v214/production-voice.json",
+        "passed": true
+      },
+      {
+        "file": "test-results/v214/firefox.json",
+        "passed": true
+      },
+      {
+        "file": "test-results/v214/voice-faults.json",
+        "passed": true
+      },
+      {
+        "file": "test-results/v214/report-revocation.json",
+        "passed": true
+      }
+    ],
+    "reusedPreviousEvidence": {
+      "sameFiles": 2414,
+      "scope": "PDF47/LGS54/otherTools28; original fixture/stub limits retained; not rerun, not new DB acceptance"
+    }
+  },
+  "voice": {
+    "standard": {
+      "recognitionBytes": 41210001,
+      "clipCount": 26,
+      "allClipsBytes": 1423996,
+      "clipsFetchedOnDemand": true,
+      "requiresTurkishSystemVoiceForKnownClips": false,
+      "unrestrictedDynamicVoiceWithoutSystemVoice": false
+    },
+    "seda": {
+      "additionalBytes": 207105758,
+      "unchangedModelQuality": true,
+      "explicitConsent": true,
+      "trueDownloadProgress": true,
+      "hashVerifiedCache": true,
+      "cancellation": true,
+      "retry": true,
+      "delete": true,
+      "sharedVoskCache": true
+    },
+    "nativePackInstallCalled": false,
+    "realVosk": true,
+    "realOnnxWasm": true,
+    "realWebAudioPlayback": true,
+    "realPlaybackStateGated": true,
+    "rawTranscriptVisible": false,
+    "rawMicrophoneRecordingStored": false,
+    "physicalMicrophone": false,
+    "physicalSpeaker": false,
+    "physicalMobile": false,
+    "performance": [
+      {
+        "mode": "standard",
+        "durationSeconds": 20.04,
+        "cpuSeconds": 23.959999999999997,
+        "averageCorePercent": 119.56087824351296,
+        "startSummedChromeRssBytes": 1568600064,
+        "endSummedChromeRssBytes": 1462935552,
+        "peakSummedChromeRssBytes": 1568600064,
+        "afterCleanupRssBytes": 1273131008,
+        "syntheticFileEndToPlaybackMs": [
+          2445.3999999910593,
+          2373.199999988079
+        ],
+        "cleanup": {
+          "captures": 3,
+          "workers": 0,
+          "tracks": 0,
+          "inputContexts": 0,
+          "outputStarts": 3,
+          "echoRisk": 0,
+          "inputEndedAt": 24537,
+          "latencies": [
+            2445.3999999910593,
+            2373.199999988079
+          ],
+          "longTasks": [
+            {
+              "start": 4186.199999988079,
+              "duration": 93
+            },
+            {
+              "start": 4448.5999999940395,
+              "duration": 68
+            },
+            {
+              "start": 31070.39999999106,
+              "duration": 69
+            }
+          ]
+        },
+        "scope": "Short desktop loopback synthetic-input run; CSS fallback; no CSS FPS measured; summed RSS can double-count shared pages. Later playback-state/viewport lifecycle changes separately tested."
+      },
+      {
+        "mode": "seda",
+        "durationSeconds": 20.041,
+        "cpuSeconds": 27.959999999999987,
+        "averageCorePercent": 139.5139963075694,
+        "startSummedChromeRssBytes": 2237943808,
+        "endSummedChromeRssBytes": 2202533888,
+        "peakSummedChromeRssBytes": 2242871296,
+        "afterCleanupRssBytes": 1489805312,
+        "syntheticFileEndToPlaybackMs": [
+          4043.2999999970198,
+          3958.2000000029802
+        ],
+        "cleanup": {
+          "captures": 6,
+          "workers": 0,
+          "tracks": 0,
+          "inputContexts": 0,
+          "outputStarts": 5,
+          "echoRisk": 0,
+          "inputEndedAt": 48889.29999999702,
+          "latencies": [
+            4043.2999999970198,
+            3958.2000000029802
+          ],
+          "longTasks": [
+            {
+              "start": 57094.39999999106,
+              "duration": 51
+            }
+          ]
+        },
+        "scope": "Short desktop loopback synthetic-input run; CSS fallback; no CSS FPS measured; summed RSS can double-count shared pages. Later playback-state/viewport lifecycle changes separately tested."
+      }
+    ],
+    "asrCorpus": {
+      "file": "test-results/v214/vosk-corpus.json",
+      "sentences": 10,
+      "referenceWords": 46,
+      "wordErrors": 18,
+      "syntheticCombinedWER": 0.391304347826087,
+      "humanWER": false,
+      "foreignNamesReliable": false,
+      "closedGrammarApplied": false
+    }
+  },
+  "internet": {
+    "typedArtistAndSongQueriesPassed": true,
+    "googleYoutubeLinks": true,
+    "knownHaberturkAllowlist": true,
+    "actualSearchResultsRead": false,
+    "automaticPlayback": false,
+    "automaticExternalOpening": false,
+    "explicitLinkClickPassed": true,
+    "personalDataAutomaticallyAdded": false,
+    "localSafetyFilter": true,
+    "safeParametersGuaranteeContent": false,
+    "lowWordConfidenceClarifies": true
+  },
+  "features": {
+    "integratedPanels": true,
+    "existingReportAndAnalysis": true,
+    "existingStudyTools": true,
+    "existingNoteAndTimerConfirmation": true,
+    "reportReauthorizationAndLateResponseGuard": true,
+    "sharedWrittenVoiceContext": true,
+    "orbAndVoicePreferences": true,
+    "glslThreeFormsPreserved": true,
+    "softwareGpuFallback": "state-only CSS, no fake measured audio",
+    "finiteDailyActivities": true,
+    "unboundedGenerativeAi": false
+  },
+  "openAcceptance": [
+    "Standard recordings do not read arbitrary dynamic names/scores without an installed Turkish system voice; full dynamic Seda is optional and large.",
+    "Foreign artist/song names are unreliable in the small synthetic ASR corpus; use written confirmation, never guessed repair.",
+    "Physical microphone/speaker, first word, echo/noise, real Android/iOS, memory/thermal, real hidden-tab and human voice preference remain open.",
+    "Production static model distribution is not staged; preview uses a fixed loopback-only asset overlay.",
+    "No independent legal certification or field CWV/hosting performance acceptance."
+  ],
+  "sourceProof": "test-results/v214/source-proof.json",
+  "previewSyntheticFixtureEnabled": false,
+  "previewHttpStatus": 200,
+  "previewSyntheticFixtureHttpStatus": 404
+}

@@ -17,6 +17,7 @@ const SERVER = {
 };
 const hostingSecurity = require('./web-hosting-security.cjs');
 const buildResources=require('./build-resources.cjs');
+const voiceDistribution=require('./voice-distribution.cjs');
 const {retainedStaticPlan,transferPriority}=require('./retained-static.cjs');
 const {names: PROTECTED_PDF_FILES, legacyToolPaths, assertNoPublicTools} = require('./protected-tool-files.cjs');
 const INPUTS = {
@@ -150,6 +151,7 @@ function stageSource(c, stage, settings) {
     NEXT_TELEMETRY_DISABLED: '1', CI: '1', npm_config_offline: 'true', npm_config_ignore_scripts: 'true',
     NEXT_DISABLE_SWC_WASM: '1',
   };
+  voiceDistribution.stageAssets(c.source,stage,process.env.KS_VOICE_ASSET_ROOT);
   return env;
 }
 
@@ -212,6 +214,7 @@ function build(c, stage, env, execute, commitPrefix, commitHash = sourceCommitHa
 
 function artifacts(stage) {
   assertNoPublicTools(path.join(stage, 'apps/web'));
+  if(exists(path.join(stage,'apps/web/public/voice-engine/seda-assets.js')))voiceDistribution.verifyPublic(path.join(stage,'apps/web/public'));
   for (const file of ['apps/api/dist/src/server.js', 'apps/api/dist/src/build-info.json', 'apps/api/dist/lib/pdf-text.cjs', 'apps/api/dist/assets/fonts/LiberationSans-Regular.ttf', 'apps/api/dist/assets/migrations-manifest.json', 'apps/web/.next/BUILD_ID', 'apps/web/.next/build-manifest.json', 'apps/web/.next/routes-manifest.json', 'apps/web/.next/required-server-files.json', ...PROTECTED_PDF_FILES.map(p => 'apps/web/server-assets/pdf-tools/' + p), ...PDF_FILES.map(p => 'apps/web/public/' + p)]) {
     const stat = exists(path.join(stage, file));
     need(stat?.isFile() && stat.size > 0, `Derleme dosyası eksik/boş: ${file}`);

@@ -27,6 +27,7 @@ const paths:Record<string,string>={
  tick:"m5 12 4 4L19 6",
  arrow:"M5 19 19 5M5 5h14v14",
  search:"M21 21l-5-5M18 10a8 8 0 1 1-16 0 8 8 0 0 1 16 0Z",
+ play:"M3 5h18v14H3V5Zm6 3 7 4-7 4V8Z",
  close:"m5 5 14 14M19 5 5 19",
  add:"M12 4v16M4 12h16",
  upload:"M12 16V3m-5 5 5-5 5 5M4 15v5h16v-5",

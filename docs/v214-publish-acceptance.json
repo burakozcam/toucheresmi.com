@@ -1,0 +1,51 @@
+{
+  "version": "2.1.4",
+  "status": "publication-prepared",
+  "localReviewClosedByUser": true,
+  "technicalPackagingBlocked": false,
+  "commitPushAuthorizedIfChecksPass": true,
+  "deploy": false,
+  "liveDb": false,
+  "migration": false,
+  "prismaGenerate": false,
+  "dependencyInstall": false,
+  "tests": {
+    "reusedNodePassed": 831,
+    "reusedNodeCatalog": 834,
+    "previousNotRun": 3,
+    "reusedBuilds": [
+      "api",
+      "web"
+    ],
+    "newTargetedDeployStaticVerify": 75,
+    "newDeployDbClientGates": 42,
+    "fullTestsRerun": false,
+    "fullBuildsRerun": false,
+    "sourceProof": "test-results/v214-publish/source-verification.json"
+  },
+  "static": {
+    "packFiles": 9,
+    "packBytes": 243953356,
+    "httpCheckedFiles": 54,
+    "homepageVoiceRequests": 0,
+    "archiveBytes": 222936087,
+    "archiveSha256": "bbdc63bbfed0b32419d4f9fc3c5a47c3c06038067004b81f2708f655665c0250",
+    "archiveMustBeUploadedSeparately": true,
+    "weightsInGit": false,
+    "sameOrigin": true,
+    "explicitDownloadConsent": true,
+    "checksummedCache": true,
+    "quotaFailureIsRecoverable": true,
+    "noAutomaticEvictionOfUnrelatedCaches": true
+  },
+  "schemaDiff": 0,
+  "migrationSqlDiff": 0,
+  "migrationSqlCount": 64,
+  "physicalMicrophone": false,
+  "physicalSpeaker": false,
+  "physicalAndroidIos": false,
+  "standardUnrestrictedDynamicTts": false,
+  "foreignNamesReliable": false,
+  "independentLegalCertification": false,
+  "report": "docs/v214-publish-preparation.md"
+}

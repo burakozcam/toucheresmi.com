@@ -23,6 +23,10 @@ const nextConfig: NextConfig = {
       {source:"/:path*",headers:[{key:"Content-Security-Policy",value:csp},{key:"X-Content-Type-Options",value:"nosniff"},{key:"X-Frame-Options",value:"SAMEORIGIN"},{key:"Referrer-Policy",value:"strict-origin-when-cross-origin"},{key:"Permissions-Policy",value:"camera=(self), microphone=(), on-device-speech-recognition=(), geolocation=()"},...(process.env.NODE_ENV==="production"?[{key:"Strict-Transport-Security",value:"max-age=31536000"}]:[])]},
       ...["/gecici-giris","/panel/:path*","/sonuclar/:path*","/sonuclarim/:path*","/login","/sifremi-unuttum","/hesap-kur/:path*","/fmt-paylasim/:path*","/dosya-paylasim/:path*","/pdf-paylasim/:path*","/uye-ol","/release-candidate"].map(source=>({source,headers:[{key:"Cache-Control",value:"private, no-store"},{key:"X-Robots-Tag",value:"noindex, nofollow"}]})),
       ...["/","/demo/ogrenci","/sonuclarim"].map(source=>({source,headers:[{key:"Permissions-Policy",value:"camera=(self), microphone=(self), on-device-speech-recognition=(self), geolocation=()"}]})),
+      // Only the fixed device worker can import integrity-checked in-memory ORT modules.
+      // The document script policy and all API/auth gates remain in force.
+      {source:"/voice-engine/seda-worker.js",headers:[{key:"Content-Security-Policy",value:"default-src 'none'; script-src 'self' blob: 'wasm-unsafe-eval'; connect-src 'self'; worker-src 'self' blob:; object-src 'none'; frame-ancestors 'none'; base-uri 'none'"}]},
+      {source:"/voice-engine/vosk-worker.js",headers:[{key:"Content-Security-Policy",value:"default-src 'none'; script-src 'self' blob: 'wasm-unsafe-eval'; connect-src 'self' blob:; worker-src 'self'; object-src 'none'; frame-ancestors 'none'; base-uri 'none'"}]},
       { source: "/sonuclar", headers: [{key:"Permissions-Policy",value:"camera=(self), microphone=(self), on-device-speech-recognition=(self), geolocation=(self)"}] },
       { source: "/sifremi-unuttum", headers: [{key:"Referrer-Policy",value:"no-referrer"}] },
       { source: "/gecici-giris", headers: [{key:"Referrer-Policy",value:"no-referrer"}] },

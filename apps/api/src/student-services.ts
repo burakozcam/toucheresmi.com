@@ -11,9 +11,11 @@ import {assistantReply,recognize,intentPhrases,type Intent} from './student-assi
 import {studentWeather} from './student-weather';
 import {z} from 'zod';
 import type {Snapshot} from './optical-review';
+import {activityKinds} from '../lib/kai-activities';
+import {parseKaiInternet} from '../lib/kai-internet';
 
 const assistantIntentSchema=z.enum(Object.keys(intentPhrases) as [Intent,...Intent[]]);
-export const assistantInput=z.object({message:z.string().trim().min(1,"Sorunuzu yazın.").max(500,"Sorunuz en fazla 500 karakter olabilir."),context:z.object({intent:assistantIntentSchema.optional(),lastIntent:assistantIntentSchema.optional(),examId:z.string().max(100).optional(),lesson:z.string().max(80).optional(),outcome:z.string().max(200).optional()}).strict().optional()}).strict();
+export const assistantInput=z.object({message:z.string().trim().min(1,"Sorunuzu yazın.").max(500,"Sorunuz en fazla 500 karakter olabilir."),context:z.object({intent:assistantIntentSchema.optional(),lastIntent:assistantIntentSchema.optional(),examId:z.string().max(100).optional(),lesson:z.string().max(80).optional(),outcome:z.string().max(200).optional(),activity:z.object({kind:z.enum(activityKinds),step:z.number().int().min(0).max(2)}).strict().optional()}).strict().optional()}).strict();
 export async function accountInsights(userId:string,limit:3|5|10=5,onlyComparable=false,mistakePage?:number){
  // Select lightweight grants first. Snapshot JSON is loaded only for candidate exam groups.
  const access=await prisma.studentResultAccess.findMany({where:{userId,result:{studentPublished:true,nextRevision:null,school:{active:true}}},select:{id:true,studentNo:true,result:{select:{id:true,keyId:true,academicYear:true,createdAt:true,key:{select:{publication:{select:{examDate:true,publisher:{select:{name:true}}}}}}}}},orderBy:[{result:{createdAt:'desc'}},{id:'asc'}],take:mistakePage===undefined?100:10001});
@@ -43,6 +45,7 @@ export async function respondToStudent(input:unknown,insights:ReturnType<typeof 
  const parsedInput=assistantInput.parse(input),message=parsedInput.message;
  let context=parsedInput.context?{...parsedInput.context}:undefined;
  if(context?.examId&&!insights.exams.some(e=>e.id===context.examId))throw new SecurityError(404,'Bu sınav bağlamına erişim yok.');
+ if(parseKaiInternet(message))return assistantReply(message,insights,context,announcements,activity);
  if(/^notumu özetle:/i.test(message)){const content=message.slice(message.indexOf(':')+1).trim();return {text:summarizeStudentNote(content),context:{...context,lastIntent:'notes' as const},scope:'Yalnız bu mesajda paylaştığın not. Yeni bilgi veya açıklama eklenmedi.'}}
  if(message==='Sonucumu göster')return assistantReply('Son sonucumu göster',insights,context,announcements,activity);
  if(/yanlışlarımı izleyerek öğren/i.test(message)){const exam=insights.exams[0];return {text:!exam?'Henüz erişebildiğin yayımlanmış sınav yok.':exam.wrongQuestions?.length?'Son sınavındaki yanlış soruları derslerine göre inceleyebilirsin.':'Son sınavında yanlış yapılan soru yok.',wrongQuestions:exam?.wrongQuestions??[],context:{intent:'latest' as const,examId:exam?.id},actions:exam?[{kind:'report' as const,id:exam.id,label:'Karnemi aç'}]:[]};}

@@ -1,0 +1,161 @@
+{
+  "revision": "seda-v03-kai-v214-1",
+  "files": {
+    "welcome": {
+      "path": "/voice-assets/kai-standard/welcome-f26ece222bd6.mp3",
+      "bytes": 39542,
+      "sha256": "f26ece222bd622a6376997f2622c62da02603882ecacb7a7430afa0355e507b9",
+      "durationMs": 3211.4739229024945
+    },
+    "peace": {
+      "path": "/voice-assets/kai-standard/peace-a79f7db87a80.mp3",
+      "bytes": 22301,
+      "sha256": "a79f7db87a80de770162299c131b5f81026d9bb90ba3cdec2ce41c6962fec477",
+      "durationMs": 1771.8367346938776
+    },
+    "peaceReply": {
+      "path": "/voice-assets/kai-standard/peaceReply-23ccdbd9ed4f.mp3",
+      "bytes": 29824,
+      "sha256": "23ccdbd9ed4f7f33494fc9db1296f525175695122864a3f6c868cfbbbd6b784a",
+      "durationMs": 2398.775510204082
+    },
+    "greeting": {
+      "path": "/voice-assets/kai-standard/greeting-4facdb9dd6cd.mp3",
+      "bytes": 48632,
+      "sha256": "4facdb9dd6cdfe371efd6fc46ec488cfc5a42142c9a7fb830d058419b86643bd",
+      "durationMs": 3954.5124716553287
+    },
+    "thanks": {
+      "path": "/voice-assets/kai-standard/thanks-835962912fad.mp3",
+      "bytes": 31391,
+      "sha256": "835962912fad3da612831ae4317df83541b1050ea4cb4a45dcf44451e596a542",
+      "durationMs": 2526.485260770975
+    },
+    "farewell": {
+      "path": "/voice-assets/kai-standard/farewell-293b65ac793f.mp3",
+      "bytes": 29824,
+      "sha256": "293b65ac793f35443a93c65a32b0b2dbb7431fd3d2b7636fec6d0e4940b05a1e",
+      "durationMs": 2387.1655328798183
+    },
+    "wellbeing": {
+      "path": "/voice-assets/kai-standard/wellbeing-95a7e9443fd5.mp3",
+      "bytes": 42049,
+      "sha256": "95a7e9443fd5ea9bb3b34f882bed4d1504d79984328e6e27df95e2281f71c797",
+      "durationMs": 3408.843537414966
+    },
+    "bored": {
+      "path": "/voice-assets/kai-standard/bored-a0b97683b2fb.mp3",
+      "bytes": 87503,
+      "sha256": "a0b97683b2fba072c8ec6171e4aa5e155aba0e40803fa888c1737604e5f7dd71",
+      "durationMs": 7205.306122448979
+    },
+    "reluctant": {
+      "path": "/voice-assets/kai-standard/reluctant-8fee605b61e9.mp3",
+      "bytes": 81860,
+      "sha256": "8fee605b61e9082761fce1ee4e13f32877439363effd5597d43dfea160cff013",
+      "durationMs": 6724.8072562358275
+    },
+    "chat": {
+      "path": "/voice-assets/kai-standard/chat-d41a35745836.mp3",
+      "bytes": 110072,
+      "sha256": "d41a35745836ffe1ba1c9963b392d215f20cec305538de7f429d85ebc2c4c4a2",
+      "durationMs": 9081.632653061224
+    },
+    "identity": {
+      "path": "/voice-assets/kai-standard/identity-31fb3fd0a48f.mp3",
+      "bytes": 85308,
+      "sha256": "31fb3fd0a48f2bfc2f0ba09155816b1620762fbbdad6f87a74e0190fe131e4bb",
+      "durationMs": 7019.546485260771
+    },
+    "name": {
+      "path": "/voice-assets/kai-standard/name-af492915c204.mp3",
+      "bytes": 27630,
+      "sha256": "af492915c204b11ffe19986036cc5ff9d7436bd5970f8d02529563880d76f348",
+      "durationMs": 2213.015873015873
+    },
+    "creator": {
+      "path": "/voice-assets/kai-standard/creator-eebf709a1856.mp3",
+      "bytes": 64306,
+      "sha256": "eebf709a1856066127b389530d891f0353e88f271ea84382ff34d2d33f0cc9b6",
+      "durationMs": 5254.8299319727885
+    },
+    "aiNature": {
+      "path": "/voice-assets/kai-standard/aiNature-022ee3d25678.mp3",
+      "bytes": 100355,
+      "sha256": "022ee3d2567893c56f6de57c38f72a40f309bc693b929636d469f28e5944bbf4",
+      "durationMs": 8268.934240362812
+    },
+    "clarify": {
+      "path": "/voice-assets/kai-standard/clarify-26b17a6a32f9.mp3",
+      "bytes": 48319,
+      "sha256": "26b17a6a32f9643baa6cdaecf089dc42d044d534f0cd93331cb635cee37189c8",
+      "durationMs": 3919.6825396825398
+    },
+    "correction": {
+      "path": "/voice-assets/kai-standard/correction-49df57637969.mp3",
+      "bytes": 46125,
+      "sha256": "49df57637969987dd4ad3965e34a01e82df57a1e8dc654c4f1d5f0e635fcf834",
+      "durationMs": 3745.532879818594
+    },
+    "dynamic": {
+      "path": "/voice-assets/kai-standard/dynamic-d6bf3fe59e57.mp3",
+      "bytes": 89070,
+      "sha256": "d6bf3fe59e57a1ac4fb8e4d15cbfa1f34fb2e032ed1970d4724eb569b7e0113f",
+      "durationMs": 7340.136054421769
+    },
+    "internet": {
+      "path": "/voice-assets/kai-standard/internet-d840bf6e0e8a.mp3",
+      "bytes": 89697,
+      "sha256": "d840bf6e0e8a02d870c5853ca1081273c32cba783c8527fd76213170ab66af39",
+      "durationMs": 7374.965986394557
+    },
+    "timer25": {
+      "path": "/voice-assets/kai-standard/timer25-8308db1a03d5.mp3",
+      "bytes": 71202,
+      "sha256": "8308db1a03d5c01c359a047a22c724298b8d7e64528560f82a47e5f9e967a7b1",
+      "durationMs": 5846.938775510204
+    },
+    "wrong": {
+      "path": "/voice-assets/kai-standard/wrong-0c2115c33d44.mp3",
+      "bytes": 19793,
+      "sha256": "0c2115c33d44845fb03769dbe2cd6fbda76aa75dc60ad3b768f7605853eb7750",
+      "durationMs": 1562.857142857143
+    },
+    "analysis": {
+      "path": "/voice-assets/kai-standard/analysis-78b76ca0739b.mp3",
+      "bytes": 23241,
+      "sha256": "78b76ca0739b2393d7ed6c81254b70cc761624dd9b6bb7a27c20ce2cc77e6bdd",
+      "durationMs": 1829.8866213151928
+    },
+    "notes": {
+      "path": "/voice-assets/kai-standard/notes-7c3ece424f13.mp3",
+      "bytes": 20107,
+      "sha256": "7c3ece424f137bb183a22f55e4391b1ce19cc591d48f294a9b77f6ec58d93b88",
+      "durationMs": 1574.467120181406
+    },
+    "timer": {
+      "path": "/voice-assets/kai-standard/timer-5a16b213e545.mp3",
+      "bytes": 21674,
+      "sha256": "5a16b213e545631840fb1073b8318179764e0e3cd8c08e825572bd24c8d24262",
+      "durationMs": 1702.1768707482993
+    },
+    "noteDraft": {
+      "path": "/voice-assets/kai-standard/noteDraft-30d2037b7bc9.mp3",
+      "bytes": 67754,
+      "sha256": "30d2037b7bc9a4c0477216224164d5ca414b71ab97c91e6c19a3d815d9a86613",
+      "durationMs": 5563.809523809524
+    },
+    "pause": {
+      "path": "/voice-assets/kai-standard/pause-fb0ba9079106.mp3",
+      "bytes": 58036,
+      "sha256": "fb0ba9079106a89b4494428ed63495095198f5c31e25257e74745c03969c4035",
+      "durationMs": 4743.990929705215
+    },
+    "internetClarify": {
+      "path": "/voice-assets/kai-standard/internetClarify-74f42daf2d79.mp3",
+      "bytes": 68381,
+      "sha256": "74f42daf2d79506f9b39eb72f5a3814232d5a27f6fe2c5b4a9a10179c1edc00c",
+      "durationMs": 5598.639455782312
+    }
+  }
+}

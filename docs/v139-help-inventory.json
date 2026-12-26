@@ -586,7 +586,7 @@
     },
     {
       "file": "student-workspace.tsx",
-      "controls": 19
+      "controls": 23
     },
     {
       "file": "assistant-composer.tsx",
@@ -595,6 +595,14 @@
     {
       "file": "voice-conversation.tsx",
       "controls": 23
+    },
+    {
+      "file": "kai-voice-dock.tsx",
+      "controls": 16
+    },
+    {
+      "file": "kai-internet-card.tsx",
+      "controls": 3
     },
     {
       "file": "image-tools.tsx",
@@ -645,11 +653,13 @@
       "controls": 1
     }
   ],
-  "total": 1643,
+  "total": 1666,
   "needsLabelReview": [
     "panel-exam-drafts-3",
     "panel-institution-home-1",
     "panel-result-deletion-1",
-    "panel-support-workspace-12"
+    "panel-support-workspace-12",
+    "student-workspace-8x",
+    "student-workspace-9x"
   ]
 }

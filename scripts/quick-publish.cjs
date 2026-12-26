@@ -30,6 +30,8 @@ async function main(){
   d.deploy(d.SERVER,d.run,({commit,version})=>{
    const result=spawnSync(d.SERVER.web.node,[path.join(__dirname,'verify-release.cjs'),'--commit',commit,'--version',version,'--attempts','6'],{stdio:'inherit',env:{PATH:process.env.PATH},timeout:300000});
    if(result.status!==0)throw Error('Dosyalar aktarıldı ancak yayın doğrulanamadı. cPanel API/Web uygulamalarını yeniden başlatın ve verify-release komutunu tekrarlayın. Kritik hata sürüyorsa aşağıdaki release yedeğiyle rollback yapın.');
+   const voice=spawnSync(d.SERVER.web.node,[path.join(__dirname,'voice-distribution.cjs'),'verify-http','https://kurumsalsinav.com'],{stdio:'inherit',env:{PATH:process.env.PATH},timeout:600000});
+   if(voice.status!==0)throw Error('Uygulama aktarıldı ancak canlı ses statik checksum/MIME kontrolü başarısız. Yeni build başlatmadan statik sunumu inceleyin veya bu yayının eşlenik yedeğine dönün.');
   });
  }finally{if(entered)delete process.env.DATABASE_URL;}
 }

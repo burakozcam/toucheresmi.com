@@ -21,6 +21,7 @@ export function speakInBrowser(text:string,voice:ConversationVoice,rate:number,e
  const release=()=>{releaseAnalysis?.();releaseAnalysis=null;playbackSource?.disconnect();playbackSource=null;const ctx=playbackContext;playbackContext=null;if(ctx)void ctx.close().catch(()=>{});releaseContext?.();releaseContext=null;if(audio){audio.onended=audio.onerror=audio.onplaying=null;audio.pause();audio.removeAttribute('src');audio.load();audio=null}if(elementCounted){resources.audioElements--;elementCounted=false}if(objectUrl){URL.revokeObjectURL(objectUrl);resources.objectUrls--;objectUrl=''}};
  const finish=(failed:boolean)=>{if(stopped)return;stopped=true;release();if(failed)error();else end()};
  if('engine' in voice){
+  if(voice.engine!=='local-piper'){queueMicrotask(()=>finish(true));return()=>{stopped=true}}
   if(!isLoopback()){queueMicrotask(()=>finish(true));return()=>{stopped=true}}
   void (async()=>{try{
    const response=await fetch(localVoiceOrigin+'/synthesize',{method:'POST',headers:{'Content-Type':'application/json','X-KS-Voice':'1'},credentials:'omit',cache:'no-store',body:JSON.stringify({voice:voice.id,text,rate}),signal:controller.signal});
