@@ -586,22 +586,10 @@
     },
     {
       "file": "student-workspace.tsx",
-      "controls": 23
+      "controls": 21
     },
     {
       "file": "assistant-composer.tsx",
-      "controls": 3
-    },
-    {
-      "file": "voice-conversation.tsx",
-      "controls": 23
-    },
-    {
-      "file": "kai-voice-dock.tsx",
-      "controls": 16
-    },
-    {
-      "file": "kai-internet-card.tsx",
       "controls": 3
     },
     {
@@ -653,7 +641,7 @@
       "controls": 1
     }
   ],
-  "total": 1666,
+  "total": 1622,
   "needsLabelReview": [
     "panel-exam-drafts-3",
     "panel-institution-home-1",

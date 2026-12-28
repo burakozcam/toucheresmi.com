@@ -1,6 +1,0 @@
-*
-!.gitignore
-!NOTICE.md
-
-# Only the reviewed fixed speech clips are release assets; models remain excluded.
-!kai-standard/

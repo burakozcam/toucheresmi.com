@@ -1,7 +1,0 @@
-'use client';
-import UiIcon from './ui-icon';
-import {internetLinks,type KaiInternetCard} from '../../api/lib/kai-internet';
-export default function KaiInternetCardView({card}:{card:KaiInternetCard}){
- const links=internetLinks(card);if(!links)return <p role="alert">Bu bağlantı güvenli biçimde oluşturulamadı.</p>;
- return <article className="kai-internet-card" aria-label="İnternet arama kartı"><span className="kai-internet-symbol" aria-hidden="true"><UiIcon name={card.platform==='youtube'?'play':'search'}/></span><small>{card.platform==='site'?'BİLİNEN SİTE':card.platform==='youtube'?'VİDEO VE MEDYA':'İNTERNET'}</small><h3>{card.query}</h3><p>Arama bağlantısı hazır. Sonuçlar okunmadı, medya oynatılmadı.</p><div className="kai-internet-links"><a data-help-id="kai-internet-card-1" href={links.google} target="_blank" rel="noopener noreferrer" referrerPolicy="no-referrer">Google’da aç <span aria-hidden="true">↗</span></a><a data-help-id="kai-internet-card-2" href={links.youtube} target="_blank" rel="noopener noreferrer" referrerPolicy="no-referrer">YouTube’da aç <span aria-hidden="true">↗</span></a>{links.site&&<a data-help-id="kai-internet-card-3" href={links.site} target="_blank" rel="noopener noreferrer" referrerPolicy="no-referrer">Habertürk’ü aç <span aria-hidden="true">↗</span></a>}</div><small>Harici bir siteye gideceksin. Güvenli arama ayarları tüm içeriklerin uygunluğunu garanti etmez.</small></article>;
-}

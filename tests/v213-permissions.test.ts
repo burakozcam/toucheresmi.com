@@ -1,11 +1,41 @@
-import test from 'node:test';import assert from 'node:assert/strict';import config from '../apps/web/next.config';
-test('v213 microphone permission is scoped to assistant pages; other routes retain denial',async()=>{const headers=await config.headers!(),policy=(source:string)=>headers.find(h=>h.source===source)?.headers.find(h=>h.key==='Permissions-Policy')?.value;assert.match(policy('/:path*')!,/microphone=\(\)/);for(const source of ['/','/demo/ogrenci','/sonuclarim','/sonuclar'])assert.match(policy(source)!,/microphone=\(self\)/);assert.equal(headers.filter(h=>h.headers.some(h=>h.key==='Permissions-Policy'&&h.value.includes('microphone=(self)'))).length,4)});
-test('Turkish package permission keeps the same four routes and the local helper is absent from production CSP',async()=>{
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import config from '../apps/web/next.config';
+test('Written assistant pages deny microphone and device recognition while preserving camera and location scopes',async()=>{
+ const rows=await config.headers!();
+ for(const row of rows)for(const header of row.headers)if(header.key==='Permissions-Policy'){
+  assert.match(header.value,/microphone=\(\)/,row.source);
+  assert.match(header.value,/on-device-speech-recognition=\(\)/,row.source);
+ }
+ const general=rows.find(row=>row.source==='/:path*')!.headers.find(h=>h.key==='Permissions-Policy')!.value;
+ assert.match(general,/camera=\(self\)/);assert.match(general,/geolocation=\(\)/);
+ assert.match(rows.find(row=>row.source==='/sonuclar')!.headers.find(h=>h.key==='Permissions-Policy')!.value,/geolocation=\(self\)/);
+ assert(!rows.some(row=>row.source.startsWith('/voice-engine/')));
+});
+test('No local speech service is allowed by development or production CSP; PDF/OCR and private headers remain',async()=>{
  const previous=process.env.NODE_ENV;
- try{process.env.NODE_ENV='production';const headers=await config.headers!();const root=headers.find(h=>h.source==='/:path*')!.headers;
-  assert.match(root.find(h=>h.key==='Permissions-Policy')!.value,/on-device-speech-recognition=\(\)/);
-  assert.equal(headers.filter(h=>h.headers.some(h=>h.key==='Permissions-Policy'&&h.value.includes('on-device-speech-recognition=(self)'))).length,4);
-  assert(!root.find(h=>h.key==='Content-Security-Policy')!.value.includes('127.0.0.1:3223'));
-  process.env.NODE_ENV='development';const dev=await config.headers!();assert(dev.find(h=>h.source==='/:path*')!.headers.find(h=>h.key==='Content-Security-Policy')!.value.includes('http://127.0.0.1:3223'));
- }finally{process.env.NODE_ENV=previous}
+ try{for(const environment of ['production','development']){
+  process.env.NODE_ENV=environment;const rows=await config.headers!();
+  const csp=rows.find(row=>row.source==='/:path*')!.headers.find(h=>h.key==='Content-Security-Policy')!.value;
+  assert(!csp.includes('3223'));assert.match(csp,/worker-src 'self' blob:/);assert.match(csp,/wasm-unsafe-eval/);
+  for(const route of ['/eposta-tercihleri','/gizlilik-basvurusu','/google-ile-giris'])assert.match(rows.find(row=>row.source===route)!.headers.find(h=>h.key==='Cache-Control')!.value,/no-store/);
+ }}finally{process.env.NODE_ENV=previous}
+});
+
+test('The standard staging wrapper retires voice permissions from an installed legacy config without changing camera, location or redirects',()=>{
+ const {releaseHeaders}=require('../apps/web/scripts/release-headers.cjs');
+ const rows=[{source:'/:path*',headers:[{key:'Permissions-Policy',value:'camera=(self), microphone=(), geolocation=()'},{key:'Content-Security-Policy',value:"default-src 'self'; worker-src 'self' blob:"}]},
+ ...['/','/demo/ogrenci','/sonuclarim','/sonuclar'].map(source=>({source,headers:[{key:'Permissions-Policy',value:'camera=(self), microphone=(self), on-device-speech-recognition=(self), geolocation=(self)'}]})),
+ {source:'/voice-engine/seda-worker.js',headers:[{key:'Content-Security-Policy',value:"script-src blob:"}]},
+ {source:'/voice-assets/:path*',headers:[{key:'Cache-Control',value:'public'}]},
+ {source:'/camera-only',headers:[{key:'Permissions-Policy',value:'camera=(self)'}]}];
+ const original=JSON.stringify(rows),result=releaseHeaders(rows);
+ assert.equal(JSON.stringify(rows),original,'Installed settings must not be mutated');
+ for(const row of result)for(const h of row.headers)if(h.key==='Permissions-Policy'){
+  assert.match(h.value,/microphone=\(\)/);assert.match(h.value,/on-device-speech-recognition=\(\)/);assert.match(h.value,/camera=\(self\)/);
+ }
+ assert.match(result.find((r:any)=>r.source==='/sonuclar').headers[0].value,/geolocation=\(self\)/);
+ assert(!result.some((r:any)=>r.source.startsWith('/voice-')));
+ const csp=result.find((r:any)=>r.source==='/:path*').headers.find((h:any)=>h.key==='Content-Security-Policy').value;
+ assert.match(csp,/worker-src 'self' blob:/);assert.match(csp,/default-src 'self'/);
 });

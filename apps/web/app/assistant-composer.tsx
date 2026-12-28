@@ -3,7 +3,7 @@ import {useLayoutEffect,useRef} from 'react';
 import UiIcon from './ui-icon';
 import {assistantPresentation} from '../lib/assistant-presentation';
 
-/** The shared written composer; audio capture belongs to the explicit voice control. */
+/** The shared written assistant composer. */
 export default function AssistantComposer({value,onChange,onSend,onStop,busy,role='STUDENT',docked=false,placeholder}:{placeholder?:string;docked?:boolean;value:string;onChange:(value:string)=>void;onSend:()=>void;onStop:()=>void;busy:boolean;role?:string}){
  const shell=useRef<HTMLFormElement>(null),previousTop=useRef<number|null>(null);
  useLayoutEffect(()=>{const el=shell.current;if(!el)return;const top=el.getBoundingClientRect().top;if(previousTop.current!==null&&docked&&!matchMedia('(prefers-reduced-motion: reduce)').matches){const animation=el.animate([{transform:`translateY(${previousTop.current-top}px)`},{transform:'none'}],{duration:280,easing:'cubic-bezier(.2,.7,.2,1)'});previousTop.current=top;return()=>animation.cancel()}previousTop.current=top},[docked]);

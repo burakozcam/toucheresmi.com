@@ -2,13 +2,9 @@ import {lgsTiming,lgsCalendar} from '../lib/exam-timing';
 import {canonicalStudentText} from '../lib/student-language';
 import type {Insights,StudentExam} from './student-insights';
 import {studentAssistantExamples,studentAssistantQuestions,availableAssistantQuestion} from './student-assistant-questions';
-import {kaiDialoguePhrases,kaiSocialIntent,kaiSocialReply,shortKaiSpeech,correctedKaiQuestion} from '../lib/kai-dialogue';
-import {parseKaiTool,type KaiToolCommand} from '../lib/kai-tools';
-import {parseKaiInternet,type KaiInternetCard} from '../lib/kai-internet';
-import {kaiActivityReply,kaiActivityPrompt,type KaiActivity} from '../lib/kai-activities';
+import type {KaiToolCommand} from '../lib/kai-tools';
 export const normalizeTurkish=(s:string)=>s.toLocaleLowerCase('tr-TR').normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/ı/g,'i').replace(/[^a-z0-9\s]/g,' ').replace(/\s+/g,' ').trim();
 export const intentPhrases={
- ...kaiDialoguePhrases,
  first:['ilk sinavim','ilk denemem'],average:['ortalama puanim','puan ortalamam','matematik ortalamam'],examCount:['kac sinava girdim','kac denemeye girdim'],weakest:['en kotu dersim','en zayif dersim'],motivation:['ne yapacagim ben','moralimi kaybettim','sinavdan korkuyorum','cok kotu yaptim','matematik yapamiyorum'],lgsInfo:['lgs kac soru','lgs kac dakika','sozel oturum kac dakika','sayisal oturum kac dakika'],calendar:['lgsye kac gun kaldi','lgs ye kac gun kaldi','bir sonraki sinavim ne zaman'],notes:['not defterimi ac','notlarimi goster','yeni not olustur'],mistakes:['yanlis defterimi ac','yanlis defterim'],timer:['kronometreyi ac','kronometre'],simulator:['sinav simulatorunu ac','sozel oturumu baslat','sayisal oturumu baslat'],plan:['haftalik calisma plani','eksiklerime gore program'],siteHelp:['sifremi nasil degistiririm','pdf araclari nerede','nasil destek alabilirim','hesabimi nasil yonetirim'],
 
  assignment:['bana sinav atanmis mi','hangi sinavim kaldi','sinav kac dakika','suresiz girebilir miyim','sinavlarim'],
@@ -48,13 +44,12 @@ export const intentPhrases={
 const protectedWords=new Set([...Object.values(intentPhrases).flat(),...studentAssistantQuestions.map(q=>q.text)].flatMap(phrase=>normalizeTurkish(phrase).split(' ')));
 const canonical=(message:string)=>canonicalStudentText(message,protectedWords);
 export type Intent=keyof typeof intentPhrases;
-export type AssistantContext={intent?:Intent;lastIntent?:Intent;examId?:string;lesson?:string;outcome?:string;activity?:KaiActivity};
+export type AssistantContext={intent?:Intent;examId?:string;lesson?:string;outcome?:string};
 export type AssistantAction={kind:'report'|'results'|'analysis'|'exams'|'files'|'study'|'plan';id?:string;label:string;command?:KaiToolCommand};
-export type AssistantReplyData={text:string;spokenText?:string;internet?:KaiInternetCard;context:AssistantContext;table:{label:string;value:string}[];actions:AssistantAction[];suggestions:string[];scope:string;clarification?:boolean;observations?:{id:string;label:string;score:number|null;net:number}[];metrics?:{label:string;value:string}[]};
+export type AssistantReplyData={text:string;context:AssistantContext;table:{label:string;value:string}[];actions:AssistantAction[];suggestions:string[];scope:string;clarification?:boolean;observations?:{id:string;label:string;score:number|null;net:number}[];metrics?:{label:string;value:string}[]};
 const typo:Record<string,string>={matamatik:'matematik',matematikte:'matematik',turkceye:'turkce',turkcede:'turkce',yanlislar:'yanlis',yanls:'yanlis',yanlsim:'yanlisim',matamatikte:'matematik',matamatikten:'matematik',sinaw:'sinav',karsilastirma:'karsilastir',karsilastirirmisin:'karsilastir',kazanmlar:'kazanimlar',puanm:'puanim',mat:'matematik',tr:'turkce',fkb:'fen'};
 const aliases:Record<string,string[]>={turkce:['turkce','turk','edebiyat'],matematik:['matematik','mat'],fen:['fen','fizik','kimya','biyoloji'],sosyal:['sosyal','inkilap','tarih','cografya'],din:['din','dkab'],ingilizce:['ingilizce','ing','yabanci dil']};
 export function recognize(message:string,lessons:string[],context:AssistantContext={}){
- const corrected=correctedKaiQuestion(message);if(corrected!==message)return recognize(corrected,lessons,context);
  const raw=normalizeTurkish(message),exactPhrase=Object.entries(intentPhrases).find(([,phrases])=>(phrases as readonly string[]).includes(raw)),text=canonical(message).split(' ').map(w=>typo[w]??w).join(' ');
  const requested=Object.entries(aliases).find(([,words])=>words.some(w=>new RegExp(`\\b${w}(?:de|da|te|ta|ten|den|im|um)?\\b`).test(text)))?.[0];
  const lesson=lessons.find(l=>{const n=normalizeTurkish(l);return text.includes(n)||Object.entries(aliases).some(([key,words])=>n.includes(key)&&words.some(w=>new RegExp(`\\b${w}(?:de|da|te|ta|ten|den|im|um)?\\b`).test(text)));})??(requested?requested.toLocaleUpperCase('tr-TR'):undefined);
@@ -115,37 +110,11 @@ export function recognize(message:string,lessons:string[],context:AssistantConte
  const needsContext=!!curated?.followUp&&!context.intent&&!['latest','weather'].includes(intent??'');
  if(needsContext)intent='follow';
  const resolvedIntent=intent==='follow'?context.intent:intent??(follow?context.intent??'net':undefined);
- const social=kaiSocialIntent(message),tool=parseKaiTool(message);
- return{explicitLesson:!!lesson,intent:tool?(exactPhrase?.[0] as Intent|undefined)??'tool':social??resolvedIntent??intent,lesson:lesson??(follow||intent&&['net','wrong','blank','correct','score','report','compare','videos'].includes(intent)?context.lesson:undefined),previous,needsContext,followUp:curated?.followUp??false,count:Math.min(10,Math.max(2,Number(text.match(/son (\d+) (?:sinav|deneme)/)?.[1]??2)))};
+ return{explicitLesson:!!lesson,intent:resolvedIntent??intent,lesson:lesson??(follow||intent&&['net','wrong','blank','correct','score','report','compare','videos'].includes(intent)?context.lesson:undefined),previous,needsContext,followUp:curated?.followUp??false,count:Math.min(10,Math.max(2,Number(text.match(/son (\d+) (?:sinav|deneme)/)?.[1]??2)))};
 }
-export function assistantReply(message:string,insights:Insights,context:AssistantContext={},announcements:{id:string;title:string;summary:string}[]=[],activity:{exams?:any[];files?:any[]}={},forcedIntent?:Intent):AssistantReplyData{
- message=correctedKaiQuestion(message);
- const lessons=[...new Set(insights.exams.flatMap(e=>e.lessons.map(l=>l.lesson)))],parsed=recognize(message,lessons,context),intent=forcedIntent??parsed.intent;
- if(forcedIntent){parsed.intent=forcedIntent;parsed.lesson=context.lesson;parsed.previous=false;}
- const simple=(text:string,extra:Partial<Pick<AssistantReplyData,'actions'|'clarification'>>={}):AssistantReplyData=>({text,spokenText:shortKaiSpeech(text),table:[],actions:[],suggestions:[],context:{...context,...(intent?{lastIntent:parseKaiTool(message)?'tool' as const:intent}:{})},scope:'Yalnız bu oturumda erişimine açık veriler.',...extra});
- if(intent==='repeat'){const previous=context.lastIntent??context.intent;if(!previous)return simple('Henüz tekrarlayabileceğim bir yanıt yok.');if(['repeat','tool'].includes(previous))return simple('Son araç isteğini yeniden çalıştırmadım. Tekrarlamak istediğin soruyu yeniden söyleyebilirsin.');if(previous==='internet')return {...simple('Son arama bağlantısını sağdaki karttan açabilirsin. Yeni bir arama yapmadım.'),context};if(previous==='activity')return {...simple(context.activity?kaiActivityPrompt(context.activity):'Etkinliğimiz tamamlandı. İstersen yeni bir etkinlik seçebilirsin.'),context};return assistantReply('',insights,context,announcements,activity,previous);}
- if(!forcedIntent){
-  // Only a narrow two-part search + existing tool command is composed. Never execute text as code.
-  const compound=message.match(/^(.{2,200}?)\s+ve\s+((?:\d{1,3}|yirmi beş)\s+dakika(?:lık)?\s+(?:süre|sayaç|çalışma sayacı)\s+başlat)[.!?]*$/iu);
-  const internet=parseKaiInternet(compound?.[1]??message);
-  if(internet){
-   if(!internet.card)return {...simple(internet.error!,{clarification:true}),context:{...context,lastIntent:'internet'}};
-   const tool=compound?parseKaiTool(compound[2]):null;
-   const text=`${internet.card.query} için arama bağlantısını hazırladım. Sağ taraftan açabilirsin. Sonuçları okumadım; hiçbir şey otomatik açılmadı.`;
-   return {...simple(text),internet:internet.card,context:{...context,lastIntent:'internet'},suggestions:['Bir bilmece sor','25 dakikalık süre başlat'],actions:tool?.command?[{kind:'study',id:'timer',label:'Sayaca ilet',command:tool.command}]:[]};
-  }
-  const activity=kaiActivityReply(message,context.activity);
-  if(activity)return {...simple(activity.text),context:{...context,activity:activity.activity,lastIntent:'activity'},suggestions:activity.activity?['Bitir']:['Bir bilmece sor','Matematik düellosu başlat']};
- }
- const social=kaiSocialReply(intent,insights.exams.length);if(social)return {...simple(social,intent==='correction'?{clarification:true}:{}),...(intent==='help'?{suggestions:[...studentAssistantExamples]}:['bored','reluctant','chat','peace','greeting'].includes(intent??'')?{suggestions:['Bir bilmece sor','İngilizce pratik yapalım','Birlikte hikâye oluşturalım']}:{})};
- if(intent==='tool'||parseKaiTool(message)){
-  const tool=parseKaiTool(message);if(!tool?.command)return simple(tool?.clarification??'Hangi aracı kullanmak istediğini netleştirebilir misin?',{clarification:true});
-  const command=tool.command;
-  if(command.kind==='open')return simple(command.target==='analysis'?'Son sınavının analizini açıyorum.':command.target==='plan'?'Mevcut çalışma planını açıyorum.':command.target==='wrong'?'Yanlış defterini açıyorum.':command.target==='notes'?'Not defterini açıyorum.':'Mevcut kronometreyi açıyorum.',{actions:[command.target==='analysis'?{kind:'analysis',label:'Analizi aç'}:command.target==='plan'?{kind:'plan',label:'Çalışma planını aç'}:{kind:'study',id:command.target,label:'Çalışma aracını aç'}]});
-  return simple(command.kind==='note-draft'?'Not taslağını açıyorum. İçeriği kontrol edip oluşturmayı onaylayabilirsin; henüz kaydetmedim.':command.kind==='timer-pause'?'Durdurma isteğini mevcut sayaca iletiyorum. Sınav düzeninde duraklatma kuralı korunur.':`${command.minutes} dakikalık isteği mevcut sayaca iletiyorum. Çalışan bir sayaç varsa değiştirmeden önce onay isteyecek.`,{actions:[{kind:'study',id:command.kind==='note-draft'?'notes':'timer',label:command.kind==='note-draft'?'Not taslağını aç':'Sayaca ilet',command}]});
- }
- if(intent==='nextStep')return assistantReply('Bugün ne çalışayım?',insights,context,announcements,activity);
- const explicitLatest=!forcedIntent&&/\bson\b|en son|en yeni/.test(canonical(message))&&!/onceki|gecen/.test(normalizeTurkish(message));
+export function assistantReply(message:string,insights:Insights,context:AssistantContext={},announcements:{id:string;title:string;summary:string}[]=[],activity:{exams?:any[];files?:any[]}={}):AssistantReplyData{
+ const lessons=[...new Set(insights.exams.flatMap(e=>e.lessons.map(l=>l.lesson)))],parsed=recognize(message,lessons,context),intent=parsed.intent;
+ const explicitLatest=/\bson\b|en son|en yeni/.test(canonical(message))&&!/onceki|gecen/.test(normalizeTurkish(message));
  if((explicitLatest||['report','latest','highest','lowest','bestLesson'].includes(intent??''))&&!parsed.explicitLesson)parsed.lesson=undefined;
  let exam=parsed.previous?insights.exams[1]:insights.exams.find(e=>e.id===context.examId)??insights.exams[0];if((intent==='latest'||explicitLatest)&&!parsed.previous)exam=insights.exams[0];
  const named=insights.exams.filter(e=>normalizeTurkish(message).includes(normalizeTurkish(e.name)));if(named.length===1)exam=named[0];
@@ -193,7 +162,6 @@ export function assistantReply(message:string,insights:Insights,context:Assistan
  else if(intent==='ranking')text='Bu oturumdaki kişisel yayımlanmış sonuçlarda sıralama veya katılımcı sayısı verisi yok; sayı tahmin etmiyorum.';
  else if(intent==='weather')text='Hava tahmini için girişte seçilen il ve ilçe bilgisi kullanılacak. Tahmin şu anda alınamıyorsa bunu ayrıca belirtirim.';
  else if(!exam)text='Bu soru için erişime açık yayımlanmış sınav verisi yok.';
- else if(intent==='summary'){text=`${exam.name}: ${exam.score===null?'puan hesaplanmamış':f(exam.score)+' puan'}, ${f(exam.net)} net. ${exam.correct} doğru, ${exam.wrong} yanlış ve ${exam.blank} boş. Bu tek sınavın gözlemidir; farklı içerikleri gelişim kanıtı saymam.`;actions.push({kind:'analysis',label:'Ayrıntılı analiz'});}
  else if(parsed.lesson&&!exam.lessons.some(l=>l.lesson===parsed.lesson))text='Bu derse ait yayımlanmış sonuç verisi bulunmuyor.';
  else if(intent==='analysis'||intent==='outcomes'){const candidates=outcomeSource.filter(o=>(!parsed.lesson||o.lesson===parsed.lesson)&&o.wrong>0).sort((a,b)=>Number(insights.outcomes.find(o=>o.code===b.code&&o.lesson===b.lesson)?.status==='repeat')-Number(insights.outcomes.find(o=>o.code===a.code&&o.lesson===a.lesson)?.status==='repeat')||b.wrong-a.wrong);text=intent==='outcomes'?candidates.length?candidates.slice(0,3).map(o=>`${o.lesson} / ${o.name}: ${o.evidence}, ${o.wrong} yanlış`).join('\n'):'Yayımlanmış sınavlarında yanlış kazanım kaydı yok.':outcomeSource.length?candidates.slice(0,2).map(o=>`${o.lesson} / ${o.name}: ${o.evidence}, ${o.wrong} yanlış; kısa konu tekrarı ve birkaç alıştırmayla başlayabilirsin.`).join('\n')||'Yayımlanmış sınavlarında tekrar edilecek yanlış kazanım kaydı yok.':'Kazanım bilgisi bulunmuyor.';actions.push({kind:'analysis',label:'Analizimi aç'});}
  else if(intent==='mostWrong'){const row=exam.lessons.filter(l=>!l.missing).sort((a,b)=>b.wrong-a.wrong)[0];text=row?`${exam.name}: yanlış sayısı en yüksek dersin ${row.lesson} (${f(row.wrong)} yanlış).`:'Karşılaştırılabilir ders sonucu yok.';}
@@ -227,5 +195,5 @@ export function assistantReply(message:string,insights:Insights,context:Assistan
  if(!intent&&!topic.length&&!suggestions.length){text='Şunu mu demek istedin?';suggestions.push('Son notum ne?','Bugün ne çalışayım?','Sana ne sorabilirim?');}
  if(intent==='help')suggestions.push(...studentAssistantExamples);
  else if(!suggestions.length&&exam&&intent!=='study'){if(intent==='outcomes')suggestions.push('Hangi konudan başlamalıyım?');else if(intent==='compare'||intent==='improved')suggestions.push('Peki matematikte?','En çok gelişen ders hangisi?');else suggestions.push('Konu eksiklerimi göster','Önceki sınavla karşılaştır');}
- return{text,spokenText:shortKaiSpeech([text,...(intent==='compare'?[...table.slice(-1),...table.slice(0,-1)]:table).map(row=>row.label+': '+row.value)].join('\n')),table,actions,observations:intent==='compare'?insights.exams.slice(0,parsed.count).reverse().map(e=>({id:e.id,label:e.name,score:e.score,net:e.net})):[],metrics:exam&&['latest','score','net','wrong','blank','correct'].includes(intent??'')?[{label:'Toplam net',value:f(exam.net)},{label:'Puan',value:exam.score===null?'Hesaplanmadı':f(exam.score)}]:[],suggestions:[...new Set(suggestions)].filter(q=>availableAssistantQuestion(q,new Set(insights.exams.map(e=>e.id)).size)&&normalizeTurkish(q)!==raw),context:!intent||intent==='follow'?context:{...next,examId:exam?.id,lastIntent:intent},scope:'Yalnız hesabına bağlı yayımlanmış son beş uygun sınav.'};
+ return{text,table,actions,observations:intent==='compare'?insights.exams.slice(0,parsed.count).reverse().map(e=>({id:e.id,label:e.name,score:e.score,net:e.net})):[],metrics:exam&&['latest','score','net','wrong','blank','correct'].includes(intent??'')?[{label:'Toplam net',value:f(exam.net)},{label:'Puan',value:exam.score===null?'Hesaplanmadı':f(exam.score)}]:[],suggestions:[...new Set(suggestions)].filter(q=>availableAssistantQuestion(q,new Set(insights.exams.map(e=>e.id)).size)&&normalizeTurkish(q)!==raw),context:!intent||intent==='follow'?context:{...next,examId:exam?.id},scope:'Yalnız hesabına bağlı yayımlanmış son beş uygun sınav.'};
 }

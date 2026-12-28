@@ -18,4 +18,4 @@
 @media(max-width:600px){:root[data-theme] .student-workspace.assistant-workspace-v213 .student-assistant>.assistant-surface.assistant-v172,:root[data-theme] .ks-app .student-workspace.assistant-workspace-v213 .student-assistant>.assistant-surface.assistant-v172{height:610px;min-height:0}.assistant-workspace-v213 .assistant-surface-heading .assistant-toolbar{width:100%;margin:4px 0 0;justify-content:flex-start}.assistant-workspace-v213 .assistant-surface-heading{margin-bottom:10px}.assistant-workspace-v213 .assistant-clear{margin-left:auto}.assistant-workspace-v213 .assistant-clear span{display:none}.assistant-workspace-v213 .assistant-empty{padding:14px 0}}
 
 /* Rejected visual identity is retired; proposals stay in the local design room. */
-:root[data-theme] .ks-app .student-workspace.assistant-workspace-v213 .assistant-v169 .assistant-v172 .assistant-answer-block{display:block}.assistant-workspace-v213 .voice-center{background:transparent}
+:root[data-theme] .ks-app .student-workspace.assistant-workspace-v213 .assistant-v169 .assistant-v172 .assistant-answer-block{display:block}

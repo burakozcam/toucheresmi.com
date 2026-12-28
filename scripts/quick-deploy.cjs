@@ -17,7 +17,6 @@ const SERVER = {
 };
 const hostingSecurity = require('./web-hosting-security.cjs');
 const buildResources=require('./build-resources.cjs');
-const voiceDistribution=require('./voice-distribution.cjs');
 const {retainedStaticPlan,transferPriority}=require('./retained-static.cjs');
 const {names: PROTECTED_PDF_FILES, legacyToolPaths, assertNoPublicTools} = require('./protected-tool-files.cjs');
 const INPUTS = {
@@ -87,13 +86,6 @@ function copySource(from, to) {
 
 function stageSource(c, stage, settings) {
   copySource(path.join(c.source, 'package.json'), path.join(stage, 'package.json'));
-  // Production imports this small animation module; never stage the review tree.
-  if (exists(path.join(c.source, 'apps/web/app/voice-visual-preview.tsx'))) {
-    for (const name of ['light-form.js', 'render-budget.js', 'light-form.d.ts']) {
-      const file = path.join('design-reviews/v213-ai', name);
-      copySource(path.join(c.source, file), path.join(stage, file));
-    }
-  }
   for (const name of ['web', 'api']) {
     const app = path.join(stage, 'apps', name);
     fs.mkdirSync(app, { recursive: true });
@@ -151,7 +143,6 @@ function stageSource(c, stage, settings) {
     NEXT_TELEMETRY_DISABLED: '1', CI: '1', npm_config_offline: 'true', npm_config_ignore_scripts: 'true',
     NEXT_DISABLE_SWC_WASM: '1',
   };
-  voiceDistribution.stageAssets(c.source,stage,process.env.KS_VOICE_ASSET_ROOT);
   return env;
 }
 
@@ -214,7 +205,6 @@ function build(c, stage, env, execute, commitPrefix, commitHash = sourceCommitHa
 
 function artifacts(stage) {
   assertNoPublicTools(path.join(stage, 'apps/web'));
-  if(exists(path.join(stage,'apps/web/public/voice-engine/seda-assets.js')))voiceDistribution.verifyPublic(path.join(stage,'apps/web/public'));
   for (const file of ['apps/api/dist/src/server.js', 'apps/api/dist/src/build-info.json', 'apps/api/dist/lib/pdf-text.cjs', 'apps/api/dist/assets/fonts/LiberationSans-Regular.ttf', 'apps/api/dist/assets/migrations-manifest.json', 'apps/web/.next/BUILD_ID', 'apps/web/.next/build-manifest.json', 'apps/web/.next/routes-manifest.json', 'apps/web/.next/required-server-files.json', ...PROTECTED_PDF_FILES.map(p => 'apps/web/server-assets/pdf-tools/' + p), ...PDF_FILES.map(p => 'apps/web/public/' + p)]) {
     const stat = exists(path.join(stage, file));
     need(stat?.isFile() && stat.size > 0, `Derleme dosyası eksik/boş: ${file}`);

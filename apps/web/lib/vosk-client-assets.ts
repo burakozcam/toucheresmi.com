@@ -1,2 +1,0 @@
-// Pinned local Vosk fork: bounded SHA256 cache, true download progress.
-export const voskClientAssets={"version":"vosk-browser-0.0.8-ks3","scriptPath":"/voice-engine/vosk-client.js","modelPath":"/voice-assets/vosk-tr-0.3-d166cca42b55.tar.gz","scriptIntegrity":"sha384-3YYb9arUaFaTxXnWHxyxk5QxBBrlitThdx7y1MrxAPGDbz4pGVK72Qk9ibzQ/G9Q","modelBytes":36847598,"scriptBytes":30708,"workerBytes":4331695,"modelSha256":"d166cca42b55eaa088b3745804bf11b6a5ae6cd6a7c50cc56c0d08079b392d54","scriptSha256":"4c10cd842d147e870a43ea5fd05cbb3de417ab879afa93fc5c2f078b70d9c037"} as const;

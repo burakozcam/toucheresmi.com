@@ -19,7 +19,8 @@ import { Prisma, Role } from "@prisma/client";
 import bcrypt from "bcryptjs";
 import crypto from "node:crypto";
 import { z } from "zod";
-import { requireAuth, type AuthenticatedRequest } from "./auth";
+import { requireAuth, recheckAuthorization, type AuthenticatedRequest } from "./auth";
+import {withAssistantRequest} from './student-assistant-request';
 import { prisma } from "./db";
 import { env } from "./config";
 import { privateResult, resultStudent, type StoredResult } from "./reader-core";
@@ -156,4 +157,4 @@ readerRouter.get('/student-welcome',studentOnly,wrap(async(q,r)=>{
  const [welcome,announcements]=await Promise.all([studentWelcome('account',q.user!.id),studentAnnouncements(q.user!.schoolId,q.user!.id)]);
  const insights=await accountInsights(q.user!.id);r.json({...welcome,announcements:studentNotices(announcements,insights.exams.map(exam=>({grantId:exam.id,examName:exam.name,createdAt:exam.date})))});
 }));
-readerRouter.post('/student-assistant',studentOnly,new RequestLimiter(30,60_000).middleware(),insightsGuard,wrap(async(q,r)=>{const location=await studentWeatherLocation(q.user!.schoolId);r.json(await respondToStudent(q.body,await accountInsights(q.user!.id),await studentAnnouncements(q.user!.schoolId,q.user!.id),{...await digitalStudentInfo(q.user!.id),location}));}));
+readerRouter.post('/student-assistant',studentOnly,new RequestLimiter(30,60_000).middleware(),insightsGuard,wrap(async(q,r)=>{const location=await studentWeatherLocation(q.user!.schoolId),principal=JSON.stringify([q.user!.id,q.user!.role,q.user!.schoolId]);const revalidate=async()=>{await recheckAuthorization(q);if(principal!==JSON.stringify([q.user!.id,q.user!.role,q.user!.schoolId]))throw new SecurityError(403,'Asistan erişim kapsamı değişti.');};const answer=await withAssistantRequest(q,r,revalidate,async()=>respondToStudent(q.body,await accountInsights(q.user!.id),await studentAnnouncements(q.user!.schoolId,q.user!.id),{...await digitalStudentInfo(q.user!.id),location}));if(!r.destroyed)r.json(answer);}));
